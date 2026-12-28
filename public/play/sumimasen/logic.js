@@ -118,7 +118,7 @@ export function step(s, m) {
       if (p.y < 0) p.gone = true;
       continue;
     }
-    if (p.kind === 'hanashi' && ahead > 0 && p.x !== me.x) {
+    if (p.kind === 'hanashi' && !s.met?.includes(p.id) && ahead > 0 && p.x !== me.x) {
       p.does = 'walk';
       if (go(p, p.x + Math.sign(me.x - p.x), p.y)) continue;
     }

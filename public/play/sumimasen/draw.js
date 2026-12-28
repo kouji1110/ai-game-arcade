@@ -348,7 +348,7 @@ function hall(c, s, side, open, look = 'kaisha', exit = false) {
       c.fillRect(gx - 26, wall - 63, 52, 63);
     } else if (exit) {
       // 出口の標識。全員に言い終わると、緑になる
-      c.fillStyle = s.met?.length === s.people.filter((p) => p.kind !== 'ueki').length ? '#16854c' : '#9aa7b8';
+      c.fillStyle = s.met && s.met.length + (s.lost?.length ?? 0) >= s.people.filter((p) => p.kind !== 'ueki').length ? '#16854c' : '#9aa7b8';
       c.fillRect(gx - 24, wall - 61, 48, 61);
       c.save();
       c.translate(gx, wall - 9);
@@ -379,9 +379,19 @@ function hall(c, s, side, open, look = 'kaisha', exit = false) {
   }
 }
 
+/** 汗のしずく */
+function sweat(c, x, y, color) {
+  c.fillStyle = color;
+  c.beginPath();
+  c.moveTo(x, y - 8);
+  c.bezierCurveTo(x + 2, y - 3, x + 5, y - 1, x + 5, y + 2);
+  c.arc(x, y + 2, 5, 0, Math.PI);
+  c.bezierCurveTo(x - 5, y - 1, x - 2, y - 3, x, y - 8);
+  c.fill();
+}
 const mix = (a, b, t) => a + (b - a) * t;
 /** was から s へ、t（0〜1）だけ動いたところを描く */
-export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clock = 0, tight = 0, mirror = false, look, arrows = false, exit = false, cells = [], pick = null, cursor = null, trail = [] } = {}) {
+export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clock = 0, tight = 0, mirror = false, look, arrows = false, exit = false, cells = [], pick = null, cursor = null, trail = [], risk = -1 } = {}) {
   const { w } = size(s);
   hall(c, s, side, s.end === 'ok', look, exit);
   if (aim) {
@@ -461,19 +471,21 @@ export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clo
         c.fill();
       }
     }
+    // 気まずくなった人の、ひたいの汗
+    if (o.p && (s.awk?.[o.p.id] || (o.p.id === risk && performance.now() % 700 < 430))) sweat(c, 21 + (o.p.kind === 'daisha' ? CW / 2 : 0), -66 - (o.p.kind === 'daisha' ? 14 : 0), BLUE);
     c.restore();
   }
-  // つぎの1歩で起きること: ふきだし＝あいさつできる、×＝もう一度会う・ぶつかる・言いそびれる。自分の足もとは、とまったとき
+  // つぎの1歩で起きること: ふきだし＝あいさつできる、汗＝もう一度会う・言いそびれる、×＝ぶつかる。自分の足もとは、とまったとき
   for (const a of aim ?? []) {
     if (!a.mark) continue;
     const [x0, y0] = at(s, a.x, a.y);
     const [x, y] = [x0 + 25, a.own ? y0 - 2 : y0 - CH + 30];
     c.strokeStyle = '#fff';
-    c.fillStyle = a.mark === 'bad' ? INK : '#16854c';
+    c.fillStyle = a.mark === 'bad' ? INK : a.mark === 'awk' ? BLUE : '#16854c';
     c.lineWidth = 3;
     c.beginPath();
     c.arc(x, y, 11, 0, 7);
-    if (a.mark !== 'bad') {
+    if (a.mark === 'hello') {
       c.moveTo(x - 9, y + 4);
       c.lineTo(x - 13, y + 14);
       c.lineTo(x, y + 10);
@@ -483,7 +495,8 @@ export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clo
     if (a.mark === 'bad') {
       limb(c, [[x - 4, y - 4], [x + 4, y + 4]], 3);
       limb(c, [[x + 4, y - 4], [x - 4, y + 4]], 3);
-    } else for (const d of [-4.5, 0, 4.5]) {
+    } else if (a.mark === 'awk') sweat(c, x, y, '#fff');
+    else for (const d of [-4.5, 0, 4.5]) {
       c.fillStyle = '#fff';
       c.fillRect(x + d - 1.3, y - 1.3, 2.6, 2.6);
     }

@@ -1,5 +1,6 @@
 import * as L from './logic.js';
 import * as A from './aisatsu.js';
+import { FURI, HENJI, MATA, TRAIN_HENJI, kindOf } from './furi.js';
 import { MEET, MIRROR, STAGES } from './stages.js';
 import { CH, CW, at, paint, size } from './draw.js';
 import { HELP } from './help.js';
@@ -48,7 +49,9 @@ const save = (() => {
     met: Array.isArray(d.met) ? d.met.filter((k) => k in MEET) : [],
     washed: d.washed === true,
     // あいさつして帰る: 廊下ごとの、いちばん少なかった歩数
-    bye: Object.fromEntries([...BYE, ...HOME].map((b) => [b.id, Number.isInteger(d.bye?.[b.id]) && d.bye[b.id] >= b.best ? d.bye[b.id] : 0])),
+    bye: Object.fromEntries([...BYE, ...HOME].map((b) => [b.id, Number.isInteger(d.bye?.[b.id]) && d.bye[b.id] > 0 ? Math.max(d.bye[b.id], b.best) : 0])),
+    // いちばん新しい帰り道の、廊下ごとの気まずさ（n）、ごまかした回数（f）、だれと（k）
+    aw: Object.fromEntries([...BYE, ...HOME].flatMap((b) => (Number.isInteger(d.aw?.[b.id]?.n) && d.aw[b.id].n >= 0 ? [[b.id, { n: d.aw[b.id].n, f: Number(d.aw[b.id].f) || 0, k: Array.isArray(d.aw[b.id].k) ? d.aw[b.id].k.filter((k) => k in HENJI) : [] }]] : []))),
     // じゃまする側: 廊下ごとの、いちばん長かった歩数と、そのときの置き方
     jama: Object.fromEntries(JAMA.flatMap((h) => {
       const put = Array.isArray(d.jama?.[h.id]?.put) ? d.jama[h.id].put : [];
@@ -63,10 +66,12 @@ const done = (n) => save.best[STAGES[n].id] > 0;
 const reached = () => STAGES.filter((_, i) => done(i)).length;
 const isOpen = (n) => n === 0 || done(n) || done(n - 1);
 const shortest = STAGES.map((s) => solve(begin(s)).length);
-const byeDone = (list = BYE) => list.filter((b) => save.bye[b.id]).length;
+/** 帰れた廊下。気まずくても、帰れたうちに入る */
+const went = (b) => save.bye[b.id] > 0 || b.id in save.aw;
+const byeDone = (list = BYE) => list.filter(went).length;
 /** 駅から家までは、会社からの道を何本か帰ると開く */
 const homeOpen = () => byeDone() >= A.HOME_AFTER || byeDone(HOME) > 0;
-const byeOpen = (i, list = BYE) => (i === 0 ? list === BYE || homeOpen() : save.bye[list[i].id] > 0 || save.bye[list[i - 1].id] > 0);
+const byeOpen = (i, list = BYE) => (i === 0 ? list === BYE || homeOpen() : went(list[i]) || went(list[i - 1]));
 function keep() {
   write(`${SLUG}:rouka`, save);
   const home = byeDone();
@@ -88,9 +93,13 @@ let demo = null;
 let mirror = false;
 let extra = null; // 友だちや自分がつくった廊下。{ stage, own?, friend? }
 let bye = false; // あいさつして帰る
+let asking = -1; // また会ってしまった人。ふりを選ぶまで、歩けない
+let tale = null; // さいごに選んだふりと、その返事（送る文に使う）
 let road = BYE; // その帰り道。BYE か HOME
 const here = () => (bye ? road[n] : mirror ? MIRROR : (extra?.stage ?? STAGES[n]));
 const lookOf = () => (s.end === 'train' ? TRAIN.look : here().look);
+let risk = -1; // きれいに帰れない形になったとき、その原因の人
+let pause = 0; // 返事を読むあいだ、ひとりでに歩かない
 let nose = 0;
 let first = false;
 let opened = 0;
@@ -113,11 +122,11 @@ function frame(now) {
   if (app.dataset.screen === 'play' && s) {
     const t = Math.min(1, (now - t0) / MOVE);
     if (t >= 1 && queue.length) act(queue.shift());
-    else if (t >= 1 && now - t0 > MOVE + 90 && !demo && past.length && clearWay()) act('u');
+    else if (t >= 1 && now - t0 > MOVE + 90 && !demo && past.length && asking < 0 && now - t0 > pause && clearWay()) act(bye ? (solve(s)?.[0] ?? 'u') : 'u');
     const { k, x, y, dpr, side } = view;
     c.setTransform(k * dpr, 0, 0, k * dpr, x * dpr, y * dpr);
-    const aim = t >= 1 && !s.end && !demo ? [...(s.met ? 'ulrs' : 'ulr')].filter((m) => can(s, m)).map((m) => ({ mark: s.met ? omen(m) : '', own: m === 's', x: s.me.x + (m === 'l' ? -1 : m === 'r' ? 1 : 0), y: s.me.y + (m === 'u' ? 1 : 0) })) : null;
-    paint(c, was, s, Math.max(0, t), { side, look: mirror ? 'mizu' : lookOf(), exit: bye, aim, say: t >= 0.5 || still ? words : [], clock: (now - t0 - MOVE) / 380, tight: low(), mirror });
+    const aim = t >= 1 && !s.end && !demo && asking < 0 ? [...(s.met ? 'ulrs' : 'ulr')].filter((m) => can(s, m)).map((m) => ({ mark: s.met ? omen(m) : '', own: m === 's', x: s.me.x + (m === 'l' ? -1 : m === 'r' ? 1 : 0), y: s.me.y + (m === 'u' ? 1 : 0) })) : null;
+    paint(c, was, s, Math.max(0, t), { side, look: mirror ? 'mizu' : lookOf(), exit: bye, aim, say: t >= 0.5 || still ? words : [], clock: (now - t0 - MOVE) / 380, tight: low(), mirror, risk: bye ? risk : -1 });
   }
   if (app.dataset.screen === 'make') jama.frame(now);
   requestAnimationFrame(frame);
@@ -126,10 +135,11 @@ function frame(now) {
 /** あいさつして帰る: いまその1歩をふんだら、どうなるか。床に小さく出す */
 function omen(m) {
   const t = step(s, m);
-  return t.end === 'ok' || (!t.end && !t.now.length) ? '' : t.end ? 'bad' : 'hello';
+  if (t.back.length || t.slip.length) return 'awk';
+  return t.end && t.end !== 'ok' ? 'bad' : t.now.length ? 'hello' : '';
 }
 /** 前にもうだれもいなくて、ドアの列にいる。あとは歩くだけなので、ひとりでに歩く */
-const clearWay = () => !mirror && !s.end && !(s.met && A.rest(s)) && s.me.x === s.goal && s.left > 0 && !s.people.some((p) => !p.gone && (p.kind === 'ueki' ? p.y > s.me.y && p.x === s.goal : p.y >= s.me.y));
+const clearWay = () => !mirror && !s.end && !(s.met && A.rest(s)) && (bye || s.me.x === s.goal) && s.left > 0 && !s.people.some((p) => !p.gone && (p.kind === 'ueki' ? !bye && p.y > s.me.y && p.x === s.goal : p.y >= s.me.y));
 
 function open(i, { show = false, glass = false, made = null, home = false, list = BYE } = {}) {
   FirstHand.hide();
@@ -143,7 +153,13 @@ function open(i, { show = false, glass = false, made = null, home = false, list 
   $('sheet').hidden = true;
   app.dataset.screen = 'play';
   const st = here();
-  s = was = bye ? A.begin(st) : begin(st);
+  s = was = bye ? A.soft(st) : begin(st);
+  asking = -1;
+  pause = 0;
+  risk = -1;
+  tale = null;
+  $('marks').hidden = !home;
+  $('furi').hidden = true;
   $('leftWord').textContent = bye ? '人' : '歩';
   $('hall').dataset.bye = bye ? '1' : '';
   past = [];
@@ -174,11 +190,28 @@ function open(i, { show = false, glass = false, made = null, home = false, list 
 }
 const left = () => (s.met ? `あいさつは、あと${A.rest(s)}人。` : `あと${s.left}歩。`);
 function play() {
-  if (!demo?.length || s.end) return;
+  if (!demo || s.end) return;
+  if (!demo.length || asking >= 0) {
+    // 3歩だけ見せて、あとは自分で
+    demo = null;
+    $('line').textContent = 'ここから、自分で。';
+    return;
+  }
   const m = demo.shift();
   act(m, true);
-  if (!s.end) $('line').textContent = `お手本　${past.length}歩め: ${{ u: '前へ', l: '左へ', r: '右へ', s: 'とまる' }[m]}`;
+  if (!s.end) $('line').textContent = `${bye ? 'お手本' : `お手本　${past.length}歩め`}: ${{ u: '前へ', l: '左へ', r: '右へ', s: 'とまる' }[m]}`;
   setTimeout(play, 950);
+}
+/** あいさつして帰る: まだきれいに帰れる所から、3歩だけ見せる。ぜんぶ見せると、見て終わりになる */
+function hint() {
+  const all = [...past, s];
+  let i = all.length - 1;
+  while (i > 0 && (all[i].end || all[i].eased || A.awkward(all[i]) || !solve(all[i]))) i -= 1;
+  const way = solve(all[i]);
+  if (i < past.length) back(i);
+  $('line').textContent = 'まだ気まずくならない所へもどって、3歩だけ見せます。';
+  demo = [...way].slice(0, 3);
+  setTimeout(play, 700);
 }
 const NAMES = { yoke: 'よける人', sumaho: 'スマホの人', douzo: 'ゆずる人', daisha: '台車', mane: 'まねする子', hanashi: '話の長い人', ueki: 'うえ木' };
 /** 読み上げのための、いまの廊下 */
@@ -188,6 +221,9 @@ function tell() {
   return `自分は${col(s.me.x)}。${near.join('。')}。${s.goal >= 0 ? `ドアは${s.h - s.me.y}段先、${col(s.goal)}。` : ''}`;
 }
 function look() {
+  $('again').textContent = 'はじめから';
+  delete $('again').dataset.hint;
+  if (bye && s.awk) $('place').textContent = A.awkward(s) ? `${n + 1}　気まずさ ${A.awkward(s)}` : `${n + 1}　${here().name}`;
   $('steps').textContent = String(s.met ? A.rest(s) : s.left);
   $('left').dataset.low = !s.met && s.left <= 4 ? '1' : '';
   $('left').dataset.all = s.met && !A.rest(s) ? '1' : '';
@@ -196,11 +232,15 @@ function look() {
   $('again').disabled = !past.length;
 }
 
+let tapped = -9999; // さいごに画面を押した時刻
+addEventListener('pointerdown', () => (tapped = performance.now()), true);
 /** その1歩で、だれが何を言うか */
+const hides = (id) => s.people.some((p) => !p.gone && p.id !== id && p.y === s.people[id].y + 1 && Math.abs(p.x - s.people[id].x) < 1);
+/** 自分のすぐうしろに人がいると、足の下の吹き出しで、その人がかくれる */
+const covered = () => s.people.some((p) => !p.gone && p.y === s.me.y - 1 && Math.abs(p.x - s.me.x) < 1);
 function talk() {
   if (s.met && s.now.length) {
     // すぐうしろの人の顔に吹き出しがかかる所では、自分だけが言う（うしろの人が言ったように見えるので）
-    const hides = (id) => s.people.some((p) => !p.gone && p.id !== id && p.y === s.people[id].y + 1 && Math.abs(p.x - s.people[id].x) < 1);
     return [...s.now.filter((id) => !hides(id)).slice(0, 2).map((id) => ({ id, text: WORD })), { me: true, text: WORD }];
   }
   const out = [];
@@ -223,13 +263,12 @@ function talk() {
 
 function act(m, shown = false) {
   // 前の画面で続けて押していた指が、つぎの廊下で1歩使ってしまわないように
-  if (!s || s.end || (demo && !shown) || performance.now() - opened < 350) return;
+  if (!s || s.end || asking >= 0 || (demo && !shown) || performance.now() - opened < 350) return;
   if (!settled()) {
     if (queue.length < 2) queue.push(m);
     return;
   }
   if (mirror && m === 'u' && s.people[0].y - s.me.y <= 1) return bumpNose();
-  if (bye && s.end) return;
   if (!can(s, m)) {
     sfx.no();
     return;
@@ -247,7 +286,8 @@ function act(m, shown = false) {
   if (words.some((w) => w.me)) sfx.ah();
   else if (words.some((w) => w.text === 'どうも')) sfx.thanks();
   if (s.met && s.now.length) sfx.thanks();
-  if (past.length === 3 && !first) $('line').textContent = bye ? here().tip : '';
+  if (bye && !demo) $('line').textContent = A.rest(s) ? here().tip : '全員に言えました。だれにも会わずに、ドアへ。'; // 前の1歩の文を残さない
+  else if (past.length === 3 && !first) $('line').textContent = '';
   if (mirror) $('line').textContent = m === 's' ? 'むこうも、とまりました。' : m === 'u' ? 'むこうも、1歩来ました。' : 'また、同じほうに。';
   else if (first) teach(m);
   else if (bye && road === BYE && n === 0 && !demo) teachBye(m);
@@ -256,7 +296,7 @@ function act(m, shown = false) {
   else if (s.people.some((p) => p.kind === 'douzo' && p.does === 'walk' && was.people[p.id].does === 'douzo' && p.y < s.me.y)) $('line').textContent = 'となりに並んだので、ゆずる人が歩きだした。';
   else if (s.people.some((p) => p.does === 'dance') && !was.people.some((p) => p.does === 'dance')) $('line').textContent = 'むかいあった2人は、同じほうによけあって進めない。';
   // もうどう歩いても帰れない形になったら、すぐ言う（言わないと、気づかずに押しつづけて、やめてしまう）
-  if (bye && !demo) stuck();
+  if (bye && !demo) again() || stuck();
   $('live').textContent = `${left()}${words.map((w) => w.text).join('。')}。${mirror ? $('line').textContent : tell()}`;
 }
 /** 1本目だけ。同じほうによけられてから、とまることを教える */
@@ -269,20 +309,101 @@ function teach(m) {
     if (past.filter((q, i) => i && q.me.x !== past[i - 1].me.x).length + (m !== 'u' ? 1 : 0) >= 2) FirstHand.show({ at: () => $('stay'), text: 'とまってみる', side: 'up' });
   } else if (facing) $('line').textContent = '目の前に人。右か左へよける？';
 }
+/** また会った・言いそびれた。終わりにはしない。はじめてなら、ふりを選ぶ */
+function again() {
+  pause = 0;
+  const name = (id) => NAMES[s.people[id].kind];
+  if (s.slip.length) $('line').textContent = `${s.slip.map(name).join('と')}に言いそびれました。気まずさ＋1。`;
+  if (!s.back.length) return s.slip.length > 0;
+  const id = s.back.find((i) => !s.asked?.includes(i)) ?? s.back[0];
+  const p = s.people[id];
+  words = [...s.now.filter((i) => !hides(i)).map((i) => ({ id: i, text: WORD })), ...(hides(id) ? [] : [{ id, text: 'あ……' }]), ...(covered() && !hides(id) ? [] : [{ me: true, text: 'あ……' }])];
+  sfx.bump();
+  if (s.asked?.includes(id)) {
+    $('line').textContent = MATA[s.hits[id] - 2];
+    pause = 2600;
+    return true;
+  }
+  asking = id;
+  s = { ...s, asked: [...(s.asked ?? []), id] };
+  $('line').textContent = p.up ? '「あ、同じほうなんですね」。どうごまかす？' : 'さっき言った人に、また会いました。どうごまかす？';
+  choices();
+  return true;
+}
+/** 出てきたボタンは、指が 0.8秒やすむまで押せない。矢印を続けて押していた指が、読む前に選んでしまわないように */
+function quiet(box, least, then) {
+  const from = performance.now();
+  box.inert = true;
+  const wake = () => {
+    const wait = Math.max(from + least, tapped + 800) - performance.now();
+    if (wait > 0) return setTimeout(wake, wait);
+    box.inert = false;
+    then?.();
+  };
+  wake();
+}
+/** ごまかしかたの3つのボタン。場所は、矢印のボタンの上にそのまま */
+function choices() {
+  queue = [];
+  $('pad').hidden = true;
+  $('furi').hidden = false;
+  quiet($('furi'), 600);
+}
+function pretend(f) {
+  if (asking < 0 || $('furi').inert) return;
+  const id = asking;
+  const train = s.end === 'train';
+  const r = train ? { text: TRAIN_HENJI[f.id] } : HENJI[kindOf(s.people[id])][f.id];
+  asking = -1;
+  // 送る絵は、「あ……」の瞬間
+  let pic = null;
+  try {
+    pic = photo();
+  } catch {
+    /* 絵なしで送る */
+  }
+  $('furi').hidden = true;
+  $('live').textContent = r.text;
+  tale = { did: f.did, text: r.text, pic };
+  if (train) return trainEnd();
+  if (r.ok) s = A.ease(s, id);
+  words = [{ me: true, text: f.says }];
+  $('pad').hidden = false;
+  look();
+  $('line').textContent = `${r.text}${r.ok ? '（ごまかせた）' : '（気まずさ＋1）'}`;
+  t0 = performance.now() - MOVE;
+  pause = 3200;
+  r.ok ? sfx.thanks() : sfx.no();
+  layout();
+  cv.focus({ preventScroll: true });
+}
+$('furi').replaceChildren(
+  ...FURI.map((f) => {
+    const b = Object.assign(document.createElement('button'), { className: 'btn main', textContent: f.name });
+    b.onclick = () => pretend(f);
+    return b;
+  }),
+);
 function stuck() {
-  if (solve(s)) return;
-  if (solve(was)) fails += 1;
-  $('line').textContent = A.rest(s) ? 'この形からは、もう全員には言えません。「1歩もどる」で、もどれます。' : 'もう一度会わないと、ドアへ行けない形です。「1歩もどる」で、もどれます。';
-  if (fails < 3) return;
-  const b = Object.assign(document.createElement('button'), { className: 'link', textContent: 'お手本を見る' });
-  b.onclick = () => redo(true);
-  $('line').replaceChildren('この形からは帰れません。', b);
+  risk = -1;
+  // 人にはさまれて、ドアまで行けない
+  if (!A.alive(s)) return warn('ここからは、どう歩いてもぶつかります。1歩もどってください。');
+  if (A.awkward(s) || solve(s)) return;
+  risk = A.whose(s);
+  const p = s.people[risk];
+  warn(`どう歩いても、${p ? NAMES[p.kind] : 'だれか'}に${p && !s.met.includes(risk) ? '言いそびれる' : 'また会う'}形です。それでも帰れます。`);
+}
+/** 「はじめから」の所が、そのあいだだけ「3歩だけ見る」になる */
+function warn(text) {
+  $('line').textContent = text;
+  $('again').textContent = '3歩だけ見る';
+  $('again').dataset.hint = '1';
 }
 /** あいさつの1本目だけ。言ったあとに、よけるともう一度会うことを教える */
 function teachBye(m) {
   const p = s.people[0];
   if (s.now.length) {
-    $('line').textContent = 'あいさつした人のとなりには、もう行けません。どうやってはなれる？';
+    $('line').textContent = '言えました。汗のしるしの所へ行くと、この人にまた会って気まずい。どうはなれる？';
     if (fails) FirstHand.show({ at: () => $('stay'), text: 'とまってみる', side: 'up' });
   } else if (s.met.length && p.does === 'aside') $('line').textContent = 'とまると、赤い三角のほうへよけてくれた。もう会わずに帰れる。';
   else if (m !== 'u') $('line').textContent = here().tip;
@@ -318,20 +439,6 @@ const WHY = {
   mane: 'ごつん。まねする子も同じだけ動きました。',
   hanashi: '「そういえばさあ」…42分たちました。',
 };
-const AGAIN = {
-  yoke: '「あ……」。言ったばかりの人に、また会いました。',
-  sumaho: '「あ……」。スマホから顔を上げました。',
-  douzo: '「どうぞ」「いえ」「どうぞ」。終わりません。',
-  daisha: '「あ、また」。台車ごと止まりました。',
-  mane: '「2回言ったー」と、まねする子に言われました。',
-  hanashi: '「そういえばさあ」。話が、また始まりました。',
-};
-/** あいさつして帰れなかったわけ */
-function whyBye() {
-  const p = s.people[s.by];
-  if (s.end === 'mata') return p.up ? '「あ、同じほうなんですね」。気まずく並んで歩きました。' : AGAIN[p.kind];
-  return `${NAMES[p.kind]}に言いそびれました。家で、ずっと気になります。`;
-}
 function whyBump() {
   const p = s.people[s.by];
   const q = was.people[s.by];
@@ -341,10 +448,11 @@ function whyBump() {
 }
 /** 失敗したとき、まだまにあった最後の所 */
 function lastGood() {
-  for (let i = past.length - 1; i > 0; i -= 1) if (good(past[i]).length) return i;
+  for (let i = past.length - 1; i > 0; i -= 1) if (bye ? A.alive(past[i]) : good(past[i]).length) return i;
   return 0;
 }
 function finish() {
+  $('marks').hidden = true;
   const ok = s.end === 'ok';
   const st = here();
   queue = [];
@@ -352,32 +460,41 @@ function finish() {
   $('panel').dataset.end = ok ? 'ok' : 'no';
   $('pad').hidden = true;
   $('after').hidden = false;
-  // 続けて押していた指が、出てきたボタンを押してしまわないように
-  $('after').inert = true;
-  setTimeout(() => {
-    $('after').inert = false;
-    if (s?.end) $('on').focus({ preventScroll: true });
-  }, ok ? 1000 : 700);
+  quiet($('after'), ok ? 1300 : 700, () => s?.end && $('on').focus({ preventScroll: true }));
   if (ok) $('left').dataset.low = '';
   if (ok && extra) {
     sfx.door();
     arrived(steps);
   } else if (ok && bye) {
     sfx.door();
+    const awk = A.awkward(s);
+    const clean = !awk && !s.eased;
     if (!demo) {
       const b = save.bye[st.id];
-      save.bye[st.id] = b ? Math.min(b, steps) : steps;
+      if (clean) save.bye[st.id] = b ? Math.min(b, steps) : steps;
+      save.aw[st.id] = { n: awk, f: s.eased, k: [...new Set(Object.keys(s.awk).filter((i) => s.awk[i]).map((i) => kindOf(s.people[i])))] };
       keep();
     }
     const list = road;
     const last = n === list.length - 1;
     const over = steps - st.best;
-    $('line').textContent = st.after.replace('{w}', WORD);
+    // 言えなかった人がいるのに、言えたときの話をしない
+    const lost = s.lost.length ? `${s.lost.map((i) => NAMES[s.people[i].kind]).join('と')}には、言えないままです。家で、ずっと気になります。` : '';
+    // あいさつの言葉のとちゅうで、行が変わらないように
+    const [head, tail] = st.after.split('{w}');
+    if (lost || tail === undefined) $('line').textContent = lost || head;
+    else {
+      const all = document.createElement('span');
+      all.append(head, Object.assign(document.createElement('b'), { textContent: WORD }), tail);
+      $('line').replaceChildren(all);
+    }
     $('on').textContent = !last ? `つぎへ（${list[n + 1].name}）` : list === BYE ? '電車に乗る' : '廊下をえらぶ';
     $('on').onclick = () => (!last ? open(n + 1, { home: true, list }) : list === BYE ? train() : halls());
-    $('other').textContent = demo ? '自分でやる' : over > 0 ? `もう一度（${steps}歩。あと${over}歩へらせる）` : `もう一度（${steps}歩。いちばん短い道）`;
+    $('other').textContent = demo ? '自分でやる' : awk ? `気まずさ0をめざす（いま${awk}）` : s.eased ? `ごまかさずに帰る（ごまかし${s.eased}回）` : over > 0 ? `もう一度（${steps}歩。あと${over}歩へらせる）` : `もう一度（${steps}歩。いちばん短い道）`;
     $('other').onclick = () => redo();
-    $('model').hidden = true;
+    $('model').hidden = !awk;
+    $('model').textContent = 'もどって、3歩だけ見る';
+    $('model').style.visibility = '';
   } else if (ok) {
     sfx.door();
     if (n === STAGES.length - 1) sfx.flush();
@@ -395,54 +512,71 @@ function finish() {
     $('model').hidden = true;
   } else {
     fails += 1;
-    if (s.end === 'mata') words = [{ id: s.by, text: 'あ……' }, { me: true, text: 'あ……' }];
-    if (s.end === 'late' || s.end === 'miss') sfx.late();
+    if (s.end === 'late') sfx.late();
     else sfx.bump();
     const g = lastGood();
-    const why = bye && s.end !== 'bump' ? whyBye() : s.end === 'late' ? `……まにあいませんでした。` : whyBump();
+    const why = s.end === 'late' ? `……まにあいませんでした。` : whyBump();
     $('line').textContent = `${why}${g && !bye ? `${g}歩めまでは、まにあう道でした。` : ''}`;
-    $('on').textContent = !g ? 'もう一度' : bye ? (past.length - g > 1 ? `${past.length - g}歩まえへもどる` : '1歩まえへもどる') : `${g}歩めへもどる`;
+    $('on').textContent = !g ? 'もう一度' : bye ? `${past.length - g}歩まえへもどる` : `${g}歩めへもどる`;
     $('on').onclick = () => (g ? back(g) : redo());
     $('other').textContent = 'はじめから';
     $('other').onclick = redo;
     $('other').hidden = !g;
     // 出る前から場所をあけておく（あとから出ると、ほかのボタンが動いて、押すつもりのないお手本が始まった）
     $('model').hidden = false;
-    $('model').style.visibility = fails < 3 ? 'hidden' : '';
+    $('model').textContent = bye ? '3歩だけ見る' : 'お手本を見る';
+    $('model').style.visibility = !bye && fails < 3 ? 'hidden' : '';
   }
   if (ok) $('other').hidden = false;
   $('live').textContent = `${ok ? '着きました。' : ''}${$('line').textContent}`;
   layout();
   if (demo) return;
-  if (bye) return post(`あいさつして帰る（${road === HOME ? '駅から家まで ' : ''}${n + 1}つめ・${st.name}）\n${ok ? `${steps}歩で、全員に「${WORD}」を言えました。` : $('line').textContent}`);
+  if (bye) {
+    const head = `あいさつして帰る（${road === HOME ? '駅から家まで ' : ''}${n + 1}つめ・${st.name}）`;
+    if (tale) return post(`「${WORD}」と言って別れた人に、すぐまた会いました。\n${tale.did}\n${tale.text}`, tale.pic);
+    return post(`${head}\n${!ok ? $('line').textContent : A.awkward(s) ? `気まずさ${A.awkward(s)}で帰りました。` : `${steps}歩で、だれとも気まずくならずに帰れました。`}`);
+  }
   post(extra ? `あっ、すみません（${extra.friend ? '友だちの廊下' : '自分の廊下'}）\n${ok ? `${steps}歩でドアに着きました。` : `${$('line').textContent.split('。')[0]}。`}` : ok ? `あっ、すみません（${n + 1}本目・${st.name}）\n${steps}歩でドアに着きました。\n中は: ${st.after}` : `あっ、すみません（${n + 1}本目・${st.name}）\n${$('line').textContent.split('。')[0]}。`);
 }
-/** 電車の中。見るだけ */
+/** 電車の中。この帰り道で会った全員がいる。さいごに1回だけ、ふりを選ぶ */
 function train() {
   s = was = { ...A.begin(TRAIN), me: { x: 1, y: 2 }, met: TRAIN.people.map((_, i) => i), end: 'train' };
   past = [];
   t0 = performance.now() - MOVE;
   words = [];
+  tale = null;
   $('place').textContent = TRAIN.name;
   $('left').hidden = true;
   $('line').textContent = '電車の中。';
   $('panel').dataset.end = 'ok';
-  $('on').textContent = '駅から家まで歩く';
-  $('on').onclick = () => open(0, { home: true, list: HOME });
-  $('other').textContent = '廊下をえらぶ';
-  $('other').onclick = halls;
   $('after').inert = true;
   layout();
   setTimeout(() => {
     if (s.end !== 'train') return;
-    $('line').textContent = '全員、乗っていました。';
+    const sum = BYE.reduce((a, b) => a + (save.aw[b.id]?.n ?? 0), 0);
+    $('line').textContent = `${sum ? `ここまでの気まずさ、${sum}。` : 'だれとも気まずくならずに来ました。'}全員、乗っていました。`;
     $('live').textContent = $('line').textContent;
     words = [{ id: 0, text: 'あ……' }, { id: 7, text: 'あ……' }, { id: 3, text: 'あ' }];
     sfx.ah();
-    $('after').inert = false;
-    $('on').focus({ preventScroll: true });
-    post(`あいさつして帰る\n会社から駅まで、全員に「${WORD}」と言って帰りました。\n全員、同じ電車に乗っていました。`);
+    $('after').hidden = true;
+    asking = 0;
+    choices();
   }, still ? 300 : 1500);
+}
+function trainEnd() {
+  sfx.ah();
+  words = [];
+  $('line').textContent = tale.text;
+  $('after').hidden = false;
+  $('model').hidden = true;
+  $('other').hidden = false;
+  $('on').textContent = '駅から家まで歩く';
+  $('on').onclick = () => open(0, { home: true, list: HOME });
+  $('other').textContent = '廊下をえらぶ';
+  $('other').onclick = halls;
+  quiet($('after'), 900, () => $('on').focus({ preventScroll: true }));
+  layout();
+  post(`全員に「${WORD}」と言って会社を出たら、全員、同じ電車に乗っていました。\n${tale.did}\n${tale.text}`, tale.pic);
 }
 function post(text, drawn = null) {
   let image = drawn;
@@ -476,6 +610,11 @@ function back(i) {
   past.length = i;
   was = s;
   words = [];
+  asking = -1;
+  pause = 0;
+  risk = -1;
+  $('marks').hidden = !bye;
+  $('furi').hidden = true;
   queue = [];
   t0 = -9999;
   $('panel').dataset.end = '';
@@ -554,7 +693,7 @@ function sheet(html) {
   $('shut').focus({ preventScroll: true });
 }
 function halls() {
-  const block = (title, list, key) => `<h3>${title}</h3><div class="halls">${list.map((b, i) => `<button data-${key}="${i}" class="${save.bye[b.id] ? 'done' : ''}" ${byeOpen(i, list) ? '' : 'disabled'}>${i + 1}　${byeOpen(i, list) ? b.name : '？'}<small>${save.bye[b.id] ? `${save.bye[b.id]}歩${save.bye[b.id] === b.best ? '（最短）' : ''}` : byeOpen(i, list) ? 'まだ' : ''}</small></button>`).join('')}</div>`;
+  const block = (title, list, key) => `<h3>${title}</h3><div class="halls">${list.map((b, i) => `<button data-${key}="${i}" class="${went(b) ? 'done' : ''}" ${byeOpen(i, list) ? '' : 'disabled'}>${i + 1}　${byeOpen(i, list) ? b.name : '？'}<small>${save.bye[b.id] ? `${save.bye[b.id]}歩${save.bye[b.id] === b.best ? '（最短）' : ''}` : went(b) ? (save.aw[b.id].n ? `気まずさ${save.aw[b.id].n}` : 'ごまかした') : byeOpen(i, list) ? 'まだ' : ''}</small></button>`).join('')}</div>`;
   const homes = block('あいさつして帰る', BYE, 'b') + (homeOpen() ? block('駅から家まで', HOME, 'h') : '');
   const toilets = `<h3>トイレをさがす</h3><div class="halls">${STAGES.map((st, i) => `<button data-i="${i}" class="${done(i) ? 'done' : ''}" ${isOpen(i) ? '' : 'disabled'}>${i + 1}　${isOpen(i) ? st.name : '？'}<small>${done(i) ? `${save.best[st.id]}歩${save.best[st.id] === shortest[i] ? '（最短）' : ''}` : isOpen(i) ? 'まだ' : ''}</small></button>`).join('')}</div>`;
   sheet(`<h2 id="cardTitle">廊下をえらぶ</h2>${bye ? homes + toilets : toilets + homes}`);
@@ -584,11 +723,11 @@ $('go').onclick = () => {
   open(n, { made: { stage: stageOf(hall, put, best + 2), friend: true } });
 };
 $('goBye').onclick = () => {
-  const i = BYE.findIndex((b) => !save.bye[b.id]);
+  const i = BYE.findIndex((b) => !went(b));
   open(Math.max(0, i), { home: true });
 };
 $('goHome').onclick = () => {
-  const i = HOME.findIndex((b) => !save.bye[b.id]);
+  const i = HOME.findIndex((b) => !went(b));
   open(Math.max(0, i), { home: true, list: HOME });
 };
 $('goList').onclick = halls;
@@ -596,8 +735,8 @@ $('goHelp').onclick = () => sheet(HELP);
 $('titleSound').onclick = $('sound').onclick = toggle;
 $('home').onclick = title;
 $('undo').onclick = () => past.length && back(past.length - 1);
-$('again').onclick = () => redo();
-$('model').onclick = () => redo(true);
+$('again').onclick = () => ($('again').dataset.hint ? hint() : redo());
+$('model').onclick = () => (bye ? hint() : redo(true));
 for (const b of document.querySelectorAll('.way')) b.onclick = () => act(b.dataset.m);
 $('sheet').addEventListener('click', (e) => e.target === $('sheet') && ($('sheet').hidden = true));
 
@@ -622,6 +761,7 @@ addEventListener('keydown', (e) => {
   }
   if (app.dataset.screen === 'make') return jama.key(e);
   if (app.dataset.screen !== 'play') return;
+  if (asking >= 0 && FURI['123'.indexOf(e.key)] && e.key) return pretend(FURI['123'.indexOf(e.key)]);
   const m = { ArrowUp: 'u', ArrowLeft: 'l', ArrowRight: 'r', ArrowDown: 's', ' ': 's', w: 'u', a: 'l', d: 'r', s: 's' }[e.key];
   if (m) {
     if (e.key === ' ' && e.target.closest?.('button')) return;

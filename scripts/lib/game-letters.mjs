@@ -144,7 +144,7 @@ export const GAME_LETTERS = [
   { slug: 'kami-no-kaze', file: 'potta', font: 'potta-one', weight: 400, more: said('kami-no-kaze', ['game.js', 'stages.js', 'logic.js', 'scene.js']) + '遊び方風を吹かせる前にもどす早送りお手本見（）：' },
   { slug: 'sumimasen', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'stages.js', 'make.js'] },
   // the names of the corridors on the ways home and what is said after each (kept apart: the first cut is full)
-  { slug: 'sumimasen', file: 'michi', licence: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, more: written('sumimasen', 'aisatsu.js') },
+  { slug: 'sumimasen', file: 'michi', licence: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, more: written('sumimasen', 'aisatsu.js') + written('sumimasen', 'furi.js') },
   { slug: 'shiritori', file: 'crayon', font: 'potta-one', weight: 400, more: ALL_KANA.replace(/[ァ-ヴ]/g, '') + 'ー' + said('shiritori', ['index.html', 'game.js', 'words.js']) + '.／' },
   // The buttons of the first screen (--btn-font in the game's CSS), for games that carry no other cut of their poster's font.
   title('engawa-ohajiki', 'kaisei-tokumin', 800),

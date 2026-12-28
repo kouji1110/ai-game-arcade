@@ -192,12 +192,80 @@ button {
   min-height: 74px;
   font: 900 20px/1.4 'Hyoshiki', sans-serif;
 }
+#line b {
+  white-space: nowrap;
+}
+#furi[inert],
+#after[inert] {
+  opacity: 0.45;
+}
+#again[data-hint] {
+  background: #fff;
+  box-shadow: inset 0 0 0 3px var(--blue);
+}
 #pad {
   max-width: 460px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr 1.15fr 1fr;
   gap: 8px;
+}
+#marks {
+  margin: 0 0 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+}
+#marks[hidden] {
+  display: none;
+}
+#marks i {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #16854c;
+  color: #fff;
+  font: 700 14px/1 sans-serif;
+}
+
+#marks i:not(:first-child) {
+  margin-left: 9px;
+}
+#marks .hello::before {
+  content: '…';
+  transform: translateY(-3px);
+}
+#marks .awk {
+  background: var(--blue);
+}
+#marks .awk::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 0 50% 50% 50%;
+  background: #fff;
+  transform: rotate(45deg);
+}
+#marks .bad {
+  background: var(--ink);
+}
+#furi {
+  max-width: 460px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+#furi .btn {
+  min-height: 120px;
+  white-space: pre-line;
+  line-height: 1.35;
 }
 #after {
   max-width: 460px;

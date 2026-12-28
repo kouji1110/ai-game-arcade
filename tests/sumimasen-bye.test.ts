@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BYE, HOME, TRAIN, begin, can, good, rest, run, solve, step, wordOn } from '../public/play/sumimasen/aisatsu.js';
+import { BYE, HOME, MOST, TRAIN, alive, awkward, begin, ease, can, good, rest, run, soft, solve, step, wordOn } from '../public/play/sumimasen/aisatsu.js';
 
 const ALL = [...BYE, ...HOME];
 const hall = (people: { kind: string; x: number; y: number; side?: number; up?: boolean }[], more = {}) => ({ w: 3, h: 7, goal: 1, me: 1, people, ...more });
+import { FURI, HENJI, TRAIN_HENJI, kindOf } from '../public/play/sumimasen/furi.js';
 
 describe('あっ、すみません: あいさつして帰る', () => {
   it('knows the shortest way home of every corridor, and greets everybody on it', () => {
@@ -49,5 +50,33 @@ describe('あっ、すみません: あいさつして帰る', () => {
     expect(wordOn(new Date(2026, 11, 28))).toBe('よいお年を');
     expect(wordOn(new Date(2027, 0, 3))).toBe('おめでとう');
     expect(wordOn(new Date(2027, 3, 3))).toBe('お先に');
+  });
+  it('goes on when somebody is met again: awkward once for a meeting, and no more after a while', () => {
+    let s = step(step(soft(BYE[0]!), 'u'), 'l');
+    expect([s.end, s.back, awkward(s)]).toEqual(['', [0], 1]);
+    expect(awkward(ease(s, 0))).toBe(0);
+    for (const m of 'rlrlrlrlrlrlrlrl') s = step(s, m);
+    expect(awkward(s)).toBeLessThanOrEqual(MOST);
+  });
+  it('lets one go home with somebody left out, for one awkwardness each', () => {
+    const s = 'uuu'.split('').reduce(step, soft(hall([{ kind: 'douzo', x: 0, y: 6 }], { w: 4, h: 3, me: 3, goal: 3 })));
+    expect([s.end, s.slip, awkward(s)]).toEqual(['ok', [0], 1]);
+  });
+  it('stays clean on the shortest way, and never shuts anybody in for good at the start', () => {
+    for (const b of ALL) {
+      const s = [...solve(soft(b))!].reduce(step, soft(b));
+      expect([s.end, awkward(s)], b.name).toEqual(['ok', 0]);
+      expect(alive(soft(b)), b.name).toBe(true);
+    }
+  });
+  it('has an answer of everybody to every excuse, and just one that works', () => {
+    const kinds = new Set(ALL.flatMap((b) => b.people.filter((p) => p.kind !== 'ueki').map(kindOf)));
+    expect(Object.keys(HENJI).sort()).toEqual([...kinds].sort());
+    for (const h of Object.values(HENJI)) {
+      expect(Object.keys(h)).toEqual(FURI.map((f) => f.id));
+      expect(Object.values(h).filter((r) => r.ok)).toHaveLength(1);
+      for (const r of Object.values(h)) expect(r.text.length).toBeLessThanOrEqual(50);
+    }
+    expect(Object.keys(TRAIN_HENJI)).toEqual(FURI.map((f) => f.id));
   });
 });
