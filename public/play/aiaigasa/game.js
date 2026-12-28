@@ -188,7 +188,14 @@ function guide(was, you) {
     if (st.pushed === 0 && /^(気づかれた|傘が)/.test($('tip').textContent)) tip('');
     return;
   }
-  if (passed(5) || passed(20)) tip('');
+  // 友だちのリンクから、いきなりこの人と歩く人。妹の道で教えることを、短く言う
+  if (!Object.keys(done).length) {
+    if (passed(0.05)) tip(matchMedia('(pointer: coarse)').matches ? '画面を左右になぞると、傘が動く' : 'マウスか ← → で、傘を左右へ');
+    if (passed(3.2)) tip('傘を右の人の上に。下の白い線までぬらさない');
+    if (passed(6.4)) tip('右の人がこっちを見るときは、傘をまん中へ');
+    if (passed(10.5)) tip('');
+  } else if (passed(5)) tip('');
+  if (passed(20)) tip('');
   for (const c of stage.cars ?? []) if (passed(c - 1.7)) tip('車が来る'); else if (passed(c + 2.4)) tip('');
   if (st.pushed === 0 && $('tip').textContent.startsWith('気づかれた')) tip('');
 }

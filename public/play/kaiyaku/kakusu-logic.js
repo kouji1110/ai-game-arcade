@@ -224,3 +224,62 @@ function kkFromCode(s) {
   const page = { rows: m[1].split(''), label: +m[2], look: +m[3], move: +m[4] };
   return kkFits(page, KK_FREE) ? page : null;
 }
+
+/* ---------- 友だちの手 ----------
+   とどいた画面で友だちが押したものの記録。[字, 始めてからの秒] のならび。リンクでは字と、前からの秒（例 "b3g12x4"）。
+   row = 画面のどの部品か、miss = まちがいに数える。字と意味は変えない（送ったリンクが別の話になる）。 */
+const KK_TRACE = {
+  b: { row: 'b', miss: '「つづける」', say: '「つづける」を押した' },
+  c: { row: 'c', miss: '「解約しない」', say: '「解約しない」を押した' },
+  f: { row: 'f', miss: '「解約について」', say: '「解約について」を押した。説明だけ' },
+  g: { row: 'l', at: 0, miss: '「利用規約」', say: '「利用規約」を押した' },
+  h: { row: 'l', at: 1, miss: '「プライバシー」', say: '「プライバシー」を押した' },
+  i: { row: 'l', at: 2, miss: '「採用情報」', say: '「採用情報」を押した' },
+  j: { row: 'l', at: 3, miss: '「お問い合わせ」', say: '「お問い合わせ」を押した' },
+  a: { row: 'p', miss: '「半額でつづける」', say: '「半額でつづける」を押した' },
+  t: { row: 'x', miss: '入ったままのチェック', say: '出口を押した。でもチェックが入ったまま' },
+  n: { row: 'x', miss: '聞きかえされて「つづける」のほう', say: '聞きかえされて、つづけるほうを押した' },
+  y: { row: 'p', say: '広告を×で閉じた' },
+  m: { row: 'x', say: '出口を押した。でも「よみ」と話のとちゅう' },
+  w: { row: 'x', say: '出口を押した。にげられた' },
+  q: { row: 'x', say: '出口を押した。聞きかえされた' },
+  d: { row: 'm', say: '「よみ」に返事をした' },
+  o: { row: 't', say: 'チェックを外した' },
+  x: { row: 'x', say: '出口を押した。解約できた' },
+  z: { say: 'ここで、あきらめた' },
+};
+// 出口を押したあとに起きることは、そのしかけがある画面だけ
+const KK_NEED = { m: (p) => p.rows.includes('m'), t: (p) => p.rows.includes('t'), w: (p) => p.move === 1, q: (p) => p.move === 2, n: (p) => p.move === 2 };
+const KK_LINKS = 'ghij';
+const KK_TRACE_MAX = 60; // 長すぎるリンクにしない。ここから先は、終わりだけを書く
+function kkTraceCode(trace) {
+  let at = 0;
+  return trace
+    .map(([k, sec]) => {
+      const s = Math.min(999, Math.max(0, sec - at));
+      at = sec;
+      return k + s;
+    })
+    .join('');
+}
+/** リンクから。終わり（x か z）で終わっていて、そのページにある部品だけのもの。だめなら null */
+function kkTraceFrom(code, page) {
+  if (!/^(?:[a-z]\d{1,3}){1,61}$/.test(String(code || ''))) return null;
+  let at = 0;
+  const trace = code.match(/[a-z]\d+/g).map((s) => [s[0], (at += +s.slice(1))]);
+  const ok = trace.every(([k], i) => KK_TRACE[k] && (!KK_TRACE[k].row || page.rows.includes(KK_TRACE[k].row)) && (!KK_NEED[k] || KK_NEED[k](page)) && (k === 'x' || k === 'z') === (i === trace.length - 1));
+  return ok && at > 0 ? trace : null;
+}
+/** { out: 'x'|'z', sec, wrong, misses: [[名前, 回数], …多い順], still: いちばん長く何も押さなかった秒 } */
+function kkTraceSum(trace) {
+  const n = new Map();
+  let still = 0;
+  trace.forEach(([k, sec], i) => {
+    still = Math.max(still, sec - (i ? trace[i - 1][1] : 0));
+    const miss = KK_TRACE[k].miss;
+    if (miss) n.set(miss, (n.get(miss) || 0) + 1);
+  });
+  const misses = [...n].sort((a, b) => b[1] - a[1]);
+  const [out, sec] = trace[trace.length - 1];
+  return { out, sec, wrong: misses.reduce((s, m) => s + m[1], 0), misses, still };
+}

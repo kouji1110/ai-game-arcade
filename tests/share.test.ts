@@ -51,6 +51,6 @@ describe('startsNextRound', () => {
   });
   it('takes a place to begin from a game, and nothing that could be anything else', () => {
     expect(parseResultHash({ hash: '#saifu-hitotsu-de=1231' })).toBe('#saifu-hitotsu-de=1231');
-    for (const hash of [undefined, 5, '', '1231', '#kyou', '#a=1231', '#saifu=12 31', '#saifu=<b>12', `#saifu=${'1'.repeat(30)}`]) expect(parseResultHash({ hash })).toBe('');
+    for (const hash of [undefined, 5, '', '1231', '#kyou', '#a=1231', '#saifu=12 31', '#saifu=<b>12', `#saifu=${'1'.repeat(300)}`]) expect(parseResultHash({ hash })).toBe('');
   });
 });

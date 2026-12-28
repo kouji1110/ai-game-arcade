@@ -55,7 +55,8 @@ export function looksOf(stage) {
   const cars = (stage.cars ?? []).filter(() => stage.eyes === 'car').map((t) => ({ warn: t, at: t + 0.95, to: t + 2.2 }));
   const slow = (stage.looks ?? []).map(([t, warn, dur]) => ({ warn: t - warn, at: t, to: t + dur }));
   const signs = (stage.signs ?? []).map((t) => ({ warn: t - 1.6, at: t, to: t + 1.3, sign: true }));
-  return [...said, ...cars, ...slow, ...signs].sort((a, b) => a.at - b.at);
+  const puddles = (stage.puddles ?? []).map((t) => ({ warn: t - 1.4, at: t, to: t + 1.2 }));
+  return [...said, ...cars, ...slow, ...signs, ...puddles].sort((a, b) => a.at - b.at);
 }
 export function begin(stage) {
   return { t: 0, u: stage.eyes === 'tall' ? -34 : 0, rim: TOP, duck: 0, bonk: 0, me: 0, you: 0, seen: 0, pushed: 0, hold: 0, turn: 0, looking: false, caught: false, rush: 0, next: null, rest: 0, made: null, splashed: 0, saved: 0, looks: looksOf(stage) };

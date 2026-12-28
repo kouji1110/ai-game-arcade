@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
+import { fromFriend } from '../src/lib/quick-start';
+import { parseResultHash } from '../src/lib/share';
 
 // 「解約ボタンはどこですか」の「出口をかくす係」。計算だけのファイルを、そのまま読みこむ
 const src = readFileSync('public/play/kaiyaku/kakusu-logic.js', 'utf8');
 const ui = readFileSync('public/play/kaiyaku/kakusu.js', 'utf8');
 type Page = { rows: string[]; label: number; look: number; move: number };
-const k = runInNewContext(`${src};({ KK_DAYS, KK_FREE, KK_GUESTS, kkVisit, kkFits, kkToCode, kkFromCode })`, {});
+const k = runInNewContext(`${src};({ KK_DAYS, KK_FREE, KK_GUESTS, kkVisit, kkFits, kkToCode, kkFromCode, KK_TRACE, KK_LINKS, KK_TRACE_MAX, kkTraceCode, kkTraceFrom, kkTraceSum })`, {});
 const page = (code: string): Page => k.kkFromCode(code);
 const out = (who: string, code: string) => k.kkVisit(who, page(code)).out;
 
@@ -113,5 +115,26 @@ describe('出口をかくす係', () => {
 
   it('has a hand, a short name and a review for every guest', () => {
     for (const g of Object.keys(k.KK_GUESTS)) for (const list of ['KK_HANDS', 'KK_SHORT', 'KK_REVIEWS']) expect(new RegExp(`const ${list} = \\{[\\s\\S]*?\\b${g}:`).test(ui), `${list} ${g}`).toBe(true);
+  });
+
+  it('sends the hand of the friend back as letters and seconds, and reads only what that page can hold', () => {
+    const p = page('blpktx-3-3-2');
+    const trace = [['y', 3], ['b', 5], ['g', 9], ['b', 40], ['t', 41], ['o', 44], ['q', 47], ['n', 50], ['x', 71]];
+    const code = k.kkTraceCode(trace);
+    expect(code).toBe('y3b2g4b31t1o3q3n3x21');
+    expect(k.kkTraceFrom(code, p)).toEqual(trace);
+    expect(k.kkTraceSum(trace)).toEqual({ out: 'x', sec: 71, wrong: 5, still: 31, misses: [['「つづける」', 2], ['「利用規約」', 1], ['入ったままのチェック', 1], ['聞きかえされて「つづける」のほう', 1]] });
+    expect(k.kkTraceSum(k.kkTraceFrom('z180', p)).out).toBe('z');
+    // 終わりがない、終わりのあとがある、そのページにない部品、知らない字、0秒、長すぎる
+    for (const bad of ['', 'b3', 'x3b2', 'c3x2', 'm3x2', 'e3x2', 'x0', 'x1234', '<b>3x2', 'b1'.repeat(61) + 'x1']) expect(k.kkTraceFrom(bad, p), bad).toBeNull();
+    expect(k.kkTraceFrom('b1'.repeat(k.KK_TRACE_MAX) + 'x1', p)).toHaveLength(61);
+  });
+
+  it('counts as a mistake what the page counts, and shows the answer only as a link the site opens', () => {
+    expect(Object.keys(k.KK_TRACE).filter((x) => k.KK_TRACE[x].miss).sort().join('')).toBe('abcfghijnt');
+    expect([...k.KK_LINKS].map((x: string) => k.KK_TRACE[x].miss)).toEqual(['「利用規約」', '「プライバシー」', '「採用情報」', '「お問い合わせ」']);
+    const key = /KK_BACK_KEY = '([^']+)'/.exec(ui)![1]!;
+    expect(fromFriend(`${key}bx-0-1-0-12-b3x9`)).toBe(true);
+    expect(parseResultHash({ hash: `${key}bcflksmptx`.slice(0, 40) + '-3-3-2-9999-' + 'b999'.repeat(60) + 'x999' })).not.toBe('');
   });
 });

@@ -69,7 +69,7 @@
 
 ## 観覧車を回す (`/machi/kanransha/mawasu/`)
 
-- The other end of 観覧車に乗る: the wheel turns while the round button is held and slides on for up to 1.6s; five riders ask one thing each. Sums, riders and words are in `src/lib/kanransha-mawasu.ts` (test: every wish can come true within 40s). Nobody is punished: a miss is just another story (≤60 letters, concrete and a little odd, no lesson). The attendant never sees the view; only the riders tell it. No word on what happened in 「まっくらな観覧車が回った」.
+- The other end of 観覧車に乗る: the wheel turns while the round button is held and slides on for up to 1.6s; six riders ask one thing each. Sums, riders and words are in `src/lib/kanransha-mawasu.ts` (test: every wish can come true within 40s). Nobody is punished: a miss is just another story (≤60 letters, concrete and a little odd, no lesson). The attendant never sees the view; only the riders tell it. No word on what happened in 「まっくらな観覧車が回った」. 時計屋さん (第590回) wants one round in 30 seconds: the page never shows the time before he is out; a round at full speed takes 15, so one has to wait somewhere. 部長 stays last.
 - Nothing is drawn while nothing moves. The button alone has `touch-action: none` (`tests/touch-scroll.test.ts`).
 
 ## 3番バス (`/machi/bus/`)

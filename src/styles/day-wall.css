@@ -577,8 +577,8 @@
   .dw-note b {
     font-size: var(--fs-2xs);
     line-height: 1.35;
-    -webkit-line-clamp: 4;
-    line-clamp: 4;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
 
   .dw-slips {

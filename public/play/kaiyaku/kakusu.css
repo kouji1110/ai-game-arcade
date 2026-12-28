@@ -570,3 +570,27 @@
     transition: none;
   }
 }
+
+/* ---- 返事 ---- */
+.kk-sheet .kk-fine {
+  font-size: 20px;
+  margin: -2px 0 18px;
+  text-align: center;
+}
+.kk-miss {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+}
+.kk-miss li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 4px;
+  border-top: 3px solid #f6dfc3;
+  font-size: 24px;
+  line-height: 1.4;
+}
+.kk-miss b {
+  flex: none;
+}

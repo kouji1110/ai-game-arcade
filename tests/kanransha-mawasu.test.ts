@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACC, DEC, GENTLE, LAST_WORDS, MARK, RIDERS, VMAX, advance, apart, newTurn, slide, step, tally, wake, type Turn } from '../src/lib/kanransha-mawasu';
+import { ACC, DEC, GENTLE, LAST_WORDS, MARK, NEAR_ROUND, RIDERS, ROUND, VMAX, advance, apart, newTurn, slide, step, tally, wake, type Turn } from '../src/lib/kanransha-mawasu';
 
 const DT = 1 / 60;
 type Hand = (t: Turn) => boolean;
@@ -41,7 +41,7 @@ describe('the wheel', () => {
   });
 });
 
-describe('five riders', () => {
+describe('six riders', () => {
   it('each has a way to go well, within 40 seconds', () => {
     [stopAt(0.5), stopAt(1), gentle, stopAt(MARK)].forEach((hand, i) => {
       const { t, sec } = play(i, hand);
@@ -49,6 +49,21 @@ describe('five riders', () => {
       expect(sec, RIDERS[i]!.name).toBeLessThan(40);
     });
     expect(tally([stopAt(0.5), stopAt(1), gentle, stopAt(MARK)].map((hand, i) => play(i, hand).t))).toEqual({ ok: 4, off: 0, far: 0 });
+  });
+
+  it('gives the watchmaker 30 seconds only when the round is held up somewhere', () => {
+    // Stops at the top, waits until `sec`, goes on.
+    const waitTill = (sec: number): Hand => {
+      const up = stopAt(0.5);
+      return (t) => (t.clock > sec ? true : up(t));
+    };
+    const { t } = play(4, waitTill(21));
+    expect([t.done, t.grade]).toEqual([true, 0]);
+    expect(Math.abs(t.clock - ROUND)).toBeLessThanOrEqual(NEAR_ROUND.ok);
+    expect(play(4, waitTill(26)).t.grade).toBe(1);
+    expect(play(4, () => true).t.grade).toBe(2);
+    // Resting close to the platform is not getting out yet.
+    expect(play(4, stopAt(0.96)).t.done).toBe(false);
   });
 
   it('judges a little off and far off', () => {
@@ -69,17 +84,17 @@ describe('five riders', () => {
   });
 
   it('always lets the rider out, whatever the finger does', () => {
-    for (let i = 0; i < 4; i++) expect(play(i, () => true).t.done, RIDERS[i]!.name).toBe(true);
+    for (let i = 0; i < 5; i++) expect(play(i, () => true).t.done, RIDERS[i]!.name).toBe(true);
   });
 
   it('lets 部長 out when spoken to at the platform, by how often he went round', () => {
-    expect(wake(newTurn(4)).grade).toBe(0);
-    let t = newTurn(4);
+    expect(wake(newTurn(5)).grade).toBe(0);
+    let t = newTurn(5);
     const hand = stopAt(1);
     while (t.turn < 0.9 || t.v > 0) t = advance(t, hand(t), DT);
     expect(apart(t.turn, 0)).toBeLessThan(0.06);
     expect(wake(t).grade).toBe(1);
-    expect(wake({ ...newTurn(4), turn: 0.5 }).done).toBe(false);
+    expect(wake({ ...newTurn(5), turn: 0.5 }).done).toBe(false);
   });
 
   it('tells short stories and keeps the secret of the うそさがし', () => {

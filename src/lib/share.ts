@@ -38,10 +38,11 @@ export function parseResultImage(data: unknown): string | null {
   return /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(image) ? image : null;
 }
 
-/** `hash` of the same message: where in the game the friend is to begin (`#saifu-hitotsu-de=1231`), or ''. Only letters and figures of the game's own. */
+/** `hash` of the same message: where in the game the friend is to begin (`#saifu-hitotsu-de=1231`), or ''. Only letters and figures of the game's own.
+ * Long enough for a friend's whole hand (解約ボタンはどこですか, 出口をかくす係: sixty presses and their seconds). */
 export function parseResultHash(data: unknown): string {
   const hash = data && typeof data === 'object' ? (data as Record<string, unknown>).hash : undefined;
-  return typeof hash === 'string' && /^#[a-z][a-z-]{2,40}=[0-9a-z]{4,24}$/.test(hash) ? hash : '';
+  return typeof hash === 'string' && /^#[a-z][a-z-]{2,40}=[0-9a-z-]{4,280}$/.test(hash) ? hash : '';
 }
 
 export interface ShareInput {

@@ -1,6 +1,6 @@
-/** 観覧車を回す: the button, the wheel and the five. How it moves and is judged: src/lib/kanransha-mawasu.ts. */
+/** 観覧車を回す: the button, the wheel and the six. How it moves and is judged: src/lib/kanransha-mawasu.ts. */
 import {
-  COUNT, GENTLE, LAST_WORDS, RIDERS, SHIP_AT, VMAX, advance, apart, canWake, newTurn, tally, wake, type Turn,
+  COUNT, GENTLE, LAST_WORDS, NEAR_ROUND, RIDERS, ROUND, SHIP_AT, VMAX, advance, apart, canWake, newTurn, tally, wake, type Turn,
 } from '../../lib/kanransha-mawasu';
 
 const WHEEL = { x: 200, y: 188, r: 156 };
@@ -68,6 +68,11 @@ export function openBooth(signal: AbortSignal): void {
       if (t.clock > SHIP_AT - 6) return 'もうすぐ下を通ります！';
       if (t.clock >= 0) return '船が来ました。右の印で止めて待ってください。';
     }
+    if (r.ask === 'clock' && t.clock >= 0) {
+      if (t.clock > ROUND + NEAR_ROUND.off) return '30秒は、だいぶ前にすぎた気がします。';
+      if (t.v === 0) return '止まっていても、時間は進んでいます。いま、ふたを開けたところです。';
+      return 'カチ、カチ、カチ。いまのは口で言いました。';
+    }
     if (r.ask === 'free') {
       if (t.v > 0) return 'むにゃ……続けたまえ。';
       if (t.turn > 0.01 && !canWake(t)) return 'まだかね。（下まで回すと降りられます）';
@@ -80,7 +85,7 @@ export function openBooth(signal: AbortSignal): void {
     if (say.textContent !== text) say.textContent = text;
     const free = rider().ask === 'free';
     next.hidden = !(t.done || canWake(t));
-    next.textContent = !t.done ? '部長に声をかける' : !free ? 'つぎの人' : after ? '5人の話を読む' : 'つぎへ';
+    next.textContent = !t.done ? '部長に声をかける' : !free ? 'つぎの人' : after ? '6人の話を読む' : 'つぎへ';
     push.disabled = t.done;
     label.textContent = t.done ? '降りました' : latch.getAttribute('aria-pressed') === 'true' ? (latched ? '押すと止まる' : '押すと回る') : held() ? '回っています' : '押して回す';
     push.classList.toggle('is-down', held());
@@ -91,6 +96,7 @@ export function openBooth(signal: AbortSignal): void {
     if (held() || t.v > 0 || Math.abs(swing) > 0.05 || Math.abs(spin) > 0.2) return true;
     if (t.done) return false;
     if (rider().ask === 'ship') return t.clock >= 0 && t.grade === null;
+    if (rider().ask === 'clock') return t.clock >= 0;
     return rider().ask === 'top' && t.grade === null && t.turn < 1 && apart(t.turn, 0.5) <= 0.22 && t.rest < COUNT + 1;
   };
   const loop = (now: number) => {
@@ -159,7 +165,7 @@ export function openBooth(signal: AbortSignal): void {
       const r = RIDERS[done.rider]!;
       const li = document.createElement('li');
       const how = r.ask === 'free' ? `${Math.round(done.turn)}周` : ['うまくいった', 'ずれた', '大きくずれた'][done.grade ?? 2]!;
-      const miss = done.miss === null || done.miss === 0 ? '' : `（${r.ask === 'top' ? 'てっぺん' : '印'}まで${done.miss}度）`;
+      const miss = r.ask === 'clock' ? `（${Math.round(done.clock)}秒）` : done.miss === null || done.miss === 0 ? '' : `（${r.ask === 'top' ? 'てっぺん' : '印'}まで${done.miss}度）`;
       li.append(
         Object.assign(document.createElement('b'), { textContent: r.name }),
         Object.assign(document.createElement('small'), { textContent: how + miss }),
@@ -187,7 +193,7 @@ export function openBooth(signal: AbortSignal): void {
     } else if (!after) {
       after = 1;
       say.textContent = LAST_WORDS;
-      next.textContent = '5人の話を読む';
+      next.textContent = '6人の話を読む';
     } else finish();
   }, { signal });
   el('again').addEventListener('click', (e) => {

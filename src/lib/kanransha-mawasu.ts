@@ -1,6 +1,6 @@
 /**
  * 観覧車を回す (/machi/kanransha/mawasu/): the other end of the ride. The visitor holds the button of the wheel;
- * five riders ask one thing each and tell afterwards what they saw. Pure: how the wheel moves, slides and is
+ * six riders ask one thing each and tell afterwards what they saw. Pure: how the wheel moves, slides and is
  * braked, and how each turn is judged. The screen is src/scripts/machi/kanransha-mawasu.ts.
  * No line may touch on what happened in the うそさがし of the wheel (src/data/uso/kanransha.ts).
  */
@@ -21,6 +21,9 @@ export const MARK = 0.3;
 /** Seconds from the first press until the ship is under the wheel. */
 export const SHIP_AT = 15;
 export const COUNT = 3;
+/** The watchmaker's round, in seconds from the first press; how far off is still right, and still only a little off. */
+export const ROUND = 30;
+export const NEAR_ROUND = { ok: 3, off: 8 } as const;
 /** The paints of the wheel on the map (machi-yuen.ts, which would bring its drawing with it). */
 export const PAINTS = ['#e5352b', '#f08a2c', '#ffd21e', '#7fb24a', '#3f9a6d', '#3fa7a0', '#3f7fb5', '#5a5fb0', '#8a56c2', '#c9546a', '#f2a7b5', '#fffdf6'] as const;
 
@@ -45,7 +48,7 @@ export const apart = (turn: number, place: number): number => {
 
 /** 0: it went well. 1: a little off. 2: far off. For 部長, who asked for nothing: how many times he went round. */
 export type Grade = 0 | 1 | 2;
-export type Ask = 'top' | 'nonstop' | 'gentle' | 'ship' | 'free';
+export type Ask = 'top' | 'nonstop' | 'gentle' | 'ship' | 'clock' | 'free';
 export interface Rider {
   ask: Ask;
   name: string;
@@ -93,6 +96,16 @@ export const RIDERS: readonly Rider[] = [
       '弟は甲板でわたしのみかんを食べていました。手をふったら皮をふり返しました。',
       '船は煙突だけ見えました。知らない色にぬりかえてありました。',
       '船は見えず、八百屋の屋根の上にサンダルが片方ありました。弟のに似ています。',
+    ],
+  },
+  {
+    ask: 'clock',
+    name: '時計屋さん',
+    request: 'ちょうど30秒で1周させてください。わたしの時計は止まっているので、数えるのはあなたです。',
+    told: [
+      '30秒でした。直した時計とくらべたら、町の時計のほうが全部4秒おくれていました。',
+      'ねじが1本あまりました。でも動いています。あまったねじは売店の人にあげました。',
+      '直りましたが、針が左に回ります。きのうに用がある人に売ろうと思います。',
     ],
   },
   {
@@ -163,10 +176,10 @@ export function advance(t: Turn, held: boolean, dt: number): Turn {
     }
   }
   // The platform brakes by itself once there is nothing left to aim at; who has gone past it is stopped at the next time round.
-  const downhill = ask === 'gentle' || ((ask === 'top' || ask === 'ship') && next.grade !== null) || (ask === 'nonstop' && next.turn > 1 + HOME);
+  const downhill = ask === 'gentle' || ask === 'clock' || ((ask === 'top' || ask === 'ship') && next.grade !== null) || (ask === 'nonstop' && next.turn > 1 + HOME);
   if (downhill && next.brake === null) next.brake = Math.max(1, Math.ceil(next.turn + slide(next.v)));
 
-  if (ask !== 'free' && next.v === 0 && atHome(next.turn) && (ask !== 'ship' || next.grade !== null)) return arrive(next);
+  if (ask !== 'free' && next.v === 0 && atHome(next.turn) && (ask !== 'clock' || next.turn === next.brake) && (ask !== 'ship' || next.grade !== null)) return arrive(next);
   return next;
 }
 
@@ -175,6 +188,10 @@ function arrive(t: Turn): Turn {
   let grade = t.grade;
   if (ask === 'nonstop') grade = Math.min(2, t.stops + (t.turn > 1 + HOME ? 1 : 0)) as Grade;
   if (ask === 'gentle') grade = t.over <= 0.8 ? 0 : t.over <= 5 ? 1 : 2;
+  if (ask === 'clock') {
+    const off = Math.abs(t.clock - ROUND);
+    grade = off <= NEAR_ROUND.ok ? 0 : off <= NEAR_ROUND.off ? 1 : 2;
+  }
   return { ...t, turn: Math.round(t.turn), grade: grade ?? 2, done: true };
 }
 
@@ -186,7 +203,7 @@ export function wake(t: Turn): Turn {
   return { ...t, turn: laps, grade: Math.min(2, laps) as Grade, done: true };
 }
 
-/** The four who asked for something: how many got it. */
+/** The five who asked for something: how many got it. */
 export function tally(turns: readonly Turn[]): { ok: number; off: number; far: number } {
   const asked = turns.filter((t) => RIDERS[t.rider]!.ask !== 'free' && t.done);
   return { ok: asked.filter((t) => t.grade === 0).length, off: asked.filter((t) => t.grade === 1).length, far: asked.filter((t) => t.grade === 2).length };

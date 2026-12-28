@@ -14,6 +14,7 @@ export const LOOKS = {
   buchou: { sky: '#7fa7a0', far: '#5f8b86', wall: '#3f6b68', wall2: '#355c5a', road: '#2c4c4c', walk: '#517b76', light: '#ffd98a', rain: '#e6f7f1', umb: '#1f5fae', umb2: '#174c8d', coat: '#5d7a35' },
   'ano-hito': { sky: '#4a3560', far: '#5d4474', wall: '#372649', wall2: '#2d1f3d', road: '#271b36', walk: '#4c3a60', light: '#ffb36b', rain: '#e8d7f5', umb: '#e8e2f0', umb2: '#cbbfd8', coat: '#e9a0a0' },
   itoko: { sky: '#d9a79a', far: '#b78489', wall: '#875c6b', wall2: '#744d5d', road: '#4f3848', walk: '#8e6c79', light: '#ffe7a6', rain: '#fff3ee', umb: '#2e8a7a', umb2: '#1f6a5e', coat: '#e8c14a' },
+  ani: { sky: '#aebfd4', far: '#8a9dbb', wall: '#62759a', wall2: '#55678a', road: '#3d4b68', walk: '#7688a8', light: '#fff1b5', rain: '#f1f6ff', umb: '#e06a8a', umb2: '#bd4c6c', coat: '#3f9a86' },
   saigo: { sky: '#33506b', far: '#43627e', wall: '#263d54', wall2: '#1e3347', road: '#1b2d40', walk: '#38556e', light: '#ffc861', rain: '#d8e8f5', umb: '#c9362c', umb2: '#a72a22', coat: '#f0c23a' },
 };
 const poly = (c, pts, color) => {
@@ -373,6 +374,27 @@ const PEOPLE = {
       line(c, `M${r * 0.12} ${-r * 0.95} q${r * 0.2} ${-r * 0.14} ${r * 0.26} ${r * 0.08} q${-r * 0.06} ${r * 0.3} ${-r * 0.38} ${r * 0.16} q${-r * 0.2} ${-r * 0.3} ${r * 0.08} ${-r * 0.46}`, '#8b7a69', r * 0.09);
     });
   },
+  ani(c, p, t) {
+    legs(c, 18, 58, t, 8.6, '#3a3f4e', '#ffffff');
+    const b = coat(p.w, p.h, 56, 1.04);
+    shape(c, b, '#2c4a86');
+    // 背中のリュックと、買った靴の箱
+    c.fillStyle = '#e3b23c';
+    c.beginPath(), c.roundRect(-15, -p.h + 8, 30, 44, 9), c.fill();
+    c.fillStyle = '#b98a22', c.fillRect(-15, -p.h + 32, 30, 4);
+    c.fillStyle = '#f3efe6', c.fillRect(p.w * 0.8, -64, 24, 15);
+    c.fillStyle = '#c9362c', c.fillRect(p.w * 0.8, -68, 24, 6);
+    stain(c, b, p, p.wet, 1);
+    c.save();
+    // のぞくときは、横を向かずに下を向く
+    c.translate(-p.turn * 5, -p.h - 19 + p.turn * 7);
+    c.rotate(-0.34 * p.turn);
+    head(c, 0, 14, p.turn * 0.8, '#26201d', '#d6a07a', (c, r, k, hair, skin) => {
+      face(c, r, k, skin, { nose: 0.3, eye: 'slit' });
+      shape(c, `M${-r * (1 - 0.45 * k)} ${r * 0.5} L${-r * 1.08} ${-r * 0.4} L${-r * 1.18} ${-r * 0.95} L${-r * 0.6} ${-r * 0.95} L${-r * 0.35} ${-r * 1.42} L${r * 0.1} ${-r * 1.08} L${r * 0.62} ${-r * 1.36} L${r * 0.72} ${-r * 0.92} L${r * 1.2} ${-r * 0.7} L${r} ${r * 0.5} Q${r * 0.2} ${r * 0.8} ${-r * (1 - 0.45 * k)} ${r * 0.5}Z`, hair);
+    });
+    c.restore();
+  },
   mother(c, p, t) {
     legs(c, 16, 44, t, 7.4, '#d9a27c', '#2f2530');
     const b = coat(p.w, p.h, 36, 1.2);
@@ -409,6 +431,45 @@ function person(c, v, kind, p, t) {
   PEOPLE[kind](c, p, t);
   c.restore();
 }
+
+/* ---- 水たまり ---- */
+/** 歩道の水たまり。のぞく時刻に、2人のすぐ前へ来る。のぞいているあいだだけ、傘と2人がさかさにうつる。 */
+function puddles(c, v, st, stage, k, you) {
+  const { s, cx, gy } = v;
+  const hor = gy - EYE * s;
+  for (const [i, t0] of (stage.puddles ?? []).entries()) {
+    const z = DEPTH + 62 + (t0 - st.t) * 105;
+    if (z < 150 || z > 2600) continue;
+    const edge = new Path2D();
+    for (let a = 0; a < 40; a++) {
+      const q = (a / 40) * Math.PI * 2;
+      const r = 1 + 0.09 * Math.sin(q * 3 + i * 2) + 0.06 * Math.sin(q * 5 + i);
+      const d = Math.max(70, z + Math.sin(q) * 62 * r);
+      edge[a ? 'lineTo' : 'moveTo'](cx + ((Math.cos(q) * 88 * r + 4) * s * DEPTH) / d, hor + (EYE * s * DEPTH) / d);
+    }
+    edge.closePath();
+    c.globalAlpha = 0.95;
+    shape(c, edge, k.sky);
+    c.globalAlpha = 1;
+    line2(c, edge, k.rain, Math.max(1, (2.4 * s * DEPTH) / z));
+    const near = st.warn > 0 || st.looking;
+    if (!near || Math.abs(st.t - t0) > 1.5) continue;
+    // うつった2人と傘
+    const y = hor + (EYE * s * DEPTH) / (z + 44);
+    c.save();
+    c.clip(edge);
+    c.globalAlpha = st.looking ? 0.9 : 0.45;
+    c.translate(cx, y);
+    c.scale(s, s * 0.34);
+    for (const [who, color] of [[stage.me, '#9a8f7a'], [you, '#2c4a86']]) {
+      c.fillStyle = color, c.fillRect(who.x - who.w * 0.8, -40, who.w * 1.6, 60);
+      c.fillStyle = INK, c.beginPath(), c.arc(who.x, 34, 14, 0, 7), c.fill();
+    }
+    shape(c, `M${st.u - RIM} 58 Q${st.u} 128 ${st.u + RIM} 58Z`, k.umb);
+    c.restore();
+  }
+}
+const line2 = (c, path, color, w) => ((c.strokeStyle = color), (c.lineWidth = w), c.stroke(path));
 
 /* ---- 低い看板 ---- */
 /** 道の上にさがった看板。通る時刻に、2人の頭の高さを過ぎる。 */
@@ -578,6 +639,7 @@ export function scene(c, v, stage, st, r, wind, { you }) {
     person(c, v, 'child', { ...stage.child, wet: st.you, turn: st.turn }, st.t);
     umbrella(c, v, st.u, { ...stage.mother, sleeve: '#7d9f97' }, k, 1, bob);
   } else {
+    puddles(c, v, st, stage, k, you);
     signs(c, v, st, stage, false);
     person(c, v, 'me', { ...stage.me, wet: st.me, turn: 0 }, st.t);
     person(c, v, stage.id, { ...you, wet: st.you, turn: st.turn, soft: st.made !== null, duck: st.duck }, st.t);

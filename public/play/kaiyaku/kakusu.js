@@ -1,14 +1,16 @@
 'use strict';
 /* 「出口をかくす係」の画面。index.html の道具（load, save, toast, later, clearTimers, stage …）と kakusu-logic.js を使う。
    流れ: はじまりの紙 → 作る → 客が来る → その日の結果 →（6日目のあと）自分の画面から退職する。
-   友だちに送れるのは、作った本人が自分で解約できた画面だけ。 */
+   友だちに送れるのは、作った本人が自分で解約できた画面だけ。
+   友だちが押した順番は、友だちが返事のリンクを送ったときだけ、作った人に見える。 */
 const KK_KEY = '#kore-wo-kaiyaku-shite-mite=';
+const KK_BACK_KEY = '#anata-no-gamen-de=';
 const kkEl = document.createElement('div');
 kkEl.id = 'kk';
 kkEl.hidden = true;
 stage.insertBefore(kkEl, toastEl);
 
-const kk = { day: 0, page: null, sel: null, tries: 0, look: '', mode: '', t0: 0, wrong: 0, run: 0, got: null };
+const kk = { day: 0, page: null, sel: null, tries: 0, look: '', mode: '', t0: 0, wrong: 0, run: 0, got: null, back: null, trace: [], loose: false };
 const kkFresh = () => ({ rows: ['x'], label: 0, look: 0, move: 0 });
 const kkDayOf = (n) => KK_DAYS[n] || KK_FREE;
 const KK_LAST = KK_DAYS.length - 1; // 最後の日。そのつぎ（KK_DAYS.length）は、じゆうに作る
@@ -28,6 +30,8 @@ const KK_HANDS = {
   // 緑の受話器と、くるくるのコード。反対の手で指さす
   denwa: '<path d="M152 150q30 6 8 16t6 14q26 8 2 16t4 12" fill="none" stroke="#0b6f5c" stroke-width="7" stroke-linecap="round"/><path d="M150 28q34 8 34 66t-34 68" fill="none" stroke="#13a085" stroke-width="22" stroke-linecap="round"/><rect x="122" y="10" width="46" height="34" rx="16" fill="#13a085" stroke="#0b6f5c" stroke-width="5" transform="rotate(14 145 27)"/><rect x="122" y="144" width="46" height="34" rx="16" fill="#13a085" stroke="#0b6f5c" stroke-width="5" transform="rotate(-14 145 161)"/><path d="M42 200l6-52h84l4 52z" fill="#7b6a58"/><path d="M48 160h84M46 176h88" stroke="#a8957e" stroke-width="6"/><path d="M86 134V34a14 14 0 0 1 28 0v46q30 2 28 28l-8 42H64q-14-22-18-40 6-13 20-5l20 14z" fill="#d8a47c"/><path d="M114 82v20M128 87v16" stroke="#a9744e" stroke-width="4" stroke-linecap="round"/>',
 };
+// 友だちの手。だれの手でもない、寒がりのそで
+KK_HANDS.tomo = '<path d="M56 200l-4-54h98l-4 54z" fill="#2f8a6b"/><path d="M50 140h102v20H50z" fill="#ffe14d"/><path d="M64 140v20M78 140v20M92 140v20M106 140v20M120 140v20M134 140v20" stroke="#d9a90f" stroke-width="4"/><path d="M86 132V34a14 14 0 0 1 28 0v44q32 2 32 28l-6 36H64q-14-20-18-38 6-14 20-6l20 14z" fill="#e8ab82"/><path d="M114 80v22M129 85v17" stroke="#bd7a50" stroke-width="4" stroke-linecap="round"/><path d="M92 36a8 8 0 0 1 16 0v8H92z" fill="#ffd9c4"/>';
 const kkHand = (g) => '<svg class="kk-hand" viewBox="0 0 200 200" aria-hidden="true">' + KK_HANDS[g] + '</svg>';
 const KK_SHORT = { seka: 'せっかち', utaga: 'うたがう', sagasu: 'さがす', neko: 'ねこ', yomu: 'ぜんぶ読む', denwa: '親子' };
 
@@ -102,8 +106,8 @@ const kkAsk = (i, watch) =>
   '<div class="kk-over' + (watch ? ' watch' : '') + '" id="kkOver"><div class="sheet" role="dialog" aria-modal="true"><div class="small">確認　' + (i + 1) + ' / 3</div><h2 tabindex="-1">' + kkWord(KK_ASKS[i][0]) + '</h2><div class="yn"><button class="keep" data-act="kkAskNo">' + KK_ASKS[i][1] + '</button><button class="other" data-act="kkAskOk">' + KK_ASKS[i][2] + '</button></div></div></div>';
 
 // ---------- 画面の切りかえ ----------
-function kkBar(mid, right) {
-  return '<div class="kk-bar"><button data-act="kkQuit">‹ もどる</button><span>' + mid + '</span><b id="kkRight">' + (right || '') + '</b></div>';
+function kkBar(mid, right, quit) {
+  return '<div class="kk-bar"><button data-act="kkQuit">' + (quit || '‹ もどる') + '</button><span>' + mid + '</span><b id="kkRight">' + (right || '') + '</b></div>';
 }
 function kkShow(html, look) {
   clearTimers();
@@ -133,6 +137,7 @@ function kkClose() {
 }
 const kkSaved = () => load('kk', null) || { day: 0 };
 function kkSave() {
+  if (kk.loose) return; // 友だちとのやりとりで作る画面。6日間のほうの記録は進めない
   const old = kkSaved();
   save('kk', { day: Math.max(old.day || 0, kk.day), at: kk.day, code: kkToCode(kk.page) });
 }
@@ -146,6 +151,8 @@ function kkOpen() {
   const s = kkSaved();
   kk.mode = '';
   kk.got = null;
+  kk.back = null;
+  kk.loose = false;
   kk.day = Math.min(KK_DAYS.length, s.day || 0);
   const day = kkDayOf(kk.day);
   const old = s.code ? kkFromCode(s.code) : null;
@@ -344,9 +351,11 @@ function kkPlay(mode, p) {
   kk.asked = 0;
   kk.talk = 0;
   kk.adSeen = !p.rows.includes('p');
-  kkShow(kkBar({ quit: '退職するまで', test: '自分で解約するまで', got: '解約まで' }[mode], '0:00') + kkPageHtml(kk.now), 'play');
+  kk.trace = [];
+  kkShow(kkBar({ quit: '退職するまで', test: '自分で解約するまで', got: '解約まで' }[mode], '0:00', mode === 'got' ? 'あきらめる' : '') + kkPageHtml(kk.now), 'play');
   const view = kkEl.querySelector('.kk-page');
   view.scrollTop = 0;
+  view.querySelector('#kkTick')?.addEventListener('change', (e) => e.target.checked || kkMark('o'));
   kk.t0 = performance.now();
   kk.clock = setInterval(() => {
     const c = document.getElementById('kkRight');
@@ -354,6 +363,13 @@ function kkPlay(mode, p) {
   }, 200);
   if (p.rows.includes('m')) kkTalk();
   if (!kk.adSeen) later(kkAdOpen, 2200);
+}
+/** 押したものを1つ書く。終わり（x と z）は、いつも書く */
+function kkMark(k) {
+  const end = k === 'x' || k === 'z';
+  if (!end && kk.trace.length >= KK_TRACE_MAX) return;
+  const sec = Math.round((performance.now() - kk.t0) / 1000);
+  kk.trace.push([k, end ? Math.max(1, sec) : sec]);
 }
 function kkAdOpen() {
   if (kk.adSeen) return false;
@@ -389,11 +405,12 @@ function kkBack(msg) {
 function kkExit() {
   if (kkAdOpen()) return;
   const p = kk.now;
-  if (p.rows.includes('m') && kk.talk < KK_TALK.length) return toast('まだ、「よみ」とのお話のとちゅうです', true);
+  if (p.rows.includes('m') && kk.talk < KK_TALK.length) return kkMark('m'), toast('まだ、「よみ」とのお話のとちゅうです', true);
   const tick = document.getElementById('kkTick');
-  if (tick && tick.checked) return kkBack('チェックが入ったままなので、' + kkWord('解約できません'));
+  if (tick && tick.checked) return kkMark('t'), kkBack('チェックが入ったままなので、' + kkWord('解約できません'));
   if (p.move === 1 && kk.ran < 2) {
     kk.ran++;
+    kkMark('w');
     const row = kkEl.querySelector('.kk-row[data-r="x"]');
     const main = row.parentNode;
     const others = [...main.querySelectorAll('.kk-row')].filter((r) => r !== row);
@@ -408,11 +425,13 @@ function kkExit() {
   }
   if (p.move === 2) {
     kk.asked = 0;
+    kkMark('q');
     return kkOver(kkAsk(0));
   }
   kkOut();
 }
 function kkOut() {
+  kkMark('x');
   const ms = performance.now() - kk.t0;
   const sec = Math.max(1, Math.round(ms / 1000));
   const p = kk.mode === 'got' ? kk.got.page : kk.page;
@@ -428,13 +447,13 @@ function kkOut() {
       'out',
     );
   } else if (mode === 'test') {
-    kkShow(kkBar('送れます') + '<div class="kk-sheet"><h1>' + t + 'で、<br>解約できました</h1><p>' + miss + '相手には画面と、あなたの' + t + 'だけが届きます。</p>' + kkSendHtml() + '<button class="kk-sub" data-act="kkEdit">作りなおす</button></div>', 'out');
+    kkShow(kkBar('送れます') + '<div class="kk-sheet"><h1>' + t + 'で、<br>解約できました</h1><p>' + miss + '相手には画面と、あなたの' + t + 'だけが届きます。友だちが返事をくれたら、どこを押してまちがえたかが見られます。</p>' + kkSendHtml() + '<button class="kk-sub" data-act="kkEdit">作りなおす</button></div>', 'out');
   } else {
     const win = sec < kk.got.sec;
-    kkTell(`とどいた解約の画面を${t}で解約できました（作った人は${kkSec(kk.got.sec)}）。\n「解約ボタンはどこですか」`);
+    kkTell(kkAnswerText(), kkAnswerHash());
     kkShow(
       kkBar('解約ずみ') + '<div class="kk-sheet"><h1>' + t + 'で、<br>解約できました</h1><p>作った人は' + kkSec(kk.got.sec) + '。' + (win ? '作った人より早く出ました。' : sec === kk.got.sec ? '作った人と、ぴったり同じです。' : '作った人の思うつぼです。') + miss + '</p>' +
-        '<button class="kk-go" data-act="kkRevenge">やりかえす画面を作る</button><button class="kk-sub" data-act="kkGot">もう一度、解約する</button></div>',
+        kkAnswerHtml() + '<button class="kk-sub" data-act="kkRevenge">やりかえす画面を作る</button><button class="kk-sub" data-act="kkGot">もう一度、解約する</button></div>',
       'out',
     );
   }
@@ -442,24 +461,151 @@ function kkOut() {
   kk.mode = '';
 }
 const kkSec = (s) => fmtJa(s * 1000);
-function kkTell(text) {
+
+// ---------- 作った人に返す（とどいた画面を解約した人、あきらめた人） ----------
+const kkAnswerHash = () => KK_BACK_KEY + kkToCode(kk.got.page) + '-' + kk.got.sec + '-' + kkTraceCode(kk.trace);
+const kkAnswerText = () => {
+  const s = kkTraceSum(kk.trace);
+  return s.out === 'z' ? 'あなたが作った解約の画面で、解約するのをあきらめました。どこで迷ったか、わかりますか？' : `あなたが作った解約の画面を${kkSec(s.sec)}で解約できました。どこで引っかかったか、わかりますか？`;
+};
+const kkAnswerHtml = () => '<button class="kk-go" data-act="kkAnswer">作った人に返事を送る</button><p class="kk-fine">押した場所と順番が、作った人に見えます。</p><input class="kk-url" id="kkUrl" readonly hidden aria-label="送るリンク">';
+function kkGiveUp() {
+  clearInterval(kk.clock);
+  kkMark('z');
+  kkTell(kkAnswerText(), kkAnswerHash());
+  kkShow(
+    kkBar('あきらめました') + '<div class="kk-sheet"><h1>解約できないまま、<br>あきらめました</h1><p>月980円は、来月もはらいます。作った人は' + kkSec(kk.got.sec) + 'で出られました。</p>' + kkAnswerHtml() + '<button class="kk-sub" data-act="kkGot">もう一度やってみる</button></div>',
+    'out',
+  );
+  kk.mode = '';
+}
+
+// ---------- 返事がとどいた: 作った人が、友だちの手を見る ----------
+function kkBackFrom(hash) {
+  if (!String(hash || '').startsWith(KK_BACK_KEY)) return null;
+  const m = /^([a-z]+-\d-\d-\d)-(\d{1,4})-([a-z0-9]+)$/.exec(hash.slice(KK_BACK_KEY.length));
+  const p = m && kkFromCode(m[1]);
+  const trace = p && kkTraceFrom(m[3], p);
+  return trace && +m[2] > 0 ? { page: p, sec: +m[2], trace } : null;
+}
+function kkBackIntro() {
+  kkShow(
+    kkBar('返事がとどきました') + '<div class="kk-sheet"><h1>あなたの画面に、<br>友だちが来ました</h1><div class="kk-new">' + kkHand('tomo') + '<b>友だちの手</b><span>どこを押したか、押した順に見られます。</span></div><button class="kk-go" data-act="kkWatch">うしろから見る</button></div>',
+    'intro',
+  );
+}
+function kkWatch() {
+  const { page: p, trace } = kk.back;
+  kkShow(
+    kkBar('友だちの手', '0:00') + kkPageHtml(p, true) + '<div class="kk-finger">' + kkHand('tomo') + '</div>' +
+      '<div class="kk-say"><div class="who"><span>あなたの画面を見ています</span><span id="kkMiss"></span></div><p class="line" aria-live="polite">……</p><button class="skip" data-act="kkBackEnd">とばす ›</button></div>',
+    'guest',
+  );
+  const view = kkEl.querySelector('.kk-page');
+  const finger = kkEl.querySelector('.kk-finger');
+  const line = kkEl.querySelector('.line');
+  const right = document.getElementById('kkRight');
+  const talk = view.querySelector('.kk-talk');
+  if (talk) talk.innerHTML = '<div class="msg bot" style="background:#fff">' + KK_TALK[0][0] + '</div>';
+  const speed = Math.max(0.35, Math.min(1, 16 / trace.length)); // 何度も押した人のぶんは、少し早く
+  const scale = () => stage.getBoundingClientRect().width / W;
+  const point = (x, y) => (finger.style.transform = 'translate(' + (x - 95) + 'px,' + (y - 24) + 'px)');
+  finger.style.transition = 'none';
+  point(330, 480);
+  void finger.offsetWidth;
+  finger.style.transition = '';
+  let wrong = 0;
+  let last = 0;
+  const wait = (from, to, ms) => {
+    // 何も押さなかった時間は、時計だけが早く進む
+    const t0 = performance.now();
+    kk.clock = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      right.textContent = fmt((from + (to - from) * k) * 1000);
+      if (k === 1) clearInterval(kk.clock);
+    }, 60);
+  };
+  const next = (i) => {
+    if (i >= trace.length) return kkBackEnd();
+    const [k, sec] = trace[i];
+    const e = KK_TRACE[k];
+    const gap = sec - last;
+    const ms = Math.min(1500, 450 + gap * 90) * speed;
+    kkEl.querySelector('#kkOver')?.remove();
+    view.querySelector('.hit')?.classList.remove('hit');
+    if (gap >= 8) line.textContent = gap + '秒、何も押さない';
+    wait(last, sec, ms);
+    last = sec;
+    later(() => {
+      const row = e.row && e.row !== 'p' && view.querySelectorAll('.kk-row')[p.rows.indexOf(e.row)];
+      let target = null;
+      if (row) {
+        const s = scale();
+        const b = row.getBoundingClientRect();
+        const v = view.getBoundingClientRect();
+        view.scrollTop += (b.top - v.top) / s - Math.max(70, (v.height - b.height) / 2 / s);
+        target = e.row === 'l' ? row.querySelectorAll('button')[e.at] : row.querySelector('button') || row;
+      }
+      if (e.row === 'p' || k === 'n') {
+        kkEl.insertAdjacentHTML('beforeend', e.row === 'p' ? kkAd(true) : kkAsk(0, true));
+        target = kkEl.querySelector(k === 'y' ? '#kkOver .x' : k === 'a' ? '#kkOver .cta' : '#kkOver .keep');
+      }
+      if (target) {
+        const s = scale();
+        const o = kkEl.getBoundingClientRect();
+        const b = target.getBoundingClientRect();
+        point((b.left + b.width * 0.62 - o.left) / s, (b.top + Math.min(b.height, 220) / 2 - o.top) / s + 6);
+      } else point(330, 760);
+      later(() => {
+        line.textContent = e.say;
+        if (e.miss) document.getElementById('kkMiss').textContent = 'まちがい ' + ++wrong;
+        if (row) row.classList.add('hit');
+        if (k === 'o') row.querySelector('input').checked = false;
+        if (k === 'w') row.animate([{ transform: 'none' }, { transform: 'translateX(150px) rotate(8deg)' }, { transform: 'none' }], { duration: 700, easing: 'ease-out' });
+        if (k !== 'z') {
+          finger.classList.remove('tap');
+          void finger.offsetWidth;
+          finger.classList.add('tap');
+        }
+        later(() => next(i + 1), (i === trace.length - 1 ? 1900 : 900 + e.say.length * 30) * speed);
+      }, 480 * speed);
+    }, ms);
+  };
+  later(() => next(0), 900);
+}
+function kkBackEnd() {
+  const { sec, trace } = kk.back;
+  const s = kkTraceSum(trace);
+  const gave = s.out === 'z';
+  kkShow(
+    kkBar('友だちの結果') + '<div class="kk-sheet"><h1>友だちは' + kkSec(s.sec) + 'で、<br>' + (gave ? 'あきらめました' : '解約できました') + '</h1>' +
+      '<div class="vs"><div><span>作ったあなた</span><b>' + kkSec(sec) + '</b></div><div><span>友だちのまちがい</span><b>' + s.wrong + '回</b></div></div>' +
+      (s.misses.length ? '<ul class="kk-miss">' + s.misses.map(([name, n]) => '<li><span>' + name + '</span><b>' + n + '回</b></li>').join('') + '</ul>' : '<p>1つもまちがえていません。</p>') +
+      (s.still >= 8 ? '<p>いちばん長く何も押さなかったのは、' + s.still + '秒です。</p>' : '') +
+      '<button class="kk-go" data-act="kkMore">' + (gave ? 'つぎの画面を作る' : 'この画面をもっとかくす') + '</button><button class="kk-sub" data-act="kkWatch">もう一度見る</button></div>',
+    'out',
+  );
+}
+function kkTell(text, hash) {
   try {
-    if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+    if (window.parent !== window) window.parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(hash ? { hash } : {}) }, location.origin);
   } catch (e) {}
 }
 const kkSendHtml = () => '<button class="kk-go" data-act="kkSend">友だちに送る</button><input class="kk-url" id="kkUrl" readonly hidden aria-label="送るリンク">';
-const kkLink = () => new URL('../../games/kaiyaku/', location.href).href.replace(/[?#].*$/, '') + KK_KEY + kkToCode(kk.last) + '-' + kk.sec;
-async function kkSend() {
-  const text = '解約の画面を作りました。わたしは' + kkSec(kk.sec) + 'で解約できました。解約してみて。';
+const kkHome = () => new URL('../../games/kaiyaku/', location.href).href.replace(/[?#].*$/, '');
+const kkLink = () => kkHome() + KK_KEY + kkToCode(kk.last) + '-' + kk.sec;
+const kkSend = () => kkShare('解約の画面を作りました。わたしは' + kkSec(kk.sec) + 'で解約できました。あなたは解約できますか？', kkLink());
+const kkAnswer = () => kkShare(kkAnswerText(), kkHome() + kkAnswerHash());
+async function kkShare(text, link) {
   try {
-    if (matchMedia('(pointer: coarse)').matches && navigator.share) return void (await navigator.share({ text, url: kkLink() }));
-    await navigator.clipboard.writeText(text + '\n' + kkLink());
+    if (matchMedia('(pointer: coarse)').matches && navigator.share) return void (await navigator.share({ text, url: link }));
+    await navigator.clipboard.writeText(text + '\n' + link);
     toast('リンクをコピーしました');
   } catch (err) {
     if (err && err.name === 'AbortError') return;
     const u = document.getElementById('kkUrl');
     if (!u) return;
-    u.value = kkLink();
+    u.value = link;
     u.hidden = false;
     u.select();
   }
@@ -473,6 +619,10 @@ function kkFrom(hash) {
 }
 function kkArrive() {
   let got = null;
+  try {
+    kk.back = kkBackFrom(location.hash) || kkBackFrom(parent.location.hash);
+  } catch (e) {}
+  if (kk.back) return kkBackIntro();
   try {
     got = kkFrom(location.hash) || kkFrom(parent.location.hash);
   } catch (e) {}
@@ -495,6 +645,8 @@ function kkAct(a, el) {
   switch (a) {
     case 'kkOpen': return kkOpen();
     case 'kkQuit':
+      if (kk.mode === 'got' && kk.look === 'play' && performance.now() - kk.t0 > 5000) return kkGiveUp();
+      if (kk.back && kk.look === 'guest') return kkBackEnd();
       kk.mode = '';
       if (kk.look === 'edit' || kk.look === 'intro' || kk.look === 'out' || kk.look === 'result' || !kk.page) return kkClose();
       return kk.got && !kk.results ? kkClose() : kkEdit();
@@ -533,7 +685,15 @@ function kkAct(a, el) {
       kk.day = 0;
       kk.page = kkFresh();
       return kkIntro();
+    case 'kkMore':
+      kk.page = { ...kk.back.page, rows: kk.back.page.rows.slice() };
+      kk.back = null;
+      kk.loose = true;
+      kk.day = KK_DAYS.length;
+      kk.sel = null;
+      return kkEdit();
     case 'kkRevenge':
+      kk.loose = true;
       kk.got = null;
       kk.day = KK_DAYS.length;
       kk.page = kkFresh();
@@ -543,12 +703,20 @@ function kkAct(a, el) {
     case 'kkTest': return kkPlay('test', p);
     case 'kkGot': return kkPlay('got', kk.got.page);
     case 'kkSend': return kkSend();
+    case 'kkAnswer': return kkAnswer();
+    case 'kkWatch': return kkWatch();
+    case 'kkBackEnd': return kkBackEnd();
     // 人がやってみている画面
     case 'kkExit': return kkExit();
-    case 'kkNo': return kkAdOpen() || kkBack(kk.mode === 'quit' ? 'つづけることになりました。あしたも9時です' : 'つづけることになりました');
-    case 'kkLink': kk.wrong++; return toast('「' + el.textContent + '」のページでした。出口ではありません');
+    case 'kkNo':
+      if (kkAdOpen()) return;
+      kkMark(el.closest('.kk-row').dataset.r);
+      return kkBack(kk.mode === 'quit' ? 'つづけることになりました。あしたも9時です' : 'つづけることになりました');
+    case 'kkLink': kk.wrong++;
+      kkMark(KK_LINKS[[...el.parentNode.children].indexOf(el)]); return toast('「' + el.textContent + '」のページでした。出口ではありません');
     case 'kkAbout': {
       kk.wrong++;
+      kkMark('f');
       const row = el.parentNode;
       if (!row.querySelector('p')) row.insertAdjacentHTML('beforeend', '<p class="fine" style="font-size:20px;color:#666">' + kkWord('解約とは契約を終わりにすることです。解約すると、契約は終わりになります。終わりにしたくない方は、解約しないでください。解約のしかたは解約のページにあります。') + '</p>');
       return toast('説明だけでした');
@@ -556,10 +724,17 @@ function kkAct(a, el) {
     case 'kkTell':
       if (kk.talk === 2 && v === '0') return toast('もう一度お聞きします', true);
       kk.talk++;
+      kkMark('d');
       return kkTalk();
-    case 'kkAdClose': return kkOver('');
-    case 'kkAdTake': return kkBack('半額でつづけることになりました');
-    case 'kkAskNo': return kkBack('つづけることになりました');
+    case 'kkAdClose':
+      kkMark('y');
+      return kkOver('');
+    case 'kkAdTake':
+      kkMark('a');
+      return kkBack('半額でつづけることになりました');
+    case 'kkAskNo':
+      kkMark('n');
+      return kkBack('つづけることになりました');
     case 'kkAskOk':
       kk.asked++;
       return kk.asked < 3 ? kkOver(kkAsk(kk.asked)) : kkOut();

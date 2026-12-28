@@ -122,7 +122,7 @@ export const KINDS: readonly Kind[] = [
   { id: 'i', ask: '駅から何分', first: 12, unit: '分', wall: '#e6ecf1', say: (n) => `駅から歩いて${n}分`, art: (n) => num(118, 172, 170, '#24384f', n) + steps(n) },
   { id: 'j', ask: 'もちを食べる数', first: 4, unit: '個', wall: '#c8503a', say: (n) => `正月のもち、${n}個`, art: (n) => over(n, PAPER, pack(n, BOX, mochi)) },
   { id: 'k', ask: 'あやまった回数', first: 7, unit: '回', wall: '#d9b44a', say: (n) => `今年、${n}回あやまった`, art: (n) => over(n, INK, pack(n, BOX, bow)) },
-  { id: 'l', ask: '寝ぼうした日', first: 6, unit: '日', wall: '#23345c', say: (n) => `今年の寝ぼう、${n}日`, art: (n) => over(n, PAPER, pack(n, BOX, clock)) },
+  { id: 'l', ask: '寝ぼうの数', first: 6, unit: '日', wall: '#23345c', say: (n) => `今年の寝ぼう、${n}日`, art: (n) => over(n, PAPER, pack(n, BOX, clock)) },
   { id: 'm', ask: '引っこした回数', first: 2, unit: '回', wall: '#4f7a5b', say: (n) => `引っこし、${n}回`, art: (n) => over(n, PAPER, pack(n, BOX, box)) },
   { id: 'n', ask: 'つづいた日数', first: 21, unit: '日', wall: '#5b6470', say: (n) => `${n}日、つづいた`, art: calendar },
   { id: 'o', ask: '枯らした植木鉢', first: 2, unit: '鉢', wall: '#a9c4a0', say: (n) => `枯らした植木鉢、${n}つ`, art: (n) => over(n, '#2f4a2c', pack(n, BOX, pot)) },

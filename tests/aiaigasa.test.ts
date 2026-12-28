@@ -82,7 +82,7 @@ describe('相合傘', () => {
     for (const w of played) for (const l of R.looksOf(w)) expect(l.at - l.warn).toBeGreaterThanOrEqual(0.6);
   });
   it('keeps the order of the people, for links that were sent', () => {
-    expect(WALKS.map((w: any) => w.id)).toEqual(['imouto', 'senpai', 'baachan', 'inu', 'tomodachi', 'buchou', 'ano-hito', 'saigo', 'itoko']);
+    expect(WALKS.map((w: any) => w.id)).toEqual(['imouto', 'senpai', 'baachan', 'inu', 'tomodachi', 'buchou', 'ano-hito', 'saigo', 'itoko', 'ani']);
   });
   it('last of all: she lets the umbrella go to the middle whenever she is looked at, and can be found out at the window', () => {
     const last = WALKS.find((w: any) => w.last);

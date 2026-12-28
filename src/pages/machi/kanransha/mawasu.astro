@@ -13,7 +13,7 @@ const gondolas = PAINTS.map((colour, i) => ({ colour, place: i / PAINTS.length, 
 const top = at(0.5);
 const mark = at(MARK);
 
-/* The five, as they stand under the wheel: a head, a body and the one thing each is known by. */
+/* The six, as they stand under the wheel: a head, a body and the one thing each is known by. */
 const skin = '#f0c29a';
 const person = (coat: string, hair: string, more = '') =>
   `<path d="M8 60q0-24 22-24t22 24z" fill="${coat}"/><circle cx="30" cy="22" r="14" fill="${skin}"/><path d="M16 22a14 14 0 0 1 28 0q-14-8-28 0z" fill="${hair}"/><path d="M25 25h.1M35 25h.1" stroke="#15161a" stroke-width="3.5" stroke-linecap="round"/>${more}`;
@@ -22,11 +22,12 @@ const faces = [
   person('#c8352a', '#2b1a1c', '<path d="M15 14q15-16 30 0l4 3H11z" fill="#c8352a"/><path d="M14 42l22 18" stroke="#6b4f3a" stroke-width="5"/>'),
   person('#8a56c2', '#3a2a22', '<ellipse cx="34" cy="49" rx="17" ry="11" fill="#fffdf6"/><circle cx="23" cy="46" r="8" fill="#f7cfae"/><path d="M19 46h5M25 46h3" stroke="#15161a" stroke-width="1.6"/>'),
   person('#3f7fb5', '#8a8f98', '<circle cx="47" cy="47" r="7" fill="#f08a2c"/><path d="M47 40v-4" stroke="#3f9a6d" stroke-width="2.5"/>'),
+  person('#5b4636', '#c9ccd2', '<circle cx="36" cy="22" r="6" fill="#ffe2a0" stroke="#15161a" stroke-width="2.5"/><path d="M42 22h3" stroke="#15161a" stroke-width="2"/><circle cx="30" cy="49" r="8" fill="#fffdf6" stroke="#d9a441" stroke-width="3"/><path d="M30 44v5h4" stroke="#15161a" stroke-width="1.8" fill="none"/>'),
   '<path d="M6 60q0-32 25-32t25 32z" fill="#4f7a5d"/><path d="M14 50l17-16 17 16M31 34v26" stroke="#2f5540" stroke-width="2.5" fill="none"/><ellipse cx="30" cy="22" rx="13" ry="14" fill="#9fc089"/><path d="M24 20h5M33 20h5" stroke="#15161a" stroke-width="2.5"/><path d="M25 29q5 2 11 0" stroke="#15161a" stroke-width="2" fill="none"/><path d="M26 40h10l-2 4 3 16h-12l3-16z" fill="#c8352a"/>',
 ];
 ---
 
-<BaseLayout title="観覧車を回す" description="きょうのあなたは観覧車の係。ボタンを押しているあいだだけ回ります。上の景色は、降りてきた5人が話してくれます。" town="page:machi/kanransha/">
+<BaseLayout title="観覧車を回す" description="きょうのあなたは観覧車の係。ボタンを押しているあいだだけ回ります。上の景色は、降りてきた6人が話してくれます。" town="page:machi/kanransha/">
   <div class="mw" data-mw>
     <div class="mw-play" data-mw-play>
       <div class="mw-stage">
