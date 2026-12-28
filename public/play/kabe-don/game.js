@@ -1,5 +1,5 @@
-import { ALL, NIGHTS, begin, dots, fresh, fromCode, hear, meaning, nudge, push, toCode } from './logic.js';
-import { ARM, C, CAT, DAIKON, FIST, MIKAN, OPENPOT, POT, plan, room, tvText } from './draw.js';
+import { ALL, NIGHTS, begin, dots, fresh, fromCode, hear, hintsOf, meaning, nudge, push, stageOf, toCode } from './logic.js';
+import { ARM, C, CAT, DAIKON, FIST, LAIR, MIKAN, OPENPOT, POT, plan, room, tvText } from './draw.js';
 import { hush, ready, sfx, sound, tv } from './sound.js';
 
 const SLUG = 'kabe-don';
@@ -39,6 +39,8 @@ let busy = false;
 let waiting = null; // となりがたたいているあいだに、わたしが言ったこと
 let turn = 0; // 夜がかわると、前の夜の動きは止まる
 let hints = 0;
+let hintStage = '';
+let latest = ''; // さっき聞いた音。帳面のいちばん上に出す
 let friend = null; // とどいたノック
 let sending = false; // 友だちに送るノックを、たたいている
 let ended = false;
@@ -58,6 +60,7 @@ function paint() {
   drawTv();
   drawDoor();
   drawFloor();
+  if (view.lair) drawLair();
   if (night() && s.step > 6) newYear();
 }
 const drawTv = () => ($('tv').innerHTML = tvText(p, view.tv));
@@ -155,6 +158,7 @@ async function arm(what, back) {
     g.innerHTML = '';
   };
 }
+const drawLair = () => ($('behind').innerHTML = view.lair ? `<g style="transform:${at({ ...spot.door(), y: spot.door().y + 2, k: 0.95 })}">${LAIR}</g>` : '');
 async function move(what, from, to) {
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.innerHTML = `<g class="mover" style="transform:${at(from)}">${ART[what]}</g>`;
@@ -174,6 +178,7 @@ function goals() {
 function noteDown(g, text) {
   const key = g.join('-');
   const isNew = !book[key];
+  latest = key;
   const e = (book[key] ??= { m: [], w: '' });
   if (text && !e.m.includes(text)) {
     e.m = [...e.m, text].slice(-2);
@@ -204,7 +209,7 @@ async function hisKnock(g) {
     }
   }
   $('wall').setAttribute('data-heard', g.join('-'));
-  if (!friend) noteDown(g);
+  if (!friend && (g.length > 1 || g[0] < 3)) noteDown(g); // 数えているだけの音は書かない
   await wait(320);
 }
 async function act(a) {
@@ -230,6 +235,28 @@ async function act(a) {
     await leave();
     return setOpen(0.16);
   }
+  if (a.t === 'lair') {
+    view.lair = true;
+    drawLair();
+    return setOpen(1);
+  }
+  if (a.t === 'lid') {
+    sfx.cat();
+    $('behind').querySelector('.lid')?.setAttribute('transform', 'translate(6 -34) rotate(14)');
+    await wait(700);
+    view.lair = false;
+    return;
+  }
+  if (a.t === 'grope') {
+    const leave = await arm(null);
+    const el = $('arm').firstChild;
+    for (let i = 0; i < 4; i += 1) {
+      const h = spot.hand();
+      el.style.transform = at({ ...h, x: h.x + [-60, 50, -40, 30][i] });
+      await wait(420);
+    }
+    return leave(false);
+  }
   if (a.t === 'slam') {
     view.open = 0;
     drawDoor();
@@ -247,6 +274,7 @@ async function act(a) {
   if (a.t === 'in' && a.what === 'cat') {
     await setOpen(1);
     sfx.cat();
+    $('behind').innerHTML = '';
     await move('cat', { ...spot.door(), k: 0.75 }, spot.cat());
     view.cat = true;
     drawFloor();
@@ -360,6 +388,7 @@ async function play(acts, to) {
     drawFloor();
   }
   goals();
+  $('his')?.classList.toggle('is-old', !nudge(s).length); // 聞かれていないときは、前の音をうすく
   busy = false;
   $('wall').removeAttribute('data-busy');
   if (waiting && !ended) {
@@ -488,6 +517,7 @@ function setUp() {
   waiting = null;
   busy = false;
   hints = 0;
+  hintStage = '';
   sending = false;
   clearTimeout(sendTimer);
   view = { tv: s.tv, daikon: s.daikon, mikan: s.mikan, cat: s.cat === 'here', pot: s.pot === 'here' ? 'here' : '', open: readyDoor() };
@@ -502,7 +532,7 @@ function setUp() {
   tv(view.tv);
   $('wall').focus({ preventScroll: true });
 }
-const AFTER = ['静かになった。\nかべのむこうにも、人がいる。', '大根が、うちにある。\nなぜもらえたのかは、よく分からない。', 'おでんは、うまくできた。\n頼んだら、本当に来た。', 'ねこは、朝までいた。\n名前は聞いていない。聞き方を知らない。', 'なべは、大根のにおいがした。\nあしたには起きられそうだ。', 'ねこは、となりに泊まった。\nうちは少し寒い。'];
+const AFTER = ['静かになった。\nかべのむこうにも、人がいる。', '大根2本で、おでんを煮はじめた。\nかべのむこうからも、だしのにおいがする。', 'おでんは、うまくできた。\n頼んだら、本当に来た。', 'ねこは、朝までいた。\n名前は聞いていない。聞き方を知らない。', 'なべは、大根のにおいがした。\nあしたには起きられそうだ。', 'ねこは、となりに泊まった。\nうちは少し寒い。'];
 function over() {
   ended = true;
   clearTimeout(idleTimer);
@@ -525,7 +555,7 @@ function finale() {
   last8();
 }
 function last8() {
-  card(`<h2 id="cardTitle">となりの人とは、まだ会っていない</h2><p>7日で、もらった大根は${s.all.daikon}本。ねこが来たのは${s.all.cat}回。${s.all.lie ? `いないと言ったのが${s.all.lie}回。` : ''}\nわたしから言えた言葉は、${ALL.length}のうち${words.size}。</p><div class="row"><button class="btn main" data-do="mean">わたしの訳と、本当の意味</button><button class="btn" data-do="free">まだ話す</button><button class="btn" data-do="toSend">友だちに送る</button></div>`);
+  card(`<h2 id="cardTitle">となりの人とは、まだ会っていない</h2><p>7日で、もらった大根は${s.all.daikon}本。ねこが来たのは${s.all.cat}回。${s.all.lie ? `いないと言ったのが${s.all.lie}回。` : ''}\nわたしがたたいて通じた言葉は、${words.size}種類。</p><div class="row"><button class="btn main" data-do="mean">わたしの訳と、本当の意味</button><button class="btn" data-do="free">まだ話す</button><button class="btn" data-do="toSend">友だちに送る</button></div>`);
 }
 
 /* ---- 友だち ---- */
@@ -615,11 +645,12 @@ function close() {
 const esc = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 function openBook(real) {
   $('book').classList.remove('is-new');
-  const keys = Object.keys(book).sort((a, b) => a.split('-').length - b.split('-').length || a.localeCompare(b));
+  const top = (k) => (k === (real ? '6-1' : latest) ? 0 : 1);
+  const keys = Object.keys(book).filter((k) => !real || meaning(k.split('-').map(Number))).sort((a, b) => top(a) - top(b) || a.split('-').length - b.split('-').length || a.localeCompare(b));
   const line = (k) => {
     const g = k.split('-').map(Number);
     const e = book[k];
-    return `<li><button data-knock="${k}" ${real ? 'disabled' : ''} aria-label="${k.replace(/-/g, 'と')}。${real ? '' : 'このとおりにたたく'}"><b>${dots(g)}</b><span>${real ? (e.w ? `わたしの訳「${esc(e.w)}」` : '訳は書かなかった') : e.m.map(esc).join('。') || 'となりがたたいた'}</span></button>${real ? `<em>${meaning(g) || '数'}</em>` : `<input data-word="${k}" maxlength="10" value="${esc(e.w)}" placeholder="意味は？" aria-label="${k}の意味" enterkeyhint="done" />`}</li>`;
+    return `<li><button data-knock="${k}" ${real ? 'disabled' : ''} aria-label="${k.replace(/-/g, 'と')}。${real ? '' : 'このとおりにたたく'}"><b>${dots(g)}</b><span>${top(k) ? '' : `<i>${real ? '年をこした音' : 'さっきの音'}</i>`}${real ? (e.w ? `わたしの訳「${esc(e.w)}」` : (k === '6-1' ? '' : e.m.map(esc).join(' ／ ') || 'となりがたたいた')) : e.m.map(esc).join(' ／ ') || 'となりがたたいた'}</span></button>${real ? `<em>${meaning(g) || '数'}</em>` : `<input data-word="${k}" maxlength="10" value="${esc(e.w)}" placeholder="意味は？" aria-label="${k}の意味" enterkeyhint="done" />`}</li>`;
   };
   card(`<h2 id="cardTitle">${real ? '本当の意味' : '帳面'}</h2><p>${real ? 'となりの「いる」は1つだけで、「ほしい」も「ここにいる」も同じ音でした。' : keys.length ? '行を押すと、そのとおりにたたきます。右には、自分の訳を書けます。' : 'まだ何も聞こえていない。'}</p><ul class="notes">${keys.map(line).join('')}</ul><p class="more" hidden>▼ 下にもあります</p><div class="row"><button class="btn main" data-do="${closeTo ?? 'close'}">とじる</button></div>`);
   const list = $('card').querySelector('.notes');
@@ -629,7 +660,7 @@ function openBook(real) {
   list.addEventListener('scroll', look);
 }
 function help() {
-  card(`<h2 id="cardTitle">遊び方</h2><p>かべを押すと、1回たたきます。\nつづけて押すと、ひとかたまり。少し間をあけると、つぎのかたまりになります。\n手を止めると、となりに伝わります。</p><p>聞いた音は、帳面にたまります。帳面の行を押せば、同じ音をたたけます。\n部屋にある物は、押すと戸のむこうへ行きます。</p><p>時間の決まりはありません。まちがえても、やりなおせます。</p><div class="row"><button class="btn main" data-do="close">とじる</button></div>`);
+  card(`<h2 id="cardTitle">遊び方</h2><p>かべを押すと、1回たたきます。\nつづけて押すと、ひとかたまり。少し間をあけると、つぎのかたまりになります。\n手を止めると、となりに伝わります。</p><p>聞いた音は、帳面にたまります。帳面の行を押せば、同じ音をたたけます。\n大根やねこなど畳の上のものは、押すと戸のむこうへ行きます。</p><p>時間の決まりはありません。まちがえても、やりなおせます。</p><div class="row"><button class="btn main" data-do="close">とじる</button></div>`);
 }
 function pickNight() {
   card(`<h2 id="cardTitle">夜をえらぶ</h2><div class="nights">${NIGHTS.map((n, i) => `<button class="btn" data-night="${i}" ${i > log.reached ? 'disabled style="opacity:.4"' : ''}>${n.day}日</button>`).join('')}</div><div class="row"><button class="btn main" data-do="close">とじる</button></div>`);
@@ -725,7 +756,8 @@ $('book').addEventListener('click', () => (clearTimeout(idleTimer), openBook(fal
 $('hint').addEventListener('click', () => {
   if (friend) return void (!busy && hearFriend());
   if (!night()) return compose();
-  const h = night().hints;
+  const h = hintsOf(s);
+  if (stageOf(s) !== hintStage) [hintStage, hints] = [stageOf(s), 0];
   say(`ヒント：${h[Math.min(hints, h.length - 1)]}`);
   hints += 1;
 });

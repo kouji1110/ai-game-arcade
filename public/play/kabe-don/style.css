@@ -53,6 +53,10 @@ button:focus-visible, #card :focus-visible { outline: 3px solid #14181a; outline
 @keyframes ring { from { transform: scale(0.25); opacity: 0.95; } to { transform: scale(1); opacity: 0; } }
 .steam { animation: steam 2.6s ease-in-out infinite; }
 @keyframes steam { 50% { transform: translateY(-6px); opacity: 0.55; } }
+.tail { transform-origin: 38px -36px; animation: tail 1.9s ease-in-out infinite; }
+@keyframes tail { 50% { transform: rotate(16deg); } }
+.eyes { transform-origin: 0 -38px; animation: blink 3.4s infinite; }
+@keyframes blink { 0%, 91%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
 #mine.is-gone { opacity: 0; transition: opacity 0.4s; }
 #his.is-old { opacity: 0.38; transition: opacity 1s; }
 
@@ -90,6 +94,7 @@ button:focus-visible, #card :focus-visible { outline: 3px solid #14181a; outline
 .notes button { text-align: left; min-height: 44px; }
 .notes button b { display: block; font-size: 21px; line-height: 1.15; letter-spacing: 0; color: #9a3412; }
 .notes button span { display: block; font-size: 13.5px; line-height: 1.45; }
+.notes i { font-style: normal; background: #ffb21e; padding: 1px 6px; margin-right: 6px; border-radius: 3px; }
 #card .more { margin: 0; padding-top: 4px; text-align: center; font-size: 13.5px; line-height: 1.4; }
 .notes input { width: 100%; min-height: 44px; border: 0; border-radius: 4px; background: #fffdf5; font: 700 16px/1.2 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif; padding: 4px 8px; color: var(--ink); user-select: text; -webkit-user-select: text; }
 .notes input::placeholder { color: #776a4c; font-weight: 500; }
@@ -112,4 +117,4 @@ button:focus-visible, #card :focus-visible { outline: 3px solid #14181a; outline
   #say { font-size: 14.5px; min-height: 63px; line-height: 1.45; }
   #card:has(.notes) { padding-block: 10px; } #card:has(.notes) h2 { font-size: 19px; margin-bottom: 0; } #card:has(.notes) p { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .haha, .steam, .is-hit .swing, .is-hisHit .swing, #wall svg #stage { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .haha, .steam, .tail, .eyes, .is-hit .swing, .is-hisHit .swing, #wall svg #stage { animation: none !important; } }

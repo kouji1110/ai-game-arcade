@@ -4,6 +4,7 @@
  * /path?s=x,y,ms;x,y,ms;…[&keep=1]（指をつけたまま、つぎつぎに動かす。ms はその点まで行く時間）
  * /type?text=[&clear=1]（さいごに押した欄に入れる）  /copied（コピーされた文を返す）
  * freeze のときは、求められたぶんだけ時計が進む。keep なら、同じブラウザのまま（記録を残して）別のページをひらく。
+ * /key?k=Space[&ms=]（キーを1つ押す。1・Enter・Tab など）
  */
 import http from 'node:http';
 import { createRequire } from 'module';
@@ -135,6 +136,11 @@ http
         if (g('clear') === '1') await p.keyboard.press('ControlOrMeta+a');
         await p.keyboard.insertText(g('text') ?? '');
         await p.waitForTimeout(600);
+        out = await shot();
+      } else if (a == '/key') {
+        await p.keyboard.press(g('k') ?? 'Space');
+        const w = +(g('ms') || 400);
+        frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
         out = await shot();
       } else if (a == '/copied') {
         out = await p.evaluate(() => navigator.clipboard.readText());

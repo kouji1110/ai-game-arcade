@@ -8,12 +8,12 @@ const { ALL, NIGHTS, begin, dots, fromCode, hear, meaning, nudge, push, toCode }
 /** One way through each night: numbers are what is knocked, words are things pushed through the hatch. */
 const WAY = [
   [[3], [2]],
-  [[1], [2]],
+  [[1], [1], [1], [2], 'daikon'],
   [[1, 2], [2, 1]],
   [[1], 'cat', [3, 1]],
-  [[1], [1], [4, 1]],
+  [[1], [1], [1, 2], [2], [5, 1], [4, 1]],
   [[6, 3], [4, 3], 'mikan', 'cat'],
-  [[1], 'daikon', [2], [1], [4], [2], [6, 1]],
+  [[1], 'daikon', [5, 3, 1], [1], [4], [2], [6, 1]],
 ];
 const go = (s: Any, x: Any) => (typeof x === 'string' ? push(s, x) : hear(s, x));
 const ends = (r: Any) => r.a.some((a: Any) => a.t === 'end');
@@ -53,7 +53,7 @@ describe('壁ドンに、返事がきた', () => {
   });
 
   it('asks again whenever an answer is still wanted', () => {
-    for (const [i, n] of NIGHTS.entries()) if (n.set.asked) expect(nudge(begin(null, i))).toEqual([{ t: 'knock', g: [n.set.asked, 3] }]);
+    for (const [i, n] of NIGHTS.entries()) if (n.set.asked) expect(nudge(begin(null, i))).toContainEqual({ t: 'knock', g: [n.set.asked, 3] });
   });
 
   it('answers each of the eighteen sentences on a free night', () => {
@@ -63,6 +63,39 @@ describe('壁ドンに、返事がきた', () => {
       expect(r.a.some((a: Any) => a.t === 'knock' || a.t === 'tv'), word).toBe(true);
       expect(meaning(word.split('-').map(Number))).not.toBe('');
     }
+  });
+
+  it('needs a sentence of one\'s own on the last night, in either order, and nothing simpler finds the cat', () => {
+    let s = push(hear(begin({ daikon: 2, mikan: 3 }, 6), [1]).s, 'daikon').s;
+    expect(s.lost).toBe(true);
+    for (const g of [[1], [2], ...ALL.map((w: string) => w.split('-').map(Number)), [3, 4, 1], [5, 3, 2]]) {
+      s = hear(s, g).s;
+      expect(s.lost, g.join()).toBe(true);
+      expect(nudge(s)).toEqual([{ t: 'knock', g: [3, 3] }]);
+    }
+    for (const g of [[5, 3, 1], [3, 5, 1], [3, 5, 3]]) expect(hear(s, g).s).toMatchObject({ lost: false, asked: 6, cat: 'here' });
+  });
+
+  it('does not let 「うん」 alone through the day of the cold', () => {
+    let s = begin({ daikon: 2, mikan: 0 }, 4);
+    for (let k = 0; k < 12; k += 1) s = hear(s, [1]).s;
+    expect(s).toMatchObject({ asked: 0, tv: 1 });
+    expect(s.pot).not.toBe('here');
+    s = hear(s, [1, 2]).s;
+    expect(nudge(s)[0]).toEqual({ t: 'knock', g: [2, 3] });
+    s = hear(s, [2]).s;
+    expect(nudge(s)[0]).toEqual({ t: 'knock', g: [5, 1] }); // 「ここにある」
+    for (const g of [[1], [2], [1]]) s = hear(s, g).s;
+    expect(s.pot).not.toBe('here');
+    expect(hear(s, [5, 1]).s.pot).toBe('here'); // 同じ音で「ほしい」
+  });
+
+  it('lets two things be said at once, once the form has been heard on the 30th', () => {
+    const r = push(push(begin(null, 5), 'mikan').s, 'cat');
+    expect(r.a).toContainEqual({ t: 'knock', g: [3, 4, 1] });
+    expect(hear(begin(null, 4), [5, 4, 1]).s).toMatchObject({ pot: 'here', gotMikan: true });
+    expect(hear(begin(null, -1), [2, 2, 1]).s.daikon).toBe(2);
+    expect(meaning([5, 3, 1])).toBe('なべ、ねこ、いる');
   });
 
   it('says nothing of the meaning before the end', () => {
