@@ -13,6 +13,7 @@ import { PUBLISHED as DAMASHIE_AT, TRICKS, damashiePath } from './damashie/list'
 import { SEA, SEA_PUBLISHED, seaPath } from './zukan/umi';
 import { MICRO, MICRO_PUBLISHED, microPath } from './zukan/mikuro';
 import { JIKAN_PUBLISHED, jikanPath } from './zukan/jikan';
+import { ANA_PUBLISHED, anaPath } from './zukan/ana';
 import { KNOTS, KNOTS_PUBLISHED, knotPath } from './zukan/musubi';
 import { ITEMS as ZUKAN, PUBLISHED, zukanPath } from './zukan/items';
 import { EXPERIMENTS, labPath } from './lab/list';
@@ -49,6 +50,7 @@ export async function catalogOf(base: string): Promise<CatalogItem[]> {
     })),
     { id: 'd:medameshi', kind: 'だまし絵', title: '目だめし', href: damashiePath(base, 'medameshi'), at: new Date('2026-12-27T16:45:00+09:00') },
     ...TRICKS.map((t) => ({ id: `d:${t.slug}`, kind: 'だまし絵', title: t.title, href: damashiePath(base, t.slug), at: new Date(t.publishedAt ?? DAMASHIE_AT) })),
+    { id: 'z:ana', kind: 'マニアック図鑑', title: 'この穴だけは、動きません', href: anaPath(base), at: new Date(ANA_PUBLISHED) },
     { id: 'z:jikan', kind: 'マニアック図鑑', title: '同じ庭を、ちがう1秒で見る', href: jikanPath(base), at: new Date(JIKAN_PUBLISHED) },
     ...KNOTS.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: knotPath(base, i.slug), at: new Date(KNOTS_PUBLISHED) })),
     ...MICRO.map((i) => ({ id: `z:${i.slug}`, kind: 'マニアック図鑑', title: i.yomi, href: microPath(base, i.slug), at: new Date(MICRO_PUBLISHED) })),

@@ -5,6 +5,7 @@ import { SEA, seaPath } from '../../lib/zukan/umi';
 import { MICRO, microPath } from '../../lib/zukan/mikuro';
 import { KNOTS, knotPath } from '../../lib/zukan/musubi';
 import { LEVELS, jikanPath } from '../../lib/zukan/jikan';
+import { HOLES, anaPath } from '../../lib/zukan/ana';
 import { pic } from '../../lib/pic';
 
 const base = import.meta.env.BASE_URL;
@@ -16,10 +17,11 @@ const BOOKS = [
   { id: 'mikuro', title: 'ミクロ', href: microPath(base), pic: '/zukan/mikuro/shio.jpg', count: MICRO.length, line: '下へ送ると、小さくなります' },
   { id: 'musubi', title: '結び目', href: knotPath(base), pic: '/zukan/musubi/chou.jpg', count: KNOTS.length, line: '下まで、1本のひもです' },
   { id: 'jikan', title: '時間', href: jikanPath(base), pic: '/zukan/jikan.jpg', count: LEVELS.length, line: '下へ送ると、時間が速くなります' },
+  { id: 'ana', title: '穴', href: anaPath(base), pic: '/zukan/ana.jpg', count: HOLES.length, line: '穴だけは、ずっと動きません' },
 ];
 ---
 
-<BaseLayout title="マニアック図鑑" description="本当にあるのに、取りよせられない物の図鑑。宇宙、深海、ミクロ、結び目、時間の全5巻。">
+<BaseLayout title="マニアック図鑑" description="本当にあるのに、取りよせられない物の図鑑。宇宙、深海、ミクロ、結び目、時間、穴の全6巻。">
   <div class="zks">
     <header class="zks-head">
       <h1>マニアック図鑑</h1>

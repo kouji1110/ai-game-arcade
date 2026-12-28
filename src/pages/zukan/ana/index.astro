@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ZukanVols from '../../../components/ZukanVols.astro';
+import NextPicks from '../../../components/NextPicks.astro';
+import { HOLES } from '../../../lib/zukan/ana';
+import { GRAIN, drawHole, grainUnits } from '../../../lib/zukan/ana-art';
+---
+
+<BaseLayout title="マニアック図鑑 穴" description="まん中の黒い穴だけは動かず、まわりが入れかわっていく図鑑。五円玉から、世界一深い穴まで。米つぶを1つ、落とせます。">
+  <div class="an" data-ana>
+    <div class="an-stage" data-stage>
+      <ol class="an-list">
+        <li class="an-first" data-stop data-first>
+          <div class="an-art"><svg viewBox="-800 -800 1600 1600" aria-hidden="true"><circle r="100" /></svg></div>
+          <div class="an-words">
+            <ZukanVols at="ana" />
+            <h1><span class="nw">この穴だけは、</span><span class="nw">動きません。</span></h1>
+            <p>五円玉も、れんこんも、ブラックホールも。下へ送ると、まん中の穴はそのままで、まわりだけが変わります。</p>
+          </div>
+        </li>
+        {
+          HOLES.map((h) => (
+            <li id={h.id} data-stop data-id={h.id} data-fate={h.fate} data-grain={h.fate === 'none' ? undefined : grainUnits(h.id)} style={`--g:${h.ground};--t:${h.ink}`}>
+              <div class="an-art" set:html={drawHole(h.id)} />
+              <div class="an-words">
+                <h2><small>{h.name}</small><b>{h.size}</b></h2>
+                <p class="an-see">{h.see}</p>
+                <p>{h.more}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <svg class="an-kome is-off" viewBox="-800 -800 1600 1600" aria-hidden="true" data-kome><g>{/* the grain */}<g set:html={GRAIN} /></g><circle r="34" fill="none" stroke="#fff" stroke-width="4" /></svg>
+      <div class="an-do" hidden data-do>
+        <p class="an-out" role="status" data-out></p>
+        <p class="an-go"><button type="button" class="btn" data-drop>米つぶを落とす</button><button type="button" class="btn btn-hi" data-on>下へ送る</button></p>
+      </div>
+    </div>
+    <div class="an-way" aria-hidden="true"></div>
+  </div>
+  <section class="an-end" data-end>
+    <div class="an-end-in">
+      <h2><span class="nw">穴は、15とも</span><span class="nw">同じ所にありました。</span></h2>
+      <ul class="an-falling" data-falling></ul>
+      <p><button type="button" class="btn" data-again hidden>はじめの穴へもどる</button></p>
+      <details>
+        <summary>数字の出どころと、絵のうそ</summary>
+        <p>米つぶは、長さ5ミリ、幅2.8ミリで、どの穴でも本当の大きさの比で描きました。ただし、100mをこえるような穴では小さすぎて見えないので、大きく描いて丸で囲んであります。落ちる速さは、玄米で測った1秒6.8m（<a href="https://ousar.lib.okayama-u.ac.jp/en/search/p/1390/item/10594" rel="noopener">岡山大学の論文</a>）を使い、壁にはぶつからないことにしました。海にしずむ速さは計算です。</p>
+        <p>飛行機の窓とペンのキャップの穴は、大きさをはっきり書いた資料が見つからず、見た目からの値です。忘年会の紙は、作り話です。ブラックホールの影の幅は、論文の重さから計算しました。</p>
+        <ul>{HOLES.filter((h) => h.source).map((h) => <li>{h.name}: <a href={h.source![1]} rel="noopener">{h.source![0]}</a></li>)}</ul>
+      </details>
+    </div>
+  </section>
+  <div class="container"><NextPicks current="zukan:ana" /></div>
+</BaseLayout>
+
+<script>
+  import '../../../scripts/zukan/ana';
+</script>
+
+<style is:global>
+  @import '../../../styles/zukan.css';
+  @import '../../../styles/zukan-ana.css';
+</style>

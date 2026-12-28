@@ -47,7 +47,7 @@ const gallery: View[] = VIEWS.art.flatMap(([slug, say]) => {
   return work ? [{ href: artworkPath(base, slug), say: `「${work.data.title}」。${say}`, pic: small(`art/${slug}/thumbnail.jpg`) }] : [];
 });
 const corners = [
-  { name: '図鑑', long: 'マニアック', count: `${ITEMS.length + SEA.length + MICRO.length + KNOTS.length + 1}点`, views: zukan },
+  { name: '図鑑', long: 'マニアック', count: `${ITEMS.length + SEA.length + MICRO.length + KNOTS.length + 2}点`, views: zukan },
   { name: '実験室', count: `${EXPERIMENTS.length}問`, views: lab },
   { name: 'だまし絵', count: `${TRICKS.length}点`, views: damashie },
   { name: 'ギャラリー', count: `${artworks.length}点`, views: gallery },

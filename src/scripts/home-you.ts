@@ -9,13 +9,13 @@ import { RECENT_KEY, SHOW, parseLast } from '../lib/last-seen';
 import { MACHI_KEY, parseBeen } from '../lib/machi-been';
 import { joinBase } from '../lib/paths';
 import { SHIORI_KEY, parseShiori, resumePosition } from '../lib/shiori';
-import { HEARD_KEY, KASA_KEY, KUMA_KEY, NIKKI_KEY, NOTES_KEY, OTOSHI_KEY, RELAY_KEY, SHINBUN_KEY, TECHO_KEY, VOTER_KEY } from '../lib/storage-keys';
+import { ANA_KEY, HEARD_KEY, KASA_KEY, KUMA_KEY, NIKKI_KEY, NOTES_KEY, OTOSHI_KEY, RELAY_KEY, SHINBUN_KEY, TECHO_KEY, VOTER_KEY } from '../lib/storage-keys';
 import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
 
 interface Data {
   daily: string[];
   lives: (LifeInfo & { slug: string; hue: number; href: string; face: string })[];
-  go: Record<Exclude<Row['about'], 'life' | 'kuma' | 'kanji' | 'reiji'>, string>;
+  go: Record<Exclude<Row['about'], 'life' | 'kuma' | 'kanji' | 'reiji' | 'kome'>, string>;
   promises: string;
   replies: string;
   /** The poster of the game a word is sent round the town in, and a sheep on its way with a card. */
@@ -98,6 +98,14 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
       import('../lib/techo').then(({ techoRow }) => {
         const row = techoRow(techo, Date.now());
         return row && { about: 'techo', kind: 'とくになし、2冊め', line: row.line, more: row.more, href: joinBase(import.meta.env.BASE_URL, `stories/tokuni-nashi-2/#d-${row.day}`), paint: words('血圧') };
+      }),
+    );
+  const rice = read(here, ANA_KEY);
+  if (rice)
+    jobs.push(
+      import('../lib/zukan/ana').then(({ anaPath, grainRow }) => {
+        const row = grainRow(rice, Date.now(), told);
+        return row && { ...row, href: `${anaPath(import.meta.env.BASE_URL)}#kora`, paint: words('米1つぶ') };
       }),
     );
   const isles = read(here, 'ichiman-nen:save');

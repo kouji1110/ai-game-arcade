@@ -6,6 +6,7 @@ import { LUNCH, pastOf } from '../../../lib/zukan/train';
 import { seaPath } from '../../../lib/zukan/umi';
 import { microPath } from '../../../lib/zukan/mikuro';
 import { jikanPath } from '../../../lib/zukan/jikan';
+import { anaPath } from '../../../lib/zukan/ana';
 import { knotPath } from '../../../lib/zukan/musubi';
 import { joinBase } from '../../../lib/paths';
 import { pic } from '../../../lib/pic';
@@ -70,6 +71,7 @@ const FULL = ['hexagon', 'tres-2b', 'pulsar', 'bootes'];
       <a href={microPath(base)}><img {...pic('/zukan/mikuro/shio.jpg', 136, 260)} alt="" width="960" height="960" loading="lazy" decoding="async" /><span><small>第3巻 ミクロ</small><b>下へ送ると、小さくなります。</b></span></a>
       <a href={knotPath(base)}><img {...pic('/zukan/musubi/awaji.jpg', 136, 260)} alt="" width="800" height="800" loading="lazy" decoding="async" /><span><small>第4巻 結び目</small><b>いちばん下まで、1本のひもです。</b></span></a>
       <a href={jikanPath(base)}><img {...pic('/zukan/jikan.jpg', 136, 260)} alt="" width="960" height="960" loading="lazy" decoding="async" /><span><small>第5巻 時間</small><b>同じ庭を、ちがう1秒で見ます。</b></span></a>
+      <a href={anaPath(base)}><img {...pic('/zukan/ana.jpg', 136, 260)} alt="" width="960" height="960" loading="lazy" decoding="async" /><span><small>第6巻 穴</small><b>まわりだけが、変わっていきます。</b></span></a>
     </nav>
   </div>
 </BaseLayout>

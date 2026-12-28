@@ -120,6 +120,11 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
     art: path('M150 112L96 6h112Z', '#f6d68a40') + body(70, 150, '#cf3f2b', '#33303a', { arms: 'M84 94l34 8M56 94l-6 20' }) + rect(98, 116, 118, 34, '#7a4a33', 3) + rect(98, 116, 118, 7, '#95603f', 3) + rect(128, 108, 50, 8, '#141116', 3) + rect(132, 105, 42, 5, '#fff3c4', 1)
       + line('M121 101l22-44', '#141116', 5) + line('M121 101l-4 7', '#fff3dc', 4) + rect(22, 18, 42, 60, '#fff3dc', 2) + line('M43 26v14M34 34h18M43 48v20', '#141116', 5),
   },
+  'page:zukan/ana/': {
+    spot: 'まん中に穴がある部屋', label: '穴の図鑑', kind: '見る', day: '2026-12-28', wall: '#d9b98a',
+    art: path('M60 150V96h120v54Z', '#a8693c') + rect(40, 88, 160, 12, '#c98a55', 3) + circ(120, 62, 46, '#dcab45') + circ(120, 62, 38, '#f4d488') + circ(120, 62, 13, '#000') + body(30, 150, '#2f7fc4', '#33303a', { arms: 'M44 94l28-22M16 94l-6 22' }) + rect(74, 68, 5, 9, '#ffffff', 2)
+      + body(214, 150, '#d8432f', '#4a3428', { arms: 'M200 94l-34-26M228 94l6 20' }),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

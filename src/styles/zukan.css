@@ -370,7 +370,7 @@ main:has(> .zk) + .town {
 @media (max-width: 560px) {
   .zk-vols {
     flex-wrap: nowrap;
-    gap: 6px;
+    gap: 4px;
   }
 
   .zk-vols a {
@@ -380,8 +380,10 @@ main:has(> .zk) + .town {
     justify-content: center;
     gap: 0;
     min-height: 52px;
-    padding: 0 4px;
+    min-width: 0;
+    padding: 0 1px;
     border-radius: var(--r-md);
+    font-size: var(--fs-xs);
     line-height: 1.3;
   }
 }

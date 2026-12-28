@@ -1,0 +1,360 @@
+/*
+ * マニアック図鑑 第6巻「穴」 (/zukan/ana/). The hole stands at --hx / --hy of the stage with the radius --r in every
+ * picture; a picture is 16 of those radii wide, so nothing may move it: no zoom, no slide, only another ground.
+ */
+.an,
+.an-end {
+  margin-inline: calc(50% - 50vw);
+}
+
+.an {
+  --g: #f4f4f2;
+  --t: #0f1014;
+}
+
+main:has(> .an) {
+  padding-bottom: 0;
+}
+
+.an-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.an-list li {
+  background: var(--g);
+  color: var(--t);
+}
+
+.an-first {
+  --surface: #fff;
+  --text: #0f1014;
+  --accent: #0f1014;
+  --on-accent: #fff;
+}
+
+.an-art {
+  position: relative;
+  overflow: hidden;
+  height: 420px;
+}
+
+.an-art svg,
+.an-kome {
+  position: absolute;
+  top: var(--hy, 50%);
+  left: var(--hx, 50%);
+  width: calc(var(--r, 56px) * 16);
+  height: calc(var(--r, 56px) * 16);
+  max-width: none;
+  translate: -50% -50%;
+}
+
+.an-art text {
+  font-family: var(--sans);
+}
+
+.an-words {
+  padding: 24px max(16px, calc(50vw - 560px));
+}
+
+.an-words h1 {
+  margin: 0 0 14px;
+  font-size: clamp(2.1rem, 3.6vw, 3.6rem);
+  line-height: 1.2;
+}
+
+.an-words h2 {
+  margin: 0;
+  line-height: 1.15;
+}
+
+.an-words h2 small {
+  display: block;
+  font-family: var(--sans);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.an-words h2 b {
+  font-size: clamp(2.4rem, 4.8vw, 4.6rem);
+  font-weight: 800;
+}
+
+.an-words p {
+  max-width: 32em;
+  margin: 12px 0 0;
+}
+
+.an-words .an-see {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.an-kome,
+.an-do {
+  display: none;
+}
+
+/* ---- With the script: one stage, one hole ---- */
+.an.is-on {
+  height: var(--way, 1000svh);
+}
+
+.an.is-on .an-stage {
+  --h: calc(100svh - var(--head-top));
+  --r: calc(var(--h) * 0.1);
+  --hx: 69vw;
+  --hy: 50%;
+
+  position: sticky;
+  top: var(--header-h, 57px);
+  height: var(--h);
+  overflow: hidden;
+  background: var(--g);
+}
+
+.an.is-on .an-list li {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: none;
+}
+
+.an.is-on .an-list li.was,
+.an.is-on .an-list li.is-here {
+  visibility: visible;
+}
+
+.an.is-on .an-list li.is-here {
+  z-index: 2;
+}
+
+.an.is-on .an-art {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  background: var(--g);
+}
+
+/* The new ground comes out of the edge of the hole. */
+.an.is-on li.is-here .an-art {
+  animation: an-ground 0.62s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+
+@keyframes an-ground {
+  from {
+    clip-path: circle(var(--r) at var(--hx) var(--hy));
+  }
+
+  to {
+    clip-path: circle(150vmax at var(--hx) var(--hy));
+  }
+}
+
+.an.is-on .an-words {
+  position: absolute;
+  z-index: 3;
+  inset: 0 62vw 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 32px 190px max(32px, calc(50vw - 700px));
+  background: var(--g);
+}
+
+.an.is-on .an-first .an-words {
+  padding-bottom: 130px;
+}
+
+.an.is-on li.was .an-words {
+  visibility: hidden;
+}
+
+.an.is-on .an-kome {
+  z-index: 4;
+  display: block;
+  pointer-events: none;
+}
+
+.an-kome.is-off {
+  display: none !important;
+}
+
+.an.is-on .an-do {
+  position: absolute;
+  z-index: 5;
+  inset: auto 62vw 32px 0;
+  display: block;
+  padding: 0 32px 0 max(32px, calc(50vw - 700px));
+  color: var(--t);
+}
+
+.an-out {
+  min-height: 3.2em;
+  max-width: 32em;
+  margin: 0 0 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.an-go {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+}
+
+.an-go .btn:not(.btn-hi) {
+  background: #fff;
+  color: #0f1014;
+}
+
+.an-go [data-drop][hidden] {
+  display: none;
+}
+
+/* The eye shuts: the only time that the hole is gone. */
+.an-lid,
+.an-lash {
+  transition: transform 0.16s ease-in;
+}
+
+.blinks .an-lid {
+  transform: translateY(376px);
+}
+
+.blinks .an-lid.is-low {
+  transform: translateY(-264px);
+}
+
+.blinks .an-lash {
+  transform: translateY(330px) scaleY(0.9);
+}
+
+/* ---- The end ---- */
+.an-end {
+  padding: 72px 0 80px;
+  background: #000;
+  color: #fff;
+}
+
+.an-end-in {
+  width: var(--page);
+  margin: 0 auto;
+}
+
+.an-end h2 {
+  margin: 0 0 20px;
+  font-size: clamp(2rem, 4.6vw, 3.8rem);
+  line-height: 1.2;
+}
+
+.an-falling {
+  margin: 16px 0 28px;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.an-falling li {
+  padding: 6px 0;
+}
+
+.an-end .btn {
+  background: #fff;
+  color: #0f1014;
+}
+
+.an-end details {
+  max-width: 46em;
+}
+
+.an-end summary {
+  min-height: 44px;
+  font-weight: 700;
+  line-height: 44px;
+  cursor: pointer;
+}
+
+.an-end details a {
+  display: inline-block;
+  min-height: 32px;
+  color: #fff;
+}
+
+@media (max-width: 899px) {
+  .an.is-on .an-stage {
+    --words: 326px;
+    --r: min(14.5vw, calc((var(--h) - var(--words)) * 0.15));
+    --hx: 50vw;
+    --hy: calc((var(--h) - var(--words)) / 2);
+  }
+
+  .an.is-on .an-words {
+    inset: calc(var(--h) - var(--words)) 0 0;
+    justify-content: flex-start;
+    padding: 14px 16px 0;
+  }
+
+  .an.is-on .an-first .an-words {
+    padding-bottom: 0;
+  }
+
+  .an.is-on .an-do {
+    inset: auto 0 14px;
+    padding: 0 16px;
+  }
+
+  .an-words h1 {
+    margin-bottom: 8px;
+  }
+
+  .an-words h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+  }
+
+  .an-words h2 b {
+    font-size: clamp(1.6rem, 8vw, 2.4rem);
+  }
+
+  .an-words p {
+    margin-top: 6px;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  .an-words .an-see {
+    font-size: var(--fs-md);
+    line-height: 1.4;
+  }
+
+  .an-out {
+    min-height: 0;
+    margin-bottom: 10px;
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  .an-go [data-on] {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .an.is-on li.is-here .an-art {
+    animation: none;
+  }
+
+  .an-lid,
+  .an-lash {
+    transition: none;
+  }
+}

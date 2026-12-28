@@ -6,6 +6,7 @@
 const TEXT = `
 あくび|あくび|うつして団地を眠らせる>games/oyasumi-danchi; 合唱の人がしはじめたら、急いで振る>games/shikisha-kame
 あし|足|くすぐって、だれのかを当てる>games/kono-ashi; 線を2本つけると生える>games/rakugaki-aruku; 動かないのでまわりを掃除する>stories/ashi-ga-ugokanai; かわりばんこに歩く>damashie/ashi|こたつ
+あな|穴|12km下まで米つぶを落とす>zukan/ana
 あめ|雨|降る確率を言いきる>games/kousui-kakuritsu; ガラスで降る>zukan/hd189733b; あがった夜の22時>gallery/ameagari-nijuniji|傘
 あやまる|謝る|代わりに行く>stories/kawari-ni-ayamarimasu-01; やめさせる原稿を書く>stories/kanpai-no-mae-ni-sanpun
 あり|アリ|1万歩あるかせる>lab/ari

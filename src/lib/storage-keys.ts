@@ -75,5 +75,7 @@ export const DAYS_KEY = 'aga-days';
 export const GYOURETSU_KEY = 'tool:gyouretsu:queue';
 /** What this browser laid beside the bear of /kuma/: {"2027-01-02":"mikan"}. */
 export const KUMA_KEY = 'aga-kuma';
+/** When a grain of rice was dropped into each deep hole of 図鑑「穴」: {"kora": ms} (src/lib/zukan/ana.ts). */
+export const ANA_KEY = 'aga-ana';
 /** sessionStorage: the half somebody went to read from 「あなただけが知っていること」, and the thing it belongs to. */
 export const KNOWN_ASKED = 'aga-known-asked';

@@ -1,4 +1,4 @@
-/* マニアック図鑑の入口 (/zukan/): four huge books side by side, edge to edge. Each keeps its volume's own ground in both themes. */
+/* マニアック図鑑の入口 (/zukan/): six huge books side by side, edge to edge. Each keeps its volume's own ground in both themes. */
 main:has(> .zks) {
   padding-bottom: 0;
 }
@@ -56,6 +56,7 @@ main:has(> .zks) {
 .zks-mikuro { --g: #ecf0f1; --t: #101114; }
 .zks-musubi { --g: #c33b2d; --t: #fff; }
 .zks-jikan { --g: #2b1f1c; --t: #fff; }
+.zks-ana { --g: #8e2a22; --t: #fff; }
 
 .zks-shelf a {
   position: relative;
@@ -151,12 +152,12 @@ main:has(> .zks) {
 @media (max-width: 700px) {
   .zks-shelf {
     flex-direction: column;
-    height: max(480px, 100svh - 234px);
+    height: max(744px, 100svh - 234px);
   }
 
   .zks-shelf li {
     flex: 1 1 0;
-    min-height: 120px;
+    min-height: 124px;
   }
 
   .zks-shelf li:hover,
@@ -168,7 +169,7 @@ main:has(> .zks) {
     top: 14px;
     left: 18px;
     translate: none;
-    font-size: clamp(2.25rem, min(13vw, 6svh), 4rem);
+    font-size: clamp(2.25rem, 9.4vw, 3rem);
   }
 
   .zks-shelf b i {
@@ -179,11 +180,9 @@ main:has(> .zks) {
     inset: auto auto 0 0;
     justify-items: start;
     gap: 0;
-    padding: 0 18px 12px;
+    padding: 0 12px 10px;
     background: none;
     text-align: left;
-    -webkit-text-stroke: 5px var(--g);
-    paint-order: stroke fill;
   }
 
   /* The thing stands to the right of its title (the pulsar is already clear of it, and would show a cut edge). */
@@ -192,8 +191,11 @@ main:has(> .zks) {
     translate: 22% 0;
   }
 
-  .zks-foot small {
-    padding: 0;
+  .zks-foot small,
+  .zks-foot > span {
+    padding: 0 6px;
+    border-radius: 0;
+    background: var(--g);
   }
 
   .zks-foot > span {
