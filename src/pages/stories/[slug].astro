@@ -34,6 +34,7 @@ import { needsFirstIndent } from '../../lib/story-indent';
 import { BANDS, bandRange } from '../../lib/hourly';
 import { pic } from '../../lib/pic';
 import { OPENINGS, inkOn } from '../../lib/openings';
+import { furuhonOf } from '../../lib/furuhon';
 import { hookOf } from '../../lib/story-shelves';
 
 export const getStaticPaths = (async () => {
@@ -98,6 +99,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         </p>
         {asBook && <button type="button" class="btn btn-hi bw-open" data-book data-end={endMark(story.data)} hidden>本をひらく</button>}
         {!asBook && <a class="btn btn-hi bw-start" href="#hajime" data-start>{pictures ? '見はじめる' : '読みはじめる'}</a>}
+        {asBook && furuhonOf(story.id) && <a class="sen-old" href="#furuhon">前の持ち主の落書きがある古本で読む</a>}
         <p class="shiori-text" data-shiori hidden>
           <span data-shiori-pct></span>まで{pictures ? '見ました' : '読みました'}。<button type="button" data-shiori-go>{asBook ? '本をひらかずに続きから' : '続きから読む'}</button>
         </p>
@@ -191,6 +193,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   {chakushin && <ChakushinStory body={story.body ?? ''} />}
   {shrink && <ShrinkStory {...shrink} />}
 
+  {asBook && <section class="sen-sheet" data-sen-sheet hidden aria-label="鉛筆の線" style={`--g: ${ground}`}></section>}
+
   {
     next ? (
       <aside class="after-read" aria-label="次の話">
@@ -272,6 +276,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   import { onPage } from '../../lib/page-life';
   import { pressCover } from '../../scripts/cover-press';
   import { SHIORI_KEY, markPosition, parseShiori, resumePosition } from '../../lib/shiori';
+  import { SEN_KEY } from '../../lib/storage-keys';
+  import type { Sen } from '../../scripts/sen';
   import { BANDS, HOURS_KEY, bandAt, bandRange, markHour, nextUnread, parseHours, waitLabel } from '../../lib/hourly';
 
   /** Shows only the parts of an 「開いた時刻で変わる」 story that this reader may read. */
@@ -557,6 +563,28 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       opener.hidden = false;
       if (resume !== undefined) opener.textContent = '本で続きをひらく';
       const coming = () => import('../../scripts/book');
+      // ---- 線を引いて、貸す (src/scripts/sen.ts): fetched for whoever has lines in this story, or takes up the book ----
+      let sen: Promise<Sen> | undefined;
+      const lines = () =>
+        (sen ??= import('../../scripts/sen').then(({ startSen }) =>
+          startSen({ id: storyId, title: document.querySelector('.story-title')?.textContent ?? '', body: words, read: Boolean(readShiori()[storyId]?.done), signal, open: () => opener.click() }),
+        ));
+      const kept = () => {
+        try {
+          return (localStorage.getItem(SEN_KEY) ?? '').includes(`"${storyId}"`);
+        } catch {
+          return false;
+        }
+      };
+      if (/^#(?:sen=|furuhon$)/.test(location.hash) || kept()) void lines();
+      // A link to a book with lines in it, opened where its story already stands.
+      document.querySelector('.sen-old')?.addEventListener('click', (e) => {
+        // The router would only move the page.
+        e.preventDefault();
+        history.replaceState(history.state, '', '#furuhon');
+        location.reload();
+      }, { signal });
+      addEventListener('hashchange', () => /^#(?:sen=|furuhon$)/.test(location.hash) && location.reload(), { signal });
       for (const name of ['pointerenter', 'focus'] as const) opener.addEventListener(name, () => void coming().catch(() => undefined), { once: true });
       const keep = (p: number) => {
         try {
@@ -566,9 +594,10 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         }
       };
       opener.addEventListener('click', () => {
-        void coming().then(({ openBook }) => {
+        void Promise.all([coming(), lines()]).then(([{ openBook }, pencil]) => {
           if (signal.aborted) return;
           openBook({
+            ...pencil.options,
             body: words,
             title: document.querySelector('.story-title')?.textContent ?? '',
             end: opener.dataset.end ?? '',
@@ -595,6 +624,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
               if (bar) bar.hidden = resume === undefined;
               if (bar && resume !== undefined) bar.querySelector('[data-shiori-pct]')!.textContent = `${Math.round(resume * 100)}%`;
               // The page goes on where the book was shut; after the last page comes what stands under the story.
+              if (finished ? pencil.finish() : pencil.shut()) return;
               if (finished) document.querySelector('.after-read')?.scrollIntoView({ block: 'start' });
               else if (p > 0) goTo(p);
               opener.textContent = p > 0 && p < 1 ? '本で続きをひらく' : '本をひらく';

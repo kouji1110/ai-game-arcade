@@ -34,6 +34,8 @@ export const PLAYED_KEY = 'aga-played';
 export const HEN_KEY = 'aga-hen';
 /** 「とくになし、2冊め」: the last day read and the reader's own lines (src/lib/techo.ts). */
 export const TECHO_KEY = 'aga-techo';
+/** 「線を引いて、貸す」: the pencil lines in the stories, mine and a friend's (src/lib/sen.ts). */
+export const SEN_KEY = 'aga-sen';
 /** The domino somebody chose in 「年が明けるまで倒れるドミノ」 (public/art/domino/). */
 export const DOMINO_KEY = 'aga-domino';
 export const TANPEN_KEY = 'aga-tanpen';

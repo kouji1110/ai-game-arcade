@@ -3,9 +3,11 @@ import { person } from './figures';
 import { closeup, fill, near, profile } from './closeup';
 import { DAY, DEEP, FERN, LAMP, LEAF, INK, LOOKS, MOSS, SNOW, clockFace, rod, sparks } from './thu-props';
 import { box, poly } from './kit';
+import { THU_TWOS } from './thu-twos';
 
 /** The faces of Thu's film: who waits, and what shows in the face meanwhile. */
 export const THU_FACES: Readonly<Record<string, readonly Close[]>> = {
+  ...THU_TWOS,
   // She looks from one to the other, as at a game of table tennis.
   market: [{ from: 4, to: 6.4, draw: (ctx, t, k, v) => { fill(ctx, v, LEAF); const g = Math.sin((t - 4) * 4.4) > 0 ? 0.9 : -0.9; closeup(ctx, { ...LOOKS.child, x: 0, y: 20, s: near(k, 1.75, 1.88), grown: 0.05, gaze: [g, -0.3], turn: g * 0.12, smile: 0, t }); } }],
   ask: [{ from: 3.6, to: 5.2, draw: (ctx, t, k, v) => { fill(ctx, v, MOSS); profile(ctx, { ...LOOKS.thu, x: -60, y: 0, s: near(k, 2.05, 2.2), eye: 0.5, tip: 0.2, worry: 0.6, sing: t > 4.4 && t < 4.7 ? 0.16 : 0, t }); sparks(ctx, Math.min(300, v.hw * 0.6), 260, 190, t); } }],

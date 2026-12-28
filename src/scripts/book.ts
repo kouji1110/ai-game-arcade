@@ -30,8 +30,22 @@ export interface BookOptions {
   /** What stands under the book instead of the numbers of the pages: told the children of `body` that lie open. */
   count?: (open: Element[]) => string;
   onSee?: (open: Element[]) => void;
+  /** The pencil (src/scripts/sen.ts): called once with the book. */
+  tools?: (book: BookTools) => void;
+  /** Every sheet of paper as it is laid down flat. */
+  onPaper?: (paper: HTMLElement) => void;
+  /** A tap on the pages; true when it was not meant to turn them. */
+  onTap?: (x: number, y: number) => boolean;
   onTurn: (position: number) => void;
   onClose: (position: number, finished: boolean) => void;
+}
+
+export interface BookTools {
+  book: HTMLElement;
+  /** The whole text, never on the screen: every sheet is a copy of a part of it. */
+  text: HTMLElement;
+  spread: HTMLElement;
+  signal: AbortSignal;
 }
 
 const el = (tag: string, name: string, text = '') => {
@@ -177,11 +191,15 @@ export function openBook(o: BookOptions, signal: AbortSignal): void {
     $<HTMLButtonElement>('.bk-back').disabled = page === 0;
     book.classList.toggle('is-first', page === 0);
   };
+  const laid = (sheets: Iterable<Element>) => {
+    if (o.onPaper) for (const p of sheets) if (!p.classList.contains('is-back')) o.onPaper(p as HTMLElement);
+  };
   const show = () => {
     turning = undefined;
     spread.replaceChildren(...lie(page));
     // The whole text stands on every page of paper: only one of them is read out.
     if (leaf.two) spread.firstElementChild!.setAttribute('aria-hidden', 'true');
+    laid(spread.children);
     tell();
   };
 
@@ -267,6 +285,7 @@ export function openBook(o: BookOptions, signal: AbortSignal): void {
     }
     for (const e of [...under, flying]) e.setAttribute('aria-hidden', 'true');
     spread.replaceChildren(...under, flying);
+    laid([...under, front]);
     tell();
     const flat = 'rotateY(0deg)';
     const over = leaf.two ? 'rotateY(180deg)' : 'rotateY(105deg)';
@@ -318,6 +337,7 @@ export function openBook(o: BookOptions, signal: AbortSignal): void {
     down = undefined;
     if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) return turn(dx > 0 ? 1 : -1);
     if (Math.hypot(dx, dy) > 12 || String(getSelection())) return;
+    if (o.onTap?.(e.clientX, e.clientY)) return;
     const box = spread.getBoundingClientRect();
     turn(e.clientX < box.left + box.width * (leaf.two ? 0.5 : 0.6) ? 1 : -1);
   }, on);
@@ -346,6 +366,7 @@ export function openBook(o: BookOptions, signal: AbortSignal): void {
   }, on);
   off.signal.addEventListener('abort', () => clearTimeout(timer));
 
+  o.tools?.({ book, text, spread, signal: off.signal });
   set();
   spread.focus({ preventScroll: true });
   // A heading font or a Mincho that comes late moves the lines.

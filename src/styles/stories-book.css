@@ -125,6 +125,28 @@
   display: none;
 }
 
+.bw .sen-old[hidden] {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .bw .sen-old {
+    margin-left: 20px;
+  }
+}
+
+/* The same book as somebody left it (src/lib/furuhon.ts). */
+.bw .sen-old {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
 .bw .shiori-text {
   display: block;
   margin: 10px 0 0;

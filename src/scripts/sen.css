@@ -1,0 +1,350 @@
+/* ---------- 線を引いて、貸す: pencil lines beside the sentences (src/scripts/sen.ts) ---------- */
+
+:root {
+  --sen-mine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='140'%3E%3Cpath d='M3 0C3.9 14 2.2 26 3.1 42S2.3 74 3.4 92 2.3 122 3 140' fill='none' stroke='%23565a66' stroke-width='1.9' stroke-opacity='.9'/%3E%3C/svg%3E");
+  --sen-friend: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='160'%3E%3Cpath d='M3 0C2 18 3.9 34 2.8 52S3.9 88 2.7 108 3.7 140 3 160' fill='none' stroke='%23c8402f' stroke-width='2.2' stroke-opacity='.9'/%3E%3C/svg%3E");
+  --sen-mine-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='6'%3E%3Cpath d='M0 3C14 3.9 26 2.2 42 3.100S74 2.3 92 3.4 122 2.3 140 3' fill='none' stroke='%23737886' stroke-width='1.9'/%3E%3C/svg%3E");
+  --sen-friend-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='6'%3E%3Cpath d='M0 3C18 2 34 3.9 52 2.800S88 3.9 108 2.7 140 3.7 160 3' fill='none' stroke='%23d24a38' stroke-width='2.2'/%3E%3C/svg%3E");
+  --sen-ink: #565a66;
+  --sen-red: #c8402f;
+}
+
+.bk.is-night {
+  --sen-mine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='140'%3E%3Cpath d='M3 0C3.9 14 2.2 26 3.1 42S2.3 74 3.4 92 2.3 122 3 140' fill='none' stroke='%23a9adb9' stroke-width='1.9'/%3E%3C/svg%3E");
+  --sen-friend: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='160'%3E%3Cpath d='M3 0C2 18 3.9 34 2.8 52S3.9 88 2.7 108 3.7 140 3 160' fill='none' stroke='%23ef7563' stroke-width='2.2'/%3E%3C/svg%3E");
+  --sen-ink: #a9adb9;
+  --sen-red: #ef7563;
+}
+
+/* Lines run along the letters: under them across the page, to the right of them on an upright one. */
+.sen.is-mine,
+.sen.is-friend {
+  padding-bottom: 5px;
+  background: var(--l1) 0 100% / auto 6px repeat-x;
+}
+
+.sen.is-mine {
+  --l1: var(--sen-mine-h);
+}
+
+.sen.is-friend {
+  --l1: var(--sen-friend-h);
+}
+
+.sen.is-mine.is-friend {
+  padding-bottom: 9px;
+  background: var(--sen-mine-h) 0 calc(100% - 5px) / auto 6px repeat-x, var(--sen-friend-h) 0 100% / auto 6px repeat-x;
+}
+
+:is(.bk-text, .paper.is-vertical) .sen:is(.is-mine, .is-friend) {
+  /* Measured from the middle of the letters: fonts differ in how wide they say a letter is, and a line that stood
+     further out showed at the edge of the page before. */
+  padding: 0 8px;
+  background: var(--l2) calc(50% + 0.5em + 3px) 0 / 6px auto repeat-y;
+}
+
+:is(.bk-text, .paper.is-vertical) .sen.is-mine {
+  --l2: var(--sen-mine);
+}
+
+:is(.bk-text, .paper.is-vertical) .sen.is-friend {
+  --l2: var(--sen-friend);
+}
+
+:is(.bk-text, .paper.is-vertical) .sen.is-mine.is-friend {
+  background: var(--sen-mine) calc(50% + 0.5em + 1px) 0 / 6px auto repeat-y, var(--sen-friend) calc(50% + 0.5em + 5px) 0 / 6px auto repeat-y;
+}
+
+.bk-text .sen.is-picked {
+  background-color: color-mix(in oklab, var(--sen-ink) 16%, transparent);
+}
+
+.sen-note svg,
+.bk-pencil svg,
+.bk-pen-note svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bk-page .sen-note {
+  position: absolute;
+  top: 7px;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  color: var(--sen-ink);
+}
+
+.bk-page.is-only .sen-note {
+  top: 0;
+  width: 19px;
+  height: 19px;
+  margin-left: -9px;
+}
+
+.bk-page .sen-note.is-friend {
+  color: var(--sen-red);
+}
+
+/* ---------- the pencil ---------- */
+
+.bk .bk-pencil {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px 0 8px;
+}
+
+.bk-pencil svg {
+  width: 24px;
+}
+
+.bk .bk-pencil[aria-pressed='true'] {
+  background: #fff;
+  color: #0f1014;
+}
+
+.bk-pen {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left));
+  background: #fff;
+  color: #17181c;
+}
+
+.bk-pen[hidden] {
+  display: none;
+}
+
+.bk-pen-say {
+  flex: 1;
+  margin: 0 0 0 6px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.bk-pen-say:empty {
+  flex: 0;
+  margin: 0;
+}
+
+.bk .bk-pen button[hidden] {
+  display: none;
+}
+
+.bk .bk-pen button {
+  min-width: 44px;
+  padding: 0 10px;
+  background: none;
+  color: #17181c;
+}
+
+.bk .bk-pen .bk-pen-note {
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+}
+
+.bk .bk-pen .bk-pen-note[aria-pressed='true'] {
+  background: #e4e5ea;
+}
+
+.bk .bk-pen .bk-pen-rub {
+  margin-left: auto;
+}
+
+.bk .bk-pen .bk-pen-away {
+  background: #17181c;
+  color: #fff;
+}
+
+.bk .bk-pen .bk-pen-go {
+  background: var(--hi);
+  color: var(--on-hi);
+}
+
+@media (hover: hover) {
+  .bk .bk-pen .bk-pen-go:hover {
+    background: var(--hi);
+  }
+
+  .bk .bk-pen button:not(.bk-pen-away, .bk-pen-go):hover {
+    background: #eeeff2;
+  }
+
+  .bk .bk-pen .bk-pen-away:not(.bk-pen-go):hover {
+    background: #3a3c44;
+  }
+}
+
+.bk .bk-pen button:focus-visible {
+  outline-color: #17181c;
+}
+
+.has-pen-out .bk-spread {
+  cursor: crosshair;
+}
+
+@media (max-width: 480px) {
+  .bk-pen {
+    gap: 0;
+    padding-inline: 6px;
+  }
+
+  .has-pencil .bk-top {
+    gap: 2px;
+    padding-inline: 10px;
+  }
+
+  .has-pencil .bk-name {
+    visibility: hidden;
+  }
+
+  .bk.has-pencil .bk-close {
+    min-width: 76px;
+    padding: 0 12px;
+  }
+}
+
+/* ---------- a paper band round the cover of a book that was lent ---------- */
+
+.sen-obi {
+  position: absolute;
+  inset: auto 0 9%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 8px 11px;
+  background: #f6f3ea;
+  color: #17181c;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.sen-obi b {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* ---------- the sheet under the story ---------- */
+
+.sen-sheet {
+  margin: 48px calc(50% - 50vw) 0;
+  padding: clamp(36px, 6vw, 72px) calc(50vw - 50%);
+  background: color-mix(in oklab, var(--g, #d9dbe2) 16%, #fbfaf6);
+  color: #17181c;
+  scroll-margin-top: var(--head-top, 57px);
+}
+
+.sen-sheet[hidden] {
+  display: none;
+}
+
+.sen-in {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.sen-in :is(h2, h3) {
+  margin: 0 0 10px;
+  font-family: var(--display);
+  font-size: clamp(1.375rem, 1rem + 1.8vw, 2rem);
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: auto-phrase;
+  --ph: 1;
+  outline: 0;
+}
+
+.sen-in h3 {
+  margin-top: 40px;
+  font-size: var(--fs-xl);
+}
+
+.sen-say {
+  margin: 0 0 8px;
+  color: #3d4049;
+  line-height: 1.8;
+}
+
+.sen-key {
+  display: flex;
+  gap: 24px;
+  margin: 12px 0 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.sen-list {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sen-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-family: var(--mincho);
+  font-size: var(--fs-lg);
+  line-height: 1.95;
+}
+
+.sen-list q {
+  quotes: none;
+}
+
+.sen-list .sen-note {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  color: var(--sen-ink);
+}
+
+.sen-list .sen-note.is-friend {
+  color: var(--sen-red);
+}
+
+.sen-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+/* The sheet is paper in the dark, too: its buttons do not follow the device. */
+.sen-act .btn-quiet {
+  background: rgb(15 16 20 / 0.1);
+  color: #17181c;
+}
+
+.sen-told {
+  margin: 14px 0 0;
+  font-weight: 700;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.sen-told:empty {
+  margin: 0;
+}
