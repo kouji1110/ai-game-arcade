@@ -1,0 +1,20 @@
+<!-- 机に置くと、立つ: 平らに置いたスマホの上に、水の入ったコップが立っている -->
+<style>body{background:#d98f78}</style>
+<svg width="640" height="400" viewBox="0 0 640 400">
+  <defs>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-20" y="-20" width="680" height="440"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="6"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 4 -2.600"/></filter>
+  </defs>
+  <g filter="url(#r)">
+    <path d="M196 214H444Q458 214 463 226L516 352Q524 374 500 374H140Q116 374 124 352L177 226Q182 214 196 214Z" fill="#1d1c2a"/>
+    <path d="M204 228H436L484 354H156Z" fill="#ffd21f"/>
+    <path d="M396 322L470 354H344L300 330Z" fill="#c9971a"/>
+    <path d="M334 18L352 14L378 96H360Z" fill="#cf3f2b"/>
+    <path d="M222 66H418L386 318Q384 334 366 334H274Q256 334 254 318Z" fill="#fff3dc"/>
+    <path d="M238 128H402L379 308Q377 318 364 318H276Q263 318 261 308Z" fill="#8fbcd6"/>
+    <ellipse cx="320" cy="128" rx="82" ry="17" fill="#20325c"/>
+    <path d="M340 126L355 66H373L356 128Z" fill="#cf3f2b"/>
+    <path d="M264 160L280 290" stroke="#fff3dc" stroke-width="13" stroke-linecap="round"/>
+  </g>
+  <rect width="640" height="400" filter="url(#k)" opacity=".16"/>
+</svg>

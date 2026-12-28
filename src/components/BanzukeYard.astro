@@ -1,0 +1,30 @@
+---
+/** Behind the banners of うちの番付: snowy hills, the houses of the family's village, rice bales for the winner. */
+const houses = [[40, 1], [170, 0.8], [290, 1.1], [430, 0.75], [930, 0.8], [1060, 1.1], [1200, 0.85], [1330, 1]] as const;
+const flakes = Array.from({ length: 70 }, (_, i) => [(i * 211) % 1440, (i * 97) % 330 + 8, 2 + (i % 3)] as const);
+---
+
+<svg class="bz-backdrop" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  {flakes.map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="#fff" />)}
+  <path d="M-20 400V300L170 176l120 80 130-108 210 180 90-40 150 62 190-190 170 150 90-66 140 116v40z" fill="#8cc0d9" />
+  <path d="M109 216 170 176l62 41-22 12-18-10-20 16-24-14-20 8zM370 189l50-41 62 53-24 8-20-12-22 18-22-16zM1009 202l51-52 62 55-26 6-20-14-22 20-20-14z" fill="#fff" />
+  <path d="M-20 400v-62q190-46 380-10t360 26q200-42 400-30t340 28v48z" fill="#cfe4ee" />
+  {houses.map(([x, k]) => (
+    <g transform={`translate(${x} 388) scale(${k})`}>
+      <path d="M8-44h84v52H8z" fill="#5b3a28" />
+      <path d="M-4-40 50-84l54 44z" fill="#3b4654" />
+      <path d="M-6-42 50-90l56 48q-12 6-20-2-10 8-19 0-9 8-18 0-9 8-19 0-10 8-24 2z" fill="#fff" />
+      <path d="M24-28h18v18H24zM60-28h18v18H60z" fill="#e9d6b0" />
+    </g>
+  ))}
+  {[118, 252, 1150, 1290].map((x) => (
+    <g transform={`translate(${x} 392)`}>
+      <path d="M0-92 26-48H14l22 40h-72l22-40h-12z" fill="#2f5c4a" />
+      <path d="M0-92 14-69q-8 5-14-1-7 6-14 1z" fill="#fff" />
+    </g>
+  ))}
+  <g class="bz-bales" transform="translate(470 394)" fill="#c9a45a" stroke="#7a5b2c" stroke-width="3">
+    <rect x="-118" y="-30" width="62" height="34" rx="14" /><rect x="-52" y="-30" width="62" height="34" rx="14" /><rect x="-85" y="-62" width="62" height="34" rx="14" />
+    <path d="M-100-30v34M-74-30v34M-34-30v34M-8-30v34M-67-62v34M-41-62v34" fill="none" />
+  </g>
+</svg>

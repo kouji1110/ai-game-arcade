@@ -34,6 +34,8 @@ export function openBanzuke(signal: AbortSignal): void {
   const kept = load();
   let players: Player[] = kept?.players ?? [{ name: ME }];
   let contest: Contest = kept ?? { day: jstDayKey(new Date()), players, bouts: [], seed: 1 };
+  /** 「1番だけ」 or three, as chosen on the first screen. */
+  let single = kept?.one === true;
   /** The flag whose settings are open. */
   let open = -1;
   let sheetFile: File | null = null;
@@ -94,7 +96,8 @@ export function openBanzuke(signal: AbortSignal): void {
     }
     const start = $<HTMLButtonElement>('start');
     start.disabled = players.length < FEWEST;
-    start.textContent = players.length < FEWEST ? 'あと1人入れてください' : `${players.length}人で3番勝負をはじめる`;
+    start.textContent = players.length < FEWEST ? 'あと1人入れてください' : `${players.length}人で${single ? '1番だけ' : `${BOUTS}番勝負を`}はじめる`;
+    for (const b of root.querySelectorAll<HTMLElement>('[data-bz-length]')) b.setAttribute('aria-pressed', String((b.dataset.bzLength === '1') === single));
     for (const b of root.querySelectorAll<HTMLButtonElement>('[data-bz-call], [data-bz-form] button')) b.disabled = players.length >= MOST;
     root.querySelector<HTMLElement>(`[data-bz-call="${ME}"]`)!.hidden = players.some((q) => q.name === ME);
   };
@@ -108,6 +111,7 @@ export function openBanzuke(signal: AbortSignal): void {
     $('heard').textContent = `${said}が入りました。いま${players.length}人`;
   };
   for (const b of root.querySelectorAll<HTMLElement>('[data-bz-call]')) b.addEventListener('click', () => add(b.dataset.bzCall!));
+  for (const b of root.querySelectorAll<HTMLElement>('[data-bz-length]')) b.addEventListener('click', () => { single = b.dataset.bzLength === '1'; paintWho(); });
   $<HTMLFormElement>('form').addEventListener('submit', (event) => {
     event.preventDefault();
     const field = $<HTMLFormElement>('form').querySelector('input')!;
@@ -117,7 +121,7 @@ export function openBanzuke(signal: AbortSignal): void {
     if (matchMedia('(pointer: coarse)').matches) field.blur();
   });
   const begin = () => {
-    contest = { day: jstDayKey(new Date()), players: players.map((p) => ({ ...p })), bouts: [], seed: Math.floor(Math.random() * 2 ** 31) + 1 };
+    contest = { day: jstDayKey(new Date()), players: players.map((p) => ({ ...p })), bouts: [], seed: Math.floor(Math.random() * 2 ** 31) + 1, ...(single && { one: true }) };
     save();
     paintPick();
   };
@@ -127,7 +131,7 @@ export function openBanzuke(signal: AbortSignal): void {
   const paintPick = () => {
     const n = contest.bouts.length;
     const who = chooser(contest);
-    $('pick-title').textContent = n + 1 === BOUTS ? 'さいごの一番' : ['はじめの一番', '二番め'][n]!;
+    $('pick-title').textContent = contest.one ? 'この一番' : n + 1 === BOUTS ? 'さいごの一番' : ['はじめの一番', '二番め'][n]!;
     $('pick-say').textContent = n === 0 ? 'いちばん年下の人が、えらんでください。' : who === null ? '同じ星の人がいます。じゃんけんで勝った人が、えらんでください。' : `いまいちばん下の「${contest.players[who]!.name}」が、えらんでください。`;
     $('posters').replaceChildren(...offers(contest).map((e) => {
       const b = make('button');
@@ -190,7 +194,8 @@ export function openBanzuke(signal: AbortSignal): void {
     const i = next(contest);
     if (i === null) {
       closeLayer();
-      return paintTable();
+      // One game only: no star table in between, the sheet is the result.
+      return contest.one ? void paintEnd() : paintTable();
     }
     turn = i;
     dropFrame();
@@ -244,7 +249,7 @@ export function openBanzuke(signal: AbortSignal): void {
     save();
     $('rest').hidden = true;
     const after = next(contest);
-    $('next').textContent = after === null ? '星取表を見る' : `つぎは「${contest.players[after]!.name}」`;
+    $('next').textContent = after === null ? (contest.one ? '番付を見る' : '星取表を見る') : `つぎは「${contest.players[after]!.name}」`;
     $('got-who').textContent = contest.players[turn]!.name;
     $('got-n').textContent = sayGot(n, eventOf(bout.slug)!);
     if (n === null) return openLayer();
@@ -316,6 +321,8 @@ export function openBanzuke(signal: AbortSignal): void {
     const champs = rows.filter((r) => r.place === 0);
     $('champ').textContent = champs.length > 1 ? `横綱が${champs.length}人` : rows[0]!.ring;
     $('champ-say').textContent = champs.length > 1 ? `${champs.map((r) => `「${r.name}」`).join('と')}が、同じ星でならびました。` : `「${rows[0]!.name}」が横綱です。`;
+    // With one game there was no star table to say how it was won.
+    if (contest.one && champs.length === 1) $('champ-say').textContent += `決まり手は、${eventOf(contest.bouts[0]!.slug)!.move}。`;
     $('why').replaceChildren(...rows.map((r) => {
       const li = make('li');
       li.append(make('b', '', r.ring), make('span', '', `${r.name}。「${shown[r.best.slug]!.title}」で${sayGot(r.got, r.best)}`));
@@ -346,7 +353,7 @@ export function openBanzuke(signal: AbortSignal): void {
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     said('番付を画像で保存しました');
   });
-  $('again').addEventListener('click', () => { players = contest.players.map((p) => ({ ...p })); begin(); });
+  $('again').addEventListener('click', () => { players = contest.players.map((p) => ({ ...p })); single = contest.one === true; begin(); });
   $('new').addEventListener('click', () => { forget(); paintWho(); show('who'); });
 
   signal.addEventListener('abort', () => { closeLayer(); sizes.disconnect(); });

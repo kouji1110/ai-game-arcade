@@ -1,5 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
+import Dohyo from '../../../components/BanzukeDohyo.astro';
+import Yard from '../../../components/BanzukeYard.astro';
 import Yagura from '../../../components/Yagura.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { BOUTS, CALLED, EVENTS, ME, MOST, NAME_MAX } from '../../../lib/banzuke';
@@ -17,19 +19,29 @@ const events = Object.fromEntries(EVENTS.map((e) => [e.slug, {
 }]));
 ---
 
-<BaseLayout roomsOn="light" title="うちの番付" description="スマホ1台をまわして、家族や友だちと3番勝負。終わると、しこ名のついた番付表が出ます。" >
+<BaseLayout roomsOn="light" title="うちの番付" description="スマホ1台をまわして、家族や友だちと3番勝負か1番だけの勝負。終わると、しこ名のついた番付表が出ます。" >
   <div class="bz" data-banzuke data-events={JSON.stringify(events)} data-url={joinBase(base, 'games/banzuke/')}>
     <Yagura />
     <section class="bz-who" data-bz="who">
       <div class="bz-yard">
-        <h1>うちの番付</h1>
-        <p class="bz-lead">スマホ1台をまわして{BOUTS}番勝負。{MOST}人まで。</p>
+        <Yard />
+        <div class="bz-name">
+          <h1>うちの番付</h1>
+          <p class="bz-lead">スマホ1台をまわして家族で勝負。{MOST}人まで。</p>
+        </div>
         <ol class="bz-flags" data-bz-flags aria-label="出る人"></ol>
+        <div class="bz-ground"><Dohyo /></div>
         <Yagura />
       </div>
       <p class="sr-only" role="status" data-bz-heard></p>
       <p class="bz-one" data-bz-one hidden></p>
-      <button type="button" class="btn btn-hi bz-go" data-bz-start>3番勝負をはじめる</button>
+      <div class="bz-ready">
+        <div class="bz-length" role="group" aria-label="何番の勝負にするか">
+          <button type="button" data-bz-length={BOUTS} aria-pressed="true">{BOUTS}番勝負</button>
+          <button type="button" data-bz-length="1" aria-pressed="false">1番だけ</button>
+        </div>
+        <button type="button" class="btn btn-hi bz-go" data-bz-start>{BOUTS}番勝負をはじめる</button>
+      </div>
       <div class="bz-add">
         <p id="bz-add-label">ほかに、だれがいますか</p>
         <div class="bz-called" role="group" aria-labelledby="bz-add-label">

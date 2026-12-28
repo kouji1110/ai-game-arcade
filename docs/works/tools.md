@@ -13,3 +13,4 @@
 - On `/tools/` no board hangs alone on a rod (第477回, `tools-street.css`): where the last row would hold one, the one before it goes down with it. The margins are worked out from the widths of the boards: after changing a width, count the rows at 1020, 1200, 1300, 1440 and 820. From 1430 on five hang from one rod (第512回: 6.4 windows became 5.2).
 - On a phone `/tools/` opens with the tool of the day and eight signs of the first group; the other groups are one bar each with their number (第561回, `is-open`, `is-all`: 8.5 windows at 360 became 3.8). Without scripts all stand open (`scripting: enabled`).
 - `nazori` (紙をのせると字が光る) has its own notes: `docs/works/tools/nazori.md`.
+- `tatsu` (机に置くと、立つ) has its own notes: `docs/works/tools/tatsu.md`.

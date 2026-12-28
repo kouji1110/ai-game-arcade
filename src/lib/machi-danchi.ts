@@ -130,6 +130,11 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
     art: rect(124, 0, 116, 150, '#f3b03a') + rect(116, 0, 9, 150, '#4a2f1d') + body(52, 150, '#a43a2a', '#33303a', { arms: 'M66 92l42-10M40 94l-8 24' }) + circ(110, 81, 7, SKIN)
       + body(196, 150, '#2f4a7a', '#4a3428', { arms: 'M182 92l-14 8M208 94l8 24' }) + path('M128 98q10-12 34-10l8 2v16l-8 2q-26 0-34-10Z', '#fffaf0') + line('M170 94l12-8M170 100h14', '#2f6b34', 4) + line('M108 66l-6-8M100 70l-9-4M134 82l5-9M143 80l8-7', '#fff3d3', 3),
   },
+  'page:tools/tatsu/': {
+    spot: '机の上に小さいコップがある部屋', label: '机に置くと、立つ', kind: '使う', day: '2026-12-28', wall: '#a9c7b4',
+    art: body(48, 150, '#d8432f', '#33303a', { arms: 'M62 94l32 6M34 94l-6 22' }) + rect(84, 104, 140, 46, '#7a4a33', 3) + rect(84, 104, 140, 8, '#95603f', 3) + path('M112 104l8-8h64l8 8Z', '#141116') + path('M120 102l5-5h54l5 5Z', '#ffffff')
+      + path('M134 100l-5-44h46l-5 44Z', '#e6f4fa') + path('M134 100l-3-28h42l-3 28Z', '#6fb3d6') + line('M129 56h46', '#ffffff', 3),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

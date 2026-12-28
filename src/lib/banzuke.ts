@@ -45,6 +45,8 @@ export const eventOf = (slug: string): Event | undefined => EVENTS.find((e) => e
 export const FEWEST = 2;
 export const MOST = 8;
 export const BOUTS = 3;
+/** How many games this contest has. */
+export const boutsOf = (c: Pick<Contest, 'one'>): number => (c.one ? 1 : BOUTS);
 export const NAME_MAX = 6;
 /** Names to press, as a family calls one another. */
 export const CALLED = ['お父さん', 'お母さん', 'おじいちゃん', 'おばあちゃん', 'お兄ちゃん', 'お姉ちゃん', '弟', '妹', '息子', '娘', '姪', '甥', 'いとこ', 'おじさん', 'おばさん', '友だち'] as const;
@@ -66,6 +68,8 @@ export interface Contest {
   players: Player[];
   bouts: Bout[];
   seed: number;
+  /** 「1番だけ」 was chosen at the start: the sheet comes after the first bout. Missing means three. */
+  one?: true;
   /** They stopped before the third bout and hung the sheet: with eight people one bout is long enough. */
   ended?: true;
 }
@@ -167,7 +171,7 @@ export function next(c: Contest): number | null {
   if (!bout) return null;
   return turnOrder({ ...c, bouts: c.bouts.slice(0, -1) }).find((i) => bout.got[i] === undefined) ?? null;
 }
-export const isOver = (c: Contest): boolean => (c.bouts.length >= BOUTS || !!c.ended) && c.bouts.length > 0 && next(c) === null;
+export const isOver = (c: Contest): boolean => (c.bouts.length >= boutsOf(c) || !!c.ended) && c.bouts.length > 0 && next(c) === null;
 
 const RANKS = ['横綱', '大関', '関脇', '小結', '前頭', '前頭', '前頭', '前頭'] as const;
 /** One ending for each, so that no two people get the same name. */
@@ -201,14 +205,14 @@ export function parseContest(raw: string | null): Contest | null {
   try {
     const c = JSON.parse(raw ?? 'null') as Contest | null;
     if (!c || !/^\d{4}-\d\d-\d\d$/.test(c.day) || !Number.isFinite(c.seed) || !Array.isArray(c.players) || !Array.isArray(c.bouts)) return null;
-    if (c.players.length < FEWEST || c.players.length > MOST || c.bouts.length > BOUTS) return null;
+    if (c.players.length < FEWEST || c.players.length > MOST || c.bouts.length > boutsOf(c)) return null;
     const players = c.players.map((p) => ({ name: String(p.name).slice(0, NAME_MAX * 2), ...(p.small === true && { small: true }) }));
     const bouts = c.bouts.map((b) => {
       if (!eventOf(b.slug) || !Array.isArray(b.got)) throw new Error('no such game');
       // JSON has no holes: `false` stands for somebody who has not played yet.
       return { slug: b.slug, got: players.map((_, i) => { const g: unknown = b.got[i]; return g === null || typeof g === 'number' ? g : undefined; }) as (number | null)[] };
     });
-    return { day: c.day, seed: c.seed, players, bouts, ...(c.ended === true && { ended: true }) };
+    return { day: c.day, seed: c.seed, players, bouts, ...(c.one === true && { one: true }), ...(c.ended === true && { ended: true }) };
   } catch {
     return null;
   }

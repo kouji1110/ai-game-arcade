@@ -1,0 +1,53 @@
+/* 「机に置くと、立つ」: a wooden table and a phone lying on it, seen from a height that the slider sets. */
+.tt { --wood: #7c4c32; --dark: #4b2b1c; margin-inline: calc(50% - 50vw); padding: 10px 16px 26px; background: var(--dark); color: #fff; }
+.tt [hidden], .tt-lit[hidden], .tt-lit [hidden] { display: none; }
+.tt button, .tt-lit button { font: inherit; color: inherit; cursor: pointer; }
+.tt .back a { background: #fff3dc; color: #1d1c2a; }
+.tt-head h1 { margin: 4px 0 4px; color: inherit; font-size: clamp(1.9rem, 9.2vw, 4.4rem); line-height: 1.12; word-break: auto-phrase; --ph: 1; }
+.tt-head > p:last-child { margin: 0; max-width: 26em; line-height: 1.6; }
+
+/* The eye looks at the spot where the thing stands, 113 from the top of the phone, and that spot is what the phone turns about.
+   --u is one millimetre at the distance of the eye (450 of them). The phone is 71 × 150, its glass 65 × 142. */
+.tt-table { --u: clamp(1.9px, calc((100svh - 500px) / 128), 3px); position: relative; height: calc(var(--u) * 128); margin: 8px -16px 0; overflow: hidden; background: var(--wood); perspective: calc(var(--u) * 450); perspective-origin: 50% 72%; }
+.tt-phone { position: absolute; left: 50%; top: 72%; width: calc(var(--u) * 71); height: calc(var(--u) * 150); margin: calc(var(--u) * -113) 0 0 calc(var(--u) * -35.5); transform-origin: 50% calc(var(--u) * 113); transform: rotateX(calc(var(--lean, 48) * 1deg)); border-radius: calc(var(--u) * 9); background: #0d0b10; }
+.tt-glass { position: absolute; inset: calc(var(--u) * 4) calc(var(--u) * 3); overflow: hidden; border-radius: calc(var(--u) * 6); background: var(--g, #fff); }
+/* 0 of the picture, where the thing stands, lies 33 above the lower edge of the glass. */
+.tt-glass :is(img, canvas) { position: absolute; left: 50%; bottom: calc(var(--u) * -12); width: calc(var(--u) * 76); height: calc(var(--u) * 170); max-width: none; margin-left: calc(var(--u) * -38); }
+
+.tt-eye { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin-top: 8px; font-size: var(--fs-sm); font-weight: 700; }
+.tt-eye input { width: 100%; height: 44px; margin: 0; accent-color: var(--hi); }
+.tt-say { margin: 0 0 10px; text-align: center; line-height: 1.5; }
+.tt-items { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.tt-items button { grid-column: span 2; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 4px; border: 0; border-radius: var(--r-pill); background: var(--wood); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
+.tt-items button:nth-child(n + 4) { grid-column: span 3; }
+.tt-items i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--g); }
+.tt .tt-items [aria-pressed='true'] { background: #fff3dc; color: #1d1c2a; }
+.tt-items [aria-pressed='true'] i { outline: 1px solid #1d1c2a; }
+.tt-field { display: block; margin-top: 12px; font-weight: 700; }
+.tt-field input { display: block; width: 100%; min-height: 50px; margin-top: 4px; padding: 0 14px; border: 0; border-radius: var(--r-md); background: #fff; color: #17161b; font: 700 var(--fs-lg) var(--sans); }
+.tt-go { display: block; width: 100%; min-height: 58px; margin-top: 12px; }
+.tt .tt-go { color: var(--on-hi); font-size: var(--fs-lg); font-weight: 700; }
+.tt-send { display: block; min-height: 46px; margin: 4px auto 0; padding: 0 16px; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
+.tt-told { margin: 4px 0 0; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
+.tt-told:empty { display: none; }
+.tt :is(button, input):focus-visible, .tt-lit button:focus-visible { outline: 3px solid var(--hi); outline-offset: 2px; }
+
+@media (min-width: 900px) {
+  .tt { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 440px); gap: 0 5vw; min-height: calc(100svh - var(--head-top)); padding: 24px max(4vw, calc(50vw - 680px)); }
+  .tt-table { --u: min(5.4px, calc((100svh - var(--head-top)) / 158), 0.62vw); grid-row: 1 / 3; height: auto; min-height: calc(var(--u) * 156); margin: -24px 0 -24px calc(-1 * max(4vw, 50vw - 680px)); }
+  .tt-head { margin: 10px 0 18px; }
+  .tt-head h1 { font-size: clamp(2.6rem, 4vw, 4rem); margin-top: 10px; }
+}
+
+/* The phone itself on the table: closed until somebody wants it, and without buttons after a while. */
+.tt-lit { position: fixed; z-index: 200; inset: 0; outline: none; overflow: hidden; color: #0f1014; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* Where the sheet is narrower than the screen, a shadow must not end in a straight cut. */
+.tt-lit > :is(img, canvas) { position: absolute; max-width: none; -webkit-mask-image: linear-gradient(90deg, #0000, #000 9% 91%, #0000); mask-image: linear-gradient(90deg, #0000, #000 9% 91%, #0000); }
+.tt-ends { position: absolute; inset: max(8px, env(safe-area-inset-top)) 8px auto; display: flex; justify-content: space-between; gap: 6px; }
+.tt-ends button { min-height: 46px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: #fff; font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
+.tt-ends > button { background: #0f1014; color: #fff; }
+.tt-ends > div { display: flex; border-radius: var(--r-pill); background: #fff; outline: 2px solid #0f1014; }
+.tt-ends [aria-pressed='true'] { background: #0f1014; color: #fff; }
+.tt-lie { position: absolute; inset: calc(max(8px, env(safe-area-inset-top)) + 54px) 12px auto; margin: 0 auto; padding: 4px 14px; width: fit-content; border-radius: var(--r-md); background: #0f1014; color: #fff; font-size: var(--fs-sm); line-height: 1.5; text-align: center; }
+.tt-ends, .tt-lie { transition: opacity .4s; }
+.tt-lit.is-quiet :is(.tt-ends, .tt-lie) { opacity: 0; }

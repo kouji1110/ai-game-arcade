@@ -31,7 +31,7 @@ const TEXT = `
 かぞく|家族|年に1枚だけ写真にとる>games/ganjitsu-ichimai; 10秒でくずれる>games/self-timer; 無罪のほうがはずかしい>games/muzai-no-houga; 電話が切れない>stories/jaane-kara-saki; だれだったかを調べる>tools/shinseki
 かみ|紙|折っていらない字をかくす>games/otta-dake; たたんで1回だけ切る>games/monkiri-gata; 金魚の形にやぶれる>games/poi-ichimai; ペン売り場で同じ名前を書く>stories/tameshigaki; 箱を45度回して包む>tools/tsutsumi
 まえがみ|前髪|あと5ミリだけ切る>games/ato-go-miri
-かめ|カメ|1歩に10年かける>games/ippo-juunen; 1拍めの手を上げたまま待たせる>games/shikisha-kame; 戻る時刻に座ぶとんに着く>tools/riseki; 橋のむこうで見つかる>mysteries/uso/bucho; 消える場所がある>damashie/ana; 何を言っても1ミリも動かない>tools/stamp
+かめ|カメ|1歩に10年かける>games/ippo-juunen; 1拍めの手を上げたまま待たせる>games/shikisha-kame; 戻る時刻に座ぶとんに着く>tools/riseki; スマホの画面の穴から出てくる>tools/tatsu; 橋のむこうで見つかる>mysteries/uso/bucho; 消える場所がある>damashie/ana; 何を言っても1ミリも動かない>tools/stamp
 かお|顔|目かくしで作る>games/fukuwarai; のり巻きを切ると出る>games/norimaki; 夜、毛穴から出てきて歩く>zukan/mikuro/kaodani; さかさまで2つならぶ>damashie/kao
 かるた|かるた|ぜんぶ「か」で始まる>games/zenbu-ka
 き|木|となりに人をおくと「休」になる>games/ki-no-tonari; 切り株の輪で何があったかを読む>gallery/kirikabu
@@ -49,7 +49,7 @@ const TEXT = `
 やまびこ|山びこ|ばあちゃんに「もちある？」と伝える>games/yamabiko-denwa
 さら|皿|割れてから組み立てる>games/warete-kara
 しお|塩|何回割っても四角い>zukan/mikuro/shio
-しゃしん|写真|止まっている人にピントを合わせると動く>games/pinto-ga-au-to; 遠くの人を手のひらに乗せる>tools/tenohira; だれの顔もかくさずにならぶ>tools/shugo-shashin
+しゃしん|写真|止まっている人にピントを合わせると動く>games/pinto-ga-au-to; 遠くの人を手のひらに乗せる>tools/tenohira; 画面のコップが立っているように撮る>tools/tatsu; だれの顔もかくさずにならぶ>tools/shugo-shashin
 じゃんけん|じゃんけん|0.2秒までなら、おくれて出す>games/atodashi; 10人でやって1回で決まるか>lab/janken; 1年つづけて逆転は何回か>lab/gyakuten
 ちょうじ|弔辞|生きているうちに直す>stories/chouji-no-naoshi
 すごろく|すごろく|妹を勝たせる>games/imouto-sugoroku

@@ -44,9 +44,9 @@ describe('もとはといえば', () => {
     expect(L.rankOf(L.ROOMS[0]!, 'neko')).toBe(2);
     expect(L.rankOf(L.ROOMS[0]!, 'mikan')).toBe(0);
   });
-  it('has one order and one only in the new year’s eve room, however one presses', () => {
-    const r = L.ROOMS.find((x) => x.id === 'toshikoshi')!;
-    expect(r.events.length).toBeGreaterThanOrEqual(7);
+  it.each([['toshikoshi', 7], ['senmen', 8]] as const)('has one order and one only in %s, however one presses', (id, least) => {
+    const r = L.ROOMS.find((x) => x.id === id)!;
+    expect(r.events.length).toBeGreaterThanOrEqual(least);
     // Every way of pressing from the last picture back to the first: the events undone, as written down.
     const orders = new Set<string>();
     const walk = (n: number, done: number[]) => {
@@ -63,6 +63,8 @@ describe('もとはといえば', () => {
   it('leads somebody who had finished the five old rooms to the new one', () => {
     const old = Object.fromEntries(['mugicha', 'noren', 'cake', 'osouji', 'video'].map((id) => [id, { miss: 0, hit: false }]));
     expect(L.ROOMS[L.nextRoom(old)]!.id).toBe('toshikoshi');
+    expect(L.ROOMS[L.nextRoom({ ...old, toshikoshi: { miss: 0, hit: false } })]!.id).toBe('senmen');
+    expect(L.ROOMS[5]!.id).toBe('senmen');
     expect(L.ROOMS.at(-1)!.id).toBe('video');
     expect(L.nextRoom({})).toBe(0);
   });

@@ -88,3 +88,17 @@ describe('うちの番付', () => {
     expect([sayGot(null, EVENTS[0]!), sayGot(4.2, EVENTS[1]!)]).toEqual(['休み', '4.20秒']);
   });
 });
+
+describe('うちの番付の「1番だけ」', () => {
+  it('is over after the first bout, is kept, and three stays the default', () => {
+    const c: Contest = { ...contest([poi(1, 2, 3)]), one: true };
+    expect(isOver(c)).toBe(true);
+    expect(isOver(contest([poi(1, 2, 3)]))).toBe(false);
+    expect(parseContest(keepContest(c))).toEqual(c);
+    const open: Contest = { ...contest([poi(1)]), one: true };
+    expect(isOver(parseContest(keepContest(open))!)).toBe(false);
+    // Two bouts do not fit into a contest of one.
+    expect(parseContest(keepContest({ ...c, bouts: [poi(1, 2, 3), { slug: 'takoage', got: [1, 2, 3] }] }))).toBeNull();
+    expect(banzuke(c)[0]!.name).toBe('う');
+  });
+});

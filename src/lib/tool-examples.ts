@@ -45,6 +45,7 @@ export const TOOL_EXAMPLES: Readonly<Record<string, ToolExample>> = {
   fukubukuro: { put: 'ゲームと小説と絵を1つずつ', get: '片方だけの手ぶくろも付く' },
   yokokujou: { put: '冷蔵庫のプリンをいただく', get: '新聞に24文字ぶんの穴' },
   nazori: { put: '箸の袋に「はると」', get: '光る字を13mmでなぞる' },
+  tatsu: { put: 'スマホを机に平らに', get: '水のコップが立っている' },
   'mieru-dake': { put: 'おとなと5歳の子が来る', get: 'やらなくていい7時間18分' },
   mukai: { put: '机のスマホに指で書く', get: '向かいの人に読める向きで出る' },
 };

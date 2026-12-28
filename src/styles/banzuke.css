@@ -65,21 +65,62 @@ body:has(.bz) .site-header {
 .bz [style*='--n: 6'], .bz [style*='--n:6'] { --cloth: #2b2b33; }
 .bz [style*='--n: 7'], .bz [style*='--n:7'] { --cloth: #0f6470; }
 
-/* Who is there: the banners and the tower stand on the snow, and what there is to press lies on it. */
+/* Who is there: a small ground for sumo in a village under snow; what there is to press lies below it. */
 .bz[data-at='who'] {
   background: #f4f8fa;
+}
+
+.bz-who {
+  --pole: clamp(170px, calc(100svh - 560px), 380px);
+  --ground: 66px;
 }
 
 .bz-yard {
   position: relative;
   margin: -18px calc(50% - 50vw) 0;
-  padding: 18px max(16px, calc(50vw - 600px)) 26px;
-  background: linear-gradient(var(--sky) calc(100% - 40px), #f4f8fa 0);
+  padding: 18px max(16px, calc(50vw - 600px)) 0;
+  background: linear-gradient(var(--sky) calc(100% - var(--ground)), #e3eef4 0);
 }
 
-.bz-yard > p {
+.bz-name {
+  position: relative;
+  text-align: center;
+}
+
+.bz-name p {
   margin: 6px 0 0;
   font-weight: 700;
+}
+
+.bz-backdrop {
+  position: absolute;
+  bottom: var(--ground);
+  left: 0;
+  width: 100%;
+  height: calc(100% - var(--ground));
+}
+
+/* A narrow screen cuts the sides of the village: half a bale looked like a mistake. */
+@media (max-width: 999px) {
+  .bz-bales {
+    display: none;
+  }
+}
+
+.bz-ground {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  height: var(--ground);
+}
+
+.bz-dohyo {
+  display: block;
+  align-self: flex-end;
+  width: min(100%, 460px);
+  height: calc(var(--ground) + 22px);
+  margin-bottom: 4px;
 }
 
 .bz-who .bz-called button,
@@ -93,7 +134,7 @@ body:has(.bz) .site-header {
   display: grid;
   grid-template-columns: repeat(var(--all, 4), minmax(0, 1fr));
   gap: 6px;
-  height: clamp(200px, 32svh, 380px);
+  height: var(--pole, 300px);
   margin: 14px 0 0;
   padding: 0;
   list-style: none;
@@ -102,6 +143,23 @@ body:has(.bz) .site-header {
 .bz-flags li {
   position: relative;
   padding: 10px 0 0 8px;
+}
+
+/* Before the start they stand together in the middle, however few. */
+.bz-yard .bz-flags {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: clamp(6px, 1.6vw, 22px);
+  z-index: 2;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.bz-yard .bz-flags li {
+  flex: 1 1 0;
+  max-width: 156px;
+  min-width: 0;
 }
 
 /* The bamboo pole, and the one across that holds the cloth open. */
@@ -166,7 +224,7 @@ button.bz-flag {
 
 /* A long name has to stay on its cloth. */
 .bz-flag > span {
-  font-size: min(1em, calc(clamp(200px, 32svh, 380px) * 0.92 / 7.2));
+  font-size: min(1em, calc(var(--pole, 300px) * 0.92 / 7.2));
 }
 
 .bz-flag small {
@@ -272,6 +330,40 @@ button.bz-flag {
   min-height: 60px;
   margin-top: 16px;
   font-size: var(--fs-lg);
+}
+
+.bz-ready {
+  width: 100%;
+  max-width: 420px;
+  margin: 14px auto 0;
+}
+
+.bz-ready .bz-go {
+  margin-top: 8px;
+}
+
+/* How long: one of the two is always chosen, white in its track. */
+.bz-length {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: #d3e6ef;
+}
+
+.bz-length button {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--night);
+  font: 700 var(--fs-md) / 1 var(--sans);
+  cursor: pointer;
+}
+
+.bz-length button[aria-pressed='true'] {
+  background: #ffffff;
 }
 
 .bz-go:disabled {
@@ -620,31 +712,91 @@ button.bz-flag {
   }
 }
 
-@media (min-width: 1100px) {
-  .bz-yagura {
+@media (min-width: 760px) {
+  .bz-who {
+    --ground: 92px;
+  }
+
+  .bz-dohyo {
+    width: 560px;
+    height: calc(var(--ground) + 30px);
+  }
+
+  .bz-add,
+  .bz-who .bz-note,
+  .bz-one {
+    justify-content: center;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .bz-add .bz-called {
+    justify-content: center;
+  }
+
+  .bz-add form {
+    margin-inline: auto;
+  }
+
+  /* The tower has its feet in the snow, at the right of the ground. */
+  .bz-yard .bz-yagura {
     display: block;
+    position: absolute;
+    z-index: 1;
+    right: max(14px, calc(50vw - 560px));
+    bottom: calc(var(--ground) - 34px);
+    height: min(440px, calc(100% - var(--ground)));
+  }
+}
+
+/* A wide screen: everything for the start is seen at once, the names beside the button. */
+@media (min-width: 1000px) {
+  .bz-who {
+    --pole: clamp(180px, calc(100svh - 620px), 380px);
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    column-gap: 48px;
+    align-content: start;
+  }
+
+  .bz-yard,
+  .bz-one {
+    grid-column: 1 / -1;
+  }
+
+  .bz-ready {
+    margin-top: 16px;
+  }
+
+  .bz .bz-who .bz-add,
+  .bz .bz-who .bz-note {
+    margin-inline: 0;
+    text-align: left;
+  }
+
+  .bz .bz-who .bz-note {
+    grid-column: 1 / -1;
+  }
+
+  .bz-add .bz-called {
+    justify-content: flex-start;
+  }
+
+  .bz-add form {
+    margin-inline: 0;
+  }
+}
+
+@media (min-width: 1100px) {
+  .bz > .bz-yagura {
+    display: none;
     position: absolute;
     right: max(20px, calc(50vw - 600px));
     bottom: 60px;
     width: 300px;
   }
 
-  .bz > .bz-yagura {
-    display: none;
-  }
-
   .bz:is([data-at='pick'], [data-at='table']) > .bz-yagura {
     display: block;
-  }
-
-  /* Its feet in the snow, beside the banners. */
-  .bz-yard .bz-yagura {
-    bottom: 22px;
-    width: auto;
-    height: calc(100% - 40px);
-  }
-
-  .bz-add {
-    max-width: 800px;
   }
 }

@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { EYES, ITEMS, JI_MAX, SEAT } from '../../lib/tatsu';
+
+const tool = TOOLS.find((t) => t.slug === 'tatsu')!;
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <section class="tt" data-tt>
+    <header class="tt-head">
+      <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+      <h1>机に置くと、立つ</h1>
+      <p>スマホを机に平らに置いてななめから見ると、画面の絵が立ちあがります。</p>
+    </header>
+
+    <div class="tt-table" data-tt-table>
+      <div class="tt-phone" data-tt-phone>
+        <div class="tt-glass">
+          <img data-tt-flat src={`${base}tools/tatsu/cup-${SEAT}.avif`} alt="机に置いたスマホの上に立って見える、水の入ったガラスのコップ" width="760" height="1700" />
+          <canvas data-tt-flat-ji hidden></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="tt-side">
+      <label class="tt-eye">
+        <span>真上から</span>
+        <input type="range" min="0" max="66" value={90 - SEAT} data-tt-eye aria-label="見る高さ" />
+        <span>ななめから</span>
+      </label>
+      <p class="tt-say" role="status" data-tt-say>いま、立って見える高さです。</p>
+      <div class="tt-items" role="group" aria-label="何を置く？">
+        {ITEMS.map((i, n) => <button type="button" data-tt-item={i.id} aria-pressed={n === 0 ? 'true' : 'false'}><i style={`--g:${i.ground}`}></i>{i.name}</button>)}
+      </div>
+      <label class="tt-field" data-tt-field hidden>
+        <span>立たせる字（{JI_MAX}字まで）</span>
+        <input type="text" data-tt-text autocomplete="off" enterkeyhint="done" value="あけおめ" />
+      </label>
+      <button type="button" class="btn btn-hi tt-go" data-tt-open>自分のスマホに置く</button>
+      <button type="button" class="tt-send" data-tt-send>友だちに送る</button>
+      <p class="tt-told" role="status" data-tt-told></p>
+      <noscript><p>このツールは、JavaScriptを使える状態で開いてください。</p></noscript>
+    </div>
+  </section>
+
+  <ToolSheet slug="tatsu" joined>
+    <h2>うまく立たせるには</h2>
+    <ul>
+      <li><b>スマホは机に平らに置きます。</b><span>手に持つと、机との角度が変わって寝てしまいます。</span></li>
+      <li><b>片目をつぶると、はっきり立ちます。</b><span>両目だと、画面が平らなことに気づいてしまいます。</span></li>
+      <li><b>細長く見えたら目を低く、つぶれて見えたら目を高く。</b><span>ちょうどいい所が1つあります。</span></li>
+      <li><b>写真に撮ると、もっと本物に見えます。</b><span>もう1台のスマホで「かがんで」を選んで、ななめ上から撮ります。カメラの目は1つだけです。</span></li>
+    </ul>
+    <h2>なぜ立って見えるのか</h2>
+    <p>画面の絵は、真上から見ると変なふうに伸びています。目から本物のコップを見たとき、その線が机にぶつかる所に、同じ色を置いてあるからです。だから、その高さから片目で見ると、本物のコップと同じ形に見えます。道路に書いてある「止まれ」の字が縦に長いのも同じしくみです。</p>
+    <p>「自分の字」に入れた字は、サーバーには送りません。友だちに送ると、リンクの中に字が入ります。</p>
+  </ToolSheet>
+
+  <NextPicks current="tool:tatsu" />
+
+  <div class="tt-lit" data-tt-lit role="dialog" aria-modal="true" aria-label="机に置く画面" tabindex="-1" hidden>
+    <img data-tt-big alt="" />
+    <canvas data-tt-big-ji hidden></canvas>
+    <div class="tt-ends" data-tt-ends>
+      <button type="button" data-tt-close>とじる</button>
+      <div role="group" aria-label="どこから見る？">
+        {EYES.map((e) => <button type="button" data-tt-deg={e.deg} aria-pressed={e.deg === SEAT ? 'true' : 'false'}>{e.name}</button>)}
+      </div>
+    </div>
+    <p class="tt-lie" data-tt-lie>机に平らに置いて、すわって片目で見ます。</p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { startTatsu } from '../../scripts/tatsu';
+
+  onPage('tool-tatsu', startTatsu);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-tatsu.css';
+</style>

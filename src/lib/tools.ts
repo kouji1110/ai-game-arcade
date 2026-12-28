@@ -327,6 +327,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.6'],
   },
+  {
+    slug: 'tatsu',
+    title: '机に置くと、立つ',
+    summary: 'スマホを机に平らに置いてななめから見ると、水のコップやかがみもちが画面の上に立って見えます。自分の字も立てられます。',
+    publishedAt: '2026-12-28T15:20:00+09:00',
+    draft: false,
+    aiTools: ['Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */
@@ -348,7 +356,7 @@ export interface ToolGroup {
 }
 /** どんなときに使うか。新しいツールは、ここにも足す（忘れても「ほかの道具」に出る）。 */
 const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: boolean }[] = [
-  { title: '年末年始に', slugs: ['mieru-dake', 'nazori', 'jikka-shiori', 'reiji', 'breaker', 'daifugo', 'fukubukuro', 'aruku-nenga', 'shinnen', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
+  { title: '年末年始に', slugs: ['mieru-dake', 'tatsu', 'nazori', 'jikka-shiori', 'reiji', 'breaker', 'daifugo', 'fukubukuro', 'aruku-nenga', 'shinnen', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'hako', 'kagu', 'katagami'] },
   { title: 'だれかとのことに', slugs: ['mukai', 'yokokujou', 'stamp', 'atete', 'warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
   { title: '出かける前と、時間のことに', slugs: ['kagi', 'riseki', 'harigami', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
@@ -418,6 +426,7 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   gyouretsu: '行列にならんでいる人に',
   shinseki: '親せきが集まる前の人に',
   nazori: '字に自信がない人に',
+  tatsu: '家族をだましたい人に',
 };
 
 /** この日（月-日）のあいだは、決まった道具を出す。 */
