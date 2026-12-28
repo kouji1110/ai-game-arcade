@@ -133,6 +133,41 @@ const TEXT = `
 ぷれぜんと|プレゼント|交換で自分のがもどってくる>lab/koukan; 暗い部屋の枕もとまで運ぶ>games/santa-no-shitami
 そうめん|そうめん|分かれ目で数を合わせる>games/nagashi-somen
 だるま|だるま|落ちた所から巻きもどす>games/moto-wa
+ねんがじょう|年賀状|羊が歩いてとどける>tools/aruku-nenga; 1回だけ出し忘れると何年つづくか>lab/nengajo; 電車の席に束で残される>stories/shuuten-no-wasuremono-04
+おとしだま|お年玉|全部でいくらになるか、先に知る>tools/otoshidama; お札が舌になる袋に入れる>tools/pochibukuro
+はつひので|初日の出|2回見る>tools/hatsuhinode
+かきぞめ|書き初め|迷うとにじむ>tools/kakizome
+はりがみ|貼り紙|何メートル先から読めるか>tools/harigami; 点を1つ打って意味を変える>games/uchidokoro
+はこ|箱|あと何センチ切れば安く送れるか>tools/hako; 100人が自分の番号をさがす>lab/hako|紙
+そうべつかい|送別会|渡す人からよく選ぶ>stories/ii-soubetsukai
+ぼうねんかい|忘年会|一本締めがそろうまで帰れない>stories/shimarimasen; 気づかれないように1人ずつ帰る>gallery/osaki-ni
+かいしゃ|会社|1人を帰すと、つられて帰る>gallery/osaki-ni; 記憶が消える前に引き継ぐ>games/hikitsugi-memo
+せんたく|洗濯物|干し方から30軒の暮らしを見る>gallery/danchi-monohoshi; 二十四時間あいている店で待つ>stories/nijuuyojikan-eigyou
+にもの|煮物|食べていないのに、ほめる>stories/oishikatta-desu
+ふりがな|ふりがな|3年生が学校のおたよりにつける>stories/furigana-wa-boku
+じまく|字幕|お雑煮が「王族に」になる>stories/jimaku-wa-jidou
+えいが|映画|画面を言葉だけで伝える>stories/kikoeru-eiga; 4分おきに次の1本が始まる>eiga
+ひきだし|引き出し|知らない人のを、上から取り出す>gallery/dareka-no-hikidashi
+けいと|毛糸|好きな言葉を編みこむ>gallery/hodoite-amu
+みずたまり|水たまり|もうない町がうつる>gallery/mizutamari
+しま|島|放したらくがきが1万年くらす>games/ichiman-nen; 海図にないのに測る>gallery/mumeito-sokuryozu
+やま|山|上のほうだけ、先に朝になる>gallery/yama-no-asa|山びこ
+こっぷ|コップ|スマホの上に立たせる>tools/tatsu; 水のむこうのレモンがゆがむ>gallery/asa-no-mizu
+まあじゃん|麻雀|テレビに文句を言うと、かわらされる>games/ore-nara-mahjong
+かんじ|漢字|まんなかの1字を当てる>games/mannaka-no-ji; となりに人をおくと別の字になる>games/ki-no-tonari|ふりがな
+わすれる|忘れる|覚えておけるのは3つだけ>games/tojinaide; 謝りに行ったら相手が覚えていない>stories/kawari-ni-ayamarimasu-02; 開くたびに1行へる>stories/yomu-tabi-ni-ichigyou
+つうやく|通訳|料理の言葉だけでやりとげる>stories/yowabi-de-suenagaku
+はちせんえん|八千円|渡したはずなのに足りない>stories/watashimashita-yo
+かんらんしゃ|観覧車|閉まった夜にひと回りする>mysteries/uso/kanransha
+じてんしゃ|自転車|川から帰ってくる>mysteries/uso/jitensha
+がちゃ|ガチャ|10種類そろうまで回す>lab/gacha
+だいこん|大根|干したら何キロになるか>lab/daikon
+せんきょ|選挙|同じ票のまま、数え方で勝つ人が変わる>lab/senkyo
+ともだち|友だち|自分より多いかどうか>lab/tomodachi; 何て答えたか当ててもらう>tools/atete
+たこやき|たこ焼き|何個あるか数える>damashie/takoyaki
+かざぐるま|かざぐるま|回っているのか、たしかめる>damashie/kazaguruma
+つき|月|餃子の形をしている>zukan/pan; スポンジのように穴だらけ>zukan/hyperion; 半分だけ黒い>zukan/iapetus|星
+くまむし|クマムシ|8本足で大ねぼうする>zukan/mikuro/kumamushi
 `;
 
 export interface SakuinItem { do: string; at: string }

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SECONDS } from '../../lib/saigo';
+import { KINDS } from '../../lib/saigo/uchi';
 import { joinBase } from '../../lib/paths';
 import { sagasuWorks } from '../../lib/sagasu-works';
 
@@ -21,15 +22,17 @@ const zero = SECONDS.at(-1)!;
     <section class="sg-stage" data-sg-stage aria-labelledby="sg-title">
       <div class="sg-wall" data-sg-wall style={`background:${seconds[0]!.wall}`}>
         <svg viewBox="0 0 400 400" aria-hidden="true" data-sg-art set:html={seconds[0]!.art} />
+        <ul class="sg-found" data-sg-found aria-label="出てきた、うちの数字" hidden></ul>
       </div>
       <div class="sg-cap">
         <div class="sg-intro" data-sg-intro>
           <h1 id="sg-title">さいごの1分</h1>
-          <p>ゲームや小説に出てくる数字で、60から0まで。</p>
+          <p data-sg-lead>ゲームや小説の数字で、60から0まで。</p>
           <div class="sg-row">
             <button type="button" class="btn btn-hi" data-sg-go>1分、数えてみる</button>
             <p class="sg-wait"><span data-sg-when>ほんとうの1分は、毎晩23時59分</span><b data-sg-wait></b></p>
           </div>
+          <a class="sg-to" href="#uchi" data-sg-to>うちの数字をまぜて送る</a>
         </div>
         <div class="sg-run" data-sg-run hidden>
           <p class="sg-say" data-sg-say></p>
@@ -50,6 +53,29 @@ const zero = SECONDS.at(-1)!;
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="sg-mine" id="uchi" aria-labelledby="sg-mine-title">
+      <h2 id="sg-mine-title">うちの数字をまぜる</h2>
+      <p>家族の人数や、知りあって何年か。5つまで入れると、その秒だけ、うちの絵になります。</p>
+      <ul class="sg-own" data-sg-own></ul>
+      <div class="sg-kinds" data-sg-kinds role="group" aria-label="まぜる数字">
+        {KINDS.map((k) => (
+          <button type="button" class="sg-kind" data-sg-kind={k.id}>
+            <svg viewBox="0 0 400 400" aria-hidden="true" style={`background:${k.wall}`} set:html={k.art(k.first)} />
+            <span>{k.ask}</span>
+          </button>
+        ))}
+      </div>
+      <div class="sg-row" data-sg-ready hidden>
+        <button type="button" class="btn btn-hi" data-sg-post>この1分を送る</button>
+        <button type="button" class="btn" data-sg-look>先に見てみる</button>
+      </div>
+      <div class="sg-letter" data-sg-letter hidden>
+        <p>こう届きます。送る前に、ひとこと足せます。</p>
+        <blockquote data-sg-text></blockquote>
+      </div>
+      <p class="sg-told" data-sg-told aria-live="polite"></p>
     </section>
 
     <section class="sg-all" aria-labelledby="sg-all-title">
@@ -77,4 +103,5 @@ const zero = SECONDS.at(-1)!;
 
 <style is:global>
   @import '../../styles/saigo.css';
+  @import '../../styles/saigo-uchi.css';
 </style>

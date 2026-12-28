@@ -49,6 +49,11 @@
   line-height: 1.2;
 }
 
+.sg-big {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
 .sg-big:focus {
   outline: none;
 }

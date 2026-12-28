@@ -36,6 +36,8 @@ export const HEN_KEY = 'aga-hen';
 export const TECHO_KEY = 'aga-techo';
 /** 「線を引いて、貸す」: the pencil lines in the stories, mine and a friend's (src/lib/sen.ts). */
 export const SEN_KEY = 'aga-sen';
+/** 「うちの数字」 in さいごの1分: "a5b23" (src/lib/saigo/uchi.ts). */
+export const UCHI_KEY = 'aga-uchi';
 /** The domino somebody chose in 「年が明けるまで倒れるドミノ」 (public/art/domino/). */
 export const DOMINO_KEY = 'aga-domino';
 export const TANPEN_KEY = 'aga-tanpen';

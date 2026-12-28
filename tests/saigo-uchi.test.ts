@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { KINDS, firstFree, ownSeconds, read, tidy, write } from '../src/lib/saigo/uchi';
+
+describe('うちの数字', () => {
+  it('goes through a link and back, and takes nothing else out of one', () => {
+    const mine = [{ id: 'a', n: 5 }, { id: 'b', n: 23 }];
+    expect(write(mine)).toBe('a5b23');
+    expect(read('a5b23')).toEqual(mine);
+    expect(read('a0b61z7c3')).toEqual([{ id: 'c', n: 3 }]);
+    expect(read('a5a6')).toEqual([{ id: 'a', n: 5 }]);
+    for (const bad of ['', '<b>5', 'a5 b6', 'こんにちは', 'a555']) expect(read(bad), bad).toEqual([]);
+    expect(tidy('abcdefg'.split('').map((id, i) => ({ id, n: i + 1 })))).toHaveLength(5);
+  });
+
+  it('puts two into one second and never a third', () => {
+    const three = [{ id: 'a', n: 5 }, { id: 'h', n: 5 }, { id: 'g', n: 5 }];
+    expect(tidy(three)).toHaveLength(2);
+    expect(ownSeconds(three).get(5)!.say).toBe('うちの家族、5人。うちは5階');
+    expect(firstFree(three.slice(0, 2), 5)).toBe(6);
+  });
+
+  it('can be read in a second, and draws as many things as it says', () => {
+    const thing: Record<string, RegExp> = { b: /stroke="#a9713d"/g, d: /width="60" height="84"/g, e: /#ff9d2e/g, f: /#8ed3e6/g, g: /M-6 13H6/g, i: /rx="11"/g, j: /rx="43" ry="27"/g, n: /M-28-28/g };
+    expect(new Set(KINDS.map((k) => k.id)).size).toBe(KINDS.length);
+    for (const k of KINDS) {
+      for (const n of [1, 2, 13, 37, 60]) {
+        expect([...k.say(n)].length, k.say(n)).toBeLessThanOrEqual(15);
+        const art = k.art(n);
+        expect(art, k.ask).not.toMatch(/undefined|NaN|id="/);
+        if (thing[k.id]) expect(art.match(thing[k.id]!), `${k.ask} ${n}`).toHaveLength(n);
+      }
+    }
+  });
+});

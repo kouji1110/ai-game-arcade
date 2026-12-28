@@ -1,5 +1,6 @@
 import { dayOf, lastOf, numberAt, toMidnight, waitWords, wordsAtZero } from '../../lib/saigo';
 import { keepAwake } from '../awake';
+import { ownNumbers } from './saigo-uchi';
 
 /** さいごの1分: the clock of the page. The pictures are in the list below the stage; each second its picture is copied up. */
 export function openMinute(signal: AbortSignal): void {
@@ -58,13 +59,17 @@ export function openMinute(signal: AbortSignal): void {
     if (n === shown) return;
     shown = n;
     const tile = tiles.get(n);
+    const own = uchi.at(n, mode === 'intro');
     const from = (tile ?? $('zero')).querySelector('svg')!;
-    art.innerHTML = from.innerHTML;
-    wall.style.background = tile?.dataset.wall ?? $('zero').dataset.wall ?? '';
+    art.innerHTML = own?.art ?? from.innerHTML;
+    wall.style.background = own?.wall ?? tile?.dataset.wall ?? $('zero').dataset.wall ?? '';
     art.classList.remove('is-in');
     void art.getBoundingClientRect();
     art.classList.add('is-in');
-    if (!tile) return;
+    if (own && mode !== 'intro') uchi.found(own);
+    $('from').hidden = !!own;
+    if (own) $('say').textContent = own.say;
+    if (!tile || own) return;
     $('say').textContent = tile.dataset.say ?? '';
     link.textContent = `「${tile.dataset.title}」`;
     link.href = tile.href;
@@ -73,6 +78,7 @@ export function openMinute(signal: AbortSignal): void {
   /** The work is named only while the count stands still: nobody can press a line that is gone in a second. */
   const tellFrom = () => $('from').classList.toggle('is-on', held !== null);
   const turnTo = (next: Mode) => {
+    if (mode === 'intro' || mode === 'end') uchi.forget();
     mode = next;
     $('intro').hidden = next !== 'intro';
     $('run').hidden = next !== 'rehearsal' && next !== 'real';
@@ -86,8 +92,9 @@ export function openMinute(signal: AbortSignal): void {
     tick(0);
     // A moment past midnight, so that the date is the new one.
     const words = wordsAtZero(now() + (real ? 500 : 0), real);
-    $('big').textContent = words.big;
-    $('small').textContent = words.small;
+    $('big').textContent = real ? words.big : uchi.askAtZero() || words.big;
+    $('small').textContent = uchi.atZero() || words.small;
+    if (uchi.fromFriend) $('send').textContent = 'うちの数字で送りかえす';
     const inside = $('run').contains(document.activeElement);
     turnTo('end');
     if (inside) $('big').focus({ preventScroll: true });
@@ -131,6 +138,10 @@ export function openMinute(signal: AbortSignal): void {
     timer = window.setTimeout(beat, next + 4);
   };
 
+  const uchi = ownNumbers(root, signal, () => { shown = -1; if (mode === 'intro') beat(); }, () => {
+    start();
+    wall.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+  });
   const awake = keepAwake(() => (mode === 'rehearsal' && held === null) || mode === 'real' || toMidnight(now()) < 15 * 60_000, signal);
   const start = () => {
     if (toMidnight(now()) <= 60_000) return beat();
@@ -172,6 +183,7 @@ export function openMinute(signal: AbortSignal): void {
     if (sounding) tick(20);
   });
   $('send').addEventListener('click', async () => {
+    if (uchi.fromFriend || uchi.count) return uchi.send($('sent'));
     const text = `${dayOf(now()).m === 12 ? '12月31日' : 'きょう'}の23時59分に、これを開いておいて。60から0まで、いっしょに数えない？`;
     const url = location.origin + location.pathname;
     const told = $('sent');
