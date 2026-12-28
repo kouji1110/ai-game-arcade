@@ -2,7 +2,10 @@ import { DT, LIMIT, LOOK, WARN, act, coming, start, step, tally } from './sim.js
 import { ROOMS, roomOf } from './rooms.js';
 import { breakfast, doors, letters, paint, size, watched } from './draw.js';
 import { play, sound } from './sound.js';
-import { HASH, friendRoom, fromHash, toHash } from './tomo.js';
+import { HASH, TE, friendRoom, fromHash, fromTe, teHash, toHash } from './tomo.js';
+import * as yoru from './yoru.js';
+
+/* はじめの画面と、止まらないほう（速いほう）。1手ずつのほうは yoru.js */
 
 const SLUG = 'makura-nage';
 const KEY = `${SLUG}:tomari`;
@@ -28,7 +31,7 @@ const roomAt = (i) => (i === FRIEND ? friendRoom(fromHash(kept.rival).record) : 
 function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(kept));
-    if (kept.far) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `${nameOf(kept.far - 1)}まで勝った`, updatedAt: Date.now() }));
+    if (kept.far && !localStorage.getItem(`${SLUG}:te`)) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `${nameOf(kept.far - 1)}まで勝った`, updatedAt: Date.now() }));
   } catch {
     /* 残せなくても遊べる */
   }
@@ -236,10 +239,10 @@ function wonFriend(t, sec) {
   choices([['投げ返す', true, () => send(mine, turn + 1)], ['もう1回', false, () => begin(FRIEND)], ['ひとりで<br />泊まる', false, () => begin(kept.past.length)]]);
   report(`友だちの投げかたに、${sec}秒で勝ちました（${turn}回め）。\n投げたのは、${count(t)}。`, `${sec}秒`);
 }
-function send(record, turn) {
-  const url = new URL('../../games/makura-nage/', location.href).href.replace(/[?#].*$/, '') + toHash(record, turn);
+function send(record, turn, te = false) {
+  const url = new URL('../../games/makura-nage/', location.href).href.replace(/[?#].*$/, '') + (te ? teHash(record, turn) : toHash(record, turn));
   const text = turn > 1 ? `勝ちました。投げ返します（${turn}回め）。` : 'まくら投げに来てください。こけしが、わたしの投げかたを覚えて待っています。';
-  sheet(`<h2>${turn > 1 ? '投げ返す' : '友だちに投げる'}</h2><p id="sendSay">友だちの部屋で、こけしがあなたと同じ投げかたをします。友だちが勝つと、投げ返されます。</p><p class="big">${count(tally(record))}</p><input id="url" readonly aria-label="送るリンク" /><button class="btn main" id="sendIt">リンクを送る</button><button class="btn" data-close>とじる</button>`);
+  sheet(`<h2>${turn > 1 ? '投げ返す' : '友だちに投げる'}</h2><p id="sendSay">友だちの部屋で、こけしがあなたと同じ投げかたをします。友だちが勝つと、投げ返されます。</p>${te ? "" : `<p class="big">${count(tally(record))}</p>`}<input id="url" readonly aria-label="送るリンク" /><button class="btn main" id="sendIt">リンクを送る</button><button class="btn" data-close>とじる</button>`);
   $('url').value = url;
   $('sendIt').addEventListener('click', async () => {
     try {
@@ -331,12 +334,13 @@ function frame(ms) {
   }
 }
 
-function photo(big) {
+function photo(big, own) {
   const c = document.createElement('canvas');
   c.width = 1280;
   c.height = 800;
   const p = c.getContext('2d');
-  if (mode === 'morning') breakfast(p, 1280, 800, { eat: 0, echo: 0, who: [5, 6, 7, 8], now: 0 });
+  if (own) own(p);
+  else if (mode === 'morning') breakfast(p, 1280, 800, { eat: 0, echo: 0, who: [5, 6, 7, 8], now: 0 });
   else paint(p, size(1280, 800), s, { now, fx, eyes: { n: 8, wide: 1 }, list: null });
   p.fillStyle = '#231a1c';
   const w = 60 + big.length * 74;
@@ -344,10 +348,10 @@ function photo(big) {
   letters(p, big, 40 + w / 2, 100, 74, '#fff8e8');
   return c.toDataURL('image/jpeg', 0.82);
 }
-function report(text, big) {
+function report(text, big, own) {
   let image;
   try {
-    image = photo(big);
+    image = photo(big, own);
   } catch {
     /* 絵なしで送る */
   }
@@ -365,8 +369,10 @@ function sheet(html) {
   $('over').hidden = false;
   $('paper').querySelector('button').focus({ preventScroll: true });
 }
-function help() {
-  sheet('<h2>遊び方</h2><p>こけしの正面に立って、まくらを投げます。当たると1、ふとんは横に3列ひろがって、当たると3。電気を消すと、相手はしばらく動けません。</p><p>となりの部屋のこけしが、ふすまの穴から見ています。次の部屋では、あなたが押したとおりに、同じ間で投げてきます。強いものを使って勝つと、強いものが返ってきます。</p><p>赤くなった列に、飛んできます。まくらは、よけるか、まくらを当てて落とします。ふとんは、ふとんでしか落とせません。</p><p>4回当たると負け（ふとんは2回ぶん）。40秒たつと、先生の見回りで終わりです。</p><p>3つめの部屋からは、とちゅうでも先生がのぞきます。見ているあいだに動くと、しかられて1へります。こけしも、しかられます。</p><button class="btn main" data-close>とじる</button>');
+function help(fast) {
+  sheet(fast
+    ? '<h2>速いほうの遊び方</h2><p>止まらずに投げあう形です。こけしの正面でまくら。当たると1、ふとんは3列にひろがって3。電気を消すと、相手はしばらく動けません。</p><p>次の部屋では、あなたが押したとおりに、同じ間で投げてきます。赤くなった列に、飛んできます。ふとんは、ふとんでしか落とせません。</p><p>4回当たると負け（ふとんは2回ぶん）。40秒たつと終わり。先生が見ているあいだは動かないこと。</p><button class="btn main" data-close>とじる</button>'
+    : '<h2>遊び方</h2><p>あなたもこけしも、同時に1手ずつ動きます。勝つと、押した手をそのままの順で、次の部屋のこけしがしてきます。</p><p><b>まくら</b> 正面に1。まくらどうしは落ちます。<br /><b>ふとん</b> かつぐのに1手、次の手で3列に2。まくらには負けません。ふとんどうしは1枚ずつ落ちます。1部屋に2枚。<br /><b>寝て待つ</b> 1つ元気に。寝ているときに当たると2倍。こけしも同じです。<br /><b>電気</b> 次の1手、相手は動けず、かついだふとんも落とします。2手めから、1部屋に1回。</p><p>当たったこけしは1手休み、そのあとの手が1つずつずれます。休んでいるあいだは当たりません。あなたは休みません。</p><p>5手めと10手めに、先生がのぞきます。寝ていない人は1へります（ころんでいる人と、暗いときは見つかりません）。ずらしておけば、こけしだけがしかられます。15手で終わり。</p><button class="btn main" data-close>とじる</button>');
 }
 function closeHelp() {
   $('over').hidden = true;
@@ -380,28 +386,34 @@ function home() {
   notes();
 }
 function notes() {
-  const i = kept.past.length;
-  $('goNote').textContent = i ? `${nameOf(i)}から` : '5つの部屋・5分くらい';
-  $('goNew').hidden = !i;
-  const got = fromHash(kept.rival);
+  const from = yoru.nextName();
+  $('goNote').textContent = from || '5つの部屋・7分くらい';
+  $('goNew').hidden = !from;
+  const got = rival ?? fromHash(kept.rival);
   $('goFriend').hidden = !got;
-  if (got) $('friendNote').textContent = `${got.turn > 1 ? `${got.turn}回め・` : ''}${count(tally(got.record))}`;
+  if (got) $('friendNote').textContent = `${got.turn > 1 ? `${got.turn}回め・` : ''}${rival ? '1手ずつ' : count(tally(got.record))}`;
 }
 function mute() {
   sound.on = !sound.on;
-  for (const id of ['sound', 'titleSound']) $(id).setAttribute('aria-pressed', String(sound.on));
+  for (const id of ['sound', 'teSound', 'titleSound']) $(id).setAttribute('aria-pressed', String(sound.on));
   $('titleSound').textContent = sound.on ? '音 入' : '音 切';
 }
-$('go').addEventListener('click', () => begin(kept.past.length));
-$('goNew').addEventListener('click', () => begin(0));
-$('goHelp').addEventListener('click', help);
-$('goFriend').addEventListener('click', () => begin(FRIEND));
+let rival = null;
+$('go').addEventListener('click', yoru.go);
+$('goNew').addEventListener('click', yoru.fresh);
+$('goFast').addEventListener('click', () => begin(kept.past.length));
+$('goHelp').addEventListener('click', () => help());
+$('goFriend').addEventListener('click', () => (rival ? yoru.friend(rival) : begin(FRIEND)));
+$('teHome').addEventListener('click', home);
+$('teSound').addEventListener('click', mute);
+yoru.setup({ report, send: (list, turn) => send(list, turn, true) });
 $('home').addEventListener('click', home);
 $('sound').addEventListener('click', mute);
 $('titleSound').addEventListener('click', mute);
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') return $('over').hidden ? home() : closeHelp();
   if (e.key === 'm' || e.key === 'M') return mute();
+  if (app.dataset.screen === 'te' && $('over').hidden) return void (yoru.key(e) && e.preventDefault());
   if (app.dataset.screen !== 'play' || !$('over').hidden || (mode !== 'fight' && mode !== 'open')) return;
   if ((e.key === ' ' || e.key === 'Enter') && document.activeElement?.closest?.('button')) return;
   const k = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'futon', ArrowDown: 'lamp', ' ': 'pillow', a: 'left', d: 'right', z: 'pillow', x: 'futon', c: 'lamp' }[e.key];
@@ -416,18 +428,22 @@ addEventListener('blur', () => clearInterval(holding));
 function arrive() {
   let h = location.hash;
   try {
-    if (!h.startsWith(HASH)) h = parent.location.hash;
+    if (!h.startsWith(HASH) && !h.startsWith(TE)) h = parent.location.hash;
   } catch {
     /* サイトの外 */
   }
-  if (!h.startsWith(HASH)) return;
-  const got = fromHash(h);
+  const te = h.startsWith(TE);
+  if (!te && !h.startsWith(HASH)) return;
+  const got = te ? fromTe(h) : fromHash(h);
   if (!got) {
     sheet('<h2>リンクが、とちゅうで切れています</h2><p>もう一度、送ってもらってください。ひとりでも遊べます。</p><button class="btn main" data-close>わかった</button>');
     return;
   }
-  kept.rival = h;
-  save();
+  if (te) rival = got;
+  else {
+    kept.rival = h;
+    save();
+  }
   // 届いたばかりのときは、友だちの部屋が主役
   $('go').before($('goFriend'));
   app.dataset.friend = '1';

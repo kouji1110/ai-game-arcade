@@ -39,3 +39,13 @@ export function fromHash(hash) {
   return record.some((r) => r[1] === 'pillow' || r[1] === 'futon') ? { turn, record } : null;
 }
 export const friendRoom = (record) => ({ name: '友だちの間', foes: [{ who: 5, hp: 11, record }], peeks: [540] });
+
+/** 1手ずつのほうのリンク。手の1つが、1字 */
+export const TE = '#te=';
+export const teHash = (list, turn) => TE + ABC[Math.max(1, Math.min(63, turn))] + list.join('');
+export function fromTe(hash) {
+  const m = /^#te=(.)([LRPFZD]{1,15})$/.exec(String(hash ?? ''));
+  const turn = m ? ABC.indexOf(m[1]) : 0;
+  return turn > 0 && /[PF]/.test(m[2]) ? { turn, list: [...m[2]] } : null;
+}
+export const teRoom = (list) => ({ name: '友だちの間', foes: () => [{ who: 5, hp: 5, list }] });

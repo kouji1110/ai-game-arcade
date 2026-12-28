@@ -131,7 +131,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:ore-kantoku', min: 5, feel: 'think', laugh: true, say: { hitori: 'テレビの監督に文句を言ったら、残り30分をまかされます。1試合5分。', futari: '1人が選手を置き、1人が文句を言います。500回やって、どっちが正しかったか。' } },
   { ref: 'game:genba-no-mori', min: 3, feel: 'action', laugh: true, say: { hitori: '声が3秒おくれてとどく人を穴の前でとばせます。', futari: '1人が目をつぶって「とんで」と言い、1人がボタンを押す。', kodomo: 'あかいかっぱの人に「とんで」とたのみます。落ちても、へんじをします。' } },
   { ref: 'game:suberu-koto-ni', min: 5, feel: 'think', laugh: true, say: { hitori: '「すべる」の看板を置くと、床が本当にすべります。', kodomo: 'かんばんをおくと、あるいている人がすべったり、はねたりします。', futari: '1人が看板を置き、1人が何が起きるかを先に言います。' } },
-  { ref: 'game:makura-nage', min: 5, feel: 'action', laugh: true, say: { hitori: '旅館のまくら投げ。次の部屋の相手は、さっきのあなたのまねをします。', futari: '1人が1つの部屋で勝ち、もう1人がその動きと戦う。', kodomo: 'こけしに、まくらをぽんと当てます。つぎのこけしは、まねっこです。' } },
+  { ref: 'game:makura-nage', min: 10, feel: 'think', laugh: true, say: { hitori: '旅館のまくら投げ。次の部屋の相手は、さっきのあなたのまねをします。', futari: '1人が1つの部屋で勝ち、もう1人がその動きと戦う。', kodomo: 'こけしに、まくらをぽんと当てます。つぎのこけしは、まねっこです。' } },
   { ref: 'game:mou-nai-mise', min: 5, feel: 'think', say: { hitori: 'おばあちゃんの電話の道案内。目印の店は、もう1つもありません。', futari: '1枚の町をのぞきこんで、「ここ、昔は何屋だった？」を言いあう。' } },
   { ref: 'game:terebi', min: 5, feel: 'action', laugh: true, say: { hitori: 'テレビを切ると、出ている人が休みはじめます。急につけて見つけます。', kodomo: 'テレビをけして、「もぐもぐ」ときこえたら、いそいでつけます。', futari: '1人が「いま！」と言い、1人がボタンを押します。' } },
   { ref: 'game:oyayubi', min: 6, feel: 'think', laugh: true, say: { hitori: '電車でとなりの人の推理小説を横目で読みます。大事な言葉は、いつも親指の下。', futari: '1人が横目で読み、もう1人は広告を見ているふり。駅に着いたら犯人を言いあって。' } },

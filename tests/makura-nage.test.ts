@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { GOODS, LIMIT, PAUSE, STUN, WARN, act, coming, script, start, step, tally } from '../public/play/makura-nage/sim.js';
 import { ROOMS, roomOf } from '../public/play/makura-nage/rooms.js';
-import { MOST, fromHash, toHash } from '../public/play/makura-nage/tomo.js';
+import { LAST, ROOMS as TE_ROOMS, TEACHER, can, darkAt, habits, naps, play, sheet, start as begin } from '../public/play/makura-nage/te.js';
+import { softer, solve } from '../public/play/makura-nage/yomi.js';
+import { MOST, fromHash, fromTe, teHash, toHash } from '../public/play/makura-nage/tomo.js';
 
 type Press = [number, string];
 type Fight = ReturnType<typeof start>;
@@ -101,5 +103,101 @@ describe('まくら投げは、見られている', () => {
     const s = start([{ who: 0, hp: 9 }]);
     run(s, [], LIMIT + 5);
     expect(s.done).toBe('late');
+  });
+});
+
+type Te = ReturnType<typeof begin>;
+type Happened = { acts: string[]; hits: { i: number }[]; seen: number[] };
+/** Presses one move after another (T by itself after F). */
+const go = (s: Te, keys: string) =>
+  [...keys].reduce((a, k) => {
+    const next = play(a, k).s as Te;
+    return next.me.lift && !next.done ? (play(next, 'T').s as Te) : next;
+  }, s);
+
+describe('まくら投げは、見られている: one move at a time', () => {
+  it('the next one does what was pressed, in the same order, and begins again', () => {
+    const s = begin([{ who: 1, hp: 9, list: ['L', 'F', 'P'] }]);
+    expect(sheet(s.foes[0], 0).slice(0, 6).map((x) => x[1])).toEqual(['L', 'F', 'T', 'P', 'L', 'F']);
+  });
+  it('whoever is hit lies still for one move, so everything after it comes one later, and a futon is dropped', () => {
+    const s = play(begin([{ who: 1, hp: 9, list: ['F', 'Z', 'R'] }]), 'P').s;
+    expect(s.foes[0]!.hp).toBe(8);
+    expect(sheet(s.foes[0], 1).slice(0, 3).map((x) => x[1])).toEqual(['-', 'Z', 'R']);
+  });
+  it('two pillows fall, a futon goes through a pillow, and a sleeper is hurt twice as much', () => {
+    const one = (list: string[], keys: string) => go(begin([{ who: 1, hp: 9, list }]), keys);
+    expect([one(['P'], 'P').me.hp, one(['P'], 'P').foes[0]!.hp]).toEqual([3, 9]);
+    expect(one(['P'], 'F')).toMatchObject({ me: { hp: 2 } });
+    expect(one(['R', 'P'], 'RP').me.hp).toBe(3);
+    expect(one(['Z'], 'P').foes[0]!.hp).toBe(7);
+  });
+  it('the teacher scolds whoever is not asleep, and nobody in the dark', () => {
+    const wait = begin([{ who: 1, hp: 9, lane: 0, list: ['L'] }]);
+    const lit = go(wait, 'ZZZZR');
+    expect([lit.me.hp, lit.foes[0]!.hp]).toEqual([2, 8]);
+    const dark = go(wait, 'ZZZDR');
+    expect([dark.me.hp, dark.foes[0]!.hp]).toEqual([3, 9]);
+    expect(TEACHER.at(-1)).toBe(LAST);
+  });
+  it('no futon from the middle ends the first room of imitators, and pillows leave an easier one than futons', () => {
+    const after = (l: string) => solve(TE_ROOMS[1]!.foes([[...l]], null), undefined, 400, 1)[0]!.t;
+    expect(after('PRPLZPLP')).toBeGreaterThan(2);
+    expect(after('FF')).toBeGreaterThan(after('PRPLZPLP') + 3);
+  });
+  it('every room can be won after a player without futons and after one with all', () => {
+    for (const use of ['LRPZ', 'LRPFZ']) {
+      const past: string[][] = [];
+      for (const room of TE_ROOMS) {
+        const win = solve(room.foes(past, null), [...use, 'D'], 400, 1)[0];
+        expect(win?.done, `${use} ${room.name}`).toBe('win');
+        past.push(win.mine);
+      }
+    }
+  });
+  it('knows a slower win that leaves an easier opponent', () => {
+    const foes = TE_ROOMS[1]!.foes([['F', 'F']], null);
+    const next = (l: string[]) => TE_ROOMS[2]!.foes([['F', 'F'], l], null);
+    const quick = solve(foes, undefined, 300, 1)[0]!;
+    const now = solve(next(quick.mine), undefined, 300, 1)[0]!.t;
+    expect(softer(foes, next, now)!.next).toBeLessThan(now);
+  });
+  it('says only habits that are counted from the moves', () => {
+    expect(naps(['Z', 'F', 'P', 'Z'])).toBe(1);
+    const said = habits([['P', 'R', 'P', 'R'], ['P', 'R'], ['P', 'R'], ['P', 'R']]);
+    expect(said).toEqual(['投げたあと、5回のうち5回は「右へ動く」。', '4部屋のうち4部屋で、最初の手が「まくら」。']);
+  });
+  it('the paper never lies: what it says, and who will be scolded, is what happens as long as nobody is hit', () => {
+    let x = 7;
+    const dice = (n: number) => (x = (x * 16807) % 2147483647) % n;
+    for (let g = 0; g < 300; g++) {
+      const list = () => Array.from({ length: 2 + dice(8) }, () => 'LRPFZD'[dice(6)]!);
+      let s: Te = begin([{ who: 1, hp: 9, lane: 1, list: list() }, { who: 2, hp: 9, lane: 4, list: list() }]);
+      s.me.hp = 99;
+      while (!s.done) {
+        const said: Map<number, string>[] = s.foes.map((f: Te['foes'][number]) => new Map(sheet(f, s.t) as [number, string][]));
+        const dim = darkAt(s);
+        const keys = ['T', 'Z', 'L', 'R', 'D'].filter((k) => can(s, k));
+        const [first, t] = [keys[dice(keys.length)]!, s.t + 1];
+        const { s: next, ev } = play(s, first) as unknown as { s: Te; ev: Happened };
+        s.foes.forEach((_: unknown, i: number) => {
+          expect(ev.acts[i + 1]).toBe(said[i]!.get(t));
+          const awake = !['Z', '-'].includes(said[i]!.get(t)!);
+          if (TEACHER.includes(t) && !ev.hits.some((h) => h.i === i)) expect(ev.seen.includes(i)).toBe(awake && !dim.has(t));
+        });
+        // what stood there for the move after the next holds too, unless something was thrown or switched off
+        if (first !== 'D' && !ev.hits.some((h) => h.i >= 0) && !next.done) next.foes.forEach((f: Te['foes'][number], i: number) => expect(sheet(f, t)[0]![1]).toBe(said[i]!.get(t + 1)));
+        s = next;
+      }
+    }
+  });
+  it('says which move of which room it was that hit', () => {
+    const hit = play(play(begin([{ who: 1, hp: 9, from: 1, list: ['Z', 'P'] }]), 'Z').s, 'Z').ev!;
+    expect(hit.hits).toMatchObject([{ i: -1, by: 0, nth: 2, asleep: true, n: 2 }]);
+  });
+  it('a link carries the moves, and a broken one is refused', () => {
+    expect(fromTe(teHash(['L', 'P', 'F'], 2))).toEqual({ turn: 2, list: ['L', 'P', 'F'] });
+    for (const bad of ['', '#te=', '#te=B', '#te=BLL', '#te=BPX', '#te=APP']) expect(fromTe(bad), bad).toBeNull();
+    expect(can(begin([{ who: 0, hp: 1, list: ['Z'] }]), 'T')).toBe(false);
   });
 });

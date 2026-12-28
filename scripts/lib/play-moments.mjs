@@ -22,6 +22,8 @@ export const MOMENTS = {
   'muzai-no-houga': { moves: [['press', '見本の裁判'], ['wait', 5000]] },
   // Not the puzzle of the day: its date would stand in the picture for ever.
   'yuki-no-ashiato': { moves: [['press', 'どんどん遊ぶ'], ['wait', 3500]] },
+  // The second room: two who do what was pressed in the first, one of them about to lift a futon.
+  'makura-nage': { store: { 'makura-nage:te': { lists: [['P', 'R', 'F', 'Z', 'P', 'L']], night: 1, last: null, best: 0 } }, moves: [['start'], ['wait', 3000], ['css', '#teDesk .pillow'], ['wait', 1200]] },
   // The harisen has just come down in front of a laughing hall.
   tsukkomi: { moves: [['start'], ['wait', 24500], ['drag', [[290, 760], [290, 760]], 40], ['wait', 1300]] },
   // The finger on the advertisement, the eyes on the page, the thumb on the word.

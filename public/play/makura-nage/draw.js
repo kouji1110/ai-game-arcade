@@ -22,10 +22,12 @@ const DOLLS = [
   { w: 0.94, h: 0.96, hair: 'bun', body: '#4d7f5b', band: ['#f1d9ac', '#231a1c'], art: 'kiku', eye: 'arch' },
   { w: 1.02, h: 1.0, hair: 'side', body: '#e8b23a', band: ['#c9302c', '#4d7f5b'], art: 'drops', eye: 'line' },
   { w: 0.96, h: 0.94, hair: 'bun', body: '#2f6fb0', band: ['#fff8e8', '#fff8e8'], art: 'me', eye: 'dot' },
-  { w: 1.06, h: 0.9, hair: 'bun', body: '#2f6fb0', band: ['#fff8e8', '#fff8e8'], art: 'me', eye: 'line' },
-  { w: 0.88, h: 1.0, hair: 'bun', body: '#2f6fb0', band: ['#fff8e8', '#fff8e8'], art: 'me', eye: 'arch' },
-  { w: 1.0, h: 0.95, hair: 'bun', body: '#2f6fb0', band: ['#fff8e8', '#fff8e8'], art: 'me', eye: 'dot' },
+  { w: 1.06, h: 0.9, hair: 'bun', body: '#2b7a5a', band: ['#fff8e8', '#fff8e8'], art: 'me', eye: 'line' },
+  { w: 0.88, h: 1.0, hair: 'bun', body: '#7a4a9a', band: ['#fff8e8', '#fff8e8'], art: 'me', eye: 'arch' },
+  { w: 1.0, h: 0.95, hair: 'bun', body: '#b9651b', band: ['#fff8e8', '#fff8e8'], art: 'me', eye: 'dot' },
 ];
+
+export const colorOf = (who) => DOLLS[who % DOLLS.length].body;
 
 export function size(w, h) {
   const lane = Math.min(w / LANES, h * 0.2, 128);
@@ -111,7 +113,7 @@ function face(c, d, rx, ry, look, mood) {
     } else if (mood === 'wide') {
       shape(c, CREAM, (p) => p.ellipse(x, y, rx * 0.24, ry * 0.24, 0, 0, 7), rx * 0.06);
       shape(c, INK, (p) => p.arc(x + look * rx * 0.1, y, rx * 0.09, 0, 7));
-    } else if (d.eye === 'sleep') stroke(c, INK, rx * 0.08, (p) => p.arc(x, y - ry * 0.1, rx * 0.17, 0.3, 2.84));
+    } else if (d.eye === 'sleep' || mood === 'nap') stroke(c, INK, rx * 0.08, (p) => p.arc(x, y - ry * 0.1, rx * 0.17, 0.3, 2.84));
     else {
       if (d.eye === 'arch') stroke(c, INK, rx * 0.07, (p) => p.arc(x, y + ry * 0.12, rx * 0.19, 3.5, 5.93));
       else if (d.eye === 'line') stroke(c, INK, rx * 0.07, (p) => { p.moveTo(x - rx * 0.19, y - ry * 0.05); p.quadraticCurveTo(x, y - ry * 0.16, x + rx * 0.19, y - ry * 0.05); });
@@ -196,8 +198,9 @@ function you(c, x, y, r, m, bowl = 0) {
   c.save();
   c.translate(x, y);
   shape(c, 'rgb(20 30 20 / 0.28)', (p) => p.ellipse(0, 0, r * 1.1, r * 0.26, 0, 0, 7));
-  c.rotate(m.move ? (m.lane > m.from ? 0.16 : -0.16) : 0);
-  c.translate(0, -r * 2.5);
+  c.rotate(m.sleep ? -1.42 * m.sleep : m.move ? (m.lane > m.from ? 0.16 : -0.16) : 0);
+  c.translate(0, -r * (m.sleep ? 1.7 : 2.5));
+  if (m.sleep) pillow(c, 0, -r * 0.5, r * 0.95, 1.57);
   for (const s of [-1, 1]) stroke(c, '#e9b48c', r * 0.3, (p) => { p.moveTo(s * r * 0.35, r * 2); p.lineTo(s * r * 0.4, r * 2.45); });
   c.save();
   c.beginPath();
@@ -306,7 +309,7 @@ function torch(c, z, s) {
   c.fillRect(0, z.wall, z.w, z.h);
   const to = z.cx + Math.sin((LOOK - s.peek) * 0.055) * z.lane * 1.9;
   shape(c, `rgb(255 223 138 / ${0.42 * t})`, (p) => { p.moveTo(z.cx - 8, z.wall); p.lineTo(to - z.lane * 0.95, z.bottom); p.ellipse(to, z.bottom, z.lane * 0.95, z.lane * 0.34, 0, Math.PI, 0, true); p.lineTo(z.cx + 8, z.wall); p.closePath(); });
-  letters(c, '動かない', z.cx, z.wall + 36 + (z.bottom - z.wall) * 0.36, Math.min(44, z.w * 0.1, z.h * 0.12), CREAM);
+  if (!s.still) letters(c, '動かない', z.cx, z.wall + 36 + (z.bottom - z.wall) * 0.36, Math.min(44, z.w * 0.1, z.h * 0.12), CREAM);
 }
 function tape(c, z, list, sees) {
   const h = 34;
@@ -345,11 +348,11 @@ function hearts(c, x, y, n, full, w) {
   }
 }
 /** fx: 絵だけのもの（ぶつかった所の羽など）, eyes: ふすまの目, list: 上の帯 */
-export function paint(c, z, s, { now, fx, eyes, list, wait, teacher: sees }) {
+export function paint(c, z, s, { now, fx, eyes, list, wait, teacher: sees, come: ahead = [], after }) {
   room(c, z, s, now, eyes);
   // 飛んでくる列は、たたみの色が変わる
   if (!s.dark) {
-    const come = [...s.air.filter((a) => a.up < 0), ...s.foes.filter((f) => f.wind && !s.stun).map((f) => ({ lane: f.lane, k: f.hold }))];
+    const come = [...ahead, ...s.air.filter((a) => a.up < 0), ...s.foes.filter((f) => f.wind && !s.stun).map((f) => ({ lane: f.lane, k: f.hold }))];
     for (let l = 0; l < LANES; l++) {
       if (!come.some((a) => covers(a, l))) continue;
       const p = [at(z, l - 0.5, 0.5), at(z, l + 0.5, 0.5), at(z, l + 0.5, -0.4), at(z, l - 0.5, -0.4)];
@@ -361,10 +364,18 @@ export function paint(c, z, s, { now, fx, eyes, list, wait, teacher: sees }) {
   const look = (f) => Math.sign(mine.lane - f.lane);
   const slide = (b) => b.lane + (b.from - b.lane) * (b.move / 7);
   for (const f of [...s.foes].sort((a, b) => b.y - a.y)) {
-    const [x, y] = at(z, slide(f), f.y);
+    const [x, y] = at(z, slide(f) + (f.dx ?? 0), f.y);
     const k = r * 0.94 * deep(f.y);
     if (f.out) {
+      c.globalAlpha = 0.3;
       doll(c, f.who, x, y, k, { tilt: 1.5, mood: 'hit' });
+      c.globalAlpha = 1;
+      continue;
+    }
+    if (f.lie) {
+      doll(c, f.who, x - k * 1.3 * f.lie, y, k, { tilt: 1.45 * f.lie, mood: f.nap ? 'nap' : 'hit' });
+      if (f.nap) letters(c, 'ぐう', x + k * 0.9, y - k * 1.9, k * 0.8, CREAM);
+      hearts(c, x, y + 6, f.hp, f.full, z.lane * 0.86);
       continue;
     }
     const tilt = f.hit ? Math.sin(f.hit * 0.9) * 0.18 : f.wind ? -0.22 * (1 - f.wind / GOODS[f.hold].wind) - 0.06 : f.rest > (f.rest > 40 ? 50 : 14) ? 0.26 : f.move ? (f.lane > f.from ? 0.14 : -0.14) : 0;
@@ -404,6 +415,7 @@ export function paint(c, z, s, { now, fx, eyes, list, wait, teacher: sees }) {
     if (f.text) letters(c, f.text, x, y - z.lane * (1 + t), z.lane * 0.32, CREAM);
     c.globalAlpha = 1;
   }
+  after?.(at, deep, slide, r);
   if (s.stun) {
     c.fillStyle = `rgb(10 16 40 / ${0.45 * Math.min(1, s.stun / 20, (STUN - s.stun + 4) / 6)})`;
     c.fillRect(0, 0, z.w, z.h);

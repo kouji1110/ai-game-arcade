@@ -21,11 +21,28 @@
           <button class="poster-btn" id="goFriend" hidden><b>友だちと戦う</b><span id="friendNote"></span></button>
           <div class="poster-row">
             <button class="poster-link" id="goNew" hidden>梅の間からやりなおす</button>
+            <button class="poster-link" id="goFast">速いほう</button>
             <button class="poster-link" id="goHelp">遊び方</button>
             <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
           </div>
         </div>
       </section>
+
+      <main id="te" aria-label="まくら投げ">
+        <header class="bar">
+          <button class="icon" id="teHome" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong id="teWhere"></strong>
+          <button id="undo" hidden>1手もどす</button>
+          <button class="icon sound" id="teSound" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" /><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg></button>
+        </header>
+        <div id="fu" role="img" aria-label=""></div>
+        <div id="teRoom" tabindex="0" aria-label="部屋。左右で動く、スペースでまくら、上でふとん、下で寝る、C で電気を消す">
+          <canvas id="teView"></canvas>
+          <p id="teTip" hidden></p>
+          <div id="teCard" hidden></div>
+        </div>
+        <div id="teDesk"></div>
+      </main>
 
       <main id="play" aria-label="まくら投げ">
         <header id="bar">
