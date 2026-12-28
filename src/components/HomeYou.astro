@@ -63,12 +63,24 @@ const data = {
 
 <script>
   import { onPage } from '../lib/page-life';
+  import { goOn } from '../scripts/home-on';
   import { showYou } from '../scripts/home-you';
 
-  onPage('home-you', (signal) => void showYou(signal));
+  onPage('home-you', (signal) => {
+    goOn();
+    void showYou(signal);
+  });
 </script>
 
 <style is:global>
+  /* 続きを読む (home-on.ts): a long title is cut, not turned. */
+  .top-on span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .top-next[hidden],
   .you[hidden],
   .you [hidden] {
     display: none;

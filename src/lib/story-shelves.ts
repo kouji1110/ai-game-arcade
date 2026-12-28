@@ -78,7 +78,7 @@ export const SHELVES: readonly StoryShelf[] = [
       { id: 'ashi-ga-ugokanai', hook: '掃除機の地図に、壁の向こうがうつる' },
       { id: 'oishikatta-desu', hook: '食べていない煮物を毎週ほめている' },
       { id: 'watashimashita-yo', hook: '足りない八千円。うちは、たしかに渡した' },
-      { id: 'tonari-no-shinseki', hook: '妻の実家のはずの家でカニを食べた' },
+      { id: 'tonari-no-shinseki', hook: '一人で行った妻の実家で、カニが出た' },
     ],
   },
   {

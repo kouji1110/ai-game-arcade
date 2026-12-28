@@ -316,8 +316,11 @@
     height: auto;
   }
 
-  .st-wall .ss-words {
+  .st-wall .ss-hold {
     grid-area: 1 / 1 / 2 / 3;
+  }
+
+  .st-wall .ss-words {
     font-size: clamp(1.5rem, 0.7rem + 1.2vw, 2.25rem);
   }
 

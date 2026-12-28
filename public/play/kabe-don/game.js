@@ -542,7 +542,7 @@ function over() {
   log.reached = Math.max(log.reached, n + 1);
   log.carry[n + 1] = { daikon: s.daikon, mikan: s.mikan, cat: n === 5 ? 'there' : 'there', pot: 'there', all: s.all };
   save('log', log);
-  card(`<h2 id="cardTitle">12月${NIGHTS[n].day}日、おしまい</h2><p>${AFTER[n]}</p><div class="row"><button class="btn main" data-do="next">つぎの日へ</button><button class="btn" data-do="book">帳面を見る</button></div>`);
+  card(`<h2 id="cardTitle">12月${NIGHTS[n].day}日、おしまい</h2><p>${AFTER[n]}</p><div class="row"><button class="btn main" data-do="next">つぎの日へ</button><button class="btn" data-do="book">帳面を見る</button>${n > 0 ? '<button class="btn" data-do="toSend">友だちのかべをたたく</button>' : ''}</div>`);
 }
 function finale() {
   log.reached = 7;
@@ -587,7 +587,7 @@ function share(g, back) {
   const short = g.slice(0, 3).map((n) => Math.min(n, 9));
   send(short, `${back ? '返事です。' : '用があります。'}かべのむこうから\n「${dots(short)}」`);
   ended = true;
-  card(`<h2 id="cardTitle">${back ? 'この返事を送る' : 'この音を送る'}</h2><p class="big">${dots(short)}</p><p>${log.end && meaning(short) ? `意味は「${meaning(short)}」。開いた人には、音だけがとどく。` : '開いた人には、かべのむこうから、この音がとどく。'}</p><div class="row"><button class="btn main" data-do="copy">送る文をコピー</button><button class="btn" data-do="${back ? 'friendAgain' : 'compose'}">たたきなおす</button><button class="btn" data-do="${log.end ? 'free' : 'begin'}">${log.end ? 'となりと話す' : 'この言葉をおぼえる（7日ぶん）'}</button></div>`);
+  card(`<h2 id="cardTitle">${back ? 'この返事を送る' : 'この音を送る'}</h2><p class="big">${dots(short)}</p><p>${log.end && meaning(short) ? `意味は「${meaning(short)}」。開いた人には、音だけがとどく。` : '開いた人には、かべのむこうから、この音がとどく。'}</p><div class="row"><button class="btn main" data-do="copy">送る文をコピー</button><button class="btn" data-do="${back ? 'friendAgain' : 'compose'}">たたきなおす</button><button class="btn" data-do="${log.end ? 'free' : 'begin'}">${log.end ? 'となりと話す' : log.reached ? '夜のつづきへ' : 'この言葉をおぼえる（7日ぶん）'}</button></div>`);
 }
 let letter = '';
 function send(g, text) {

@@ -34,11 +34,11 @@ const whyOf = (id: string) => FIRST_READS.find((f) => f.id === id)?.why;
       row.map((book, i) => (
         <li class={`ss-${inkOn(book.ground)}`} style={`--g: ${book.ground}`} data-id={book.id}>
           <a href={storyPath(base, book.id)}>
-            <span class:list={['ss-words', { 'is-few': book.lines.join('').length <= 45 }]}>
+            <span class="ss-hold"><span class:list={['ss-words', { 'is-few': book.lines.join('').length <= 45 }]}>
               {book.lines.map((line) => (
                 <span>{line.split(/(\d+|[ばじ][あい]ちゃん)/).map((part) => (/^\d+$/.test(part) ? <i>{part}</i> : part.endsWith('ちゃん') && part.length === 5 ? <span class="nw">{part}</span> : part))}</span>
               ))}
-            </span>
+            </span></span>
             <img {...pic(coverPath(base, book.id), 118, 330)} alt="" width="400" height="600" loading={i ? 'lazy' : 'eager'} decoding="async" />
             <span class="ss-name">
               {whyOf(book.id) && <span class="ss-first">まず読むなら</span>}

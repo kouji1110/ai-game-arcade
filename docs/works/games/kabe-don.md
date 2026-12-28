@@ -12,3 +12,4 @@
 - `#tonton=ton` with one to three figures and a letter to check: only numbers travel.
 - Letters: `node scripts/game-letters.mjs kabe-don`, then `python3 scripts/game-letters-fill.py kabe-don/reggae`.
 - `thumbnail.jpg` is the poster printed with 340px more on both sides (`printSheets` with `left` and `right`), not `poster-thumbs.mjs`, which cuts the sleeve off.
+- 「友だちのかべをたたく」 stands at the end of every night from the second on (第610回): before, only whoever had finished all seven could send, and nothing said so.

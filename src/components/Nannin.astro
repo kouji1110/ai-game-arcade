@@ -2,29 +2,31 @@
 import type { CollectionEntry } from 'astro:content';
 import { jstDay } from '../lib/dates';
 import { HEN } from '../lib/hen';
-import { BY_NUMBER, PARTY, USUAL, isNannin } from '../lib/nannin';
+import { ALONE, BY_NUMBER, PARTY, USUAL, aloneAt, isNannin } from '../lib/nannin';
 import { gamePath, joinBase, thumbnailPath } from '../lib/paths';
 import { pic } from '../lib/pic';
 /**
  * From 28 December to 4 January this stands in the place of 「いま、何分ありますか」 (src/lib/nannin.ts): a number is pressed and
- * two games for that many people stand below it. The day is looked at again in the browser; all pairs are in the page.
+ * two games for that many people stand below it; for one person, what happens in the town that evening, by its hours (ALONE). The
+ * day is looked at again in the browser; everything is in the page, and the number pressed last is kept there.
  */
 interface Props {
   games: CollectionEntry<'games'>[];
 }
 const { games } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const numbers = Object.keys(BY_NUMBER).map(Number);
+const numbers = [1, ...Object.keys(BY_NUMBER).map(Number)];
+const first = aloneAt(jstDay(new Date()), 18 * 60);
 const titleOf = (slug: string) => games.find((g) => g.id === slug)?.data.title ?? 'うちの番付';
 ---
 
 <section class="nn" id="nannin" data-nannin aria-labelledby="nn-title" hidden={!isNannin(jstDay(new Date()))}>
-  <h2 id="nn-title"><span class="nw">お正月、</span><span class="nw">何人で遊びますか</span></h2>
+  <h2 id="nn-title"><span class="nw">お正月は</span><span class="nw">何人ですか</span></h2>
   <div class="nn-numbers" role="group" aria-labelledby="nn-title">
     {numbers.map((n) => <button type="button" data-nn={n} aria-pressed={n === USUAL ? 'true' : 'false'}><b class="num">{n}</b>人</button>)}
   </div>
-  <p class="nn-say" role="status"><span data-nn-say>{USUAL}人なら、この2つ。</span>スマホは1台。</p>
-  {numbers.map((n) => (
+  <p class="nn-say" role="status" data-nn-say>{USUAL}人なら、この2つ。スマホは1台。</p>
+  {Object.keys(BY_NUMBER).map(Number).map((n) => (
     <ul class="nn-two" data-nn-two={n} hidden={n !== USUAL}>
       {BY_NUMBER[n]!.map((key) => {
         const p = PARTY[key];
@@ -41,29 +43,74 @@ const titleOf = (slug: string) => games.find((g) => g.id === slug)?.data.title ?
       })}
     </ul>
   ))}
-  <p class="nn-alone"><span>ひとりのときは</span><a href={joinBase(base, 'nanpun/')}>時間でえらぶ</a><a href={joinBase(base, HEN[0])} data-hen={base}>変なのを1つだけ</a></p>
+  <div class="nn-one" data-nn-two="1" hidden>
+    <ul>
+      {ALONE.map((a, i) => (
+        <li data-nn-alone={i} hidden={!first.includes(i)}>
+          <a href={joinBase(base, a.href)}>
+            <b data-nn-when={a.when}>{a.when}</b>
+            <span class="nn-words"><strong>{a.title}</strong><span>{a.say}</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="nn-alone"><a href={joinBase(base, 'nanpun/')}>時間でえらぶ</a><a href={joinBase(base, HEN[0])} data-hen={base}>変なのを1つだけ</a></p>
+  </div>
 </section>
 
 <script>
   import { jstDay } from '../lib/dates';
-  import { isNannin } from '../lib/nannin';
+  import { ALONE, BY_NUMBER, aloneAt, isNannin, isOn } from '../lib/nannin';
   import { onPage } from '../lib/page-life';
+  import { NANNIN_KEY } from '../lib/storage-keys';
 
   onPage('nannin', (signal) => {
     const box = document.querySelector<HTMLElement>('[data-nannin]');
     if (!box) return;
     // The page may have been built on another day than it is read; /?at=2026-12-31T12:00 as on the road above.
     const wanted = Date.parse(`${new URLSearchParams(location.search).get('at') ?? ''}:00+09:00`);
-    const on = isNannin(jstDay(new Date(Number.isFinite(wanted) ? wanted : Date.now())));
-    box.hidden = !on;
-    const minutes = document.querySelector<HTMLElement>('.npn-link');
-    if (minutes) minutes.hidden = on;
+    const shift = Number.isFinite(wanted) ? wanted - Date.now() : 0;
+    const now = () => new Date(Date.now() + shift);
     const buttons = [...box.querySelectorAll<HTMLButtonElement>('[data-nn]')];
+    const say = box.querySelector('[data-nn-say]')!;
+    const choose = (n: string) => {
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.nn === n));
+      for (const two of box.querySelectorAll<HTMLElement>('[data-nn-two]')) two.hidden = two.dataset.nnTwo !== n;
+      say.textContent = n === '1' ? 'ひとりでも、町では何かが始まります。' : `${n}人なら、この2つ。スマホは1台。`;
+    };
+    const look = () => {
+      const day = jstDay(now());
+      const on = isNannin(day);
+      box.hidden = !on;
+      const minutes = document.querySelector<HTMLElement>('.npn-link');
+      if (minutes) minutes.hidden = on;
+      // For one person: what is over goes, what is on says so.
+      const min = Math.floor((now().getTime() / 60_000 + 540) % 1440);
+      const rows = aloneAt(day, min);
+      for (const li of box.querySelectorAll<HTMLElement>('[data-nn-alone]')) {
+        const i = Number(li.dataset.nnAlone);
+        li.hidden = !rows.includes(i);
+        const when = li.querySelector<HTMLElement>('[data-nn-when]')!;
+        when.textContent = isOn(ALONE[i]!, min) ? 'いま' : when.dataset.nnWhen!;
+      }
+    };
+    look();
+    const clock = window.setInterval(look, 20_000);
+    signal.addEventListener('abort', () => clearInterval(clock));
+    try {
+      const kept = localStorage.getItem(NANNIN_KEY) ?? '';
+      if (kept === '1' || BY_NUMBER[Number(kept)]) choose(kept);
+    } catch {
+      /* the usual number stays */
+    }
     for (const b of buttons) {
       b.addEventListener('click', () => {
-        for (const x of buttons) x.setAttribute('aria-pressed', String(x === b));
-        for (const two of box.querySelectorAll<HTMLElement>('[data-nn-two]')) two.hidden = two.dataset.nnTwo !== b.dataset.nn;
-        box.querySelector('[data-nn-say]')!.textContent = `${b.dataset.nn}人なら、この2つ。`;
+        choose(b.dataset.nn!);
+        try {
+          localStorage.setItem(NANNIN_KEY, b.dataset.nn!);
+        } catch {
+          /* chosen for this visit */
+        }
       }, { signal });
     }
   });
@@ -95,7 +142,7 @@ const titleOf = (slug: string) => games.find((g) => g.id === slug)?.data.title ?
 
   .nn-numbers {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 6px;
     max-width: 620px;
   }
@@ -214,12 +261,40 @@ const titleOf = (slug: string) => games.find((g) => g.id === slug)?.data.title ?
     text-underline-offset: 4px;
   }
 
+  /* One person: a small programme, the hour first. */
+  .nn-one ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nn-one li a {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    align-items: baseline;
+    padding: 14px 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .nn-one li b {
+    font: 800 clamp(1.4rem, 6vw, 2.1rem) / 1.2 var(--display);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .nn-one li a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
   .nn-alone {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0 18px;
-    margin: 12px 0 0;
+    margin: 8px 0 0;
     font-size: var(--fs-sm);
     font-weight: 700;
   }
@@ -243,6 +318,19 @@ const titleOf = (slug: string) => games.find((g) => g.id === slug)?.data.title ?
   @media (max-width: 759px) {
     .nn {
       padding-block: 22px 12px;
+    }
+
+    .nn-numbers {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .nn-numbers button {
+      min-height: 46px;
+    }
+
+    .nn-one li a {
+      grid-template-columns: 92px minmax(0, 1fr);
+      padding: 11px 0;
     }
 
     .nn-two {
@@ -298,7 +386,7 @@ const titleOf = (slug: string) => games.find((g) => g.id === slug)?.data.title ?
   @media (min-width: 1240px) {
     .nn {
       display: grid;
-      grid-template: auto auto auto 1fr / 420px minmax(0, 1fr);
+      grid-template: auto auto 1fr / 420px minmax(0, 1fr);
       column-gap: 56px;
       padding-block: 40px 36px;
     }
@@ -313,6 +401,11 @@ const titleOf = (slug: string) => games.find((g) => g.id === slug)?.data.title ?
 
     .nn h2 .nw {
       display: block;
+    }
+
+    .nn-one:not([hidden]) {
+      grid-area: 1 / 2 / -1 / 3;
+      align-content: center;
     }
 
     .nn-two:not([hidden]) {
@@ -332,10 +425,6 @@ const titleOf = (slug: string) => games.find((g) => g.id === slug)?.data.title ?
 
     .nn-flags i {
       font-size: var(--fs-lg);
-    }
-
-    .nn-alone {
-      align-self: end;
     }
   }
 </style>

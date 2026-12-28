@@ -36,5 +36,50 @@ export const BY_NUMBER: Readonly<Record<number, readonly [keyof typeof PARTY, ke
   7: ['muzai', 'fukuwarai'],
   8: ['fukuwarai', 'muzai'],
 };
+/**
+ * One person (review of 2026-12-29: the red wall began at two). Nothing new is made for them: these are things that happen in the
+ * town whether anybody comes or not, by the clock where they have one, and two that wait. `at` is minutes after midnight in Japan,
+ * `len` how long one can still come in.
+ */
+export interface Alone {
+  /** What stands large on the left: the hour, or when it suits. */
+  when: string;
+  at?: number;
+  len?: number;
+  title: string;
+  say: string;
+  href: string;
+  /** Only on this day of the year (MM-DD); without it on every other day of the section. */
+  day?: string;
+}
+const EVE_DAY = '12-31';
+const NEW_YEAR = '01-01';
+const hm = (h: number, m = 0) => h * 60 + m;
+export const ALONE: readonly Alone[] = [
+  { when: 'いま', title: '照代の81年', say: '字のない映画、3分半。布団の数で、家にいる人が分かります。', href: 'lives/iwanaga-teruyo/movie/' },
+  { when: '20:00', at: hm(20), len: 7, title: '町の音楽会', say: '公民館の幕があきます。客席から拍手もできます。', href: 'radio/ongakukai/' },
+  { when: 'ねる前', title: 'とくになし、2冊め', say: '夫婦の血圧手帳。ふたりの下に、あなたも1行書けます。', href: 'stories/tokuni-nashi-2/' },
+  { when: 'いま', at: 0, len: hm(23), title: 'とくになし、2冊め', say: '夫婦の血圧手帳。ふたりの下に、今年さいごの1行を。', href: 'stories/tokuni-nashi-2/', day: EVE_DAY },
+  { when: '19:00', at: hm(19), len: 50, title: '世界でいちばん早い新年', say: '海のむこうの島から、順に年が明けていきます。', href: 'tools/shinnen/', day: EVE_DAY },
+  { when: '20:00', at: hm(20), len: 7, title: '町の音楽会', say: '公民館の幕があきます。客席から拍手もできます。', href: 'radio/ongakukai/', day: EVE_DAY },
+  { when: '21:00', at: hm(21), len: 150, title: '照代の81年', say: '字のない映画、3分半。布団の数で、家にいる人が分かります。', href: 'lives/iwanaga-teruyo/movie/', day: EVE_DAY },
+  { when: '23:45', at: hm(23, 45), len: 15, title: 'みんなでつく除夜の鐘', say: 'つくと、だれかの煩悩が1つ消えます。1回からどうぞ。', href: 'kane/', day: EVE_DAY },
+  { when: '23:52', at: hm(23, 52), len: 8, title: '今年さいごの音楽会', say: 'さいごの1音が、0時ちょうどに鳴る予定です。', href: 'radio/ongakukai/', day: EVE_DAY },
+  { when: '23:59', at: hm(23, 59), len: 1, title: '町ごと跳ぶ', say: '0時に空中にいれば、その瞬間は地球にいません。', href: '#daily', day: EVE_DAY },
+  { when: 'いま', title: '初日の出を2回見る', say: '寝ころんで見て、立ちあがって、もう1回。', href: 'tools/hatsuhinode/', day: NEW_YEAR },
+  { when: '20:00', at: hm(20), len: 7, title: '町の音楽会', say: 'お正月だけの曲です。楽器は、おもちです。', href: 'radio/ongakukai/', day: NEW_YEAR },
+  { when: 'ねる前', title: 'とくになし、2冊め', say: '夫婦の血圧手帳。ふたりの下に、今年はじめての1行を。', href: 'stories/tokuni-nashi-2/', day: NEW_YEAR },
+];
+const SHOWN = 3;
+/** The rows for one person at a moment in Japan (`day` YYYY-MM-DD, `min` after midnight), as places in ALONE: what is over is gone. */
+export function aloneAt(day: string, min: number): number[] {
+  const md = day.slice(5);
+  const own = ALONE.some((a) => a.day === md);
+  const todays = ALONE.map((a, i) => ({ a, i })).filter(({ a }) => (own ? a.day === md : !a.day));
+  const open = todays.filter(({ a }) => a.at === undefined || min < a.at + (a.len ?? 0));
+  return open.slice(0, SHOWN).map(({ i }) => i);
+}
+export const isOn = (a: Alone, min: number): boolean => a.at !== undefined && min >= a.at && min < a.at + (a.len ?? 0);
+
 /** What the section shows before anybody has pressed a number. */
 export const USUAL = 4;

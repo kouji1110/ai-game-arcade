@@ -93,13 +93,22 @@
   object-fit: cover;
 }
 
-/* The words stand upright, as in a printed book. */
-.ss-words {
+/*
+ * The words stand upright, as in a printed book, in a frame of their own. As a grid item with `height: 100%` they ran on
+ * over the title on an iPhone: Safari takes the height of the whole book there (the owner's picture, 2026-12-29). With all
+ * four sides given nothing is left to be worked out, and what might still be too long is cut at the frame.
+ */
+.ss-hold {
+  position: relative;
   grid-area: 1 / 2;
-  justify-self: end;
-  max-width: 100%;
-  height: 100%;
+  min-width: 0;
   min-height: 0;
+  overflow: hidden;
+}
+
+.ss-words {
+  position: absolute;
+  inset: 0;
   writing-mode: vertical-rl;
   font-family: var(--mincho);
   font-size: clamp(1.625rem, 0.6rem + 1.9vw, 2.75rem);
@@ -245,8 +254,11 @@
     height: auto;
   }
 
-  .ss-words {
+  .ss-hold {
     grid-area: 1 / 1 / 2 / 3;
+  }
+
+  .ss-words {
     font-size: var(--fs-xl);
     line-height: 1.8;
   }

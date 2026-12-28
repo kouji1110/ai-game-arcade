@@ -141,7 +141,9 @@ const onRoad = !!faceOf(jstDay(new Date()));
     <h1 class="top-title"><span>AIが毎日つくる、</span><span>遊びと読みものの場所。</span></h1>
     <p class="top-lead">ゲームも小説も、絵も道具もあります。登録なしで、すぐ遊べます。</p>
     {/* What happens next in the town: words by the clock (hallNext in src/lib/radio/hall/times.ts). */}
-    <a class="top-next" href={joinBase(base, 'radio/ongakukai/')}><span data-hall-next>{ALWAYS}</span></a>
+    {/* Somebody who left a story or a life half read finds that instead (home-you.ts). */}
+    <a class="top-next top-on" data-top-on hidden><span></span></a>
+    <a class="top-next" data-top-hall href={joinBase(base, 'radio/ongakukai/')}><span data-hall-next>{ALWAYS}</span></a>
   </header>
   {
     onRoad ? (
@@ -301,7 +303,7 @@ const onRoad = !!faceOf(jstDay(new Date()));
   import { watchDay } from '../lib/day-turn';
   import { hallNext } from '../lib/radio/hall/times';
   import { jstDayKey } from '../lib/artworks';
-  import { dailyKey, dailyPick, dailyStatus, parseDays, shiftYmd } from '../lib/daily';
+  import { dailyKey, dailyPart, dailyPick, dailyStatus, parseDays, partKey, shiftYmd } from '../lib/daily';
   import { COUNT_SOLVES, SHOW_PEOPLE_COUNTS, postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
   import { untilNext, upcomingShift } from '../lib/promises';
   import { compareLine, markBefore, markOf, markText, dayName, parseMarks } from '../lib/day-marks';
@@ -368,12 +370,27 @@ const onRoad = !!faceOf(jstDay(new Date()));
       } catch {
         /* nothing kept */
       }
+      // Begun and left: the second visit of a day must not look like the first (review of 2026-12-29).
+      let part: ReturnType<typeof dailyPart>;
+      try {
+        part = done ? undefined : dailyPart(slug, localStorage.getItem(partKey(slug)), today);
+      } catch {
+        part = undefined;
+      }
+      if (card && part) {
+        card.classList.add('is-done');
+        if (own) {
+          own.textContent = `あと${part.of - part.done}問です`;
+          own.hidden = false;
+        }
+        card.querySelector('[data-daily-go]')!.textContent = `${part.done + 1}問目から続ける`;
+      }
       if (next && tomorrow && done) {
-        next.textContent = `あしたの1問は「${tomorrow.querySelector('strong')?.textContent ?? ''}」`;
+        next.textContent = `あしたは「${tomorrow.querySelector('strong')?.textContent ?? ''}」`;
         next.hidden = false;
         card?.classList.add('is-done');
         const go = card?.querySelector<HTMLElement>('[data-daily-go]');
-        if (go) go.textContent = '今日の1問をもう一度ひらく';
+        if (go) go.textContent = '今日の問題をもう一度ひらく';
       }
     }
     // 毎日かわる問題: この端末で遊んだ日から「今日は済み」「○日続けています」を出す

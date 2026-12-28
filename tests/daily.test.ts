@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync } from 'node:fs';
-import { DAILY_FACES, DAILY_GAMES, FACES_FROM, addDay, currentStreak, dailyKey, dailyPick, dailyStatus, parseDays, shiftYmd, streakLine } from '../src/lib/daily';
+import { DAILY_FACES, DAILY_GAMES, FACES_FROM, addDay, currentStreak, dailyKey, dailyPart, dailyPick, dailyStatus, parseDays, shiftYmd, streakLine } from '../src/lib/daily';
 
 describe('daily', () => {
   it('builds the key', () => {
@@ -78,5 +78,16 @@ describe('dailyPick', () => {
 
   it('names only daily games, whatever the day', () => {
     for (const day of ['2026-12-25', '2027-02-28', '2028-02-29', 'nope']) expect(DAILY_GAMES.some((g) => g.slug === dailyPick(day)), day).toBe(true);
+  });
+});
+
+describe('dailyPart', () => {
+  it('speaks only of a day that was begun and not finished', () => {
+    const raw = (date: string, n: number) => JSON.stringify({ date, done: Array.from({ length: n }, () => ({ t: 1, h: 0 })) });
+    expect(dailyPart('hinata-neko', raw('2026-12-29', 1), '2026-12-29')).toEqual({ done: 1, of: 3 });
+    expect(dailyPart('hinata-neko', raw('2026-12-29', 3), '2026-12-29')).toBeUndefined();
+    expect(dailyPart('hinata-neko', raw('2026-12-28', 1), '2026-12-29')).toBeUndefined();
+    expect(dailyPart('hinata-neko', '{', '2026-12-29')).toBeUndefined();
+    expect(dailyPart('otsuri', raw('2026-12-29', 1), '2026-12-29')).toBeUndefined();
   });
 });

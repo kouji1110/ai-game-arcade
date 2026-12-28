@@ -504,7 +504,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
 
     const bar = document.querySelector<HTMLElement>('[data-shiori]');
     let resume = storyId ? resumePosition(readShiori()[storyId]) : undefined;
-    const loadedAt = performance.now();
+    const inBook = location.hash === '#tsuzuki' && storyId !== undefined && readShiori()[storyId]?.b === true;
+    let loadedAt = performance.now();
     let started = false;
     let timer = 0;
     const save = () => {
@@ -541,7 +542,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         if (resume !== undefined && location.hash === '#tsuzuki') {
           bar.hidden = true;
           history.replaceState(history.state, '', location.pathname + location.search);
-          window.setTimeout(() => goTo(resume ?? 0), 150);
+          if (!inBook) window.setTimeout(() => goTo(resume ?? 0), 150);
         }
       }
       window.addEventListener('scroll', onScroll, { passive: true, signal });
@@ -590,7 +591,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
       for (const name of ['pointerenter', 'focus'] as const) opener.addEventListener(name, () => void coming().catch(() => undefined), { once: true });
       const keep = (p: number) => {
         try {
-          localStorage.setItem(SHIORI_KEY, JSON.stringify(markPosition(readShiori(), storyId, p, Date.now())));
+          localStorage.setItem(SHIORI_KEY, JSON.stringify(markPosition(readShiori(), storyId, p, Date.now(), true)));
         } catch {
           // Storage may be unavailable; the book still opens.
         }
@@ -625,6 +626,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
               resume = resumePosition(readShiori()[storyId]);
               if (bar) bar.hidden = resume === undefined;
               if (bar && resume !== undefined) bar.querySelector('[data-shiori-pct]')!.textContent = `${Math.round(resume * 100)}%`;
+              // The page now moves by itself: that is not reading it (the bookmark stays in the book).
+              loadedAt = performance.now() + 1000;
               // The page goes on where the book was shut; after the last page comes what stands under the story.
               if (finished ? pencil.finish() : pencil.shut()) return;
               if (finished) document.querySelector('.after-read')?.scrollIntoView({ block: 'start' });
@@ -634,6 +637,8 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
           }, signal);
         }).catch(() => location.reload());
       }, { signal });
+      // Read as a book the last time: 「続き」 is in the book (review of 2026-12-29).
+      if (inBook && resume !== undefined) opener.click();
     }
   });
 </script>

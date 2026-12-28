@@ -98,4 +98,11 @@ describe('styles of the pages', () => {
     expect(ring).toContain("[tabindex]:not([tabindex='-1'])");
     expect(/:where\(\[tabindex='-1'\][^{]*:focus \{([^}]*)\}/.exec(css)![1]).toMatch(/outline: none;\s*box-shadow: none;/);
   });
+
+  it('gives upright words a height Safari knows: 100% of a grid row ran on over the title on an iPhone', () => {
+    // uso-papers.css: its parent has a height in pixels (--h).
+    const sheets = readdirSync('src/styles').filter((n) => n.endsWith('.css') && n !== 'uso-papers.css');
+    const bad = sheets.flatMap((n) => (readFileSync(`src/styles/${n}`, 'utf8').match(/\{[^{}]*\}/g) ?? []).filter((b) => /writing-mode:\s*vertical/.test(b) && /[^-]height:\s*100%/.test(b)).map(() => n));
+    expect(bad).toEqual([]);
+  });
 });

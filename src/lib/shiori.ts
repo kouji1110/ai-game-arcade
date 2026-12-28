@@ -4,6 +4,7 @@
  * Stored under one key as `{ [storyId]: { p, done, at } }`:
  * - p: last reading position, 0..1
  * - done: reached the end at least once (stays true when they scroll back up)
+ * - b: it was last read as a book (本をひらく), so that is where 「続き」 opens
  * - at: last update time (ms), used to keep only the newest entries
  */
 export { SHIORI_KEY } from './storage-keys';
@@ -18,6 +19,7 @@ export interface ShioriEntry {
   p: number;
   done: boolean;
   at: number;
+  b?: true;
 }
 
 export type Shiori = Record<string, ShioriEntry>;
@@ -39,18 +41,23 @@ export function parseShiori(raw: string | null): Shiori {
   const out: Shiori = {};
   for (const [id, value] of Object.entries(data as Record<string, unknown>)) {
     if (!value || typeof value !== 'object') continue;
-    const { p, done, at } = value as Record<string, unknown>;
+    const { p, done, at, b } = value as Record<string, unknown>;
     if (typeof p !== 'number' || !Number.isFinite(p)) continue;
-    out[id] = { p: clamp01(p), done: done === true, at: typeof at === 'number' && Number.isFinite(at) ? at : 0 };
+    out[id] = { p: clamp01(p), done: done === true, at: typeof at === 'number' && Number.isFinite(at) ? at : 0, ...(b === true && { b: true as const }) };
   }
   return out;
 }
 
+/** The page moves by itself to where the book was shut: only reading on from there makes it the page that is read. */
+const STAYED = 0.03;
+
 /** Records a new position for one story. Returns a new object; keeps at most MAX_ENTRIES. */
-export function markPosition(shiori: Shiori, id: string, position: number, now: number): Shiori {
+export function markPosition(shiori: Shiori, id: string, position: number, now: number, inBook = false): Shiori {
   const p = clamp01(Number.isFinite(position) ? position : 0);
   const done = (shiori[id]?.done ?? false) || p >= DONE_AT;
-  const next: Shiori = { ...shiori, [id]: { p, done, at: now } };
+  const before = shiori[id];
+  const b = inBook || (before?.b === true && Math.abs(before.p - p) < STAYED);
+  const next: Shiori = { ...shiori, [id]: { p, done, at: now, ...(b && { b: true as const }) } };
   const ids = Object.keys(next);
   if (ids.length <= MAX_ENTRIES) return next;
   const keep = new Set(ids.toSorted((a, b) => next[b].at - next[a].at).slice(0, MAX_ENTRIES));

@@ -18,6 +18,8 @@ export const DAILY_PREFIX = 'arcade:daily:';
 export interface DailyGame {
   slug: string;
   note: string;
+  /** How much one day of it is; said on the board of the home page. */
+  size?: string;
 }
 export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'yuki-no-ashiato', note: '雪の足あとの重なりから、通った順を当てる' },
@@ -25,12 +27,12 @@ export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'otsuri', note: 'レジで小銭を減らす、払い方のパズル' },
   { slug: 'sekigae', note: 'ヒントから席を決める、推理のパズル' },
   { slug: 'kairanban', note: '全部の家を1回ずつ回る、道のパズル' },
-  { slug: 'mannaka-no-ji', note: 'まんなかの1字を当てる、漢字のパズル' },
+  { slug: 'mannaka-no-ji', note: 'まんなかの1字を当てる、漢字のパズル', size: '5問' },
   { slug: 'oshiire', note: '荷物をすきまなくしまう、形のパズル' },
   { slug: 'jubako-zume', note: 'おせちを重箱にならべる、カードのパズル' },
   { slug: 'nagashi-somen', note: '流れを分けて注文どおりにする、数のパズル' },
-  { slug: 'hinata-neko', note: 'ひなたにねこを1匹ずつ置くパズル' },
-  { slug: 'kousui-kakuritsu', note: '空のしるしを読んで、あしたの雨を%で言う' },
+  { slug: 'hinata-neko', note: 'ひなたにねこを1匹ずつ置くパズル', size: '3問' },
+  { slug: 'kousui-kakuritsu', note: '空のしるしを読んで、あしたの雨を%で言う', size: '7日ぶん' },
   { slug: 'mae-neko-yoko-sakana', note: '2つの影をのこして、木を軽くけずるパズル' },
   { slug: 'ichijiya', note: '1字かえて、ねこをたこにするパズル' },
   { slug: 'tanuki-ga-tooru', note: '動物を順番に通して、ことばを変えるパズル' },
@@ -67,6 +69,24 @@ export function parseDays(raw: string | null | undefined): string[] {
   if (!Array.isArray(value)) return [];
   const days = value.filter((d): d is string => typeof d === 'string' && YMD.test(d));
   return [...new Set(days)].sort().slice(-MAX_DAYS);
+}
+
+/** Games that keep a day half done under `<slug>:daily` as `{ date, done: [] }`, and how many puzzles their day has. */
+const PARTS: Readonly<Record<string, number>> = { 'hinata-neko': 3 };
+export const partKey = (slug: string): string => `${slug}:daily`;
+
+/** How far today's puzzles were solved, when they were begun and not finished: the home page says so and leads on. */
+export function dailyPart(slug: string, raw: string | null | undefined, today: string): { done: number; of: number } | undefined {
+  const of = PARTS[slug];
+  if (!of || !raw) return undefined;
+  try {
+    const kept = JSON.parse(raw) as { date?: unknown; done?: unknown } | null;
+    if (kept?.date !== today || !Array.isArray(kept.done)) return undefined;
+    const done = kept.done.length;
+    return done > 0 && done < of ? { done, of } : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Adds a date (keeps the newest MAX_DAYS). */

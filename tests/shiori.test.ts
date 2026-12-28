@@ -20,6 +20,15 @@ describe('parseShiori', () => {
 });
 
 describe('markPosition', () => {
+  it('remembers the book until somebody reads on in the page', () => {
+    let s = markPosition({}, 'a', 0.4, 1, true);
+    expect(parseShiori(JSON.stringify(s)).a.b).toBe(true);
+    s = markPosition(s, 'a', 0.41, 2);
+    expect(s.a.b).toBe(true);
+    s = markPosition(s, 'a', 0.6, 3);
+    expect(s.a.b).toBeUndefined();
+  });
+
   it('stays done after reaching the end, even when scrolled back up', () => {
     let s = markPosition({}, 'a', 0.97, 1);
     expect(s.a.done).toBe(true);

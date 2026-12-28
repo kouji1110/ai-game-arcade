@@ -135,7 +135,7 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
   const puzzle = guide.games[dailyPick(ymd)];
   if (puzzle) {
     const note = DAILY_GAMES.find((d) => guide.games[d.slug] === puzzle)?.note;
-    out.push({ min: 0, len: 1440, ch: 'play', title: `今日の1問「${puzzle.title}」`, note, href: puzzle.href, pick: true });
+    out.push({ min: 0, len: 1440, ch: 'play', title: `今日の問題「${puzzle.title}」`, note, href: puzzle.href, pick: true });
   }
 
   // 「テレビを切ると、休む人たち」 opens on the programme of the hour (firstOf in public/play/terebi/logic.js: the same hours).

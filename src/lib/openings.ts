@@ -81,7 +81,7 @@ export const OPENINGS: readonly Opening[] = [
 export const FIRST_READS = [
   { id: 'tokuni-nashi', why: '夫婦の血圧手帳。かくしごとをすると、数字が上がる。' },
   // 初詣の前後だけ: そのあとは「個人の感想です」（kojin-no-kansou）にもどす。
-  { id: 'kamisama-wa-ue-kara', why: 'めくるなと書いてある絵馬の束を上からめくる。笑えます。' },
+  { id: 'kamisama-wa-ue-kara', why: 'めくるなと書いてある絵馬の束。上からめくると、わけが分かる。' },
   { id: 'nanakai-de', why: 'エレベーターを降りたら、知らない人たちに拍手された。' },
 ] as const;
 /** The books in the order they stand: the first reads still unread, then today's and the days after it. */
