@@ -1,7 +1,13 @@
 import { DRAW, SHEET } from '../../lib/damashie/draw';
 
+export interface Live {
+  (knob: number): void;
+  /** Starts or stops what `moves`; on a device that asks for less motion it stands still until somebody starts it. */
+  run(on: boolean): void;
+}
+
 /** Draws one flat trick on `canvas`; the returned function sets the knob. Only what `moves` is drawn all the time, and only while it is seen. */
-export function show(canvas: HTMLCanvasElement, slug: string, signal: AbortSignal, moves: boolean, clock: () => number | null = () => null): (knob: number) => void {
+export function show(canvas: HTMLCanvasElement, slug: string, signal: AbortSignal, moves: boolean, clock: () => number | null = () => null): Live {
   let knob = 0;
   const c = canvas.getContext('2d')!;
   const paint = (t: number) => {
@@ -15,6 +21,7 @@ export function show(canvas: HTMLCanvasElement, slug: string, signal: AbortSigna
   let t = 0;
   let last = 0;
   let seen = false;
+  let runs = moves && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tick = (now: number) => {
     t += last ? Math.min(0.1, (now - last) / 1000) : 0;
     last = now;
@@ -25,7 +32,7 @@ export function show(canvas: HTMLCanvasElement, slug: string, signal: AbortSigna
   const wake = () => {
     cancelAnimationFrame(id);
     last = 0;
-    if (moves && seen && !document.hidden) id = requestAnimationFrame(tick);
+    if (runs && seen && !document.hidden) id = requestAnimationFrame(tick);
   };
   const watch = new IntersectionObserver(([e]) => {
     seen = e!.isIntersecting;
@@ -41,8 +48,14 @@ export function show(canvas: HTMLCanvasElement, slug: string, signal: AbortSigna
     box.disconnect();
   });
   paint(0);
-  return (k) => {
+  const set = (k: number) => {
     knob = k;
-    if (!moves) paint(t);
+    if (!runs) paint(t);
   };
+  return Object.assign(set, {
+    run(on: boolean) {
+      runs = moves && on;
+      wake();
+    },
+  });
 }

@@ -8,7 +8,7 @@ export const IDEAS: readonly Idea[] = [
   // ---- すぐ始まる、体で遊ぶもの
   { ref: 'game:mofu-no-toriai', min: 5, feel: 'action', say: { kodomo: '親子で1枚の毛布を取り合います。ねこが寝ている所は動きません。', futari: 'スマホ1台で、かわりばんこに引っぱります。', minna: '勝った人が残る、勝ちぬき戦で。' } },
   { ref: 'game:kotatsu-kara', min: 4, feel: 'action', say: { hitori: '父の「もぞもぞ」は、半分うそ。じいちゃんの「どっこい」は本当です。', kodomo: 'スマホをまん中に。指をはなした人がこたつから出ていきます。', futari: '行くか、待つか。相手の顔を見ていてかまいません。', minna: '3人から5人で1台。点の低い人には本当の用事が出ます。' } },
-  { ref: 'game:kitta-hito', min: 4, feel: 'think', laugh: true, say: { hitori: 'みんなが先に取って、残りが自分の分。大きいのを残します。', kodomo: 'だれがどれを取るか、切る前にいっしょに予想します。', futari: '1人が切って、1人が先に選ぶ。交代で4個。', minna: '家族の役を1人ずつ受けもって、どれを取るか言いあいます。' } },
+  { ref: 'game:kitta-hito', min: 4, feel: 'think', laugh: true, say: { hitori: 'みんなが先に取って、残りが自分の分。大きいのを残します。', kodomo: 'だれがどれを取るか、切る前にいっしょに予想します。', futari: '1人が切って、1人が先に選ぶ。交代で4個。', minna: 'ほしい1切れは、それぞれないしょ。取ったものから読みあいます。' } },
   { ref: 'game:poi-ichimai', min: 3, feel: 'action', say: { hitori: '紙は1枚。ぬれていない所をさがして、何匹のせられるか。', kodomo: '「はなして！」と声をかける係と、2人で1枚。', futari: '紙は1人1枚。多くのせたほうの勝ち。紙も見せあって。', minna: '1人1匹ずつ同じ紙に。やぶいた人が負けです。' } },
   { ref: 'game:takoage', min: 4, feel: 'action', calm: true, say: { hitori: '上下は指、横は風。空に書いた字が、1つの絵になります。', kodomo: '指を上と下に動かすだけ。どんな顔になるかは、できてのお楽しみ。', futari: '1字ずつ交代で書きます。できた顔は、2人の合作です。', minna: '1人1字でまわします。どこがだれの字か、できあがると分かります。' } },
   { ref: 'game:engawa-ohajiki', min: 3, feel: 'action', say: { hitori: '相手の顔色を見て、いやがる2枚をはじかせます。', kodomo: 'うしろへ引っぱってはなす。1回ずつ交代で。', futari: 'どれをはじくかは、相手が決める。いじわるな線を引きあいます。', minna: '勝った人が残る、勝ちぬき戦で。まわりは口を出してかまいません。' } },

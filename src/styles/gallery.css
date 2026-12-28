@@ -586,8 +586,22 @@ html.art-layer {
     border-radius: 0;
   }
 
+  /* 題と「画面いっぱいで」のボタンを先に。説明が長い絵では、ボタンが最初の画面の下に切れていた。 */
+  .plate {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .plate > .art-howto {
+    order: 1;
+  }
+
+  .plate > .art-take {
+    order: 2;
+  }
+
   .art-actions {
-    margin-top: 18px;
+    margin-top: 14px;
   }
 
   .art-actions > .btn {

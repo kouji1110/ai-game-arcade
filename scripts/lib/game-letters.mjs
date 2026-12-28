@@ -37,7 +37,7 @@ const AFTER = {
  * @type {Cut[]}
  */
 export const GAME_LETTERS = [
-  { slug: 'kitta-hito', file: 'cream', font: 'mochiy-pop-one', weight: 400, from: ['index.html', 'game.js', 'logic.js', 'cakes.js'] },
+  { slug: 'kitta-hito', file: 'cream', font: 'mochiy-pop-one', weight: 400, from: ['index.html', 'game.js', 'logic.js', 'cakes.js', 'minna.js', 'minna-logic.js'] },
   { slug: 'tateyomi', file: 'tegami', font: 'shippori-mincho-b1', weight: 500, more: letterTexts()[0] },
   // Only what the seven later letters need besides: fetched when one of them is opened.
   { slug: 'tateyomi', file: 'tegami-b', licence: 'tegami', font: 'shippori-mincho-b1', weight: 500, more: letterTexts()[1] },

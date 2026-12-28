@@ -1,6 +1,8 @@
 import { CAKES, PEOPLE, THIN, WHOLE, cutAll, dailyOf, inside, lineOf, look, needs, outline, reason, serve, split, stars } from './logic.js';
 import { FACES, dish, face, lace, middle, onPlate, path, seam, sizeOf, slice, table, top } from './draw.js';
 import { DAILY, MORE, STAGES } from './cakes.js';
+import { TABLE, WISHES, deal, orderOf, rounds, scores, winners } from './minna-logic.js';
+import { chooseHtml, helpHtml, nameOf, openHtml, passHtml, photoSvg, photoWords } from './minna.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'kitta-hito';
@@ -90,7 +92,10 @@ let demo = false;
 let result = null;
 let run = 0; // 画面を変えたら、前の動きを止めるための番号
 let duel = null;
-const need = () => (duel ? 2 : cake.who.length + 1);
+/** 「みんなで切る」。party は、はじめの画面にもどっても残る（家族の手がホームに当たっても、つづきから）。crew は、いま遊んでいるとき。 */
+let party = null;
+let crew = null;
+const need = () => (crew ? crew.who.length : duel ? 2 : cake.who.length + 1);
 const gram = (g) => `${Math.round(g)}`;
 /** 取っていくのを、もう見た人は、ケーキを押すと早送り。 */
 let hurry = false;
@@ -134,7 +139,8 @@ const shift = (piece) => {
   if (pieces.length < 2 || phase === 'cut') return [0, 0];
   const [x, y] = spot(piece.poly);
   const l = Math.hypot(x, y) || 1;
-  return [(x / l) * 11, (y / l) * 11];
+  const gap = crew ? 19 : 11; // みんなで切るときは重さを書かないので、切れ目を広く
+  return [(x / l) * gap, (y / l) * gap];
 };
 /** 重さは、つまようじの旗に書いて、1切れにさす。 */
 const tag = (piece) => {
@@ -144,14 +150,20 @@ const tag = (piece) => {
   const w = t.length * 11.500 + 14 - (t.includes(' ') ? 6 : 0);
   return `<path d="M${x} ${y + 9}V${y - 34}" stroke="#0b3556" stroke-width="3" stroke-linecap="round"/><rect x="${x - w / 2}" y="${y - 36}" width="${w}" height="28" rx="3" fill="#ffffff" stroke="#0b3556" stroke-width="2.400"/><text class="tag" x="${x}" y="${y - 15}">${t}</text>`;
 };
+/** みんなで切ったあと: 取った人の顔を、その1切れの上に。だれがどれを取ったかを、ケーキの形のまま見くらべられる。 */
+const whose = (p) => {
+  const [x, y] = spot(p.poly);
+  return `<svg x="${x - 24}" y="${y - 26}" width="48" height="48" viewBox="0 0 100 100">${FACES[crew.who[crew.taken.indexOf(p)]]}</svg>`;
+};
 /** 手前のものが上になる順に描く。 */
 function draw() {
   const order = [...pieces].sort((p, q) => middle(p.poly)[1] - middle(q.poly)[1]);
-  const hide = duel && phase !== 'done';
-  board.innerHTML = `${lace()}<g id="dish"></g>${table(cake)}<g id="slices">${order.map((p) => {
-    const [x, y] = shift(p);
-    const open = duel && phase === 'choose';
-    return `<g class="piece${open ? ' pick' : ''}" data-p="${pieces.indexOf(p)}"${open ? ` tabindex="0" role="button" aria-label="${pieces.indexOf(p) + 1}つめを取る"` : ''} style="transform:translate(${x}px,${y}px)">${slice(p, cake)}${phase === 'cut' ? seam(p) : ''}${pieces.length > 1 && !hide ? `<g class="label">${tag(p)}</g>` : ''}</g>`;
+  const hide = crew || (duel && phase !== 'done');
+  board.innerHTML = `${lace()}<g id="dish"></g>${table(cake)}<g id="slices">${order.filter((p) => phase === 'done' || !crew?.taken.includes(p)).map((p) => {
+    const [x, y] = shift(p).map((v, k) => (crew?.held === p ? v * 1.6 - k * 8 : v));
+    const open = (duel || crew) && phase === 'choose';
+    const held = crew?.held === p;
+    return `<g class="piece${open ? ' pick' : ''}${held ? ' held' : ''}"${held ? ' aria-pressed="true"' : ''} data-p="${pieces.indexOf(p)}"${open ? ` tabindex="0" role="button" aria-label="${pieces.indexOf(p) + 1}つめを取る"` : ''} style="transform:translate(${x}px,${y}px)">${slice(p, cake)}${held ? `<path d="${path(p.poly)}" fill="none" stroke="#e8273f" stroke-width="7" stroke-linejoin="round"/>` : ''}${phase === 'cut' ? seam(p) : ''}${pieces.length > 1 && !hide ? `<g class="label">${tag(p)}</g>` : ''}${crew && phase === 'done' ? whose(p) : ''}</g>`;
   }).join('')}</g><g id="guide"></g>`;
   drawLine();
   board.setAttribute('aria-label', `${CAKES[cake.shape].name}。いま${pieces.length}つ${!hide && pieces.length > 1 ? `（${pieces.map((p) => `${gram(p.g)}g`).join('、')}）` : ''}`);
@@ -176,7 +188,7 @@ function drawWho(at = -1, taken = [], mine) {
   const k = Math.min(0.42, ...got.map((p) => { const [w, h] = sizeOf(p); return Math.min(74 / w, 50 / h); }));
   const plate = (inner, cls = '') => `<span class="plate${cls}">${inner}</span>`;
   const served = (p) => `${plate(onPlate(p, cake, k), ' full')}<strong>${gram(p.g)}<small>g</small></strong>`;
-  const cards = duel
+  const cards = crew ? crewCards(k) : duel
     ? ['ひだりの人', 'みぎの人'].map((n, i) => `<li><div class="who${at === i ? ' now' : ''}">${face(i ? 'ane' : 'you')}${plate(`<b>${n}</b>`)}<strong>${gram(duel.sum[i])}<small>g</small></strong></div></li>`)
     : [
         ...cake.who.map((id, i) => `<li><button class="who${at === i ? ' now' : ''}" data-folk aria-label="${PEOPLE[id].name}。${taken[i] ? `${gram(taken[i].g)}g` : PEOPLE[id].wish.replace('<br>', '')}">${face(id)}${taken[i] ? served(taken[i]) : plate(`<b>${PEOPLE[id].wish}</b>`)}</button></li>`),
@@ -188,6 +200,7 @@ function drawWho(at = -1, taken = [], mine) {
 }
 const guide = () => {
   const left = need() - pieces.length;
+  if (crew) return pieces.length > 1 ? `あと${left}切れ。` : `<span><b>${nameOf(crew.who[cutterOf()])}</b>が切ります。${need()}人ぶん、${need()}切れに。${crew.at ? '' : '線を1本引くたびに「ここで切る」。'}</span>`;
   if (duel) return `<span><b>${duel.cutter ? 'みぎ' : 'ひだり'}の人</b>が、2つに切ってください。先に選ぶのは${duel.cutter ? 'ひだり' : 'みぎ'}の人です。</span>`;
   if (pieces.length > 1) return `あと${left}切れ。線を引いてください。`;
   // はじめて来た人の決まりは、顔を押さなくても読めるように、ここで1度だけ言う
@@ -210,7 +223,9 @@ function fresh() {
   $('done').hidden = true;
   $('reset').hidden = mode.kind === 'daily' || !!duel;
   $('tools').classList.toggle('one', $('reset').hidden);
-  drawWho(duel ? duel.cutter : -1);
+  $('cut').textContent = 'ここで切る';
+  if (crew) Object.assign(crew, { taken: [], held: null, turn: 0 });
+  drawWho(duel ? duel.cutter : crew ? need() - 1 : -1);
   draw();
   say(guide());
 }
@@ -218,6 +233,8 @@ function open(what) {
   mode = what;
   tries = 0;
   duel = null;
+  crew = what.kind === 'minna' ? party : null;
+  if (crew) cake = TABLE[crew.at];
   if (what.kind === 'stage') cake = STAGES[what.n];
   if (what.kind === 'daily') cake = dailyOf(ymd(), DAILY);
   if (what.kind === 'more') cake = MORE[what.n % MORE.length];
@@ -225,7 +242,7 @@ function open(what) {
     duel = { at: 0, cutter: 0, sum: [0, 0] };
     cake = DUEL[0];
   }
-  $('where').textContent = { stage: () => `${what.n + 1}. ${cake.title}`, daily: () => '今日のケーキ', more: () => 'つぎつぎ切る', two: () => `2人で ${duel.at + 1}／${DUEL.length}個め` }[what.kind]();
+  $('where').textContent = { stage: () => `${what.n + 1}. ${cake.title}`, daily: () => '今日のケーキ', more: () => 'つぎつぎ切る', two: () => `2人で ${duel.at + 1}／${DUEL.length}個め`, minna: () => `みんなで ${crew.at + 1}／${rounds(need())}個め` }[what.kind]();
   app.dataset.screen = 'play';
   fresh();
 }
@@ -233,7 +250,7 @@ function open(what) {
 /* ---- 切る ---- */
 const WHY = {
   miss: () => 'その線はケーキに当たっていません。',
-  thin: (r) => `${Math.floor(r.g)}gの切れはしができます。${THIN}gより軽いと、うすくてたおれます。`,
+  thin: (r) => `${r.g < 5 ? '赤い所に、とても小さい' : `${Math.floor(r.g)}gの`}切れはしができます。${THIN}gより軽いと、うすくてたおれます。`,
   many: (r) => `それだと${r.n}切れになります。ほしいのは${need()}切れ。`,
 };
 /** うすすぎる切れはしを、赤くして見せる。 */
@@ -247,6 +264,7 @@ function cut() {
   if (r.why) {
     nope();
     say(WHY[r.why](r));
+    scolded = true;
     if (r.why === 'thin') sliver();
     return;
   }
@@ -258,6 +276,10 @@ function cut() {
     draw();
     say(guide());
     return;
+  }
+  if (crew) {
+    phase = 'choose';
+    return crewTurn();
   }
   if (duel) {
     phase = 'choose';
@@ -398,9 +420,170 @@ async function peek() {
   hand();
 }
 
+/* ---- みんなで切る ---- */
+const cutterOf = () => orderOf(crew.at, need()).at(-1);
+/** 皿のならびは、取る順。さいごが、切る人。 */
+function crewCards(k) {
+  return orderOf(crew.at, need()).map((i, seat, all) => {
+    const p = crew.taken[i];
+    const now = phase === 'cut' ? seat === all.length - 1 : phase === 'choose' && seat === crew.turn;
+    const small = p ? Math.min(k, ...crew.taken.filter(Boolean).map((q) => { const [w, h] = sizeOf(q); return Math.min(74 / w, 50 / h); })) : 0;
+    return `<li><button class="who${now ? ' now' : ''}" data-folk aria-label="${nameOf(crew.who[i])}">${face(crew.who[i])}<span class="plate${p ? ' full' : ''}">${p ? onPlate(p, cake, small) : `<b>${nameOf(crew.who[i])}${seat === all.length - 1 ? '<br>切る人' : ''}</b>`}</span></button></li>`;
+  });
+}
+function crewTurn() {
+  crew.held = null;
+  drawWho();
+  draw();
+  $('reset').hidden = true;
+  $('tools').classList.add('one');
+  $('cut').textContent = 'これを取る';
+  $('cut').disabled = true;
+  const who = nameOf(crew.who[orderOf(crew.at, need())[crew.turn]]);
+  say(`<span><b>${who}</b>の番です。ほしい1切れをさわってください。</span>`);
+}
+/** 1回めは、つまむだけ。もう1度さわるか、ボタンで取る（まわしているあいだに、ちがう1切れに指が当たる）。 */
+function hold(i) {
+  if (crew.held === pieces[i]) return void take();
+  crew.held = pieces[i];
+  tone(520, 0, 0.08, 'sine', 0.1, 620);
+  const keys = document.activeElement?.closest?.('.pick'); // キーボードの人だけ、枠を持っていく
+  draw();
+  if (keys) board.querySelector(`[data-p="${i}"]`)?.focus({ preventScroll: true });
+  $('cut').disabled = false;
+}
+async function fly(piece, seat, step) {
+  const el = board.querySelector(`[data-p="${pieces.indexOf(piece)}"]`);
+  el.classList.add('go');
+  // 切れはしは、その人の皿まで飛ぶ
+  const to = $('line').children[seat].querySelector('.plate').getBoundingClientRect();
+  const q = new DOMPoint(to.x + to.width / 2, to.y + to.height / 2).matrixTransform(board.getScreenCTM().inverse());
+  const [mx, my] = middle(piece.poly);
+  el.style.transform = `translate(${q.x - mx * 0.3}px,${q.y - my * 0.3}px) scale(0.3)`;
+  tone(520 + step * 60, 0, 0.12, 'sine', 0.12, 780 + step * 60);
+  await wait(460);
+}
+async function take() {
+  if (phase !== 'choose' || !crew?.held) return;
+  const me = run;
+  const [order, n] = [orderOf(crew.at, need()), need()];
+  phase = 'serve';
+  hurry = false;
+  $('cut').disabled = true;
+  await fly(crew.held, crew.turn, crew.turn);
+  if (run !== me) return;
+  crew.taken[order[crew.turn++]] = crew.held;
+  if (crew.turn < n - 1) {
+    phase = 'choose';
+    return crewTurn();
+  }
+  crew.held = null;
+  drawWho();
+  draw();
+  const mine = pieces.find((p) => !crew.taken.includes(p));
+  await wait(350);
+  if (run !== me) return;
+  await fly(mine, n - 1, n - 1);
+  if (run !== me) return;
+  crew.taken[order[n - 1]] = mine;
+  crew.history[crew.at] = { cake, pieces, taken: [...crew.taken] };
+  phase = 'done';
+  const last = crew.at === rounds(n) - 1;
+  drawWho();
+  draw();
+  say(`<span>残ったのが、<b>${nameOf(crew.who[order[n - 1]])}</b>の分。${last ? 'ケーキは、これでおしまい。' : crew.at ? 'だれが何をほしいのか、見えてきましたか。' : '取ったものを、よく見ておいてください。'}</span>`);
+  $('tools').hidden = true;
+  $('done').hidden = false;
+  $('again').hidden = $('peek').hidden = true;
+  $('next').hidden = false;
+  $('next').textContent = last ? 'カードをひらく' : `つぎに切るのは${nameOf(crew.who[orderOf(crew.at + 1, n).at(-1)])}`;
+  $('next').focus({ preventScroll: true });
+}
+function nextCrew() {
+  if (crew.at === rounds(need()) - 1) return openCards(0);
+  crew.at++;
+  open({ kind: 'minna' });
+}
+function openCards(at) {
+  const points = scores(crew.history, crew.hands);
+  const sums = points.map((p) => p.reduce((a, b) => a + b, 0));
+  sheet(openHtml(crew, points, at, (t) => cakeWord(t)));
+  crew.opened = at;
+  if (at) tone(523 + at * 40, 0, 0.2, 'triangle', 0.12, 660 + at * 40);
+  if (at < need()) return;
+  const best = winners(sums);
+  reportCrew({ ...crew }, points, best, sums);
+  party = null;
+}
+async function reportCrew(c, points, best, sums) {
+  const text = `切った人は、さいごに取る（みんなで切る）\n${c.who.length}人でケーキを${c.history.length}個。ほしいものは、ないしょ。\nいちばん望みがかなったのは${best.map((i) => `${nameOf(c.who[i])}「${WISHES[c.hands[i]].text}」`).slice(0, 2).join('と')}、${sums[best[0]]}点。\nうちの人が何をほしがるか、読めますか？`;
+  let image;
+  try {
+    const img = new Image();
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(photoSvg(c, points))}`;
+    await img.decode();
+    const paper = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
+    const x = paper.getContext('2d');
+    x.fillStyle = '#63bdf0';
+    x.fillRect(0, 0, 1280, 800);
+    x.drawImage(img, 0, 0);
+    photoWords(x, c, points);
+    image = paper.toDataURL('image/jpeg', 0.88);
+  } catch {
+    /* 絵がなくても、文は送る */
+  }
+  send(image ? { text, image } : { text });
+}
+/** 顔をえらぶ → 1人ずつカードを見る → 切る */
+let guests = [];
+function goMinna() {
+  if (party) return open({ kind: 'minna' });
+  sheet(chooseHtml(guests));
+}
+function dealCards() {
+  party = { who: [...guests], hands: deal(guests.length), at: 0, taken: [], history: [], held: null, turn: 0 };
+  sheet(passHtml(party.who[0], 0, false));
+  $('card').dataset.at = '0';
+}
+/** 紙の上のボタン。使ったら true */
+function partyButton(b) {
+  const d = b.dataset;
+  const at = Number($('card').dataset.at);
+  if (d.guest) {
+    guests = guests.includes(d.guest) ? guests.filter((g) => g !== d.guest) : [...guests, d.guest];
+    sheet(chooseHtml(guests));
+    $('card').querySelector(`[data-guest="${d.guest}"]`).focus({ preventScroll: true });
+  } else if ('deal' in d) dealCards();
+  else if ('look' in d) sheet(passHtml(party.who[at], party.hands[at], true, $('card').dataset.again === '1'));
+  else if ('seen' in d) {
+    if ($('card').dataset.again === '1') {
+      $('card').dataset.again = '';
+      return close();
+    }
+    if (at === party.who.length - 1) {
+      close();
+      return open({ kind: 'minna' });
+    }
+    $('card').dataset.at = String(at + 1);
+    sheet(passHtml(party.who[at + 1], 0, false));
+  } else if (d.again) {
+    $('card').dataset.at = String(crew.who.indexOf(d.again));
+    $('card').dataset.again = '1';
+    sheet(passHtml(d.again, 0, false));
+  } else if ('turn' in d) openCards(crew.opened + 1);
+  else if ('more' in d) {
+    guests = crew.who;
+    dealCards();
+  } else if ('end' in d) {
+    close();
+    title();
+  }
+}
+
 /* ---- 2人で ---- */
 function choose(i) {
   if (phase !== 'choose') return;
+  if (crew) return hold(i);
   phase = 'done';
   const picker = 1 - duel.cutter;
   const [got, rest] = [pieces[i].g, pieces[1 - i].g];
@@ -534,6 +717,7 @@ const at = (e) => {
   return [p.x, p.y];
 };
 let drag = null;
+let scolded = false; // だめだったわけが出ている。つぎの線を引きはじめたら消す（前の線の話が残って、まだだめに見えた）
 $('board').addEventListener('pointerdown', (e) => {
   if (phase === 'choose') {
     const p = e.target.closest('[data-p]');
@@ -542,6 +726,8 @@ $('board').addEventListener('pointerdown', (e) => {
   }
   if (phase !== 'cut' || demo || drag) return;
   e.preventDefault();
+  if (scolded) say(guide());
+  scolded = false;
   const p = at(e);
   drag = { id: e.pointerId, from: p, start: p, old: line, live: false };
   if (line) {
@@ -585,7 +771,7 @@ function sheet(html) {
   $('card').innerHTML = html;
   $('sheet').hidden = false;
   $('title').inert = $('play').inert = true;
-  $('card').querySelector('[data-close]')?.focus({ preventScroll: true });
+  $('card').querySelector('[data-focus], [data-close]')?.focus({ preventScroll: true });
 }
 function close() {
   $('sheet').hidden = true;
@@ -593,11 +779,13 @@ function close() {
   returnTo?.focus?.({ preventScroll: true });
 }
 function rules() {
+  if (crew) return folk();
   const c = { shape: 'maru', berries: [[-60, -70], [60, -70], [-90, 20], [90, 20], [0, 90]], plate: null };
   const [a, b] = cutAll([look(outline('maru'), c)], { a: 12, d: 52 }, c, 2).pieces.sort((p, q) => q.g - p.g);
   sheet(`<h2 id="cardTitle">${cakeWord('遊び方', 12)}</h2><div class="rules"><svg viewBox="-260 -196 520 410" aria-hidden="true"><g transform="translate(-60 0)">${lace(184, 16)}</g><g transform="translate(-60 -8)">${slice(a, c)}</g><g transform="translate(-40 34)">${slice(b, c)}</g><svg x="146" y="70" width="104" height="104" viewBox="0 0 100 100">${FACES.jii}</svg><svg x="146" y="-120" width="104" height="104" viewBox="0 0 100 100">${FACES.you}</svg></svg><ol><li>ケーキに線を引いて、人数ぶんに切ります。</li><li>みんなが先に好きなのを取ります。</li><li>残った1切れがあなたの分。大きいほど星がふえます。</li></ol></div><button class="btn main" data-close>わかった</button>`);
 }
 function folk() {
+  if (crew) return sheet(helpHtml(crew.who));
   if (duel) return rules();
   const ids = [...new Set(cake?.who ?? Object.keys(PEOPLE))];
   sheet(`<h2 id="cardTitle">だれがどれを取るか</h2><div class="folk">${ids.map((id) => `<div>${face(id)}<p><b>${PEOPLE[id].name}</b>${PEOPLE[id].rule}</p></div>`).join('')}<div>${face('you')}<p><b>あなた</b>${cake?.who.length > 1 ? '上から順に取って、' : ''}さいごに残った1切れです。</p></div></div><button class="btn main" data-close>とじる</button>`);
@@ -609,7 +797,8 @@ function list() {
 $('sheet').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  if ('close' in b.dataset) close();
+  if (['guest', 'deal', 'look', 'seen', 'again', 'turn', 'more', 'end'].some((k) => k in b.dataset)) partyButton(b);
+  else if ('close' in b.dataset) close();
   else if (b.dataset.stage) {
     close();
     start({ kind: 'stage', n: Number(b.dataset.stage) });
@@ -624,6 +813,7 @@ const firstOpen = () => {
 function title() {
   run++;
   app.dataset.screen = 'title';
+  $('minnaNote').textContent = party ? `つづき ${party.at + 1}／${rounds(party.who.length)}個め` : '2〜6人、1台で。ほしいものはないしょ';
   const n = totalStars();
   $('goName').textContent = n ? 'つづき' : 'はじめる';
   $('goNote').textContent = n ? `${firstOpen() + 1}「${STAGES[firstOpen()].title}」` : `ケーキ${STAGES.length}個`;
@@ -650,13 +840,14 @@ function daily() {
 }
 $('go').addEventListener('click', () => start({ kind: 'stage', n: firstOpen() }));
 $('goDaily').addEventListener('click', daily);
+$('goMinna').addEventListener('click', goMinna);
 $('goTwo').addEventListener('click', () => open({ kind: 'two' }));
 $('goMore').addEventListener('click', () => start({ kind: 'more', n: save.more }));
 $('goList').addEventListener('click', list);
 $('home').addEventListener('click', title);
 $('how').addEventListener('click', rules);
 $('line').addEventListener('click', (e) => e.target.closest('[data-folk]') && folk());
-$('cut').addEventListener('click', cut);
+$('cut').addEventListener('click', () => (phase === 'cut' ? cut() : take()));
 /** 1本だけもどす。まだ1本も切っていなければ、引きかけの線を消す。 */
 function back() {
   if (phase === 'cut' && line && cuts.length) {
@@ -677,6 +868,7 @@ board.addEventListener('pointerdown', () => phase === 'serve' && (hurry = true))
 $('again').addEventListener('click', () => (duel ? open({ kind: 'two' }) : fresh()));
 $('peek').addEventListener('click', peek);
 $('next').addEventListener('click', () => {
+  if (crew) return nextCrew();
   if (duel) return nextDuel();
   if (mode.kind === 'daily' || (mode.kind === 'stage' && mode.n === STAGES.length - 1)) return title();
   open({ kind: mode.kind, n: mode.n + 1 });
@@ -692,7 +884,12 @@ addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
   if (!$('sheet').hidden) {
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') {
+      const firm = $('card').querySelector('[data-firm]');
+      if (firm && $('card').dataset.again !== '1') party = null; // くばりかけ、ひらきかけでやめた
+      close();
+      if (firm) title();
+    }
     if (e.key.startsWith('Arrow')) e.preventDefault();
     return;
   }

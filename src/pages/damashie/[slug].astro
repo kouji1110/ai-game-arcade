@@ -26,6 +26,7 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
         <img {...small(pic, 390, 1100)} alt={trick.solid ? trick.see : ''} width="960" height="720" />
         {!trick.solid && <canvas data-canvas role="img" aria-label={trick.see}></canvas>}
         {trick.solid && trick.moves && <button type="button" class="btn btn-hi dm-go" data-go hidden>動かす</button>}
+        {!trick.solid && trick.moves && <button type="button" class="btn btn-hi dm-go" data-run hidden>動かす</button>}
       </div>
       <p class="back"><a href={damashiePath(base)}>← だまし絵</a></p>
       <div class="dm-side">
@@ -127,11 +128,23 @@ const pic = joinBase(base, `damashie/${trick.slug}.jpg`);
     go?.addEventListener('click', () => (thing?.view.state === 'live' ? thing.view.stop('visitor') : void thing?.view.start().then((ok) => {
       if (!ok && thing?.view.state === 'heavy') say.textContent = 'この端末には重いので、止まった絵でお見せしています。';
     })));
-    const set = thing ? thing.set : show(root.querySelector<HTMLCanvasElement>('[data-canvas]')!, slug, signal, !!root.dataset.moves, () => ear?.now() ?? null);
+    const live = thing ? null : show(root.querySelector<HTMLCanvasElement>('[data-canvas]')!, slug, signal, !!root.dataset.moves, () => ear?.now() ?? null);
+    const set = thing ? thing.set : live!;
     if (!thing) root.classList.add('is-live');
+    // Somebody whose device asks for less motion gets the first picture standing still, and starts it when they like.
+    const run = root.querySelector<HTMLButtonElement>('[data-run]');
+    let runs = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const setRun = (on: boolean) => {
+      runs = on;
+      live?.run(on);
+      if (run) run.textContent = on ? '止める' : '動かす';
+    };
+    if (run) run.hidden = runs;
+    run?.addEventListener('click', () => setRun(!runs));
 
     play?.addEventListener('click', () => {
       const on = ear!.toggle();
+      if (on && !runs) setRun(true);
       play.textContent = on ? '音を止める' : '音を出す';
       play.setAttribute('aria-pressed', String(on));
     });

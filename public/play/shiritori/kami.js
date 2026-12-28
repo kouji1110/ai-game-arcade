@@ -4,7 +4,7 @@
  * 紙はブラウザの中とリンクの # のあとだけにある（サーバーには送られない）。
  */
 import { WORDS, headOf, tailOf } from './words.js';
-import { kanaOnly } from './logic.js';
+import { kanaOnly, wrong } from './logic.js';
 
 export const SHEETS = 5;
 export const LONGEST = 9;
@@ -49,4 +49,17 @@ export function unpack(hash) {
   if (!m) return null;
   const papers = m[1].split('-').map((p) => p.match(/../g).map((n) => char(Number(n))).join(''));
   return papers.every((p, i) => kanaOnly(p) === p && badPaper(p, papers.slice(0, i)) === null) ? papers : null;
+}
+
+/* ---- 答え。友だちの言葉（1〜5つ）を、紙のあとに _ でつなぐ。しりとりになっていないものは受けない ---- */
+export const BACK = '#tomodachi-no-kotae=';
+const digits = (p) => [...p].map((c) => String(code(c)).padStart(2, '0')).join('');
+export const packBack = (papers, words) => `${BACK}${papers.map(digits).join('-')}_${words.map(digits).join('-')}`;
+export function unpackBack(hash) {
+  const m = /^#tomodachi-no-kotae=([\d-]{24,94})_((?:\d\d){2,16}(?:-(?:\d\d){2,16}){0,4})$/.exec(String(hash ?? ''));
+  const papers = m && unpack(LINK + m[1]);
+  if (!papers) return null;
+  const words = m[2].split('-').map((w) => w.match(/../g).map((n) => char(Number(n))).join(''));
+  const fits = words.every((w, i) => kanaOnly(w) === w && wrong(w, i ? plainTail(papers[i - 1]) : 'り', words.slice(0, i), plain) === null);
+  return fits ? { papers, words } : null;
 }

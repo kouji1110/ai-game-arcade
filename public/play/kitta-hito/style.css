@@ -290,3 +290,51 @@ body { word-break: auto-phrase; --ph: 1; }
   #msg { font-size: 24px; min-height: 104px; }
   #side .btn { min-height: 64px; font-size: 21px; }
 }
+
+/* ---- みんなで切る ---- */
+.party { min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: center; }
+.party > p { font-size: 16px; line-height: 1.6; font-weight: 700; word-break: auto-phrase; --ph: 1; }
+.guests { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 6px; }
+.guests button { position: relative; min-height: 78px; display: grid; justify-items: center; align-content: center; gap: 2px; border-radius: 14px; background: var(--pale); font-size: 13px; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; font-feature-settings: 'palt'; }
+.guests button svg { width: 48px; height: 48px; display: block; }
+.guests button[aria-pressed='true'] { background: var(--cream); }
+.guests button:disabled { opacity: 0.45; cursor: default; }
+.guests b { position: absolute; top: -5px; left: -3px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #d11f36; color: #fff; font-family: var(--moji); font-weight: 400; font-size: 16px; }
+.how { list-style: none; padding: 0; display: grid; gap: 8px; counter-reset: n; font-size: 15px; line-height: 1.5; font-weight: 700; word-break: auto-phrase; --ph: 1; }
+.how li { counter-increment: n; padding-left: 28px; position: relative; }
+.how li::before { content: counter(n); position: absolute; left: 0; top: -1px; font-family: var(--moji); font-weight: 400; font-size: 20px; color: #a3122a; }
+.two { display: grid; grid-template-columns: 1fr 1.7fr; gap: 10px; padding-bottom: 6px; }
+#card > .btn.main, .two .btn.main { margin-bottom: 11px; }
+.pass { justify-items: center; text-align: center; }
+.pass .big svg { width: min(46vw, 210px); height: min(46vw, 210px); display: block; }
+.wish { width: min(100%, 330px); padding: 20px 16px 26px; border-radius: 22px; background: var(--cream); box-shadow: var(--side); display: grid; justify-items: center; gap: 14px; margin-bottom: 12px; }
+.wish p { font-family: var(--moji); font-size: 30px; line-height: 1.2; color: var(--choco); }
+.opened { list-style: none; padding: 0; display: grid; gap: 6px; }
+.opened li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 72px; padding: 4px 10px 4px 6px; border-radius: 14px; background: var(--pale); }
+.opened li.top { background: var(--cream); }
+.opened li > svg { width: 46px; height: 46px; display: block; }
+.opened p { display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.3; font-weight: 700; white-space: nowrap; }
+.opened p b { font-weight: 700; }
+.opened p span { font-family: var(--moji); font-weight: 400; font-size: 16px; color: #8c1024; font-feature-settings: 'palt'; }
+.opened p strong { margin-left: auto; font-family: var(--moji); font-weight: 400; font-size: 20px; }
+.opened p small { font-size: 13px; }
+.bits { display: flex; gap: 2px; }
+.bitbox { position: relative; flex: 0 1 45px; min-width: 0; height: 36px; display: grid; place-items: center; }
+.bitbox svg { display: block; }
+.bitbox[data-n='0'] svg { opacity: 0.45; }
+.bitbox i { position: absolute; right: 0; bottom: 0; min-width: 17px; height: 17px; border-radius: 9px; display: grid; place-items: center; font: 400 13px/1 var(--moji); background: var(--ink); color: #fff; }
+.bitbox[data-n='3'] i { background: #d11f36; }
+.bitbox[data-n='0'] i { display: none; }
+#card h2:has(+ .party) .word { font-size: 46px; margin-left: 6px; vertical-align: middle; }
+/* 低い画面で6人のとき: 1人の段を低く */
+@media (max-height: 700px) and (max-width: 699px) {
+  .opened { gap: 4px; }
+  .opened li { min-height: 62px; padding-block: 1px; }
+  .opened li > svg { width: 40px; height: 40px; }
+  .guests button { min-height: 70px; }
+  .guests button svg { width: 42px; height: 42px; }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .party { zoom: 1.35; }
+  .opened { grid-template-columns: 1fr 1fr; gap: 10px; }
+}

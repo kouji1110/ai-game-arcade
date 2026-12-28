@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IDEAS, badPaper, driversWord, fill, pack, plain, plainTail, unpack } from '../public/play/shiritori/kami.js';
+import { IDEAS, badPaper, driversWord, fill, pack, packBack, plain, plainTail, unpack, unpackBack } from '../public/play/shiritori/kami.js';
 import { REAR } from '../public/play/shiritori/rear.js';
 import { STAGES } from '../public/play/shiritori/stages.js';
 import { TAILS, WILD, WORDS, headOf, tailOf } from '../public/play/shiritori/words.js';
@@ -150,6 +150,15 @@ describe('しりとりが、おわらない: 紙を書く', () => {
     expect(unpack(pack(['のほん', ...papers.slice(1)]))).toBeNull();
     expect(unpack('#tomodachi-no-kami=9999-9999-9999-9999-9999')).toBeNull();
     expect(fill(['のくつした', '', ' ', '', ''], () => 0).every((p: string, i: number, all: string[]) => badPaper(p, all.slice(0, i)) === null)).toBe(true);
+  });
+  it('the answers come back as a link, and only when they really follow each other', () => {
+    const papers = ['のくつした', 'をたべる', 'ぱーてぃー', 'ばくはつ', 'ごっこ'];
+    const words = ['りんごぱん', 'たんばりん', 'るーれっとばん'];
+    expect(unpackBack(packBack(papers, words))).toEqual({ papers, words });
+    expect(unpackBack(packBack(papers, ['りんごぱん', 'きりん']))).toBeNull();
+    expect(unpackBack(packBack(papers, ['りんごぱん', 'たぬき']))).toBeNull();
+    expect(unpackBack(packBack(papers, []))).toBeNull();
+    expect(unpackBack(pack(papers))).toBeNull();
   });
   it('a friend may answer a paper ending in が with か or が', () => {
     expect(wrong('かばん', 'か', [], plain)).toBeNull();

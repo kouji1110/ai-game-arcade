@@ -4,7 +4,7 @@ import { WILD, WORDS, cut, headOf, kana, tailOf } from './words.js';
 import { answer, begin, beginBack, canSay, canStick, carry, fits, friendsTurn, kanaOnly, kidsTurn, nextWord, say, solve, solveBack, stick, tailBy, wordOf, wrong } from './logic.js';
 import { ICON, KIND, driver, mirror, road, topOf } from './draw.js';
 import { play, sound } from './sound.js';
-import { LONGEST, SHEETS, badPaper, driversWord, fill, pack, plain, plainTail, unpack, LINK } from './kami.js';
+import { BACK, LONGEST, SHEETS, badPaper, driversWord, fill, pack, packBack, plain, plainTail, unpack, unpackBack, LINK } from './kami.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'shiritori';
@@ -53,10 +53,17 @@ function screen(name) { token++; busy = false; Hand.hide(); app.dataset.screen =
 /** 「紙を書く」: 自分の紙で乗る（own）、友だちの紙に自分の言葉で答える（gift） */
 const OWN = { age: 27, where: '自分の紙で', sky: 'dusk', back: true, rear: true };
 const GIFT = { age: 5, where: '友だちの紙で', sky: 'night', open: 'しりとり' };
+const KOTAE = { ...GIFT, where: 'あなたの紙で' };
 const given = (() => {
   const mine = unpack(location.hash);
   if (mine) return mine;
   try { return parent.location.hash.startsWith(LINK) ? unpack(parent.location.hash) : null; } catch { return null; }
+})();
+/** 紙を書いた人に、帰ってきた答え。車の中で、そのまま見る（kotae） */
+const answered = (() => {
+  const mine = unpackBack(location.hash);
+  if (mine) return mine;
+  try { return parent.location.hash.startsWith(BACK) ? unpackBack(parent.location.hash) : null; } catch { return null; }
 })();
 const typed = () => mode.kind === 'free' || mode.kind === 'gift';
 const FREE = { age: 5, where: '自分の言葉で', sky: 'night', open: 'しりとり' };
@@ -68,8 +75,8 @@ function freeStart() {
 function start(m) {
   mode = m;
   if (m.kind === 'own') OWN.open = driversWord(null, []);
-  stage = m.kind === 'stage' ? STAGES[m.n] : m.kind === 'rear' ? REAR[m.n] : { free: FREE, own: OWN, gift: GIFT }[m.kind];
-  past = [m.kind === 'free' ? freeStart() : m.kind === 'gift' ? { letter: 'り', used: [], papers: [...given], turn: 0, done: null, help: 3 } : m.kind === 'own' ? { word: OWN.open, used: [OWN.open], papers: [...save.papers], turn: 0, done: null } : stage.back ? beginBack(stage) : begin(stage)];
+  stage = m.kind === 'stage' ? STAGES[m.n] : m.kind === 'rear' ? REAR[m.n] : { free: FREE, own: OWN, gift: GIFT, kotae: KOTAE }[m.kind];
+  past = [m.kind === 'kotae' ? { letter: null, used: [], papers: [...answered.papers], turn: 0, done: null } : m.kind === 'free' ? freeStart() : m.kind === 'gift' ? { letter: 'り', used: [], papers: [...given], turn: 0, done: null, help: 3 } : m.kind === 'own' ? { word: OWN.open, used: [OWN.open], papers: [...save.papers], turn: 0, done: null } : stage.back ? beginBack(stage) : begin(stage)];
   sel = null; tell = null; note = ''; chain = [];
   mood = stage.rear ? 'idle' : stage.age >= 14 ? 'smug' : 'glad';
   shout = stage.back ? `${stage.open}。おわり。` : m.kind === 'stage' && stage.age >= 14 ? `じゃあ、${stage.open}。` : typed() ? 'しりとり！' : `しりとり！ ${stage.open}！`;
@@ -79,6 +86,38 @@ function start(m) {
   draw();
   play.kid(kana(stage.open).length, stage.age);
   if (stage.back && kidsTurn(st())) kidGo(2200);
+  if (m.kind === 'kotae') playBack();
+}
+/** 友だちが言った言葉に、自分の紙が1枚ずつはられていく */
+async function playBack() {
+  busy = true;
+  draw();
+  const { papers, words } = answered;
+  await wait(900);
+  for (const [i, word] of words.entries()) {
+    chain.push([word, null]);
+    mood = 'think'; shout = '';
+    draw();
+    play.say(word.length);
+    await wait(1150);
+    chain[i] = [word, papers[i]];
+    past.push({ ...st(), papers: papers.slice(i + 1), turn: i + 1 });
+    mood = 'glad'; shout = childLine(papers[i], i);
+    draw(true);
+    play.slap();
+    play.kid(papers[i].length, stage.age);
+    await wait(1700);
+  }
+  const all = words.length === papers.length;
+  mood = all ? 'sleep' : 'smug';
+  shout = all ? '……すう。' : 'かった！';
+  draw();
+  endPapers(all ? '5枚ぜんぶ、つながった' : `${words.length}枚、つながった`, chain, 'あなたの紙に、友だちが言った言葉です。', '<button class="btn main" data-do="write">つぎの紙を書く</button>', '<button class="btn" data-do="again">もう1回</button><button class="btn" data-do="home">おわる</button>');
+}
+function endPapers(title, pairs, text, main, more) {
+  $('end').innerHTML = `<h2>${title}</h2>${pairs.length ? `<ol class="made">${pairs.map(([a, b]) => `<li ${fitOf(a + b)}><span>${esc(a)}</span><i>${esc(b)}</i></li>`).join('')}</ol>` : ''}<p id="sent">${text}</p><div class="row">${main}</div><div class="row">${more}</div>`;
+  $('end').hidden = false;
+  $('end').querySelector('button').focus({ preventScroll: true });
 }
 
 /* ---- 描く ---- */
@@ -90,20 +129,21 @@ const said = (word, tail, cls = '') => `<span class="said" ${fitOf(word + (tail 
 function draw(slap = false) {
   const now = st();
   $('play').classList.remove('keys');
-  $('where').innerHTML = typed() || mode.kind === 'own' ? stage.where : `${stage.age}さい<small>${stage.where}</small>`;
+  $('where').innerHTML = typed() || ['own', 'kotae'].includes(mode.kind) ? stage.where : `${stage.age}さい<small>${stage.where}</small>`;
   $('road').innerHTML = road(stage.sky, now.turn, stage.rear && topOf(stage.age));
   $('face').innerHTML = stage.rear ? driver(stage, mood) : mirror(stage, mood);
   $('shout').textContent = shout;
   $('shout').classList.toggle('long', shout.split(' ').some((s) => s.length > 7));
   $('back').disabled = busy || past.length < (stage.kidFirst ? 3 : 2);
-  $('hint').hidden = $('back').hidden = typed() || mode.kind === 'own';
+  $('hint').hidden = $('back').hidden = typed() || ['own', 'kotae'].includes(mode.kind);
   $('sound').setAttribute('aria-pressed', String(sound.on));
-  $('signs').hidden = typed();
+  $('signs').hidden = typed() || mode.kind === 'kotae';
   $('typing').hidden = !typed();
   $('signs').classList.toggle('hers', !!stage.back);
   $('papers').classList.toggle('hers', !!stage.back);
   $('papers').classList.remove('two', 'many');
-  if (mode.kind === 'own') drawOwn(now, slap);
+  if (mode.kind === 'kotae') drawKotae(now, slap);
+  else if (mode.kind === 'own') drawOwn(now, slap);
   else if (stage.back) drawBack(now, slap);
   else if (typed()) drawFree(now, slap);
   else drawStage(now, slap);
@@ -195,6 +235,12 @@ function drawOwn(now, slap) {
   $('signs').innerHTML = save.papers.map((p, i) => `<button class="paper${now.papers.includes(p) ? '' : ' gone'}${sel === p ? ' will' : ''}" data-s="${p}" style="--r:${[-1.5, 1, -0.5, 1.5, -1][i % 5]}deg" ${busy || !now.papers.includes(p) ? 'disabled' : ''}><span>${p}</span></button>`).join('');
   $('msg').innerHTML = busy ? '' : sel ? `つぎは「${plainTail(sel)}」から<br><button class="btn main" data-say>足す</button>` : `<b>${ICONWORD(now.word)}</b>に、どの紙を足す？`;
   $('msg').hidden = !$('msg').innerHTML;
+}
+function drawKotae(now, slap) {
+  $('papers').innerHTML = `<p class="count">あなたが書いた紙、あと${now.papers.length}枚</p>`;
+  $('papers').removeAttribute('aria-label');
+  if (chain.length) boardNow(slap); else $('board').innerHTML = said(esc('しりとり'));
+  $('msg').hidden = true;
 }
 const ICONWORD = (w) => `「${w}」`;
 function drawFree(now, slap) {
@@ -316,9 +362,10 @@ function finishPapers(won, stuck = false) {
   shout = gift ? (won ? '……すう。' : 'かった！') : '';
   draw();
   const title = gift ? (won ? '紙が、なくなった' : 'つづきは、またこんど') : stuck ? '運転席が、まいった' : '5枚ぜんぶ、はった';
-  $('end').innerHTML = `<h2>${title}</h2>${pairs.length ? `<ol class="made">${pairs.map(([a, b]) => `<li ${fitOf(a + b)}><span>${esc(a)}</span><i>${esc(b)}</i></li>`).join('')}</ol>` : ''}<p id="sent">${stuck ? `「${plainTail(pairs.at(-1)[1])}」から始まる言葉を、運転している人が思いつきませんでした。` : gift ? '友だちは、何につくか分からないまま書きました。' : 'この5枚を、友だちの車にも。友だちが何を言うかは、分かりません。'}</p><div class="row">${gift ? (pairs.length ? '<button class="btn main" data-do="reply">こうなった、と送る</button>' : '<button class="btn main" data-do="again">はじめから</button>') : '<button class="btn main" data-do="give">友だちに送る</button>'}</div><div class="row"><button class="btn" data-do="write">${gift ? '自分も紙を書く' : '書きなおす'}</button><button class="btn" data-do="${gift ? 'home' : 'again'}">${gift ? 'おわる' : 'もう1回のる'}</button></div>`;
-  $('end').hidden = false;
-  $('end').querySelector('button').focus({ preventScroll: true });
+  endPapers(title, pairs,
+    stuck ? `「${plainTail(pairs.at(-1)[1])}」から始まる言葉を、運転している人が思いつきませんでした。` : gift ? '友だちは、何につくか分からないまま書きました。' : 'この5枚を、友だちの車にも。友だちが何を言うかは、分かりません。',
+    gift ? (pairs.length ? '<button class="btn main" data-do="reply">こうなった、と送る</button>' : '<button class="btn main" data-do="again">はじめから</button>') : '<button class="btn main" data-do="give">友だちに送る</button>',
+    `<button class="btn" data-do="write">${gift ? '自分も紙を書く' : '書きなおす'}</button><button class="btn" data-do="${gift ? 'home' : 'again'}">${gift ? 'おわる' : 'もう1回のる'}</button>`);
   report(won, st());
 }
 async function send(text, url) {
@@ -335,7 +382,11 @@ async function send(text, url) {
 }
 const pageUrl = () => new URL('../../games/shiritori/', location.href).href.replace(/[?#].*$/, '');
 const give = () => send('しりとりしよう。「ん」で終わらせても、わたしが書いた紙で続けます。', pageUrl() + pack(save.papers));
-const reply = () => send(`書いてくれた紙で、こうなりました。\n${chain.filter((c) => c[1]).map(([a, b]) => `・${a}${b}`).join('\n')}`, pageUrl());
+const reply = () => {
+  const made = chain.filter((c) => c[1]);
+  const [a, b] = [...made].sort((x, y) => y.join('').length - x.join('').length)[0];
+  return send(`あなたの書いた紙で、しりとりをしました。\n「${a}${b}」${made.length > 1 ? `ほか${made.length - 1}つ。ぜんぶは、車の中で。` : ''}`, pageUrl() + packBack(given, made.map((c) => c[0])));
+};
 
 /** 紙を書く画面 */
 function write(tidy = false) {
@@ -547,14 +598,16 @@ function title() {
   $('goNote').textContent = n || cleared() ? `${STAGES[n].age}さい・${STAGES[n].where}` : '';
   $('goRear').hidden = !rearOpen();
   $('goRearNote').textContent = rearDone() === REAR.length ? `${REAR.length}こぜんぶ着きました` : rearDone() ? `${REAR[nextRear()].age}さい・${REAR[nextRear()].where}` : 'こんどは紙をはる側';
-  $('goGift').hidden = !given;
-  $('goGift').classList.toggle('main', !!given);
-  $('goRear').hidden ||= !!given;
-  $('goFree').hidden = !!given;
-  $('go').classList.toggle('main', !given);
-  $(given ? 'goGift' : 'go').focus({ preventScroll: true });
+  const guest = given || answered;
+  if (answered) $('goGift').innerHTML = '<b>友だちが、言った</b><span>あなたの紙が、どうなったか</span>';
+  $('goGift').hidden = !guest;
+  $('goGift').classList.toggle('main', !!guest);
+  $('goRear').hidden ||= !!guest;
+  $('goFree').hidden = !!guest;
+  $('go').classList.toggle('main', !guest);
+  $(guest ? 'goGift' : 'go').focus({ preventScroll: true });
 }
-$('goGift').onclick = () => start({ kind: 'gift' });
+$('goGift').onclick = () => start({ kind: answered ? 'kotae' : 'gift' });
 $('goPaper').onclick = () => write(matchMedia('(pointer: coarse)').matches);
 $('goRear').onclick = () => start({ kind: 'rear', n: nextRear() });
 $('go').onclick = () => start({ kind: 'stage', n: nextStage() });

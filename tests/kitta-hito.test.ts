@@ -3,6 +3,8 @@ import { DAILY, MORE, STAGES } from '../public/play/kitta-hito/cakes.js';
 import { FACES } from '../public/play/kitta-hito/draw.js';
 import { CAKES, PEOPLE, THIN, WHOLE, area, cutAll, dailyOf, lineOf, look, needs, outline, play, reason, serve, split, stars } from '../public/play/kitta-hito/logic.js';
 
+import { MOST, TABLE, WISHES, cutAll as cutParty, deal, orderOf, pointOf, rankOf, rounds, scores, whole, winners } from '../public/play/kitta-hito/minna-logic.js';
+
 type Cake = { shape: string; berries: number[][]; plate: number[] | null; seat?: number; who: string[]; best: number; cuts: [number, number][] };
 const ALL = [...STAGES, ...DAILY, ...MORE] as Cake[];
 const plain = { shape: 'shikaku', berries: [[-80, 0], [80, 0]], plate: null, who: [] as string[] };
@@ -133,6 +135,45 @@ describe('なぜ、それを取ったのか', () => {
     for (const c of ALL) for (const n of [1, 2, 3]) {
       expect(stars(needs(n, c), c), c.shape).toBeGreaterThanOrEqual(n);
       expect(stars(needs(n, c) - 0.01, c), c.shape).toBeLessThan(n);
+    }
+  });
+});
+
+describe('みんなで切る', () => {
+  it('lets everybody cut equally often, and whoever cuts takes last', () => {
+    for (let n = 2; n <= MOST; n++) {
+      const cutters = Array.from({ length: rounds(n) }, (_, at) => orderOf(at, n).at(-1));
+      const times = Array.from({ length: n }, (_, i) => cutters.filter((c) => c === i).length);
+      expect(new Set(times).size).toBe(1);
+      expect(rounds(n)).toBeLessThanOrEqual(TABLE.length);
+      expect([...orderOf(1, n)].sort()).toEqual(Array.from({ length: n }, (_, i) => i));
+    }
+  });
+  it('deals no wish more than twice, and two people never the same', () => {
+    for (let k = 0; k < 40; k++) {
+      const six = deal(6);
+      expect(Math.max(...six.map((w: number) => six.filter((x: number) => x === w).length))).toBeLessThanOrEqual(2);
+      const [a, b] = deal(2);
+      expect(a).not.toBe(b);
+    }
+  });
+  it('gives points by the wish of each, and only for the first two', () => {
+    const cake = TABLE[1]!;
+    let pieces = whole(cake);
+    for (const line of [{ a: 0, d: -20 }, { a: 90, d: 30 }]) pieces = cutParty(pieces, line, cake, 4).pieces ?? pieces;
+    expect(pieces).toHaveLength(4);
+    for (const w of WISHES.keys()) expect(pieces.map((p: unknown) => rankOf(w, p, pieces)).sort()).toEqual([0, 1, 2, 3]);
+    const heavy = [...pieces].sort((p: { g: number }, q: { g: number }) => q.g - p.g);
+    expect(scores([{ pieces, taken: heavy }], [0, 0, 0, 0])).toEqual([[3], [1], [0], [0]]);
+    expect(pointOf(1, 2)).toBe(0);
+    expect(winners([4, 7, 7])).toEqual([1, 2]);
+  });
+  it('has something for every wish on every cake', () => {
+    for (const c of TABLE) {
+      expect(c.berries.length, c.shape).toBeGreaterThanOrEqual(5);
+      const p = whole(c)[0] as unknown as { plate: number; berries: number };
+      expect(p.plate, c.shape).toBe(1);
+      expect(p.berries, c.shape).toBeCloseTo(c.berries.length, 0);
     }
   });
 });
