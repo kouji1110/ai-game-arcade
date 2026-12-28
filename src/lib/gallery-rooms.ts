@@ -53,10 +53,10 @@ const HOMES: Room = {
       { id: 'dareka-no-hikidashi', ratio: 1, who: 'kagiya', says: 'そのかぎ、うちで作ったやつだ。' },
     ] },
     { wide: 215, works: [{ id: 'machi-1440', ratio: 3 / 4, who: 'kansoku', says: 'わたしの番は何時何分だろう。', phone: 'tall' }] },
-    { wide: 330, works: [{ id: 'danchi-monohoshi', ratio: 4 / 3, who: 'okami', says: '洗濯物を見れば、何人家族か分かります。', phone: 'wide' }] },
+    { wide: 300, works: [{ id: 'danchi-monohoshi', ratio: 4 / 3, who: 'okami', says: '洗濯物を見れば、何人家族か分かります。', phone: 'wide' }] },
     { wide: 175, works: [{ id: 'neko-no-ue', ratio: 3 / 4, who: 'nimotsu', says: 'お届け先が、さっきと ちがう所にあります。', phone: 'tall' }] },
     { wide: 175, works: [{ id: 'awase-kagami', ratio: 3 / 4, who: 'kagiya', says: '奥の奥まで、かぎは開いています。', phone: 'tall' }] },
-    { wide: 135, works: [{ id: 'ekimae-machiawase', ratio: 1, who: 'futari', says: 'わたしたちの影も何か言ってる？', phone: 'tall' }] },
+    { wide: 165, works: [{ id: 'ekimae-machiawase', ratio: 1, who: 'futari', says: 'わたしたちの影も何か言ってる？', phone: 'tall' }, { id: 'osaki-ni', ratio: 3 / 4, who: 'yakin', says: 'これから出勤です。', phone: 'tall' }] },
   ],
 };
 const HANDS: Room = {
