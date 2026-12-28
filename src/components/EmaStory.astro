@@ -1,0 +1,249 @@
+---
+/** 「神さまは、上から読む」: votive plaques on one nail, and below the hill the lane as it looked when each was written. */
+import { HANDS, handOf, parseEma } from '../lib/ema';
+
+const { body, id } = Astro.props as { body: string; id: string };
+const all = parseEma(body);
+const n = all.length;
+/** 0 = hung last, 1 = the one a visitor finds on top. */
+const k = (i: number) => (i + 1) % n;
+const SHIRTS = [[34, 100], [58, 100], [82, 100], [106, 100], [46, 124], [70, 124], [94, 124], [118, 124]];
+const shirt = 'M-9-1l5-3q4 3 8 0l5 3 5 6-5 3-2-2v13h-14V6l-2 2-5-3Z';
+/** Somebody small: head, coat, legs. */
+const who = (x: number, y: number, coat: string, hair = '#2a2f33', s = 1, more = '') =>
+  `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6-2V0M6-2V0" stroke="#22292c" stroke-width="5"/><path d="M-11-2q-1-26 11-27 12 1 11 27Z" fill="${coat}"/><circle cy="-36" r="8.500" fill="#e9b78e"/><path d="M-9-36q0-10 9-10t9 10q-9-5-18 0Z" fill="${hair}"/>${more}</g>`;
+const suit = '<path d="M9-24h7" stroke="#e9b78e" stroke-width="4"/><path d="M12-26l4-4 4 4 5 4-2 20h-14l-2-20Z" fill="#33456a"/><path d="M14-26l2 5 2-5" stroke="#fff" stroke-width="2" fill="none"/>';
+const tie = '<path d="M-9-41h18" stroke="#c8392b" stroke-width="3"/><path d="M-9-41l-6 7" stroke="#c8392b" stroke-width="3"/>';
+const people = {
+  yopparai: who(62, 208, '#4a5568', '#2a2f33', 1, tie) + who(92, 208, '#6b5a45', '#8f8a84', 1, tie) + who(150, 210, '#3f5d57', '#2a2f33', 1, tie),
+  sebiro: [178, 206, 234, 262].map((x, i) => who(x, 208, ['#7a4f5e', '#55707f', '#8a7a3f', '#4f6a50'][i]!, ['#2a2f33', '#5b4030', '#8f8a84', '#2a2f33'][i]!, 1, suit)).join(''),
+  kodomo: Array.from({ length: 9 }, (_, i) => who(128 + i * 19, 209 - (i % 2) * 4, '#5aa0c8', '#2a2f33', 0.66, '<path d="M-10-41q0-9 10-9t10 9Z" fill="#f2c31b"/><path d="M-13-41h26" stroke="#f2c31b" stroke-width="3"/>')).join(''),
+  inu: who(226, 208, '#7c6a52', '#e6e2da') + '<path d="M238 190L262 200" stroke="#a8392b" stroke-width="2"/><path d="M258 196h22l4-8 7 4-2 6-6 2v8h-4v-6h-14v6h-4Z" fill="#e8dcc6"/>',
+  futari: who(196, 208, '#dfe9f2', '#8f8a84') + who(236, 208, '#c8392b', '#2a2f33', 1, '<path d="M-9-41h18" stroke="#fff" stroke-width="4"/>') + '<path d="M208 178l10-14M214 180l10-14" stroke="#7a4a22" stroke-width="2"/><path d="M212 172l5-7M218 174l5-7" stroke="#a65a2a" stroke-width="7"/>',
+};
+const curl = (d: string, w: number) => `<path d="${d}" stroke-width="${w}"/>`;
+---
+
+<div class="emas" data-emas data-id={id} data-n={n}>
+  <div class="em-hill" data-lane={all[0]!.lane.join(' ')} data-em-hill>
+    <div class="em-rack" aria-hidden="true"><i></i></div>
+    <div class="em-stack" data-em-stack>
+      {all.map((e, i) => (
+        <article class={`em is-${handOf(e)}`} data-k={k(i)} data-lane-of={e.lane.join(' ')} style={`--k:${k(i)};--z:${n - k(i)};--turn:${[0, -1.6, 1.3, -0.7, 2, -2.1, 0.8][k(i) % 7]}deg;--old:${Math.round((k(i) / n) * 62)}%`}>
+          <div class="em-wood">
+            <h2 class="em-when">{e.when}</h2>
+            <div class:list={['em-words', { 'is-long': e.wish.length > 60 }]}>
+              {e.says.map((s) => <p>{s}</p>)}
+              <p class="em-wish">{e.wish}</p>
+            </div>
+            <p class="em-sign">{e.who.map((w) => <span class={`is-${HANDS[w].hand}`}>{HANDS[w].sign}</span>)}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+    <div class="em-lane" aria-hidden="true">
+      <svg viewBox="0 0 420 240">
+        <rect x="-1200" y="204" width="2820" height="60" fill="#5d7f7b" />
+        {[-1, 1].map((side) => [0, 1, 2, 3, 4, 5, 6].map((h) => {
+          const w = 118 + ((h * 37) % 40);
+          const x = side < 0 ? -30 - (h + 1) * 160 : 450 + h * 160;
+          const y = 118 + ((h * 53 + (side > 0 ? 20 : 0)) % 44);
+          return <g fill="#5f928e"><rect x={x} y={y} width={w} height={206 - y} /><path d={`M${x - 10} ${y}l22-26h${w - 24}l22 26Z`} fill="#4f7f7c" /><rect x={x + 18} y={y + 18} width="20" height="18" fill="#86b8b1" /><rect x={x + 54} y={y + 18} width="20" height="18" fill="#86b8b1" /></g>;
+        }))}
+        <g class="l-mise3">
+          <rect x="164" y="118" width="92" height="88" fill="#8fa9a0" /><path d="M156 118l18-24h72l18 24Z" fill="#4d6f6c" />
+          <rect x="176" y="146" width="68" height="60" fill="#a9beb5" /><path d="M176 156h68M176 166h68M176 176h68M176 186h68M176 196h68" stroke="#8fa9a0" stroke-width="2" />
+        </g>
+        <g class="l l-karee"><rect x="168" y="122" width="84" height="84" fill="#f0b91d" /><rect x="190" y="160" width="40" height="46" fill="#7a3a12" /><rect x="160" y="126" width="100" height="26" fill="#7a3a12" /><text x="210" y="146" font-size="20" fill="#ffe28a">カレー</text></g>
+        <!-- 白井クリーニング -->
+        <rect x="14" y="140" width="136" height="66" fill="#eef3f2" /><rect x="24" y="152" width="70" height="42" fill="#bcd8de" /><rect x="104" y="152" width="34" height="54" fill="#7fa3b5" />
+        <rect x="8" y="130" width="148" height="14" fill="#cfdcda" />
+        <path d="M18 130V86M140 130V86" stroke="#6d7f80" stroke-width="4" /><path d="M12 96H148M12 120H148" stroke="#6d7f80" stroke-width="3" />
+        <g class="l-shatsu">{SHIRTS.map(([x, y]) => <path d={shirt} transform={`translate(${x} ${y})`} />)}</g>
+        <g class="l-smoke" set:html={[
+          `<g class="l l-kemuri">${curl('M300 138C292 92 250 118 232 86S176 96 150 104 84 84 20 112', 20)}${curl('M286 146C262 120 236 142 204 118S130 134 30 126', 13)}</g>`,
+          `<g class="l l-ue">${curl('M330 82C320 58 348 48 336 24S352-8 342-40', 15)}${curl('M352 82C346 62 366 54 360 34S374 8 368-14', 10)}</g>`,
+          `<g class="l l-yuge" stroke="#fff">${curl('M120 128C150 104 170 134 200 112S252 128 290 118 340 140 400 124', 18)}${curl('M130 146C170 130 200 152 236 138S300 158 380 146', 11)}</g>`,
+          `<g class="l l-masugu">${curl('M330 82V62L148 96H12', 9)}${curl('M320 90V82L148 120H12', 9)}${curl('M310 98V100L148 144H12', 9)}</g>`,
+        ].join('')} />
+        <g class="l-kanban"><rect x="14" y="140" width="136" height="17" fill="#1f5fae" /><text x="82" y="153.500" font-size="12.500" fill="#fff">白井クリーニング</text></g>
+        <!-- 向かい -->
+        <rect x="272" y="104" width="134" height="102" fill="#d9c9b0" /><path d="M262 104l22-30h112l22 30Z" fill="#7f3a30" />
+        <g class="l-mise"><rect x="284" y="142" width="110" height="64" fill="#a7a69d" /><path d="M284 152h110M284 162h110M284 172h110M284 182h110M284 192h110" stroke="#8d8c84" stroke-width="2" /></g>
+        <g class="l l-kashi"><rect x="306" y="160" width="66" height="26" fill="#fff" /><text x="339" y="178" font-size="14" fill="#22292c">貸店舗</text></g>
+        <g class="l l-yasumi"><rect x="304" y="156" width="70" height="36" fill="#fff" /><text x="339" y="172" font-size="13" fill="#22292c">休みます</text><text x="339" y="186" font-size="10" fill="#22292c">腰</text></g>
+        <g class="l l-tori"><rect x="284" y="142" width="110" height="64" fill="#ffd27a" /><rect x="284" y="142" width="110" height="20" fill="#b3261c" /><path d="M306 142v20M328 142v20M350 142v20M372 142v20" stroke="#8c1b13" stroke-width="2" /><rect x="284" y="184" width="66" height="22" fill="#7a4a22" /><ellipse cx="274" cy="156" rx="13" ry="18" fill="#e2392b" /><path d="M264 150h20M263 157h22M264 164h20" stroke="#b3261c" stroke-width="1.600" /></g>
+        <g class="l l-tori l-yasumi l-tname"><rect x="284" y="112" width="110" height="24" fill="#b3261c" /><text x="339" y="130" font-size="17" fill="#fff">とりまさ</text></g>
+        <g class="l l-ofuda">{[290, 304, 318, 332, 346, 360, 374, 388].map((x, i) => <g transform={`translate(${x} ${166 + (i % 3) * 3}) rotate(${(i % 2 ? 4 : -5)})`}><rect x="-6" width="12" height="28" fill="#fff" /><path d="M0 4v13" stroke="#22292c" stroke-width="2.500" /><rect x="-3" y="19" width="6" height="6" fill="#d8301f" /></g>)}</g>
+        {Object.entries(people).map(([name, art]) => <g class={`l l-${name}`} set:html={art} />)}
+        <rect class="l l-yoru" x="-1200" y="-900" width="2820" height="1300" fill="#10243a" opacity=".5" />
+        <g class="l l-kiri" fill="#dfe5e1"><rect x="-1200" y="96" width="2820" height="170" opacity=".9" /><path d="M-1200 104q60-34 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0V130H-1200Z" opacity=".9" /></g>
+        <g class="l l-aokan"><rect x="6" y="134" width="152" height="28" fill="#1f6fd8" /><text x="82" y="153" font-size="15" fill="#fff">白井クリーニング</text></g>
+        <g class="l l-aokan" set:html={who(58, 212, '#4a5568', '#2a2f33', 1, tie) + who(94, 214, '#6b5a45', '#8f8a84', 1, tie) + who(132, 211, '#3f5d57', '#2a2f33', 1, tie)} />
+        <path class="l l-ame" d={Array.from({ length: 90 }, (_, i) => `M${-700 + ((i * 211) % 1820)} ${-40 + ((i * 97) % 240)}l-5 22`).join('')} stroke="#eef6f5" stroke-width="2" fill="none" />
+        <g class="l l-karee l-kosmoke" fill="none" stroke="#e8a914" stroke-linecap="round" set:html={curl('M206 112C190 84 226 72 208 46S130 70 96 96 40 92 4 116', 20) + curl('M220 112C236 84 214 66 246 44S320 66 396 40', 15)} />
+      </svg>
+    </div>
+  </div>
+  <div class="em-acts" data-em-acts hidden>
+    <p class="em-say" data-em-say aria-live="polite"></p>
+    <div class="em-btns">
+      <button type="button" class="btn em-quiet" data-em-undo>もどす</button>
+      <button type="button" class="btn em-quiet" data-em-send hidden>友だちに送る</button>
+      <button type="button" class="btn btn-hi" data-em-next>それでも、めくる</button>
+    </div>
+    <p class="em-sent" data-em-sent role="status"></p>
+  </div>
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { START, step, undo, type At } from '../lib/ema';
+  import { SHIORI_KEY, markPosition, parseShiori } from '../lib/shiori';
+
+  onPage('ema-story', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-emas]');
+    if (!root) return;
+    const $ = (name: string) => root.querySelector<HTMLElement>(`[data-em-${name}]`)!;
+    const n = Number(root.dataset.n);
+    const plaques = [...root.querySelectorAll<HTMLElement>('[data-k]')].toSorted((a, b) => Number(a.dataset.k) - Number(b.dataset.k));
+    let at: At = START;
+    let before = START.top;
+
+    const mark = (p: number) => {
+      try {
+        localStorage.setItem(SHIORI_KEY, JSON.stringify(markPosition(parseShiori(localStorage.getItem(SHIORI_KEY)), root.dataset.id!, p, Date.now())));
+      } catch {
+        /* 記録できなくても読める */
+      }
+    };
+    const show = () => {
+      const { way, top } = at;
+      const back = way === 'back';
+      plaques.forEach((el, k) => {
+        el.classList.toggle('is-off', k < top);
+        el.classList.toggle('is-deep', k > top + 4);
+        el.inert = k !== top;
+        // All fall back one after the other, the lowest first; what is new comes a moment later.
+        el.style.transitionDelay = back ? (k === 0 ? '1500ms' : `${(before - k) * 55}ms`) : '0ms';
+      });
+      const lane = () => { $('hill').dataset.lane = plaques[top]!.dataset.laneOf; };
+      // What is new has to be seen before anything can be pressed.
+      $('acts').classList.toggle('is-waiting', back);
+      $('acts').inert = back;
+      if (back) {
+        window.setTimeout(() => {
+          if (at.way !== 'back') return;
+          lane();
+          $('acts').classList.remove('is-waiting');
+          $('acts').inert = false;
+        }, 2100);
+      } else lane();
+      const left = n - 1 - top;
+      $('say').textContent = way === 'down' ? (left ? `この下に、あと${left}枚` : 'いちばん下です')
+        : back ? '上に、1枚ふえました' : top ? `書いた順に、${n - top}枚め` : 'きょうの1枚で、おわりです';
+      $('next').textContent = way === 'down' ? (top === 1 ? 'それでも、めくる' : left ? 'めくる' : '見なかったことにする')
+        : back ? '古い順にかける' : top ? '次をかける' : 'もう一度めくる';
+      $('undo').hidden = back || (way === 'down' ? top === 1 : top === n - 1 || top === 0);
+      $('send').hidden = !(back || (way === 'up' && !top));
+      $('sent').textContent = '';
+      before = top;
+    };
+    const go = (to: At) => { at = to; show(); if (at.way === 'down' && at.top > 1) mark(at.top / n); if (at.way === 'back') mark(1); };
+
+    $('next').addEventListener('click', () => go(step(at, n)), { signal });
+    $('undo').addEventListener('click', () => { go(undo(at, n)); if ($('undo').hidden) $('next').focus({ preventScroll: true }); }, { signal });
+    $('stack').addEventListener('click', () => { if (!getSelection()?.toString() && !$('acts').inert) go(step(at, n)); }, { signal });
+    $('send').addEventListener('click', async () => {
+      const text = `「これより下の絵馬は、めくらないでください」と書いてある絵馬を見つけました。\nわたしは、めくりました。あなたは、がまんできる？\n${location.origin}${location.pathname}#hajime`;
+      try {
+        if (navigator.share && matchMedia('(pointer: coarse)').matches) return void (await navigator.share({ text }));
+        await navigator.clipboard.writeText(text);
+        $('sent').textContent = 'コピーしました。トークに貼って送れます。';
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') $('sent').textContent = text;
+      }
+    }, { signal });
+
+    root.classList.add('is-live');
+    $('acts').hidden = false;
+    show();
+    // The first look must not begin with a movement.
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-moving')));
+  });
+</script>
+
+<style is:global>
+  @font-face { font-family: 'Ema shiroi'; src: url('/stories/kamisama-wa-ue-kara/shiroi.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Ema masa'; src: url('/stories/kamisama-wa-ue-kara/masa.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Ema guji'; src: url('/stories/kamisama-wa-ue-kara/guji.woff2') format('woff2'); font-display: swap; }
+  /* Winter air over a small town: one colour by day and by night, since the wood and the ink have theirs. */
+  .emas { --air: #a9d0c9; --ink: #1d2a2b; margin: 0 calc(50% - 50vw); overflow: clip; background: var(--air); color: var(--ink); scroll-margin-top: 0; }
+  .emas :is(p, h2) { margin: 0; }
+  .emas.is-live { display: flex; flex-direction: column; min-height: 100svh; }
+  .em-hill { position: relative; flex: 1; display: flex; flex-direction: column; }
+  .em-stack { flex: 1; align-content: center; }
+  .em-acts > * { transition: opacity 0.3s; }
+  .em-acts.is-waiting > * { opacity: 0; transition: none; }
+  .em-rack { position: relative; height: 34px; background: #b8382a; border-bottom: 7px solid #8c261b; }
+  .em-rack i { position: absolute; left: 50%; top: 14px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #f4d58a; }
+  .em-stack { display: grid; gap: 40px; justify-content: center; padding: 30px 0 28px; }
+  .em { position: relative; width: min(88vw, 400px); padding: 3px; background: #7d4f24; filter: none; clip-path: polygon(50% 0, 100% 74px, 100% 100%, 0 100%, 0 74px); }
+  .em-wood {
+    box-sizing: border-box; height: 100%; min-height: 316px; display: flex; flex-direction: column; padding: 50px clamp(20px, 6vw, 28px) 18px;
+    background: color-mix(in srgb, #c9bfa9 var(--old), #edca92); clip-path: polygon(50% 0, 100% 72px, 100% 100%, 0 100%, 0 72px);
+  }
+  .em-wood::before { content: ''; position: absolute; left: 50%; top: 18px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: #5c3818; }
+  .em.is-shiroi { --hand: 'Ema shiroi'; }
+  .em.is-masa { --hand: 'Ema masa'; }
+  .em.is-guji { --hand: 'Ema guji'; }
+  .emas .em-when { padding: 0; border: 0; background: none; text-align: center; font: 400 calc(0.875rem * var(--story-scale, 1))/1.5 var(--hand), var(--sans); color: #4b3a22; }
+  .em-words { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.6em; padding: 10px 0 12px; font: 400 calc(1.0625rem * var(--story-scale, 1))/1.62 var(--hand), var(--sans); word-break: auto-phrase; --ph: 1; }
+  .em-wish { font-size: 1.24em; line-height: 1.5; }
+  .is-guji .em-words, .is-masa .em-words { font-size: calc(1.125rem * var(--story-scale, 1)); }
+  .em-words.is-long { font-size: calc(0.75rem * var(--story-scale, 1)); word-break: normal; }
+  .em-sign { display: flex; justify-content: flex-end; gap: 1em; font-size: calc(1rem * var(--story-scale, 1)); line-height: 1.4; }
+  .em-sign .is-shiroi { font-family: 'Ema shiroi', var(--sans); }
+  .em-sign .is-masa { font-family: 'Ema masa', var(--sans); }
+  .em-sign .is-guji { font-family: 'Ema guji', var(--sans); }
+
+  .is-live .em-stack { gap: 0; cursor: pointer; }
+  .is-live .em { grid-area: 1 / 1; z-index: var(--z); transform-origin: 50% 20px; transform: rotate(var(--turn)); }
+  .is-moving .em { transition: transform 0.5s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.5s, visibility 0s; }
+  .is-live .em.is-off { transform: rotate(104deg); opacity: 0; visibility: hidden; }
+  .is-moving .em.is-off { transition: transform 0.5s cubic-bezier(0.5, 0, 0.7, 0.6), opacity 0.16s 0.32s, visibility 0s 0.5s; }
+  .is-live .em.is-deep { visibility: hidden; }
+  .is-live .em-rack { z-index: 40; }
+
+  .em-lane { display: none; height: clamp(190px, 28svh, 300px); }
+  .is-live .em-lane { display: block; }
+  .em-lane svg { display: block; height: 100%; width: auto; aspect-ratio: 420 / 240; margin: 0 auto; overflow: visible; }
+  .em-lane text { text-anchor: middle; font-family: var(--sans); font-weight: 700; }
+  .em-lane .l { display: none; }
+  .l-smoke { fill: none; stroke: #f3f1ea; stroke-linecap: round; stroke-linejoin: round; opacity: 0.94; }
+  .l-shatsu { fill: #fff; stroke: #8aa3a5; stroke-width: 1; }
+  [data-lane~='shimi'] .l-shatsu { fill: #cfa568; stroke: #8f6a38; }
+  [data-lane~='karee'] .l-shatsu { fill: #f0b91d; stroke: #9a6a08; }
+  [data-lane~='tori'] .l-tori, [data-lane~='kashi'] .l-kashi, [data-lane~='yasumi'] .l-yasumi, [data-lane~='kemuri'] .l-kemuri, [data-lane~='ue'] .l-ue,
+  [data-lane~='yuge'] .l-yuge, [data-lane~='masugu'] .l-masugu, [data-lane~='kiri'] .l-kiri, [data-lane~='aokan'] .l-aokan, [data-lane~='ame'] .l-ame,
+  [data-lane~='yoru'] .l-yoru, [data-lane~='karee'] .l-karee, [data-lane~='yopparai'] .l-yopparai, [data-lane~='sebiro'] .l-sebiro, [data-lane~='kodomo'] .l-kodomo,
+  [data-lane~='inu'] .l-inu, [data-lane~='futari'] .l-futari, [data-lane~='ofuda'] .l-ofuda { display: block; }
+
+  .em-acts { position: sticky; bottom: 0; z-index: 41; padding: 12px 16px 16px; background: #1d3a3b; color: #f3f6f2; text-align: center; }
+  .em-say { font: 500 var(--fs-md)/1.5 var(--sans); }
+  .em-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+  .em-btns .btn { min-width: 118px; min-height: 52px; }
+  .em-btns [hidden] { display: none; }
+  .em-btns .em-quiet { background: #33595a; color: #fff; }
+  .em-btns .em-quiet:hover { background: #41696a; }
+  .em-btns .btn-hi:hover { background: #fff27a; color: var(--on-hi); }
+  .em-sent:empty { display: none; }
+  .em-sent { margin-top: 10px !important; font: 500 var(--fs-sm)/1.6 var(--sans); white-space: pre-line; }
+  @media (max-height: 720px) {
+    .em-stack { padding: 16px 0 14px; }
+    .em-wood { min-height: 270px; padding: 44px 20px 12px; }
+    .em-words { padding: 4px 0 6px; line-height: 1.5; }
+    .em-lane { height: 140px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .is-moving .em, .is-moving .em.is-off { transition: none; } }
+</style>

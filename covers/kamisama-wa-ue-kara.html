@@ -1,0 +1,22 @@
+<!-- 神さまは、上から読む: 絵馬のひもを通す穴から、だれかの目がのぞいている -->
+<style>
+body{background:#7fb8b0}svg{position:absolute;inset:0}
+b{position:absolute;font:400 92px/1.16 "Yuji Syuku";color:#1d1a16;writing-mode:vertical-rl;letter-spacing:.01em;-webkit-text-stroke:1.6px #1d1a16}
+</style>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900"></svg>
+<b style="top:432px;right:318px;font-size:86px;right:112px">神さまは</b>
+<b style="top:432px;left:0;right:auto;left:251px;font-size:86px">上から</b>
+<b style="top:432px;left:112px;font-size:86px">読む</b>
+<script>
+const s=document.getElementById('s');
+const ema=(r,f,e)=>`<g transform="rotate(${r} 300 200)"><path d="M300 92L552 292V858H48V292Z" fill="${e}"/><path d="M300 104L541 296V847H59V296Z" fill="${f}"/></g>`;
+let h='<rect width="600" height="66" fill="#b8382a"/><rect y="66" width="600" height="16" fill="#8c261b"/>';
+h+=ema(5.5,'#cdbf9f','#6b4320')+ema(-4.6,'#d9bd8b','#74481f')+ema(2.4,'#e3c18a','#7d4f24')+ema(0,'#eecb92','#7d4f24');
+let k=5;const r=()=>(k=(k*16807)%2147483647)/2147483647;
+for(let i=0;i<7;i++){const x=88+i*66+r()*20;h+=`<path d="M${x} ${330+Math.abs(x-300)*.1}C${x-10+r()*20} 480 ${x-14+r()*28} 660 ${x-6+r()*12} 846" fill="none" stroke="#dcb273" stroke-width="${2+r()*3}"/>`}
+// 穴と、目
+h+=`<path d="M176 292q124-104 248 0q-124 104-248 0z" fill="#4a2b10"/><clipPath id="c"><path d="M190 292q110-90 220 0q-110 90-220 0z"/></clipPath><g clip-path="url(#c)"><rect x="180" y="200" width="240" height="190" fill="#fffdf6"/><circle cx="300" cy="312" r="50" fill="#b8382a"/><circle cx="300" cy="314" r="25" fill="#1d1a16"/><circle cx="284" cy="298" r="9" fill="#fffdf6"/><path d="M180 200h240v52q-120-28-240 0z" fill="#d3a35f"/></g>`;
+// ひもは目の上から
+h+=`<path d="M300 34C262 90 250 170 262 236M300 34C338 90 350 170 338 236" fill="none" stroke="#c8301f" stroke-width="13" stroke-linecap="round"/><circle cx="300" cy="36" r="15" fill="#f4d58a"/>`;
+s.innerHTML=h;
+</script>

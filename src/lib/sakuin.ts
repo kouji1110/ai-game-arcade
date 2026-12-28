@@ -94,6 +94,7 @@ const TEXT = `
 もち|もち|つく人ではなく返す人になる>games/mochi-wo-kaesu; 5人ぶんか4人ぶんかで数字が上がる>stories/tokuni-nashi-2; のびつづける上をカメが歩く>lab/nobiru-mochi
 やかん|やかん|湯気が海をこえて帰ってくる>gallery/yakan-kara; 鳴ったら、だれかが出る>games/kotatsu-kara
 ゆき|雪|左に置くと投げ返される>games/yuki-okanaide; 足あとの上下で順番を当てる>games/yuki-no-ashiato; 1粒もなくならない>games/kotei-yukigassen; 空のどこで育ったか>gallery/yuki-no-michi; だるまが1つふえる>mysteries/uso/yukidaruma
+えま|絵馬|めくるなと書いてあるのでめくる>stories/kamisama-wa-ue-kara
 りょうり|料理|→|おでん・そば・もち
 れいぞうこ|冷蔵庫|まん中に国境線を引く>stories/reizouko-no-kokkyou|プリン
 れしいと|レシート|12枚で人が分かる>stories/tantou-fujiwara

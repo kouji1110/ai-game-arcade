@@ -143,6 +143,17 @@ export const SIGNS = [
     near: { 2: '綿が帰ってきました。まだ、支配したいようです。', 10: '「私の取り返して」。いそいでいるのに、一服しました。', 9: '返し、て。手のほうを、返してほしそうです。' },
   },
   {
+    id: 'chikai', kana: 'ことしもちかいます', from: '神社の絵馬', wall: '#d9a7a0',
+    ways: [
+      { at: [4], right: true, read: '今年も、誓います', say: '去年と同じことを、誓いました。', scene: 'chikau', hint: '神さまの前で、手を合わせる', icon: 'emaA' },
+      { at: [3], read: '今年、もち買います', say: '去年は、つきました。', scene: 'mochiKau', hint: '焼くと、ふくらむもの', icon: 'mochiA' },
+      { at: [5], read: '今年も血、買います', say: '夜だけ来る、おとくいさまです。', scene: 'chiKau', hint: '赤くて、1てき', icon: 'chiA' },
+      { at: [6], read: '今年も地下、居ます', say: '年賀状は、穴に入れてください。', scene: 'chikaIru', hint: '土の下に、住んでいる', icon: 'moguraA' },
+      { at: [7], read: '今年も近い、鱒', say: '去年は、あの木の所まで来ました。', scene: 'masu', hint: 'おわりの2文字は、川の魚', icon: 'masuA' },
+    ],
+    near: { 2: '「こと」。何のことかは、書いてありません。', 1: '「こ」。呼ばれた子は、いませんでした。', 8: '「す」だけ、置いていかれました。' },
+  },
+  {
     id: 'uraniwa', kana: 'うらにわにはにわにわとりがいる', from: '町はずれの古い家', wall: '#b98b5a',
     ways: [
       { at: [8], right: true, read: '裏庭には二羽、ニワトリがいる', say: '数えました。二羽です。', scene: 'niwaNiwa', hint: '貼った人のつもり', icon: 'tori' },

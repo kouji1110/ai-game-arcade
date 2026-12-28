@@ -155,6 +155,13 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
     art: path('M117 14a56 56 0 0 0 0 112Z', '#d8402c') + path('M123 14a56 56 0 0 1 0 112Z', '#22408c') + line('M84 66q9 9 18 0M117 94q-14 0-20-10', '#ffffff', 5) + path('M136 62h26a13 11 0 0 1-26 0Z', '#ffffff') + path('M123 82q10 1 10 12t-10 12Z', '#ffffff')
       + body(34, 150, '#2f7a5f', '#8a8d95', { arms: 'M48 100l22-10' }) + body(208, 150, '#c98a2c', '#33303a', { arms: 'M194 100l-20-10' }),
   },
+  'story:kamisama-wa-ue-kara': {
+    spot: '絵馬を1枚めくりたくなる部屋', wall: '#7fb8b0',
+    art: rect(0, 0, 240, 14, '#b8382a') + rect(0, 14, 240, 4, '#8c261b')
+      + [[34, '#d9bd8b'], [206, '#e3c18a']].map(([x, c]) => line(`M${x} 14v22`, '#c8301f', 3) + path(`M${x} 30l30 22v52h-60V52Z`, String(c))).join('')
+      + line('M120 14v24', '#c8301f', 4) + path('M120 32l46 32v66H74V64Z', '#eecb92') + path('M98 60q22-18 44 0q-22 18-44 0Z', '#fffdf6') + circ(120, 60, 8, '#1d1a16') + line('M90 84h60M90 98h60M90 112h38', '#8a6235', 4)
+      + body(200, 150, '#33456a', '#33303a', { arms: 'M186 94l-22 6' }),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

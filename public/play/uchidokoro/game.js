@@ -249,7 +249,7 @@ function title() {
   app.dataset.screen = 'title';
   $('over').hidden = true;
   const n = countFound(log);
-  $('goNote').textContent = n === total ? 'もう1度、はじめから' : n ? 'つづきから' : '貼り紙は16枚';
+  $('goNote').textContent = n === total ? 'もう1度、はじめから' : n ? 'つづきから' : '貼り紙は17枚';
   $('listNote').textContent = n ? `読みかた ${n}/${total}` : '';
 }
 const firstLeft = () => {

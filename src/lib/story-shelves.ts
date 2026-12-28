@@ -48,6 +48,7 @@ export const SHELVES: readonly StoryShelf[] = [
       { id: 'koko-wa-watashi', hook: 'レジの前で押しあう2人が条約をむすぶ' },
       { id: 'zenkai-no-gijiroku', hook: '電球1つのために会議が10回つづく' },
       { id: 'reizouko-no-kokkyou', hook: '冷蔵庫の中のメモだけで国境争い' },
+      { id: 'kamisama-wa-ue-kara', hook: 'めくるなと書いてある絵馬の束' },
       { id: 'shimarimasen', hook: '一本締めがそろわず会が終わらない' },
     ],
   },

@@ -26,15 +26,15 @@ export const best = (neta) => Math.max(...neta.beats.map((x) => x[3]));
 
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz';
 const sum = (d) => LETTERS[[...d].reduce((a, c, i) => a + (Number(c) + 3) * (i * 7 + 5), 0) % LETTERS.length];
-/** 友だちに送るのは数だけ: ネタの番号・何行めか・たしかめの1字 */
+/** 友だちに送るのは数だけ: ネタの番号（10本めは 0）・何行めか・たしかめの1字 */
 export function toCode(k, b) {
-  const d = `${k + 1}${String(b).padStart(2, '0')}`;
+  const d = `${(k + 1) % 10}${String(b).padStart(2, '0')}`;
   return d + sum(d);
 }
 export function fromCode(hash) {
   const m = /[#&]pashin=(\d)(\d\d)([a-z])(?:$|&)/.exec(hash ?? '');
   if (!m || sum(m[1] + m[2]) !== m[3]) return null;
-  const k = Number(m[1]) - 1;
+  const k = (Number(m[1]) + 9) % 10;
   const b = Number(m[2]);
   if (!NETA[k] || (b !== NEVER && b > NETA[k].beats.length)) return null;
   return { k, b };

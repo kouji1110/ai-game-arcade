@@ -93,6 +93,8 @@ export const storySchema = z.object({
   ketsuatsu: z.boolean().default(false),
   /** A story on the screen of a telephone, one call a part (`src/lib/chakushin.ts`). */
   chakushin: z.boolean().default(false),
+  /** A story on votive plaques that hang on one nail, newest on top (`src/lib/ema.ts`). */
+  ema: z.boolean().default(false),
   /** 「とくになし、2冊め」: a notebook written day by day in real time (`src/lib/techo.ts`); the body holds only its first days. */
   techo: z.boolean().default(false),
   draft: z.boolean().default(false),

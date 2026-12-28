@@ -70,6 +70,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'shimarimasen', ground: '#2f7fc4', lines: ['忘年会の終わりに社長が立って、「それでは一本締めで」と言った。', '時計は八時五十五分だった。'] },
   { id: 'tokuni-nashi-2', ground: '#33594c', lines: ['ゆず湯。ゆずは2個', '3個です。1個は 夫が せなかで つぶしました。'] },
   { id: 'tonari-no-shinseki', ground: '#f3e7d0', lines: ['松のかざりはどの家にもあった。', '「よく来たねえ、寒かったでしょう。上がって上がって」'] },
+  { id: 'kamisama-wa-ue-kara', ground: '#7fb8b0', lines: ['これより下の絵馬は、めくらないでください。', '神さまが、思い出します。'] },
 ];
 
 /**

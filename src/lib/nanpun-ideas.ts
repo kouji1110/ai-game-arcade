@@ -151,6 +151,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'story:shimarimasen', min: 5, feel: 'read', laugh: true, say: { hitori: '忘年会の一本締めが、何回やってもそろいません。', futari: '1人が読んで、手締めのところだけ2人で本当に打ちます。' } },
   { ref: 'story:haha-chigau-hito', min: 7, feel: 'read', say: { hitori: '解約した母の番号から、夜中の2時半に着信。出ると知らない人です。', futari: '1人が「私」、1人が電話の向こうの人たちを読みます。' } },
   { ref: 'story:watashimashita-yo', min: 7, feel: 'read', say: { hitori: '保護者会の八千円が足りません。いやな気持ちになる話です。', futari: '読み終わったら、自分ならどこで言えたかを言いあいます。' } },
+  { ref: 'story:kamisama-wa-ue-kara', min: 3, feel: 'read', laugh: true, say: { hitori: '「めくらないで」と書いてある絵馬を上から1枚ずつめくります。', futari: '1人がクリーニング屋、1人が焼き鳥屋になって読みます。' } },
   { ref: 'story:tonari-no-shinseki', min: 5, feel: 'read', say: { hitori: '正月に妻の実家へ一人で先に行って、となりの家に上がってしまいます。', futari: '読み終わったら、何分めなら「まちがえました」と言えたかを言いあいます。' } },
   { ref: 'story:furigana-wa-boku', min: 5, feel: 'read', laugh: true, say: { hitori: '学校のおたよりが9通。漢字とふりがなで、言っていることがちがいます。', futari: '1人が漢字のとおりに、1人がふりがなのとおりに読みあげます。' } },
   { ref: 'story:shogatsu-ni-itte', min: 7, feel: 'read', laugh: true, say: { hitori: '1年に1手だけの将棋の記録。盤のほうも、よく見て。', futari: '将棋を知っている人と知らない人で。ルールは知らなくても読めます。' } },
