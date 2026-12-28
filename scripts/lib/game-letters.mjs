@@ -128,6 +128,8 @@ export const GAME_LETTERS = [
   { slug: 'uchidokoro', file: 'fude-toori', licence: 'fude', font: 'yuji-boku', weight: 400, more: [...streetsOfSigns().replace(/[^一-龥]/g, '')].filter((c) => !signsWithoutCommas().includes(c)).join('') },
   { slug: 'juubyou-damatte', file: 'koe', font: 'shippori-mincho-b1', weight: 800, more: loudOnes() },
   { slug: 'juubyou-damatte', file: 'suuji', licence: 'koe', font: 'shippori-mincho-b1', part: 'latin', weight: 800, more: '0123456789.' },
+  // the letters only the side that disturbs needs: fetched when it opens
+  { slug: 'juubyou-damatte', file: 'koe-gawa', licence: 'koe', font: 'shippori-mincho-b1', weight: 800, more: [...loudOnes(['gawa-stages.js', 'gawa-play.js'])].filter((c) => !loudOnes().includes(c)).join('') },
   { slug: 'sanpun-hakarenai', file: 'yoru', font: 'new-tegomin', weight: 400, more: kitchenLoud() },
   { slug: 'tomarenai', file: 'stamp', font: 'dela-gothic-one', weight: 400, more: said('tomarenai', ['index.html', 'game.js', 'levels.js']) + '0123456789/、。「」月火水木金土日' },
   { slug: 'super-sniper', file: 'moji', font: 'dela-gothic-one', weight: 400, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js', 'e-hara.js']) + '○AI' },
@@ -298,11 +300,11 @@ function kitchenLoud() {
   return [...new Set(`3分がはかれない台所へ行くもう1品つづき待つ通りから次砂時計箱残念何分か分かった次の人これのたのみ早い遅いさめちゃう年が明けのびたちがう0123456789、。！？・「」${((names + heads).match(/[\u3041-\u30ff\u4e00-\u9fff々！？]/g) ?? []).join('')}`)].sort().join('');
 }
 /** 10秒だけ、だまってて: what is said aloud, the answers to a press, headings and buttons; reasons and names are in the ordinary type. */
-function loudOnes() {
+function loudOnes(files = ['game.js', 'logic.js']) {
   const dir = 'public/play/juubyou-damatte';
   const people = readFileSync(`${dir}/people.js`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$|^ +(?:name|intro|truth): .*$/gm, '');
-  const rest = ['game.js', 'logic.js'].map((f) => readFileSync(`${dir}/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')).join('');
-  return [...new Set(`数えはじめるふつうに遊ぶ受けて立つ0123456789×、。！？…ー「」（）${((people + rest).match(/[\u3041-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
+  const rest = files.map((f) => readFileSync(`${dir}/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')).join('');
+  return [...new Set(`数えさせる数えはじめるふつうに遊ぶ受けて立つ0123456789×、。！？…ー「」（）${((people + rest).match(/[\u3041-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
 }
 /** 打ちどころが悪い: only what is written with the brush (the sheets, the readings, the words in the pictures, the buttons). */
 function signsWithoutCommas() {

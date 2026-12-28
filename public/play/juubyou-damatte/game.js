@@ -1,6 +1,7 @@
 import { ALL, GOAL, HASH, LAST, LATER, QUIET, add, clean, cs, fromHash, lineup, metAll, off, pull, say, show, sum, title as rank, toHash, weakest } from './logic.js';
 import { PEOPLE, catTruth } from './people.js';
 import { INK, SKIN, build, onSkin, paint, still } from './draw.js';
+import * as gawa from './gawa-play.js';
 import { hush, ready, sfx, sound, speak } from './sound.js';
 
 const SLUG = 'juubyou-damatte';
@@ -276,9 +277,10 @@ function end() {
     ? `<h2 id="cardTitle">${total < theirs ? 'あなたの勝ち' : total > theirs ? '友だちの勝ち' : '引き分け'}</h2><p class="versus"><span>あなた<b>${show(total)}</b></span><span>秒</span><span>友だち<b>${show(theirs)}</b></span></p>`
     : `<h2 id="cardTitle">${rank(total)}</h2><p class="total">6回ぜんぶで<b>${show(total)}</b>秒のずれ</p>`;
   const why = Math.abs(drift) < 20 ? 'じゃまがあっても、数える速さは変わりませんでした。' : `じゃまが入ると、しずかなときより平均${show(drift)}秒<br />${drift < 0 ? 'はやく' : 'おそく'}なりました。`;
+  const turn2 = !versus && gawa.progress().done === 0; // まだ、じゃまする側をしていない人
   openCard(`${head}<div class="rows">${ids.map((id, i) => `<div class="row${i === worst ? ' is-worst' : ''}">${small(id)}<span>${PEOPLE[id].name}${i === worst ? '<small>いちばん、つられた相手</small>' : versus ? `<small>友だち ${(versus.times[i] / 100).toFixed(2)}</small>` : ''}</span><em><b>${(times[i] / 100).toFixed(2)}</b><small>${say(times[i])}</small></em></div>`).join('')}</div>
 <p class="word-end">${why}${better ? `<br />いままでの${show(was)}秒より、よくなりました。` : ''}${kept.games === 1 && !versus ? '<br />次は、ちがう5人が来ます。' : !versus && !LATER.every((id) => kept.met[id]) ? '<br />次は、新しい人が2人来ます。' : kept.games > 1 && kept.all === null && metAll(kept) ? '<br />はじめの画面に「10人いっぺんに」が出ました。' : ''}</p>
-<div class="acts"><button class="btn main" data-do="send">${versus ? 'この結果を送りかえす' : '同じ6回で、友だちに挑む'}</button><button class="btn" data-do="again">もう1回</button><button class="btn" data-do="title">はじめの画面</button></div>`);
+<div class="acts">${turn2 ? '<button class="btn main" data-do="gawa">こんどは、あなたがじゃまする番</button>' : ''}<button class="btn${turn2 ? '' : ' main'}" data-do="send">${versus ? 'この結果を送りかえす' : '同じ6回で、友だちに挑む'}</button><button class="btn" data-do="again">もう1回</button>${turn2 ? '' : '<button class="btn" data-do="gawa">じゃまする側になる</button>'}<button class="btn" data-do="title">はじめの画面</button></div>`);
   sfx.end();
   void post(total, worst, theirs);
 }
@@ -287,7 +289,7 @@ async function post(total, worst, theirs) {
   const text = `横から話しかけられながら、頭の中で10秒を数えるゲーム。\n6回数えて、ずれは合わせて${show(total)}秒。${versus ? `友だちは${show(theirs)}秒。` : ''}\nいちばんつられた相手は「${w}」（${(times[worst] / 100).toFixed(2)}秒）`;
   const msg = { type: 'arcade:result', slug: SLUG, text };
   try {
-    msg.image = await photo(ids[worst], times[worst], total);
+    msg.image = await photo(ids[worst], `${(times[worst] / 100).toFixed(2)}秒`, `6回で ${show(total)}秒ずれ`);
   } catch {
     /* 絵なしで送る */
   }
@@ -298,19 +300,19 @@ async function post(total, worst, theirs) {
   }
 }
 /** 1280×800。いちばんつられた相手の口と、そのときの秒 */
-async function photo(id, time, total) {
+async function photo(id, large, small) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="-120 0 640 400"><rect x="-700" y="-400" width="1900" height="1500" fill="${SKIN[id]}"/>${still(id, 1, id === 'densha' ? train() : [])}</svg>`;
   const img = new Image();
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   await img.decode();
-  await document.fonts.load('800 100px Koe', '10秒');
+  await Promise.all([document.fonts.load('800 100px Koe', '10秒'), document.fonts.load('800 100px KoeGawa', small)]);
   const c = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
   const g = c.getContext('2d');
   g.fillStyle = SKIN[id];
   g.fillRect(0, 0, 1280, 800);
   g.drawImage(img, 0, 0);
   const write = (s, x, y, z, align = 'left') => {
-    g.font = `800 ${z}px Koe, serif`;
+    g.font = `800 ${z}px Koe, KoeGawa, serif`;
     g.textAlign = align;
     g.lineJoin = 'round';
     g.lineWidth = z * 0.2;
@@ -319,8 +321,8 @@ async function photo(id, time, total) {
     g.fillStyle = '#fff6e2';
     g.fillText(s, x, y);
   };
-  write(`${(time / 100).toFixed(2)}秒`, 640, 250, 220, 'center');
-  write(`6回で ${show(total)}秒ずれ`, 1236, 756, 62, 'right');
+  write(large, 640, 250, 220, 'center');
+  write(small, 1236, 756, 62, 'right');
   return c.toDataURL('image/jpeg', 0.86);
 }
 function send() {
@@ -353,6 +355,7 @@ function list() {
 }
 function title() {
   mode = 'off';
+  gawa.close();
   cancelAnimationFrame(frame);
   app.dataset.screen = 'title';
   $('over').hidden = true;
@@ -362,6 +365,9 @@ function title() {
   $('goAll').hidden = !!rival || !metAll(kept);
   $('allNote').textContent = kept.all === null ? '1回だけ、10秒' : `ずれ ${show(kept.all)}秒`;
   $('goList').hidden = !kept.games;
+  const { done, all } = gawa.progress();
+  $('goGawa').hidden = !!rival;
+  $('gawaNote').textContent = done ? `${done}/${all}` : '9組';
   if (rival) $('lead').textContent = `友だちは10秒を6回数えて、ずれは合わせて${show(sum(rival.times))}秒。横から話しかけられても、あなたのほうが近いですか。`;
 }
 function start(against = null) {
@@ -409,6 +415,8 @@ $('goAll').addEventListener('click', () => {
   [ids, times, n] = [['minna'], [], 0];
   meet();
 });
+gawa.setup({ photo, leave: title });
+$('goGawa').addEventListener('click', gawa.open);
 $('goOwn').addEventListener('click', () => start());
 $('goList').addEventListener('click', list);
 $('home').addEventListener('click', title);
@@ -416,6 +424,7 @@ $('over').addEventListener('click', (e) => {
   const what = e.target.closest('button')?.dataset.do;
   if (what === 'send') send();
   else if (what === 'again') start(versus);
+  else if (what === 'gawa') gawa.open();
   else if (what === 'title') title();
 });
 function setSound(on) {
@@ -429,8 +438,9 @@ $('sound').addEventListener('click', () => setSound(!sound.on));
 $('titleSound').addEventListener('click', () => setSound(!sound.on));
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.id === 'url') return;
-  if (e.key === 'Escape') return void (app.dataset.screen === 'play' || !$('over').hidden ? title() : 0);
+  if (e.key === 'Escape') return void (app.dataset.screen !== 'title' || !$('over').hidden ? title() : 0);
   if (e.key === 'm' || e.key === 'M') return setSound(!sound.on);
+  if (app.dataset.screen === 'gawa') return gawa.key(e);
   if (app.dataset.screen !== 'play' || !$('over').hidden) return;
   const many = [...$('answers').children];
   if (!$('answers').hidden) {

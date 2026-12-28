@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>10秒だけ、だまってて</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="gawa.css" />
     <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
   </head>
@@ -18,6 +19,7 @@
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
           <button class="poster-btn main" id="go"><b id="goName">数えはじめる</b><span id="goNote"></span></button>
+          <button class="poster-btn" id="goGawa"><b>じゃまする側になる</b><span id="gawaNote"></span></button>
           <button class="poster-btn" id="goAll" hidden><b>10人いっぺんに</b><span id="allNote"></span></button>
           <button class="poster-btn" id="goOwn" hidden><b>ふつうに遊ぶ</b><span></span></button>
           <div class="poster-row">
@@ -42,6 +44,24 @@
         </div>
         <section id="result" hidden aria-label="結果"></section>
       </main>
+      <section id="gawa" aria-label="じゃまする側">
+        <div id="gFaces"></div>
+        <header id="gBar">
+          <button class="icon" id="gHome" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <p id="gWhere"></p>
+          <button id="gList">ほかの人</button>
+        </header>
+        <div id="gHand">
+          <p id="gIntro"></p>
+          <p id="gChat" aria-live="polite"></p>
+          <div id="gTop"><p id="gAim"></p><p id="gClock"></p></div>
+          <p id="gSay" role="status"></p>
+          <div id="gCards" role="group" aria-label="あなたが言うこと"></div>
+          <button id="gGo">数えさせる</button>
+          <div id="gTools" hidden><button id="gAgain">はじめから</button><button id="gFast" aria-pressed="false">早送り</button></div>
+        </div>
+        <div id="gEnd" hidden></div>
+      </section>
       <div id="over" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
     </div>
     <script type="module" src="game.js"></script>
