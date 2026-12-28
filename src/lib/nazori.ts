@@ -27,6 +27,26 @@ export const KINDS: readonly Kind[] = [
 ];
 export const kindOf = (id: string): Kind => KINDS.find((k) => k.id === id) ?? KINDS[0]!;
 
+/** Words that are written often, one press each. `mm` is chosen to sit well on that paper. */
+export interface Word { text: string; kind: KindId; way: Way; mm: number; hint: string }
+export const WORDS: readonly Word[] = [
+  { text: 'お年玉', kind: 'pochi', way: 'tate', mm: 16, hint: 'ぽち袋の表に書きます。' },
+  { text: '御年賀', kind: 'noshi', way: 'tate', mm: 15, hint: '年始のあいさつの品に。2行めに名前を足せます。' },
+  { text: '御祝', kind: 'noshi', way: 'tate', mm: 18, hint: 'お祝いを渡すときに。2行めに名前を足せます。' },
+  { text: '内祝', kind: 'noshi', way: 'tate', mm: 18, hint: 'お祝いのお返しなどに。2行めに名前を足せます。' },
+  { text: '御礼', kind: 'noshi', way: 'tate', mm: 18, hint: 'お礼を渡すときに。2行めに名前を足せます。' },
+  { text: '寿', kind: 'hashi', way: 'tate', mm: 22, hint: '祝い箸の袋の上の字です。袋に印刷されていなければ書きます。' },
+  { text: '海山', kind: 'hashi', way: 'tate', mm: 16, hint: '取り箸の袋に書く言葉です。' },
+  { text: '迎春', kind: 'hoka', way: 'tate', mm: 30, hint: '年賀の封筒やカードに書きます。' },
+  { text: '謹賀新年', kind: 'hoka', way: 'tate', mm: 22, hint: '年賀の封筒やカードに書きます。' },
+];
+
+/** What stands in the field after a word is pressed: a name already written under a word on a のし袋 stays. */
+export function withWord(word: Word, field: string, from: KindId): string {
+  const names = from === 'noshi' && word.kind === 'noshi' ? sheetsOf(field).slice(1) : [];
+  return [word.text, ...names].join('\n');
+}
+
 export const MM_MIN = 6;
 export const MM_MAX = 40;
 export const LINE_MAX = 16;

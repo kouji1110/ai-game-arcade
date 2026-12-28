@@ -481,7 +481,7 @@ export const PLACES: readonly (Place & { district: District })[] = DISTRICTS.fla
 );
 
 /** Who has no house but a room in 雲の上のマンション, in the order they came: the keys of ROOMS (machi-danchi.ts), here so that the end of every page need not load its drawings. */
-export const LODGERS: readonly PlaceRef[] = ['game:moto-wa', 'art:domino', 'story:tokuni-nashi', 'story:watashimashita-yo', 'game:tape-no-hashi', 'game:aiaigasa', 'uso:kanransha', 'page:lab/gyakuten/', 'page:tools/mieru-dake/', 'story:haha-chigau-hito', 'art:osaki-ni', 'story:shimarimasen', 'story:tokuni-nashi-2', 'page:machi/saigo-no-1pun/', 'page:tools/nazori/', 'page:zukan/ana/'];
+export const LODGERS: readonly PlaceRef[] = ['game:moto-wa', 'art:domino', 'story:tokuni-nashi', 'story:watashimashita-yo', 'game:tape-no-hashi', 'game:aiaigasa', 'uso:kanransha', 'page:lab/gyakuten/', 'page:tools/mieru-dake/', 'story:haha-chigau-hito', 'art:osaki-ni', 'story:shimarimasen', 'story:tokuni-nashi-2', 'page:machi/saigo-no-1pun/', 'page:tools/nazori/', 'page:zukan/ana/', 'game:kabe-don'];
 
 export const placeOf = (ref: PlaceRef) => PLACES.find((p) => p.ref === ref);
 /** The element id of a place on the map page. */

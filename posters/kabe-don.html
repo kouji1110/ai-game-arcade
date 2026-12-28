@@ -1,0 +1,35 @@
+<!-- 壁ドンに、返事がきた: まん中がうすい壁。右からこぶし、左からは大根。題は右の列から読む -->
+<style>body{background:#6f7a3f}svg{position:absolute;inset:0;overflow:visible}</style>
+<svg id="s" width="600" height="800" viewBox="0 0 600 800"></svg>
+<script>
+document.fonts.load('400 100px "Reggae One"','壁ドンに、返事がきた').then(()=>{
+const K='#1a160f',G='#6f7a3f',A='#ffb21e',W='#fff3d3',R='#b8341f',S='#f0c09a',D='#c0835f',B='#2f4a7a';
+const f=(d,c,w=8)=>`<path d="${d}" fill="${c}" ${w?`stroke="${K}" stroke-width="${w}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
+const l=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+let q=11;const r=()=>(q=q*16807%2147483647)/2147483647;
+let sand='',sand2='';for(let i=0;i<900;i++){const x=-300+r()*580,y=r()*800;sand+=`M${x.toFixed(0)} ${y.toFixed(0)}l${(2+r()*4).toFixed(1)} ${(r()*2-1).toFixed(1)}`}
+for(let i=0;i<900;i++){const x=320+r()*580,y=r()*800;sand2+=`M${x.toFixed(0)} ${y.toFixed(0)}l${(2+r()*4).toFixed(1)} ${(r()*2-1).toFixed(1)}`}
+const col=(t,x,y,z,c)=>[...t].map((ch,i)=>`<text font-family="Reggae One" x="${x+(ch=='、'?z*.62:0)}" y="${y+i*z*.985-(ch=='、'?z*.72:0)}" font-size="${z}" fill="${c}" text-anchor="middle">${ch}</text>`).join('');
+const burst=(x,y,s,c)=>{let d='';for(let i=0;i<9;i++){const a=(-80+i*20)*Math.PI/180;d+=`M${(x+s*Math.cos(a)*(i%2?62:74)).toFixed(0)} ${(y+Math.sin(a)*(i%2?92:112)).toFixed(0)}L${(x+s*Math.cos(a)*(i%2?92:122)).toFixed(0)} ${(y+Math.sin(a)*(i%2?130:172)).toFixed(0)}`}return l(d,c,9)};
+document.getElementById('s').innerHTML=`
+<g transform="translate(600 0) scale(-1 1)"><rect x="-1500" width="1800" height="800" fill="${G}"/><rect x="300" width="1800" height="800" fill="${A}"/>
+${l(sand,'#93a057',2.4)}${l(sand2,'#ffcc62',2.4)}
+<rect x="282" width="36" height="800" fill="${K}"/><rect x="290" width="20" height="800" fill="#8a6a43"/>
+${l('M292 150l14 30-10 22 12 34M306 590l-12 26 14 20-10 38','#1a160f',4)}
+${burst(290,170,-1,W)}${burst(312,630,1,K)}
+<g transform="translate(200 170)">
+${f('M-1800 -66L-96 -58C-84 -30 -84 34 -96 62L-1800 72Z',R)}${f('M-108 -68C-90 -60 -84 -56 -78 -50C-70 -20 -70 24 -78 54C-86 62 -96 66 -108 72C-98 30 -98 -28 -108 -68Z','#7a2519')}
+${f('M-76 -44C-40 -76 24 -84 52 -74C78 -72 82 -48 74 -38C90 -32 90 -8 76 -2C90 6 88 30 74 36C82 50 70 70 48 68C10 74 -44 64 -76 48Z',S)}
+${l('M74 -38C52 -42 36 -38 24 -34M76 -2C54 -6 36 -4 24 0M74 36C54 32 38 32 26 36',D,7)}${l('M-30 -52C-8 -34 14 -18 6 10C-2 28 -18 24 -28 16',D,7)}</g>
+<g transform="translate(318 630)">
+${f('M900 -92L250 -78C238 -40 238 40 250 78L900 92Z',B)}${l('M262 -30H900M262 26H900','#e8dcc0',9)}
+${f('M196 -70L262 -84C274 -40 274 40 262 84L196 70Z','#1b2b4c')}
+${l('M176 -10C206 -40 226 -46 262 -60M176 6C210 8 230 20 262 40',K,30)}${l('M176 -10C206 -40 226 -46 262 -60M176 6C210 8 230 20 262 40','#2f6b34',16)}
+${f('M2 4C6 -26 50 -58 120 -62C176 -64 196 -40 196 0C196 40 172 62 120 60C50 56 8 34 2 4Z','#fffaf0',9)}
+${f('M150 -60C186 -58 196 -36 196 0C196 38 178 58 150 60C166 30 166 -28 150 -60Z','#b9cf7a',0)}
+${l('M50 -34l6 26M84 14l5 30M104 -44l5 22M48 22l3 12','#cfc7a6',6)}
+${f('M204 -58C178 -70 146 -66 140 -52C136 -42 150 -36 164 -38C142 -36 132 -24 136 -14C140 -6 152 -6 164 -8C146 -4 138 8 144 18C150 26 160 24 170 20C160 28 158 40 166 46C176 52 196 50 214 42Z','#e9b48b',8)}</g></g>
+${col('壁ドンに、',458,408,110,W)}
+${col('返事がきた',142,112,96,K)}
+`});
+</script>

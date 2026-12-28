@@ -22,6 +22,8 @@ export const MOMENTS = {
   'muzai-no-houga': { moves: [['press', '見本の裁判'], ['wait', 5000]] },
   // Not the puzzle of the day: its date would stand in the picture for ever.
   'yuki-no-ashiato': { moves: [['press', 'どんどん遊ぶ'], ['wait', 3500]] },
+  // The first knock and what comes back.
+  'kabe-don': { moves: [['start'], ['wait', 600], ['drag', [[190, 300], [190, 300]], 40], ['wait', 5600]] },
   // The page itself is the riddle: whoever opens it is to know nothing.
   tojinaide: null,
 };

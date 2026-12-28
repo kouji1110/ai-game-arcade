@@ -71,7 +71,7 @@ const TEXT = `
 どみの|ドミノ|4日かけてたおれる>gallery/domino
 なまえ|名前|放送で言えない>stories/otsuresama; Wi-Fiにつけて文句を言う>stories/tonari-no-wifi; 1字入れかえて別の品物にする>games/ichijiya; スマホの光で、紙になぞって書く>tools/nazori
 にゅうす|ニュース|机の下に寝まきをはいている>games/terebi
-ねこ|ねこ|ひざで寝ているので立てない>games/hiza-neko; 背中に町がある>gallery/neko-no-ue; ひなたに1匹ずつ寝かせる>games/hinata-neko; 砂の庭に穴をほる>gallery/suna-no-niwa; ずっとこっちを見る>damashie/neko; 起こさないでくださいと書いてある>games/sawaranaide
+ねこ|ねこ|かべの下の戸から来る>games/kabe-don; ひざで寝ているので立てない>games/hiza-neko; 背中に町がある>gallery/neko-no-ue; ひなたに1匹ずつ寝かせる>games/hinata-neko; 砂の庭に穴をほる>gallery/suna-no-niwa; ずっとこっちを見る>damashie/neko; 起こさないでくださいと書いてある>games/sawaranaide
 ねる|寝る|ふりをする>games/futon-made; 毛布を取り合う>games/mofu-no-toriai; 何人ならべるか>tools/futon; 目をつぶると棚の物が動く>gallery/me-wo-tsuburu
 ばす|バス|10分おきに来るのを待つ>lab/bus; 知らない町に来る>gallery/shiranai-teiryujo
 はんにん|犯人|親指の下にいる>games/oyayubi; プリンを食べた自分>games/tabeta-no-wa

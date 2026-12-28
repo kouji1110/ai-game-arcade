@@ -17,8 +17,8 @@
 .mrd-who button[aria-pressed='true'] { background: var(--paper); color: var(--mrd-ink); }
 .mrd-who button[aria-pressed='true'] svg { opacity: 1; }
 
-/* On a phone one room is large and the other five stand under it. */
-.mrd-house { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+/* On a phone one room is large and the other six stand under it in two rows. */
+.mrd-house { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .mrd-room { min-width: 0; }
 .mrd-room.is-now { grid-column: 1 / -1; order: -1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 10px; }
 .mrd-see { display: block; width: 100%; padding: 0; border: 0; background: none; }
@@ -86,7 +86,7 @@
   .mrd-head h1 { font-size: clamp(1.75rem, 3vw, 2.6rem); }
   .mrd-who { grid-template-columns: repeat(5, 84px); margin: 0 0 10px; gap: 6px; }
   .mrd-who button { font-size: 12.5px; }
-  .mrd-house { grid-template-columns: repeat(3, 1fr); gap: 14px 12px; }
+  .mrd-house { grid-template-columns: repeat(4, 1fr); gap: 14px 12px; }
   .mrd-house .mrd-room, .mrd-house .mrd-room.is-now { grid-column: auto; order: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; }
   .mrd-house .mrd-room .mrd-see { grid-column: 1 / -1; }
   .mrd-house .mrd-room .mrd-name { grid-column: auto; padding: 0; text-align: left; font-size: var(--fs-sm); }
@@ -97,7 +97,7 @@
 }
 /* The house and everything that is pressed for it on one screen. */
 @media (min-width: 1100px) {
-  .mrd-hall { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 0 32px; justify-content: center; padding: 16px 24px 20px; grid-template-columns: 280px minmax(0, clamp(760px, calc((100svh - 260px) * 1.89), 1180px)); }
+  .mrd-hall { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 0 32px; justify-content: center; padding: 16px 24px 20px; grid-template-columns: 280px minmax(0, clamp(760px, calc((100svh - 260px) * 2.4), 1180px)); }
   .mrd-head { display: block; }
   .mrd-head h1 { margin: 14px 0 22px; }
   .mrd-who { grid-template-columns: repeat(3, 1fr); }

@@ -125,6 +125,11 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
     art: path('M60 150V96h120v54Z', '#a8693c') + rect(40, 88, 160, 12, '#c98a55', 3) + circ(120, 62, 46, '#dcab45') + circ(120, 62, 38, '#f4d488') + circ(120, 62, 13, '#000') + body(30, 150, '#2f7fc4', '#33303a', { arms: 'M44 94l28-22M16 94l-6 22' }) + rect(74, 68, 5, 9, '#ffffff', 2)
       + body(214, 150, '#d8432f', '#4a3428', { arms: 'M200 94l-34-26M228 94l6 20' }),
   },
+  'game:kabe-don': {
+    spot: 'うすい壁1枚の、2つの部屋', wall: '#7d8a4a',
+    art: rect(124, 0, 116, 150, '#f3b03a') + rect(116, 0, 9, 150, '#4a2f1d') + body(52, 150, '#a43a2a', '#33303a', { arms: 'M66 92l42-10M40 94l-8 24' }) + circ(110, 81, 7, SKIN)
+      + body(196, 150, '#2f4a7a', '#4a3428', { arms: 'M182 92l-14 8M208 94l8 24' }) + path('M128 98q10-12 34-10l8 2v16l-8 2q-26 0-34-10Z', '#fffaf0') + line('M170 94l12-8M170 100h14', '#2f6b34', 4) + line('M108 66l-6-8M100 70l-9-4M134 82l5-9M143 80l8-7', '#fff3d3', 3),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

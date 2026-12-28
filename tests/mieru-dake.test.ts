@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { askOf, FIRST, GUESTS, hashOf, HOUSE, letter, light, minutesText, plan, seenIn, sees, SPOTS, viewsIn, whoSees, type GuestId } from '../src/lib/mieru-dake';
+import { askOf, FIRST, GUESTS, hashOf, HOUSE, letter, light, minutesText, ORDER, plan, seenIn, sees, SPOTS, viewsIn, whoSees, type GuestId } from '../src/lib/mieru-dake';
 import { darkness, face, figure, mark } from '../src/lib/mieru-dake-art';
 
 const spot = (id: string) => SPOTS.find((s) => s.id === id)!;
@@ -18,6 +18,11 @@ describe('what a guest sees', () => {
       expect(GUESTS.some((g) => seesIt(g.id, id)), id).toBe(false);
     }
   });
+  it('in the bath is what is looked at from the water and from the stool', () => {
+    for (const id of ['furo-futa', 'furo-tana', 'furo-tenjo']) expect(seesIt('otona', id), id).toBe(true);
+    expect([seesIt('ko', 'furo-counter'), seesIt('otona', 'furo-counter')]).toEqual([true, false]);
+    for (const id of ['furo-bin', 'furo-isu', 'furo-naka']) expect(GUESTS.some((g) => seesIt(g.id, id)), id).toBe(false);
+  });
   it('agrees with the light in the picture: what is seen lies in it', () => {
     const inside = (pts: [number, number][], x: number, y: number) => pts.reduce((on, [ax, ay], i) => {
       const [bx, by] = pts[(i + 1) % pts.length]!;
@@ -35,7 +40,7 @@ describe('the plan', () => {
     for (const min of [30, 60, 120, 240]) {
       const p = plan({ ...FIRST, min });
       expect(p.minutes).toBeLessThanOrEqual(min);
-      const rooms = p.todo.map((s) => HOUSE.findIndex((r) => r.id === s.spot.room));
+      const rooms = p.todo.map((s) => ORDER.indexOf(s.spot.room));
       expect(rooms).toEqual(rooms.toSorted((a, b) => a - b));
     }
   });
@@ -43,7 +48,7 @@ describe('the plan', () => {
     const p = plan(everybody);
     expect(p.todo.length + p.later.length + p.never.length).toBe(SPOTS.length);
     expect(p.minutes + p.later.reduce((a, s) => a + s.spot.min, 0) + p.saved).toBe(SPOTS.reduce((a, s) => a + s.min, 0));
-    expect(plan(FIRST).shut.map((s) => s.room)).toEqual(['neru']);
+    expect(plan(FIRST).shut.map((s) => s.room)).toEqual(['neru', 'furo']);
   });
   it('gives a crawling child the dust it can reach before the marks on the window', () => {
     const ids = plan({ guests: ['otona', 'aka'], rooms: ['ima', 'genkan'], min: 30 }).todo.map((s) => s.spot.id);
@@ -58,6 +63,9 @@ describe('the plan', () => {
 describe('words and links', () => {
   it('goes into an address and back, and takes nothing else', () => {
     expect(askOf(hashOf(FIRST))).toEqual(FIRST);
+    expect(askOf(hashOf(everybody))).toEqual(everybody);
+    // Written before there was a bath: the door to it stays shut.
+    expect(askOf('#mieru=01010-111111-60')?.rooms).toEqual(['neru', 'daidokoro', 'ima', 'senmen', 'toire', 'genkan']);
     for (const bad of ['', '#mieru=00000-111111-60', '#mieru=11111-000000-60', '#mieru=11111-111111-61']) expect(askOf(bad)).toBeNull();
   });
   it('says who sees it and from where', () => {

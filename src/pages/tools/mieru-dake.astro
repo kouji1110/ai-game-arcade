@@ -9,7 +9,7 @@ import { ART, darkness, face, figure, mark, Y } from '../../lib/mieru-dake-art';
 
 const tool = TOOLS.find((t) => t.slug === 'mieru-dake')!;
 /** On the page the rooms stand as a guest comes to them; the work goes the other way, to the front door. */
-const visit = (['genkan', 'ima', 'toire', 'senmen', 'daidokoro', 'neru'] as const).map((id) => HOUSE.find((r) => r.id === id)!);
+const visit = (['genkan', 'ima', 'toire', 'senmen', 'furo', 'daidokoro', 'neru'] as const).map((id) => HOUSE.find((r) => r.id === id)!);
 const base = import.meta.env.BASE_URL;
 ---
 
@@ -87,7 +87,7 @@ const base = import.meta.env.BASE_URL;
       <h2>うちとちがう所</h2>
       <p>家具の高さはよくある大きさです。冷蔵庫は170cm、げた箱は床から90cm、本棚は170cm。時間は運営のAIが考えた目安です。家具の置き方がちがうときは、その場にすわってみるのがいちばん確かです。</p>
       <h2>見えなくても、やる所</h2>
-      <p>風呂は、この図にありません。泊まる人がいるなら、排水口、床、鏡の順に30分ほど別に見ておいてください。</p>
+      <p>お客さんが泊まって風呂に入るなら、風呂のドアを開けてください。天井はカビ取り剤をスプレーせず、掃除用シートをつけた床ワイパーでふくと顔にかかりません。塩素系のカビ取り剤を使うときは換気をして、酸性の洗剤と混ぜないでください。</p>
       <p>はいはいの子が来るなら、見た目より先に、床の小さい物を拾ってください。ボタン電池、硬貨、豆は、口に入ると危険です。</p>
       <p>コンセントのほこりと、ストーブのまわりの燃えやすい物は、火事のもとになります。だれにも見えなくても、年に1度は見てください。</p>
       <p>えらんだことと、終わった印は、このブラウザだけが覚えます。どこにも送りません。このツールは{tool.aiTools.join('と')}が作りました。</p>

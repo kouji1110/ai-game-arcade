@@ -22,8 +22,12 @@ export const HOUSE = [
   { id: 'senmen', name: '洗面所' },
   { id: 'toire', name: 'トイレ' },
   { id: 'genkan', name: '玄関' },
+  // Added later: an address written with six rooms still reads.
+  { id: 'furo', name: '風呂' },
 ] as const;
 export type RoomId = (typeof HOUSE)[number]['id'];
+/** The order of the work, from the inner rooms to the front door. */
+export const ORDER: readonly RoomId[] = ['neru', 'furo', 'daidokoro', 'ima', 'senmen', 'toire', 'genkan'];
 
 export const TIMES = [
   { min: 30, name: '30分' },
@@ -34,7 +38,7 @@ export const TIMES = [
 
 /** Furniture that stands in the way of the eye: x, bottom, width, height. */
 export interface Block { id: string; x: number; b: number; w: number; h: number }
-export type Pose = 'stand' | 'turn' | 'floor' | 'seat' | 'crouch' | 'crawl' | 'lie';
+export type Pose = 'stand' | 'turn' | 'floor' | 'seat' | 'crouch' | 'crawl' | 'lie' | 'stool' | 'tub';
 /** One eye: where, how high, which way it looks (0 = turns round), how long one is there (weight), and the words for it. */
 export interface View { guest: GuestId; pose: Pose; x: number; h: number; dir: -1 | 0 | 1; base: number; long: number; say: string }
 export interface Spot {
@@ -66,6 +70,11 @@ export const BLOCKS: Readonly<Record<RoomId, readonly Block[]>> = {
   ],
   daidokoro: [
     { id: 'reizoko', x: 12, b: 5, w: 64, h: 165 }, { id: 'nagashi', x: 204, b: 0, w: 116, h: 84 }, { id: 'food', x: 254, b: 166, w: 66, h: 46 },
+  ],
+  furo: [
+    { id: 'kabeL', x: 0, b: 0, w: 46, h: 240 }, { id: 'kabeR', x: 274, b: 0, w: 46, h: 240 }, { id: 'counter', x: 46, b: 86, w: 30, h: 6 },
+    { id: 'tana', x: 46, b: 140, w: 34, h: 4 }, { id: 'bin', x: 50, b: 144, w: 22, h: 24 }, { id: 'isu', x: 108, b: 0, w: 30, h: 30 },
+    { id: 'futa', x: 146, b: 0, w: 8, h: 96 }, { id: 'fune', x: 176, b: 0, w: 10, h: 52 }, { id: 'soko', x: 186, b: 0, w: 88, h: 8 },
   ],
   neru: [
     { id: 'tansu', x: 262, b: 8, w: 54, h: 110 }, { id: 'kasa', x: 142, b: 204, w: 56, h: 12 },
@@ -123,6 +132,20 @@ export const SPOTS: readonly Spot[] = [
   { id: 'reizoko-naka', room: 'daidokoro', name: '冷蔵庫の中', x: 44, h: 96, min: 30, loud: 1 },
   { id: 'reizoko-ushiro', room: 'daidokoro', name: '冷蔵庫のうしろ', x: 5, h: 60, min: 30, loud: 1 },
 
+  { id: 'furo-kagami', room: 'furo', name: '鏡の白いうろこ', x: 52, h: 115, min: 15, loud: 3 },
+  { id: 'furo-haisui', room: 'furo', name: '洗い場の排水口の髪の毛', x: 62, h: 1, min: 5, loud: 3, side: 'top' },
+  { id: 'furo-yuka', room: 'furo', name: '洗い場の床の黒ずみ', x: 96, h: 1, min: 10, loud: 3, side: 'top' },
+  { id: 'furo-yubune', room: 'furo', name: '湯ぶねの内がわの湯あか', x: 189, h: 34, min: 10, loud: 3 },
+  { id: 'furo-futa', room: 'furo', name: '風呂ふたの裏のぬめり', x: 157, h: 72, min: 8, loud: 3 },
+  { id: 'furo-jaguchi', room: 'furo', name: 'シャワーと蛇口の水あか', x: 77, h: 94, min: 5, loud: 2, side: 'top' },
+  { id: 'furo-tana', room: 'furo', name: '棚の裏のぬめり', x: 76, h: 139, min: 3, loud: 2, side: 'under' },
+  { id: 'furo-tenjo', room: 'furo', name: '天井のカビ', x: 196, h: 238, min: 10, loud: 2, side: 'under' },
+  { id: 'furo-counter', room: 'furo', name: 'カウンターの裏のカビ', x: 55, h: 81, min: 4, loud: 1, side: 'under' },
+  { id: 'furo-kankisen', room: 'furo', name: '風呂の換気扇のほこり', x: 112, h: 237, min: 10, loud: 1, side: 'under' },
+  { id: 'furo-bin', room: 'furo', name: 'ボトルの下の赤いぬめり', x: 56, h: 150, min: 3, loud: 1 },
+  { id: 'furo-isu', room: 'furo', name: '洗い場のいすの裏', x: 123, h: 20, min: 3, loud: 1 },
+  { id: 'furo-naka', room: 'furo', name: '湯ぶねの側面カバーの中', x: 181, h: 14, min: 40, loud: 1 },
+
   { id: 'neru-yuka', room: 'neru', name: '床とたたみのほこり', x: 42, h: 1, min: 8, loud: 3 },
   { id: 'neru-kasa', room: 'neru', name: '明かりのかさの中の虫', x: 170, h: 201, min: 5, loud: 3, side: 'under' },
   { id: 'neru-kumo', room: 'neru', name: '天井のすみのクモの巣', x: 8, h: 233, min: 2, loud: 2 },
@@ -167,6 +190,11 @@ export function viewsIn(room: RoomId, guest: GuestId): View[] {
     ];
     case 'senmen': return [stand(guest, 200, 1, 0, 1.5, '手を洗うとき'), stand(guest, 176, -1, 0, 0.7, 'ふりむくと')];
     case 'daidokoro': return [stand(guest, 150, 1, 0, 2, '台所に立つと'), stand(guest, 150, -1, 0, 0.8, '冷蔵庫のほうを向くと')];
+    case 'furo': return [
+      { guest, pose: 'stool', x: 122, h: 30 + sitting(t), dir: -1, base: 0, long: 2, say: '体を洗うとき' },
+      // Leaning back in the water one looks at the ceiling too.
+      { guest, pose: 'tub', x: 250, h: 8 + sitting(t), dir: -1, base: 0, long: 3, say: '湯ぶねにつかると' },
+    ];
     case 'neru': return [
       { guest, pose: 'lie', x: 230, h: 22, dir: 0, base: 0, long: 3, say: 'ふとんに寝ると' },
       stand(guest, 58, 0, 0, 1, '部屋に入ると'),
@@ -202,7 +230,7 @@ export function sees(view: View, spot: Spot): boolean {
 export function notice(view: View, spot: Spot): number {
   const up = Math.atan2(spot.h - view.h, Math.abs(spot.x - view.x)) * (180 / Math.PI);
   if (view.pose === 'crawl') return up > 12 ? 0.1 : 1;
-  return view.pose !== 'lie' && up > 38 ? 0.35 : 1;
+  return view.pose !== 'lie' && view.pose !== 'tub' && up > 38 ? 0.35 : 1;
 }
 
 /** The outline of all that one eye sees, as points [x, h], the eye first when it looks one way only. */
@@ -254,7 +282,6 @@ export function seenIn(room: RoomId, guests: readonly GuestId[]): Seen[] {
 }
 
 const sum = (list: readonly Spot[]) => list.reduce((a, s) => a + s.min, 0);
-const ORDER = HOUSE.map((r) => r.id as RoomId);
 
 /** Most looked at for its minutes first, as long as the time lasts; done room by room to the front door, dust falling downwards. */
 export function plan(ask: Ask): Plan {
@@ -287,10 +314,10 @@ export function minutesText(min: number): string {
   return h === 0 ? `${m}分` : m === 0 ? `${h}時間` : `${h}時間${m}分`;
 }
 
-/** The choices in an address: guests by their first letters of the list, rooms likewise, minutes. */
+/** The choices in an address: guests by their first letters of the list, rooms likewise, minutes. Six rooms: written before there was a bath. */
 export const hashOf = (a: Ask) => `#mieru=${GUESTS.map((g) => (a.guests.includes(g.id) ? 1 : 0)).join('')}-${HOUSE.map((r) => (a.rooms.includes(r.id) ? 1 : 0)).join('')}-${a.min}`;
 export function askOf(text: string): Ask | null {
-  const m = /mieru=([01]{5})-([01]{6})-(\d{2,3})/.exec(text);
+  const m = /mieru=([01]{5})-([01]{6,7})-(\d{2,3})/.exec(text);
   if (!m) return null;
   const guests = GUESTS.filter((_, i) => m[1]![i] === '1').map((g) => g.id);
   const rooms = HOUSE.filter((_, i) => m[2]![i] === '1').map((r) => r.id);

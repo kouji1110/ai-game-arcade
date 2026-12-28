@@ -4,7 +4,7 @@ import NextPicks from '../../components/NextPicks.astro';
 import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
-import { KINDS } from '../../lib/nazori';
+import { KINDS, WORDS } from '../../lib/nazori';
 
 const tool = TOOLS.find((t) => t.slug === 'nazori')!;
 const base = import.meta.env.BASE_URL;
@@ -27,6 +27,9 @@ const base = import.meta.env.BASE_URL;
     </div>
 
     <div class="nz-side">
+      <div class="nz-quick" role="group" aria-label="よく書く言葉">
+        {WORDS.map((w) => <button type="button" data-nz-say={w.text} aria-pressed="false">{w.text}</button>)}
+      </div>
       <div class="nz-kinds" role="group" aria-label="何に書く？">
         {KINDS.map((k, i) => (
           <button type="button" data-nz-kind={k.id} aria-pressed={i === 0 ? 'true' : 'false'}>

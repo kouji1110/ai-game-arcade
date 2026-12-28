@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { fit, KINDS, kindOf, LINE_MAX, LINES_MAX, missing, mmOf, mmPerPx, rangesOf, sheetsOf } from '../src/lib/nazori';
+import { fit, KINDS, kindOf, LINE_MAX, LINES_MAX, missing, mmOf, mmPerPx, rangesOf, sheetsOf, withWord, WORDS } from '../src/lib/nazori';
 
 const css = (path: string) => readFileSync(`node_modules/@fontsource/${path}`, 'utf-8');
 const ranges = (path: string) => [...css(path).matchAll(/unicode-range:([^;]*);/g)].flatMap((m) => rangesOf(m[1]!));
@@ -33,6 +33,23 @@ describe('fit', () => {
   it('writes the name on a のし袋 smaller than the word above it', () => {
     expect(mmOf(kindOf('noshi'), 15, 1)).toBe(12);
     expect(mmOf(kindOf('pochi'), 11, 1)).toBe(11);
+  });
+});
+
+describe('words written often', () => {
+  it('each fits its paper at the size given, and both hands have its letters', () => {
+    for (const w of WORDS) {
+      const k = kindOf(w.kind);
+      expect([...w.text].length * w.mm, w.text).toBeLessThan(w.way === 'tate' ? k.h * 0.8 : k.w * 0.92);
+      expect(w.mm, w.text).toBeLessThan(w.way === 'tate' ? k.w : k.h);
+    }
+    for (const path of ['yuji-syuku/index.css', 'klee-one/600.css']) expect(missing(WORDS.map((w) => w.text).join(''), ranges(path)), path).toEqual([]);
+  });
+  it('keeps the name under a word on a のし袋, and nothing from another paper', () => {
+    const word = (t: string) => WORDS.find((w) => w.text === t)!;
+    expect(withWord(word('内祝'), '御祝\n山田花子', 'noshi')).toBe('内祝\n山田花子');
+    expect(withWord(word('内祝'), 'はると\nゆい', 'hashi')).toBe('内祝');
+    expect(withWord(word('お年玉'), '御祝\n山田花子', 'noshi')).toBe('お年玉');
   });
 });
 

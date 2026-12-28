@@ -1,5 +1,5 @@
 /**
- * The pictures of 「お客さんに見える所だけ、大そうじ」: six rooms cut open, 320 × 240 cm with 14 of floor below, and five guests
+ * The pictures of 「お客さんに見える所だけ、大そうじ」: seven rooms cut open, 320 × 240 cm with 14 of floor below, and five guests
  * from the side with the eye where the sum puts it. Paper cut-outs: flat, no outlines but a few strokes of ink.
  * Order in a room: `back` (the far wall, darkened where no eye goes), the dark, `front` (what stands in the way), dust, guest.
  */
@@ -56,6 +56,15 @@ export const ART: Readonly<Record<RoomId, Art>> = {
       + box(204, 0, 116, 76, '#7c4a33') + ln(`M242 ${Y(70)}V${Y(6)}M280 ${Y(70)}V${Y(6)}`, '#5b2e2a', 2.5) + box(200, 76, 120, 8, '#c9cfd2', 1) + p(`M208 ${Y(82)}h40l-5 18h-30Z`, '#8a949a') + ln(`M256 ${Y(84)}v-24q0-7-8-7h-12v6`, '#8a949a', 4.5)
       + box(268, 84, 42, 4, INK) + p(`M262 ${Y(166)}h58V${Y(212)}h-26Z`, '#8a949a') + box(254, 166, 66, 7, '#5f716c'),
   },
+  furo: {
+    wall: '#dc9bb0', floor: '#8d6272',
+    back: box(46, 0, 228, 240, '#f3cfd8') + ln(`M46 ${Y(60)}h228M46 ${Y(120)}h228M46 ${Y(180)}h228M103 0V240M160 0V240M217 0V240`, '#fffaf0', 2) + box(200, 150, 40, 8, '#8a949a', 2) + box(206, 126, 28, 24, '#fffaf0', 3),
+    front: box(0, 0, 46, 240, '#3a2a35') + box(274, 0, 46, 240, '#3a2a35')
+      + box(46, 92, 6, 78, '#cfe6ee') + box(46, 86, 30, 6, '#fffaf0', 2) + ln(`M52 ${Y(92)}v-10q0-6 8-6h6v5`, '#8a949a', 4) + ln(`M52 ${Y(86)}q-8 36 8 56t14-6`, '#8a949a', 2.5)
+      + box(46, 140, 34, 4, '#fffaf0', 1) + box(51, 144, 9, 22, '#4f7f78', 3) + box(62, 144, 9, 17, '#f4c542', 3)
+      + p(`M111 ${Y(30)}h24l3 30h-30Z`, '#f4c542') + box(146, 0, 8, 96, '#8fc3d6', 3) + ln(`M146 ${Y(24)}h8M146 ${Y(48)}h8M146 ${Y(72)}h8`, '#5f8fa3', 2)
+      + box(186, 8, 88, 34, '#a9dbe6') + box(176, 0, 10, 52, '#fffaf0', 4) + box(186, 0, 88, 8, '#fffaf0') + box(96, 232, 34, 8, '#e3ddcf', 2),
+  },
   neru: {
     wall: '#a99ac9', floor: '#8f8a4e',
     back: box(24, 90, 78, 104, '#fffaf0') + box(29, 95, 68, 94, '#26305a') + box(61, 95, 4, 94, '#fffaf0') + o(82, Y(166), 9, 9, '#fff3c4') + p(`M16 ${Y(200)}h30q-4 60-16 112H16Z`, '#e8896a') + ln(`M12 ${Y(200)}h102`, '#5b2e2a', 4),
@@ -80,7 +89,7 @@ const grime = p('M-9 2q-2-6 5-5 2-6 7-2 7-1 6 5 1 4-5 4H-5q-5 1-4-2Z', '#6b5a3a'
 const web = ln('M-12-7L8 13M-12-7l17 5M-12-7l3 17M-6 1q5 0 5-5M-4 7q9-2 10-10', '#fffaf0', 1.6);
 const flies = o(-7, -1, 3, 2, INK) + o(2, -3, 3, 2, INK) + o(9, 0, 2.5, 1.8, INK);
 const fluff = `${p('M-12 2q-3-6 3-7 1-6 7-4 5-4 9 1 7 0 5 6 2 4-4 4H-8q-4 1-4 0Z', '#a7a2ab')}${ln('M-6-1q3-4 6 0t6-1', '#6d6a72', 1.6)}`;
-const LIKE: Readonly<Record<string, string>> = { mado: hand, tobira: hand, 'reizoko-tobira': hand, 'tv-mae': hand, kagami: ln('M-3-9v5M3-2v5M-4 3v5M4-12v4', '#8fb8c9', 2.5), 'neru-kasa': flies, 'genkan-kumo': `<g transform="scale(-1 1)">${web}</g>`, 'neru-kumo': web, konro: grime, 'food-shita': grime, kabi: grime, san: grime, 'eakon-kuchi': grime, 'tank-ue': grime, 'benki-naka': grime, 'benki-soto': grime, jaguchi: grime, haisui: ln('M-7 2q3-9 7-2t7-3M-5-2q6 6 11 2', INK, 1.8) };
+const LIKE: Readonly<Record<string, string>> = { mado: hand, tobira: hand, 'reizoko-tobira': hand, 'tv-mae': hand, kagami: ln('M-3-9v5M3-2v5M-4 3v5M4-12v4', '#8fb8c9', 2.5), 'neru-kasa': flies, 'genkan-kumo': `<g transform="scale(-1 1)">${web}</g>`, 'neru-kumo': web, 'furo-kagami': ln('M-6-6q3-3 5 0t-5 0M3 2q3-3 5 0t-5 0M-4 7q2-2 4 0t-4 0M4-7q2-2 4 0t-4 0', '#7fa8b8', 2.5), 'furo-haisui': ln('M-7 2q3-9 7-2t7-3M-5-2q6 6 11 2', INK, 1.8), 'furo-yuka': grime, 'furo-yubune': grime, 'furo-futa': grime, 'furo-jaguchi': grime, 'furo-tana': grime, 'furo-tenjo': grime, 'furo-counter': grime, 'furo-bin': o(0, 0, 9, 3, '#d9707a'), 'furo-isu': grime, 'furo-naka': grime, konro: grime, 'food-shita': grime, kabi: grime, san: grime, 'eakon-kuchi': grime, 'tank-ue': grime, 'benki-naka': grime, 'benki-soto': grime, jaguchi: grime, haisui: ln('M-7 2q3-9 7-2t7-3M-5-2q6 6 11 2', INK, 1.8) };
 export const mark = (s: Spot): string => MARK[s.id] ?? LIKE[s.id] ?? fluff;
 
 interface Look { skin: string; coat: string; legs: string; hair: string; head: string }
@@ -113,6 +122,15 @@ export function figure(v: View): string {
   } else if (v.pose === 'seat') {
     const seat = e - 42;
     bodyArt = legs(`M-12 ${seat - 6}H${v.guest === 'ko' ? 14 : 26}V${v.guest === 'ko' ? e - 22 : e - 5}`, 13 * s) + (v.guest === 'ko' ? o(17, e - 17, 9, 5, INK) : shoe(27)) + p(`M${-22 * s} 20q12-8 ${24 * s} 1l6 ${seat - 18}h${-37 * s}Z`, g.coat) + ln(`M-8 32l8 ${Math.max(4, seat - 46)} 14 4`, g.coat, 9 * s) + o(17, 37 + Math.max(4, seat - 46), 4.5 * s, 4.5 * s, g.skin);
+  } else if (v.pose === 'stool') {
+    // Wrapped in a towel, on the low stool.
+    const seat = e - 30;
+    bodyArt = legs(`M-12 ${seat - 5}H${v.guest === 'ko' ? 12 : 22}V${e - 5}`, 12 * s) + o(v.guest === 'ko' ? 14 : 24, e - 4, 8, 4, g.skin)
+      + p(`M${-20 * s} 20q11-8 ${22 * s} 1l6 ${seat - 16}h${-33 * s}Z`, g.skin) + p(`M${-21 * s} ${Math.min(38, seat - 22)}h${28 * s}L${8 * s} ${seat + 2}h${-30 * s}Z`, '#fffaf0') + ln(`M-8 32l8 ${Math.max(4, seat - 46)} 14 2`, g.skin, 8 * s);
+  } else if (v.pose === 'tub') {
+    // Only the shoulders stand out of the water.
+    const water = e - 40;
+    bodyArt = p(`M-18 20q10-7 ${24 * s} 1l5 ${Math.max(2, water - 20)}h${-32 * s}Z`, g.skin) + p(`M-42 ${water}q10-4 20 0t20 0 20 0 14 0V${e - 8}h-74Z`, '#a9dbe6');
   } else if (v.pose === 'crawl') {
     bodyArt = p('M-66 26q-8-20 12-24 22-4 36 6l2 12q-20 10-50 6Z', g.coat) + ln('M-18 14l6 9M-52 20h-14', g.coat, 9) + o(-10, 24, 4, 3.5, g.skin) + o(-68, 22, 4, 4, g.skin);
   } else {
@@ -120,7 +138,9 @@ export function figure(v: View): string {
     return `<g class="mrd-guest"><path d="M${v.x - 12} ${Y(8)}q-4-26-34-24-50-14-100 2-8 8-6 22Z" fill="${g.coat}"/><path d="M${v.x - 22} ${Y(8)}q-2-16-14-20" fill="none" stroke="#fffaf0" stroke-width="7"/><g transform="translate(${v.x} ${Y(v.h)}) rotate(-90) scale(.82)">${g.head}${EYE}</g></g>`;
   }
   const size = { sei: 1, otona: 1, baa: 0.94, ko: 0.86, aka: 0.9 }[v.guest];
-  return `<g class="mrd-guest" transform="translate(${v.x} ${Y(v.h)})${v.dir === -1 ? ' scale(-1 1)' : ''}">${bodyArt}<g transform="scale(${size})">${g.head}${EYE}</g></g>`;
+  // Nobody keeps a cap on in the bath.
+  const head = v.guest === 'ko' && (v.pose === 'stool' || v.pose === 'tub') ? `${p('M-22 6q-2-20 13-20 15 0 15 12l4 5-4 3q0 10-11 10h-9Z', g.skin)}${p('M-24 6q-6-28 16-28 16 0 17 13-10 1-17-5-2 9-9 9l-1 11Z', g.hair)}` : g.head;
+  return `<g class="mrd-guest" transform="translate(${v.x} ${Y(v.h)})${v.dir === -1 ? ' scale(-1 1)' : ''}">${bodyArt}<g transform="scale(${size})">${head}${EYE}</g></g>`;
 }
 /** The face on the button. */
 export const face = (id: GuestId): string => `<svg viewBox="-32 -32 56 62" aria-hidden="true">${HEADS[id].head}${EYE}</svg>`;

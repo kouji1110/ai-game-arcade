@@ -1,5 +1,5 @@
 /** 「紙をのせると字が光る」 (docs/works/tools/nazori.md). */
-import { fit, kindOf, LINES_MAX, MM_MAX, MM_MIN, missing, mmOf, mmPerPx, rangesOf, sheetsOf, type Kind, type Way } from '../lib/nazori';
+import { fit, kindOf, LINES_MAX, MM_MAX, MM_MIN, missing, mmOf, mmPerPx, rangesOf, sheetsOf, withWord, WORDS, type Kind, type Way } from '../lib/nazori';
 import { keepAwake } from './awake';
 
 /** How long a finger has to stay on a button while the paper lies there: a resting hand must not press it. */
@@ -22,6 +22,8 @@ export function startNazori(signal: AbortSignal): void {
   let mm = kind.mm;
   let pen: Pen = 'fude';
   let at = 0;
+  /** The timer that waits for the typing to stop. */
+  let wait = 0;
   const awake = keepAwake(() => !lit.hidden, signal);
 
   const lines = () => {
@@ -56,7 +58,9 @@ export function startNazori(signal: AbortSignal): void {
     press('pen', pen);
     $('mm').textContent = `${mm}mm`;
     field.placeholder = kind.sample;
-    $('hint').textContent = kind.hint;
+    const chosen = WORDS.find((w) => w.kind === kind.id && w.text === sheetsOf(field.value)[0]);
+    press('say', chosen?.text ?? '');
+    $('hint').textContent = chosen?.hint ?? kind.hint;
     await loaded(all.join(''));
     if (mine !== turn || signal.aborted) return;
     // On the desk: a のし袋 carries both lines, everything else the first. One that is too long for the paper gets smaller there too.
@@ -200,7 +204,14 @@ $('lie').textContent = `${now.shrunk ? `画面に入る大きさ（${now.mm}mm�
     const b = (e.target as Element).closest<HTMLElement>('button');
     if (!b) return;
     const d = b.dataset;
-    if (d.nzKind) {
+    const word = WORDS.find((w) => w.text === d.nzSay);
+    if (word) {
+      field.value = withWord(word, field.value, kind.id);
+      kind = kindOf(word.kind);
+      ({ way, mm } = word);
+      clearTimeout(wait);
+      grow();
+    } else if (d.nzKind) {
       kind = kindOf(d.nzKind);
       ({ way, mm } = kind);
     } else if (d.nzWay) way = d.nzWay as Way;
@@ -218,11 +229,13 @@ $('lie').textContent = `${now.shrunk ? `画面に入る大きさ（${now.mm}mm�
     void show();
   });
   Object.assign(lit.dataset, { way, pen, glow: 'moji' });
-  let wait = 0;
-  field.addEventListener('input', () => {
-    // It grows with its lines: a box that scrolls by itself would hold the finger.
+  // It grows with its lines: a box that scrolls by itself would hold the finger.
+  const grow = () => {
     field.style.height = 'auto';
     field.style.height = `${field.scrollHeight}px`;
+  };
+  field.addEventListener('input', () => {
+    grow();
     clearTimeout(wait);
     wait = window.setTimeout(() => void show(), 250);
   });

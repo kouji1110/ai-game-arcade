@@ -1,5 +1,5 @@
 /** お客さんに見える所だけ、大そうじ (/tools/mieru-dake/). Sums: src/lib/mieru-dake.ts; pictures: src/lib/mieru-dake-art.ts. */
-import { askOf, FIRST, GUESTS, hashOf, HOUSE, letter, light, minutesText, plan, roomName, seenIn, sees, SPOTS, viewsIn, whoSees, type Ask, type GuestId, type RoomId, type Seen, type View } from '../lib/mieru-dake';
+import { askOf, FIRST, GUESTS, hashOf, HOUSE, letter, light, minutesText, ORDER, plan, roomName, seenIn, sees, SPOTS, viewsIn, whoSees, type Ask, type GuestId, type RoomId, type Seen, type View } from '../lib/mieru-dake';
 import { darkness, figure } from '../lib/mieru-dake-art';
 
 const KEY = 'tool:mieru-dake:ask';
@@ -90,11 +90,11 @@ export function initMieruDake(signal: AbortSignal): void {
       }
       if (!held) turn(id);
     }
-    const parts = HOUSE.filter((r) => p.todo.some((s) => s.spot.room === r.id)).map((r) => {
+    const parts = ORDER.filter((id) => p.todo.some((s) => s.spot.room === id)).map((id) => {
       const box = document.createElement('section');
       const list = document.createElement('ul');
-      list.append(...p.todo.filter((s) => s.spot.room === r.id).map((s) => row(s, true)));
-      box.append(Object.assign(document.createElement('h3'), { textContent: r.name }), list);
+      list.append(...p.todo.filter((s) => s.spot.room === id).map((s) => row(s, true)));
+      box.append(Object.assign(document.createElement('h3'), { textContent: roomName(id) }), list);
       return box;
     });
     $('todo').replaceChildren(...parts);

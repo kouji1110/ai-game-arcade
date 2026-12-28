@@ -6,3 +6,4 @@
 - Letters: Yuji Syuku and Klee One, all of them, from npm (`@fontsource/…`, 13 MB in `dist/`), cut into pieces of 10–45 KB of which a visitor gets only those with the letters asked for. They are imported by the script, never by the page's CSS. A letter neither has comes out in the phone's own type and is named.
 - Names are typed here: nothing is sent, stored or put into a link.
 - Keep the warnings (a clear sheet under the paper, no hard ballpoint).
+- `WORDS` (one press: お年玉, 御年賀, 寿, 海山…): a word sets paper, direction and size; a name under a word on a のし袋 stays. A new word needs its paper, a size that fits, and the letters in both hands (tested).
