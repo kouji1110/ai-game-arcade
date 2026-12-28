@@ -87,11 +87,19 @@ export const PEOPLE = {
     if (p === 'step') return person(FATHER, { h: 58, arms: [[[-15, -100], [-30, -110], [-34, -128]], [[15, -100], [34, -104], [44, -120]]], legs: [[[-9, -58], [-12, 0]], [[9, -58], [22, -36], [20, -8]]], face: 'shock' });
     if (p === 'ladder') return person(FATHER, { arms: [[[-15, -100], [-24, -122], [-10, -168]], [[15, -100], [28, -92], [22, -70]]], face: 'calm' });
     if (p === 'handstand') return `<g transform="translate(0 -46) rotate(180) translate(0 158)">${person(FATHER, { arms: [[[-15, -100], [-22, -130], [-22, -198]], [[15, -100], [22, -130], [22, -198]]], legs: [[[-9, -58], [-18, -28], [-10, 0]], [[9, -58], [22, -30], [24, 0]]], face: 'happy' })}</g>`;
+    if (p === 'kone') return person(FATHER, { arms: [[[-15, -100], [-28, -76], [-20, -70]], [[15, -100], [28, -76], [20, -70]]] });
+    // 首に冷たい水: 片手は首へ、片手は上へ
+    if (p === 'hya') return person(FATHER, { arms: [[[-15, -100], [-36, -112], [-44, -134]], [[17, -100], [34, -98], [13, -110]]], face: 'shock', lean: -6, tilt: -10, front: true, extra: flat('M11 -124q7 9 0 13q-7 -4 0 -13Z', '#6fb3d6') + line('M11 -124q7 9 0 13q-7 -4 0 -13Z', 2.4) + line('M30 -112l12 -4M30 -102l13 3', 3) });
     if (p === 'white') return person(FATHER, { arms: [[[-15, -100], [-24, -76], [-14, -60]], [[15, -100], [28, -84], [22, -112]]], front: true, extra: flat('M-9 -113q9 -6 20 0q2 9 -10 9t-10 -9Z', WHITE) + line('M12 -112l16 -5', 4, TEAL) });
     return person(FATHER, { arms: [[[-15, -100], [-24, -78], [-20, -56]], [[15, -100], [24, -78], [20, -56]]] });
   },
   haha(p) {
     const o = { h: 48, torso: 50, wide: 18, apron: true };
+    if (p === 'zaru') return person(MOTHER, { ...o, arms: [[[-16, -88], [-30, -68], [-18, -62]], [[16, -88], [30, -68], [18, -62]]], face: 'happy' });
+    if (p === 'kona' || p === 'pour') {
+      const white = flat(oval(0, -113, 17, 16), WHITE) + line('M-11 -116q4 4 8 0M3 -116q4 4 8 0', 3) + (p === 'pour' ? line('M-6 -105q6 5 12 0', 3) : ink(oval(0, -104, 3.5, 4), RED, 2.4)) + [[-22, -138, 4], [20, -142, 5], [26, -120, 3], [-27, -110, 3], [-10, -92, 4], [12, -80, 3]].map(([x, y, r]) => flat(oval(x, y, r), WHITE)).join('');
+      return person(MOTHER, { ...o, front: true, extra: white, arms: p === 'pour' ? [[[-16, -88], [-38, -82], [-52, -70]], [[16, -88], [0, -66], [-38, -88]]] : [[[-16, -88], [-34, -84], [-40, -66]], [[16, -88], [34, -84], [40, -66]]] });
+    }
     if (p === 'air') return person(MOTHER, { ...o, arms: [[[-16, -88], [-34, -100], [-42, -124]], [[16, -88], [34, -100], [42, -124]]], face: 'happy', tilt: -8 });
     if (p === 'hold') return person(MOTHER, { ...o, arms: [[[-16, -88], [-26, -68], [-14, -62]], [[16, -88], [26, -68], [14, -62]]], face: 'happy' });
     if (p === 'throw') return person(MOTHER, { ...o, arms: [[[-16, -88], [-32, -92], [-34, -112]], [[16, -88], [32, -92], [34, -112]]], face: 'shock' });
@@ -107,6 +115,7 @@ export const PEOPLE = {
     if (p === 'wipe') return person(GRANNY, { ...s, arms: [[[-17, -46], [-24, -30], [-6, -28]], [[17, -46], [24, -30], [6, -30]]], face: 'pray', extra: ink(oval(-9, -28, 6), WHITE, 2.8) + ink(oval(5, -28, 6), WHITE, 2.8) });
     if (p === 'pray') return person(GRANNY, { ...s, lean: -7, tilt: -14, arms: [[[17, -46], [6, -28], [-18, -38]], [[-17, -46], [-24, -28], [-20, -42]]], face: 'pray', front: true, extra: line('M-34 -72l-8 -5M-36 -62h-10M-34 -52l-8 5', 3, YEL) });
     if (p === 'eat') return person(GRANNY, { ...s, arms: [[[-17, -46], [-28, -36], [-12, -58]], [[17, -46], [24, -30], [16, -14]]], face: 'eat', front: true, extra: ink('M-10 -60q-16 -14 -31 -3q-12 12 -3 27l9 -4q-4 -11 4 -15q8 -3 15 5Z', RED, 2.8) + line('M-23 -67l-1 10M-35 -66l5 10M-45 -55l9 4M-13 -62q-2 -14 -12 -18M-10 -62q4 -12 -2 -20', 2.2) + ink('M-44 -36l-7 8l13 1l4 -11Z', RED, 2.4) });
+    if (p === 'done') return person(GRANNY, { ...s, lean: -3, tilt: -10, face: 'pray', arms: [[[-17, -46], [-22, -30], [-3, -36]], [[17, -46], [22, -30], [3, -36]]], front: false });
     return person(GRANNY, { ...s, arms: [[[-17, -46], [-24, -28], [-10, -16]], [[17, -46], [24, -28], [10, -16]]] });
   },
   imo(p) {
@@ -123,6 +132,8 @@ const strawberry = ink('M-7 -9q7 -5 14 0q1 9 -7 14q-8 -5 -7 -14Z', RED, 2.6) + f
 
 export const THINGS = {
   neko(p) {
+    // 口のまわりの黒い柄。しょうゆではない
+    if (p === 'kuro') return cat('M-24 0q-6 -30 16 -34h16q18 6 16 34Z', 'M22 -4q20 -2 16 -24q-10 -2 -9 8q0 8 -10 9Z', line('M-8 -10v9M8 -10v9', 2.6) + catFace(-4, -38, 'calm') + flat(oval(-4, -30, 8, 5), N) + line('M-7 -31q3 2 6 0', 2, WHITE));
     if (p === 'startle') return cat('M-24 0q-4 -20 6 -30q14 -14 32 0q10 10 8 30h-8v-10h-6v10h-10v-10h-6v10Z', 'M20 -22q18 -8 10 -36q-10 -2 -9 8q0 14 -10 20Z', line('M-16 -31l-3 -8M-6 -37l-2 -8M4 -38l1 -9', 3) + catFace(-22, -34, 'shock'));
     if (p === 'round') return cat('M-27 0q-8 -22 10 -28q18 -7 34 2q14 10 10 26Z', 'M24 -4q-10 12 -34 6q-6 -6 4 -7q14 2 24 -6Z', line('M2 -26l2 6M11 -23l1 6', 2.6) + catFace(-13, -18, 'calm'));
     return cat('M-30 0q-6 -20 12 -24q26 -6 42 6q9 9 5 18Z', 'M26 -4q-14 12 -40 6q-7 -6 4 -7q16 2 28 -6Z', line('M6 -23l2 6M16 -19l1 6', 2.6) + catFace(-17, -13, 'calm'));
@@ -178,6 +189,44 @@ export const THINGS = {
     if (p === 'drag') return ink('M-52 2q-10 -22 14 -26q34 -14 62 4q30 -2 62 -10l4 12q-30 12 -58 22Z', '#d9607a') + flat(oval(-16, -10, 6), YEL) + flat(oval(12, -8, 6), YEL);
     return ink('M-62 -44h124l20 46q-14 6 -30 0t-32 1t-34 0t-36 0t-32 -1Z', '#d9607a') + [-48, -20, 8, 36, 60].map((x, i) => flat(oval(x - 2, i % 2 ? -26 : -14, 6), YEL)).join('') + ink(box(-66, -52, 132, 9, 3), WOOD);
   },
+  // 雪うさぎ: 赤い実の目、葉っぱの耳。寝かされると手ぬぐいのふとん
+  usagi(p) {
+    const leaf = (x, y, r) => at(x, y, ink('M0 0q-9 -10 0 -24q9 14 0 24Z', TEAL, 2.4), r);
+    const body = ink('M-24 0q-2 -26 24 -26q22 2 26 26Z', WHITE) + leaf(-4, -23, 22) + leaf(3, -24, 52) + flat(oval(-14, -12, 3.6), RED) + flat(oval(-4, -13, 3.6), RED);
+    const tenugui = (d) => ink(d, '#7fb2d9', 2.6);
+    if (p === 'neta') return body + tenugui('M-28 -7q14 4 28 -2t30 1l3 9h-62Z') + line('M-16 -3l3 2M4 -5l3 2M18 -3l3 2', 2.4, WHITE);
+    if (p === 'melt') return flat('M-46 1q4 -10 46 -9q48 -1 50 9q-4 7 -20 6q0 24 -6 24t-5 -22q-24 3 -40 0q0 38 -6 38t-6 -39q-12 -1 -13 -7Z', '#9fd0e6') + line('M-46 1q4 -10 46 -9q48 -1 50 9', 2.6) + flat('M-12 46q6 9 0 13q-6 -4 0 -13ZM34 36q5 8 0 11q-5 -3 0 -11Z', '#6fb3d6') + tenugui('M-4 -7l34 -4l8 11l-38 3Z') + at(-30, -1, ink('M0 0q10 -9 22 -2q-12 9 -22 2Z', TEAL, 2.2), -12) + at(-20, -8, ink('M0 0q8 -10 21 -7q-8 11 -21 7Z', TEAL, 2.2)) + flat(oval(-34, -5, 3.6), RED) + flat(oval(16, 2, 3.6), RED);
+    return ink('M-34 0h68v7h-68Z', WOOD, 2.6) + body;
+  },
+  menbou: () => ink(box(-42, -6, 84, 12, 6), '#e0ad74') + ink(box(-54, -3, 12, 6, 2), WOOD, 2.6) + ink(box(42, -3, 12, 6, 2), WOOD, 2.6),
+  kona(p) {
+    const label = `<text y="-12" text-anchor="middle" font-size="17" fill="${N}">粉</text>`;
+    if (p === 'burst') return flat('M-44 40q22 -16 46 -6t40 6q-30 8 -86 0Z', WHITE) + [[-28, -54, 17], [4, -66, 21], [32, -48, 15], [-40, -30, 10], [38, -20, 9]].map(([x, y, r]) => ink(oval(x, y, r), WHITE, 2.6)).join('') + ink('M-27 0q-3 -22 4 -40l11 11l8 -16l9 17l10 -12l10 -2q6 22 2 42Z', '#dcc193') + label + line('M-56 -62l-9 -6M50 -66l9 -8M0 -96v-9', 3);
+    return ink('M-27 0q-5 -30 8 -48h38q13 18 8 48Z', '#dcc193') + line('M-19 -48q4 -10 9 -2q5 -9 10 0q5 -9 10 0q5 -8 9 2', 3) + label;
+  },
+  zaru(p) {
+    const noodles = line('M-24 -6q6 -22 18 -8q4 -18 16 -4q10 -14 16 10M-18 -4q10 -12 18 -2q10 -12 22 0', 3.4, '#8d7a62');
+    return (p === 'empty' ? '' : ink('M-26 -2q2 -26 26 -24q26 0 26 24Z', '#e8dcc4', 2.6) + noodles) + ink('M-34 -4h68q-6 17 -34 17t-34 -17Z', '#d9ae6a') + line('M-24 2l6 7M-8 2l6 9M10 2l-6 9M26 2l-6 7', 1.8);
+  },
+  kutsu(p) {
+    const boot = ink('M-13 -52h26v34q18 0 19 12v6h-45Z', '#4f7d5a') + flat('M-13 -6h45v6h-45Z', N) + line('M-13 -44h26', 3, CREAM);
+    if (p !== 'soba') return boot + flat(oval(0, -52, 12, 3), N);
+    return boot + ink('M-19 -50q-2 -18 13 -17q6 -12 17 -2q14 0 9 19Z', '#e8dcc4', 2.6) + line('M-14 -54q4 -14 12 -2q4 -12 14 0M-16 -52q-9 8 -5 26M-6 -52q2 10 -3 17M14 -52q10 8 7 34M6 -50q4 8 2 12', 3.2, '#8d7a62');
+  },
+  // そば1本。長ぐつから犬の口まで（置き場所は 200, 450）
+  soba(p) {
+    if (!p) return '';
+    const d = p === 'long2' ? 'M-112 -12Q-84 14 -30 4T52 8T106 -8' : 'M-164 -30Q-134 -52 -116 -18T-46 10Q10 22 52 6T106 -8';
+    return line(d, 7) + line(d, 3, '#e8dcc4');
+  },
+  bin: () => ink('M-15 0v-40q0 -10 9 -15v-13h12v13q9 5 9 15v40Z', '#5b2f28') + ink(box(-15, -34, 30, 20, 1), CREAM, 2.6) + `<text y="-19" text-anchor="middle" font-size="12" fill="${N}">醤油</text>` + flat(box(-6, -71, 12, 5, 1), RED),
+  shiru: (p) => (p === 'pool' ? flat('M-42 -3q22 -12 52 -6q24 -10 48 0q30 -2 38 8q-6 12 -36 8q-30 10 -58 0q-40 6 -44 -10Z', '#4a2418', 0.92) + line('M-24 -2q12 -5 24 -1M38 4q14 3 26 -2', 2.4, '#b8795a') : ''),
+  nenga(p) {
+    const sheep = ink(oval(0, -13, 11, 9), WHITE, 2.2) + ink(oval(0, -10, 5, 6), '#f4c9a4', 2) + flat(oval(-2, -11, 1), N) + flat(oval(2, -11, 1), N) + line('M-7 -17q-7 0 -4 6M7 -17q7 0 4 6', 2);
+    const card = (x, y, r) => at(x, y, ink(box(-17, -26, 34, 28, 2), CREAM, 2.6) + sheep + flat(box(7, -23, 7, 8, 1), RED), r);
+    const all = card(20, -2, 14) + card(4, -6, -4) + card(-14, 0, -18);
+    return p === 'black' ? all + flat('M-36 -24q16 6 18 16q12 -6 22 2q6 8 18 6q-4 10 -24 8l-30 -2Z', '#4a2418', 0.93) : all;
+  },
   kotatsu: () => line('M-52 -44V0M52 -44V0', 11) + line('M-52 -44V0M52 -44V0', 5, WOOD) + flat('M-40 -43h80l12 40h-104Z', RED, 0.32) + ink(box(-66, -52, 132, 9, 3), WOOD) + ink(box(-14, -43, 28, 8, 2), RED, 2.6),
   juubako: (p) => ink(box(-26, -18, 52, 18, 2), '#8e2f3a') + ink(box(-26, -36, 52, 18, 2), '#8e2f3a') + flat(oval(0, -18, 5), YEL) + (p === 'open' ? ink('M-24 -36q6 -9 14 -2q5 -9 13 0q8 -10 20 2Z', YEL, 2.6) + at(48, -2, ink('M-20 -3h40v6h-40Z', '#8e2f3a', 2.6), 68) : ink(box(-29, -43, 58, 8, 2), '#8e2f3a')),
   jiku: () => ink(box(-20, 0, 40, 104, 1), CREAM) + line('M-24 0h48M-24 104h48', 6, WOOD) + `<text text-anchor="middle" font-size="21" fill="${N}"><tspan x="0" y="25">一</tspan><tspan x="0" y="48">日</tspan><tspan x="0" y="71">一</tspan><tspan x="0" y="94">善</tspan></text>`,
@@ -191,5 +240,11 @@ export const ROOMS = {
   daidokoro: () => flat('M-400 0H800V392H-400Z', '#bcdccb') + `<g opacity=".35">${line('M-400 230H800M-400 290H800M-400 340H800M180 200V392M240 200V392M300 200V392M360 200V392M420 200V392M480 200V392M540 200V392M600 200V392M-40 200V392M-100 200V392M-160 200V392', 2)}</g>` + floor('#e2b27c', 'M-20 430H440M60 392V430M220 392V430M140 430V480M320 430V480') + ink('M24 392V118h116V392Z', '#efe3c6') + ink(box(268, 126, 126, 10, 2), WOOD) + ink(box(262, 318, 540, 74, 2), '#e9e4d8') + line('M262 334h540M330 334v58M420 334v58M510 334v58M600 334v58', 2.4) + flat(box(300, 310, 64, 8, 2), N),
   tanjoubi: () => flat('M-400 0H800V392H-400Z', '#c9d8ef') + flat('M-400 0H800V20H-400Z', '#e9eef7') + line('M-400 20H800', 3) + line('M-400 60q50 40 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0', 2.6) + [[25, 73, RED], [70, 77, YEL], [125, 73, TEAL], [272, 77, YEL], [325, 73, RED], [372, 77, TEAL]].map(([x, y, c]) => ink(`M${x - 11} ${y}h22l-11 20Z`, c, 2.6)).join('') + floor('#d9a06b', 'M-20 435H440M80 392V435M250 392V435M150 435V480M330 435V480') + line('M160 330V448M330 330V448', 12) + line('M160 330V448M330 330V448', 6, WOOD) + ink(box(146, 320, 198, 12, 4), WOOD),
   osouji: () => flat('M-400 0H800V392H-400Z', '#f4c7b2') + floor('#c9b47c', 'M-20 480L50 392M180 480L190 392M420 480L330 392') + ink(box(268, 312, 124, 82, 3), '#a86a45') + line('M268 338h124M268 364h124', 2.4) + [325, 351, 378].map((y) => line(`M322 ${y}h16`, 4)).join(''),
+  // 勝手口: 雪の窓、ストーブの上の棚、粉の袋の台
+  katte: () => flat('M-400 0H800V392H-400Z', '#c2d6e4') + flat('M-400 300H800V392H-400Z', '#aac3d6') + line('M-400 300H800', 2.4) + floor('#c9a57a', 'M-20 440H440M40 392V440M200 392V440M340 392V440M120 440V480M290 440V480')
+    + ink(box(24, 84, 108, 114, 2), '#34406b') + [[40, 104], [66, 128], [112, 102], [96, 150], [44, 160], [118, 176], [78, 96]].map(([x, y]) => flat(oval(x, y, 3), WHITE)).join('') + flat('M26 184q30 -14 56 -4t48 -4v20h-104Z', WHITE) + line('M78 86v110', 4, CREAM) + ink(box(16, 196, 124, 10, 2), WOOD)
+    + ink(box(178, 168, 166, 11, 2), WOOD) + line('M190 179l14 20M332 179l-14 20', 5)
+    + ink(box(286, 336, 66, 56, 8), '#57586a') + ink(box(298, 352, 42, 24, 6), '#f08a45', 2.6) + line('M306 370q-4 -8 4 -14q0 8 6 10M322 370q-2 -10 6 -12q-2 8 4 10', 2.4, YEL) + line('M288 290q-8 -12 0 -24t0 -24M346 290q-8 -12 0 -24t0 -24M318 232q-6 -10 0 -20t0 -18', 2.8, RED)
+    + ink(box(30, 353, 64, 9, 2), WOOD) + line('M38 362l-6 46M86 362l6 46', 7),
   video: () => flat('M-400 0H800V392H-400Z', '#d8cfe8') + flat('M-400 250H800V392H-400Z', '#c3b5dc') + line('M-400 250H800', 2.4) + floor('#a9bf7c', 'M-20 480L60 392M200 480V392M420 480L340 392'),
 };

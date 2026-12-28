@@ -44,5 +44,6 @@ export const TOOL_EXAMPLES: Readonly<Record<string, ToolExample>> = {
   daifugo: { put: 'カード交換に都落ちを足す', get: '大貧民が抜け出す回 65→85%' },
   fukubukuro: { put: 'ゲームと小説と絵を1つずつ', get: '片方だけの手ぶくろも付く' },
   yokokujou: { put: '冷蔵庫のプリンをいただく', get: '新聞に24文字ぶんの穴' },
+  'mieru-dake': { put: 'おとなと5歳の子が来る', get: 'やらなくていい5時間12分' },
   mukai: { put: '机のスマホに指で書く', get: '向かいの人に読める向きで出る' },
 };

@@ -52,4 +52,9 @@ export function clean(raw) {
   }
   return out;
 }
+/** 次に開く部屋。あとから間に足した部屋があっても、まだの部屋の先頭へ（全部すんでいれば、さいご） */
+export function nextRoom(log) {
+  const i = ROOMS.findIndex((r) => !log[r.id]);
+  return i < 0 ? ROOMS.length - 1 : i;
+}
 export const countDone = (log) => ROOMS.filter((r) => log[r.id]).length;

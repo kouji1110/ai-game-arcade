@@ -6,15 +6,16 @@ const R = rules as any;
 const WALKS = walks as any[];
 
 /** Plays one walk: `brain` says where the finger wants the umbrella, thirty times a second and `late` seconds late. */
-function walk(stage: any, brain: (st: any, wind: number, you: any) => number, late = 0.25) {
+function walk(stage: any, brain: (st: any, wind: number, you: any) => number | [number, number], late = 0.25) {
   const st = R.begin(stage);
   const dt = 1 / 60;
-  const queue: number[] = [];
+  const queue: [number, number][] = [];
   let ended = false;
   while (!ended && st.t < 90) {
-    queue.push(brain(st, R.windAt(stage, st.t), R.partnerAt(stage, st)));
-    const want = queue.length > late / dt ? queue.shift()! : 0;
-    ended = R.step(stage, st, dt, want).includes('end');
+    const hand = brain(st, R.windAt(stage, st.t), R.partnerAt(stage, st));
+    queue.push(Array.isArray(hand) ? hand : [hand, R.TOP]);
+    const [want, lift] = queue.length > late / dt ? queue.shift()! : [stage.eyes === 'tall' ? -34 : 0, R.TOP];
+    ended = R.step(stage, st, dt, want, lift).includes('end');
   }
   return st;
 }
@@ -23,6 +24,13 @@ const played = WALKS.filter((w: any) => !w.last);
 const knows = (stage: any) => (st: any, wind: number, you: any) => {
   const soon = st.looks.find((l: any) => st.t > l.at - 0.75 && st.t < l.to);
   const car = (stage.cars ?? []).some((c: number) => st.t > c - 1 && st.t < c + 0.3);
+  if (stage.eyes === 'tall') {
+    // Down and to the middle when his head goes down; up as soon as it comes back.
+    const bowing = st.looks.find((l: any) => st.t > l.at - 0.75 && st.t < l.to - 0.2);
+    if (bowing) return [0, R.TOP];
+    // Not sideways until the umbrella is above the head.
+    return [st.rim > R.HEAD ? R.over(wind, you) : -30, R.HIGH];
+  }
   if (stage.likes) return soon ? 0 : -30;
   if (stage.eyes === 'quarrel') return R.over(wind, you);
   if (car) return 60;
@@ -58,14 +66,26 @@ describe('相合傘', () => {
         expect([w.id, u, m.kept && m.hid]).toEqual([w.id, u, false]);
       }
   });
+  it('asks for both hands of the finger with the tall one: no one height will do', () => {
+    const w = WALKS.find((x: any) => x.id === 'itoko');
+    for (const u of [-34, -20, 0, 30])
+      for (const rim of [R.TOP, 200, R.HIGH]) {
+        const st = walk(w, () => [u, rim]);
+        const m = R.marks(w, st);
+        if (process.env.SHOW) console.log('tall', u, rim, st.you.toFixed(2), st.seen, m);
+        expect([u, rim, m.kept && m.hid]).toEqual([u, rim, false]);
+      }
+    // Somebody a little slower still gets there.
+    expect(R.marks(w, walk(w, knows(w), 0.35))).toEqual({ kept: true, hid: true });
+  });
   it('tells what somebody looks for only by a sign the player can see beforehand', () => {
     for (const w of played) for (const l of R.looksOf(w)) expect(l.at - l.warn).toBeGreaterThanOrEqual(0.6);
   });
   it('keeps the order of the people, for links that were sent', () => {
-    expect(WALKS.map((w: any) => w.id)).toEqual(['imouto', 'senpai', 'baachan', 'inu', 'tomodachi', 'buchou', 'ano-hito', 'saigo']);
+    expect(WALKS.map((w: any) => w.id)).toEqual(['imouto', 'senpai', 'baachan', 'inu', 'tomodachi', 'buchou', 'ano-hito', 'saigo', 'itoko']);
   });
   it('last of all: she lets the umbrella go to the middle whenever she is looked at, and can be found out at the window', () => {
-    const last = WALKS.at(-1);
+    const last = WALKS.find((w: any) => w.last);
     const st = R.beginLast();
     let mid = 99;
     const seen: string[] = [];

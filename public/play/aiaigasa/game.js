@@ -1,5 +1,5 @@
 /* 画面と指。計算は rules.js、人は walks.js、絵は draw.js */
-import { CHILD, ME, MOTHER, LETTERS, DRY, SOAKED, begin, beginLast, marks, partnerAt, step, stepLast, windAt } from './rules.js';
+import { CHILD, HIGH, ME, MOTHER, LETTERS, DRY, SOAKED, TOP, begin, beginLast, marks, partnerAt, step, stepLast, windAt } from './rules.js';
 import { WALKS, pct } from './walks.js';
 import { layout, makeRain, rainStep, scene, shiftOf, LOOKS } from './draw.js';
 import { hush, pour, sfx, sound } from './sound.js';
@@ -27,7 +27,7 @@ const ctx = view.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** done[id] = { you, me, seen, kept, hid } いちばん良かった回 */
 const done = load('done') ?? {};
-const LAST = WALKS.length - 1;
+const LAST = WALKS.findIndex((w) => w.last);
 const open = (i) => i === 0 || !!done[WALKS[i].id] || !!done[WALKS[i - 1].id];
 
 let v = layout(390, 700);
@@ -36,6 +36,7 @@ let stage = null;
 let st = null;
 let rain = makeRain();
 let want = 0;
+let lift = TOP; // 傘を持ちたい高さ。背の高い人にだけ使う
 let running = false;
 let guest = -1; // リンクでとどいた相手
 let said = { text: '', from: 0, mine: false, shown: -1, until: 0, look: false };
@@ -44,6 +45,8 @@ let quotes = 0;
 let sorry = 0;
 let from = null;
 
+/** 背の高い人の道は、上まで入るように少し小さく描く。 */
+const upOf = (s) => (s?.eyes === 'tall' ? 256 : 232);
 function fit() {
   const box = view.getBoundingClientRect();
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -51,7 +54,7 @@ function fit() {
   view.width = Math.round(box.width * dpr);
   view.height = Math.round(box.height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  v = layout(box.width, box.height, $('deck').offsetHeight, stage ? shiftOf(stage) : 0);
+  v = layout(box.width, box.height, $('deck').offsetHeight, stage ? shiftOf(stage) : 0, upOf(stage));
 }
 new ResizeObserver(() => (fit(), st && paint())).observe(view);
 
@@ -60,7 +63,8 @@ function start(i) {
   at = i;
   stage = { ...WALKS[i], me: ME, mother: MOTHER, child: CHILD };
   st = stage.last ? beginLast() : begin(stage);
-  want = stage.last ? null : 0;
+  want = stage.last ? null : st.u;
+  lift = TOP;
   rain = makeRain(calm ? 90 : 190);
   said = { text: '', from: 0, mine: false, shown: -1, until: 0, look: false };
   quotes = sorry = 0;
@@ -78,7 +82,7 @@ function start(i) {
   you.classList.remove('is-over');
   $('wetMe').hidden = $('wetYou').hidden = !!stage.last;
   tip(stage.lead);
-  view.setAttribute('aria-label', stage.last ? 'お母さんの傘。スペースを押しているあいだ、お母さんのほうを見る' : `${stage.who}との相合傘。左右の矢印で傘を動かす`);
+  view.setAttribute('aria-label', stage.last ? 'お母さんの傘。スペースを押しているあいだ、お母さんのほうを見る' : `${stage.who}との相合傘。左右の矢印で傘を動かす${stage.eyes === 'tall' ? '。上下の矢印で高さを変える' : ''}`);
   fit();
   view.focus({ preventScroll: true });
   running = true;
@@ -113,11 +117,11 @@ function frame(now) {
   if (teach === 2 && !st.looking && Math.abs(st.u) > 12) dt *= 0.25;
   keys(dt);
   const was = st.t;
-  const happened = stage.last ? stepLast(stage, st, dt, look, want) : step(stage, st, dt, want ?? 0);
+  const happened = stage.last ? stepLast(stage, st, dt, look, want) : step(stage, st, dt, want ?? 0, lift);
   const wind = windAt(stage, st.t);
   const you = stage.last ? CHILD : partnerAt(stage, st);
   const half = v.W / v.s / 2;
-  const drops = rainStep(rain, dt, wind, st.u, stage.last ? [MOTHER, CHILD] : [ME, you], half, (v.gy + 20) / v.s);
+  const drops = rainStep(rain, dt, wind, st.u, stage.last ? [MOTHER, CHILD] : [ME, you], half, (v.gy + 20) / v.s, st.rim);
   if (drops && Math.random() < 0.55) sfx.drop();
   for (const [t, words] of stage.talk) if (was < t && st.t >= t && !(st.made > 0)) say(words, { mine: !!stage.last });
   for (const e of happened) react(e);
@@ -146,6 +150,8 @@ function react(e) {
     say(stage.caught[Math.min(stage.caught.length - 1, st.seen - 1)], { stay: 1.6, isLook: true });
     if (stage.eyes !== 'quarrel') tip('気づかれた。傘を押しかえされている');
   }
+  if (e === 'bonk') say(stage.ouch[Math.min(stage.ouch.length - 1, st.seen - 1)], { stay: 1.6, isLook: true }), tip('傘が頭に当たった');
+  if (e === 'snag') say(stage.snag[st.seen % stage.snag.length], { stay: 1.6, isLook: true }), tip('傘が看板に当たった');
   if (e === 'soon') sfx.soon();
   if (e === 'splash') sfx.splash(), tip('水がかかった。傘を右いっぱいに出す');
   if (e === 'shield') sfx.shield(), tip('傘で水をよけた');
@@ -172,6 +178,14 @@ function guide(was, you) {
     if (teach === 2 && t > l.to) (teach = 3), tip(st.seen ? '傘がよっていると、自分がぬれているのに気づかれる' : '気づいていない。また妹の上へ');
     if (teach === 3 && passed(11.4)) tip('雨が来るほうへ傘を少しずらす');
     if (teach === 3 && passed(15)) (teach = 0), tip('妹のぬれが、下の白い線をこえないうちに、うちまで');
+    return;
+  }
+  if (stage.eyes === 'tall') {
+    const touch = matchMedia('(pointer: coarse)').matches;
+    if (passed(0.05)) tip(touch ? '指を右上へなぞると、傘が高く右へ動く' : 'マウスで傘を上へ右へ（↑と→でも）');
+    if (passed(stage.signs[0] - 2.4)) tip('看板が来る。いとこの頭を見て');
+    if (passed(stage.signs[0] + 3.5)) tip('');
+    if (st.pushed === 0 && /^(気づかれた|傘が)/.test($('tip').textContent)) tip('');
     return;
   }
   if (passed(5) || passed(20)) tip('');
@@ -220,6 +234,9 @@ let grip = null;
 let look = false;
 const held = new Set();
 const reach = (x) => Math.max(-60, Math.min(98, x));
+const raise = (y) => Math.max(TOP, Math.min(HIGH, y));
+/** マウスの高さを、傘の高さに。指している所が、傘のまん中あたりになる。 */
+const pointed = (e) => raise((v.gy - (e.clientY - view.getBoundingClientRect().top)) / v.s - 18);
 view.addEventListener('pointerdown', (e) => {
   document.body.classList.remove('is-keys');
   e.preventDefault();
@@ -231,14 +248,21 @@ view.addEventListener('pointerdown', (e) => {
   }
   if (!running) return;
   if (stage.last && !st.asked) return void (look = true);
-  grip = { id: e.pointerId, x: e.clientX, u: st.u, touch: e.pointerType !== 'mouse' };
-  if (!grip.touch) want = reach((e.clientX - view.getBoundingClientRect().left - v.cx) / v.s);
+  grip = { id: e.pointerId, x: e.clientX, y: e.clientY, u: st.u, rim: st.rim, touch: e.pointerType !== 'mouse' };
+  if (!grip.touch) {
+    want = reach((e.clientX - view.getBoundingClientRect().left - v.cx) / v.s);
+    lift = pointed(e);
+  }
 });
 view.addEventListener('pointermove', (e) => {
   if (!running || (stage.last && !st.asked)) return;
   if (e.pointerType === 'mouse') {
     if (!stage.last || grip) want = reach((e.clientX - view.getBoundingClientRect().left - v.cx) / v.s);
-  } else if (grip?.id === e.pointerId) want = reach(grip.u + ((e.clientX - grip.x) / v.s) * 1.15);
+    lift = pointed(e);
+  } else if (grip?.id === e.pointerId) {
+    want = reach(grip.u + ((e.clientX - grip.x) / v.s) * 1.15);
+    lift = raise(grip.rim + ((grip.y - e.clientY) / v.s) * 1.4);
+  }
 });
 const free = (e) => {
   look = false;
@@ -254,7 +278,7 @@ addEventListener('keydown', (e) => {
   document.body.classList.add('is-keys');
   if (e.key === 'm' || e.key === 'M') return toggle();
   if (e.key === 'Escape') return !$('over').hidden && $('card').dataset.kind !== 'end' ? shut() : home();
-  if (app.dataset.screen !== 'play' || !running || !['ArrowLeft', 'ArrowRight', ' '].includes(e.key) || e.target.closest?.('button')) return;
+  if (app.dataset.screen !== 'play' || !running || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key) || e.target.closest?.('button')) return;
   e.preventDefault();
   held.add(e.key);
 });
@@ -270,6 +294,8 @@ function keys(dt) {
     else if (spaced) look = spaced = false;
     return;
   }
+  const up = (held.has('ArrowUp') ? 1 : 0) - (held.has('ArrowDown') ? 1 : 0);
+  if (up) lift = raise(lift + up * 150 * dt);
   const d = (held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0);
   if (!d) return;
   want = reach((stage.last ? st.u : (want ?? st.u)) + d * (stage.last ? 40 : 105 * dt));
@@ -298,7 +324,7 @@ function finish() {
     const found = st.found !== null;
     done[stage.id] = { ...r, found: found || !!done[stage.id]?.found };
     save('done', done);
-    card(`<h2 id="cardTitle">うちに着いた</h2><dl><dt>あなた（6さい）</dt><dd>${pct(st.you)}</dd><dt>お母さん</dt><dd>${pct(st.me)}</dd></dl><p>${found ? '「ぬれてるよ」「ぬれてないよ」' : 'お母さんは玄関で先にあなたの頭をふいた。'}</p>${found ? '' : '<p class="habit">ケーキ屋の窓に、2人がうつる。</p>'}<div class="row"><button class="btn main" data-do="pick">いっしょに歩く人をえらぶ</button><button class="btn" data-do="again">もう一度</button><button class="btn" data-do="home">おわる</button></div>`, 'end');
+    card(`<h2 id="cardTitle">うちに着いた</h2><dl><dt>あなた（6さい）</dt><dd>${pct(st.you)}</dd><dt>お母さん</dt><dd>${pct(st.me)}</dd></dl><p>${found ? '「ぬれてるよ」「ぬれてないよ」' : 'お母さんは玄関で先にあなたの頭をふいた。'}</p>${found ? '' : '<p class="habit">ケーキ屋の窓に、2人がうつる。</p>'}<div class="row">${done[WALKS[LAST + 1].id] ? '<button class="btn main" data-do="pick">いっしょに歩く人をえらぶ</button>' : `<button class="btn main" data-do="next">つぎは、${WALKS[LAST + 1].who}</button><button class="btn" data-do="pick">えらぶ</button>`}<button class="btn" data-do="again">もう一度</button><button class="btn" data-do="home">おわる</button></div>`, 'end');
   } else {
     const m = marks(stage, r);
     const old = done[stage.id];
@@ -310,7 +336,8 @@ function finish() {
     const title = full ? (stage.likes ? '部長はごきげんです' : quarrel ? '仲なおりした' : '気づかれずに着いた') : m.kept ? (quarrel ? 'しゃべらないまま、着いた' : stage.likes ? 'ぬれた。でも、気をつかわせた' : 'ぬらさなかった。でも、気づかれた') : stage.likes ? '部長がかわいている' : `${stage.who}がぬれた`;
     const hint = quarrel && !m.hid ? 'この人にだけは、気づかれたほうがいいのかもしれない。' : `くせ：${stage.habit}`;
     const next = at + 1;
-    card(`<h2 id="cardTitle">${title}</h2><dl><dt>${stage.who}</dt><dd>${pct(r.you)}</dd><dt>あなた</dt><dd>${pct(r.me)}</dd>${stage.blind ? '' : `<dt>気づかれた</dt><dd>${r.seen}回</dd>`}</dl><p>${m.kept && (m.hid || !quarrel) ? stage.good : stage.bad}</p><p class="habit">${hint}</p><div class="row">${full || walked > at ? `<button class="btn main" data-do="next">つぎは${next === LAST ? '……' : `、${WALKS[next].who}`}</button><button class="btn" data-do="again">もう一度</button>` : `<button class="btn main" data-do="again">もう一度、歩く</button><button class="btn" data-do="next">つぎの人へ</button>`}<button class="btn" data-do="pick">えらぶ</button></div>`, 'end');
+    const onward = next < WALKS.length;
+    card(`<h2 id="cardTitle">${title}</h2><dl><dt>${stage.who}</dt><dd>${pct(r.you)}</dd><dt>あなた</dt><dd>${pct(r.me)}</dd>${stage.blind ? '' : `<dt>気づかれた</dt><dd>${r.seen}回</dd>`}</dl><p>${m.kept && (m.hid || !quarrel) ? stage.good : stage.bad}</p><p class="habit">${hint}</p><div class="row">${!onward ? '<button class="btn main" data-do="again">もう一度</button>' : full || walked > at ? `<button class="btn main" data-do="next">つぎは${next === LAST ? '……' : `、${WALKS[next].who}`}</button><button class="btn" data-do="again">もう一度</button>` : `<button class="btn main" data-do="again">もう一度、歩く</button><button class="btn" data-do="next">つぎの人へ</button>`}<button class="btn" data-do="pick">えらぶ</button></div>`, 'end');
   }
   try {
     const n = count();
@@ -343,7 +370,7 @@ function send(r) {
 function photo() {
   const c = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
   const x = c.getContext('2d');
-  const q = layout(1280, 800, 60, shiftOf(stage));
+  const q = layout(1280, 800, 60, shiftOf(stage), upOf(stage));
   const wind = 0.24;
   const r = makeRain(420);
   for (const d of r.drops) d.x *= 1.6;
@@ -351,7 +378,8 @@ function photo() {
   if (stage.last) (state.me = st.me), (state.you = 0);
   const you = partnerAt(s, state);
   state.u = Math.min(s.likes ? -26 : you.x + 4, 44);
-  for (let i = 0; i < 30; i++) rainStep(r, 1 / 60, wind, state.u, [ME, you], 330, 330);
+  if (s.eyes === 'tall') [state.rim, state.duck, state.t] = [HIGH, 0, 2];
+  for (let i = 0; i < 30; i++) rainStep(r, 1 / 60, wind, state.u, [ME, you], 330, 330, state.rim);
   scene(x, q, s, state, r, wind, { you });
   x.fillStyle = LOOKS[s.id].road;
   x.fillRect(0, 724, 1280, 76);
@@ -419,7 +447,7 @@ $('card').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.walk) return start(+b.dataset.walk);
-  ({ again: () => start(at), next: () => start(Math.min(LAST, at + 1)), pick, home, shut })[b.dataset.do]?.();
+  ({ again: () => start(at), next: () => start(Math.min(WALKS.length - 1, at + 1)), pick, home, shut })[b.dataset.do]?.();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pour(0);
@@ -431,7 +459,7 @@ labels();
 function arrive() {
   const hash = location.hash;
   const n = hash.startsWith(LINK) ? Number(hash.slice(LINK.length)) : 0;
-  if (n >= 1 && n <= LAST) guest = n - 1;
+  if (n >= 1 && n <= WALKS.length && !WALKS[n - 1].last) guest = n - 1;
   title();
 }
 arrive();

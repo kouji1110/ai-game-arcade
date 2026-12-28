@@ -5091,9 +5091,9 @@
  {
   "text": "第571回までに、「打ちどころが悪い」に、いまの13枚にない貼り紙が2枚以上ふえている",
   "forecast": 50,
-  "result": null,
-  "settled": null,
-  "reason": "",
+  "result": "守った",
+  "settled": 571,
+  "reason": "第565回に貼り紙が3枚ふえた",
   "made": 541,
   "due": 571
  },
@@ -5357,5 +5357,14 @@
   "reason": "",
   "made": 570,
   "due": 600
+ },
+ {
+  "text": "第601回までに、「お客さんに見える所だけ、大そうじ」の家に、いまの6部屋にない風呂がある",
+  "forecast": 50,
+  "result": null,
+  "settled": null,
+  "reason": "",
+  "made": 571,
+  "due": 601
  }
 ]

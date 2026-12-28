@@ -88,6 +88,22 @@ button:focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow
 .rooms span { font-size: 13px; color: #55506a; }
 .rooms button:disabled { opacity: 0.55; cursor: default; }
 
+@media (max-height: 760px) {
+  #card { padding: 14px 16px; }
+  .rooms { gap: 6px; }
+  .rooms button { grid-template-columns: 62px 1fr; min-height: 54px; padding: 4px; }
+  .rooms svg { width: 62px; height: 44px; }
+  .rooms b { font-size: 16px; }
+}
+@media (max-height: 660px) and (max-aspect-ratio: 1/1) {
+  #deck { padding-top: 6px; gap: 4px; }
+  #where { display: none; }
+  #say { font-size: 15px; } #say.is-big { font-size: 21px; } #sub { font-size: 12.5px; }
+}
+@media (max-height: 540px) {
+  .rooms { grid-template-columns: 1fr 1fr; }
+  #card { width: min(600px, 100%); }
+}
 @media (min-aspect-ratio: 1/1) {
   #app[data-screen='play'] #play { grid-template: 'stage deck' 100dvh / minmax(0, 1fr) clamp(270px, 30vw, 420px); }
   #bar { right: clamp(270px, 30vw, 420px); }

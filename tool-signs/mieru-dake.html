@@ -1,0 +1,17 @@
+<!-- お客さんに見える所だけ、大そうじ: まつげがほうきの毛になった目。まばたきした所だけ、ほこりがなくなる -->
+<style>body{background:#2f7a5f}</style>
+<svg width="640" height="400" viewBox="0 0 640 400">
+  <defs>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-20" y="-20" width="680" height="440"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 4 -2.600"/></filter>
+  </defs>
+  <g filter="url(#r)">
+    <path d="M330 176L470-20" stroke="#1d1c2a" stroke-width="30"/><path d="M330 176L470-20" stroke="#d98f78" stroke-width="18"/>
+    <path d="M124 248L58 190M146 237L87 175M168 227L116 162M189 219L145 150M211 212L174 139M233 206L204 129M255 202L233 121M276 199L262 114M298 197L291 108M320 196L320 104M342 197L349 108M364 199L378 114M385 202L407 121M407 206L436 129M429 212L466 139M451 219L495 150M472 227L524 162M494 237L553 175M516 248L582 190" stroke="#ffd21f" stroke-width="15" stroke-linecap="round"/>
+    <path d="M112 262Q320 96 528 262Q320 410 112 262z" fill="#fff3dc"/>
+    <circle cx="320" cy="262" r="66" fill="#1d1c2a"/><circle cx="320" cy="262" r="40" fill="#cf3f2b"/><circle cx="320" cy="262" r="22" fill="#1d1c2a"/><circle cx="343" cy="238" r="13" fill="#fff3dc"/>
+    <path d="M98 268Q320 84 542 268L524 288Q320 130 116 288z" fill="#cf3f2b"/>
+    <path d="M44 352q-14-20 8-28 2-20 24-14 18-14 30 4 22 0 18 22 8 16-14 18H58q-16 6-14-2zM534 356q-12-18 8-24 4-18 24-12 18-10 28 6 20 2 14 22 4 12-14 12h-48q-12 4-12-4z" fill="#1d1c2a"/>
+  </g>
+  <rect width="640" height="400" filter="url(#k)" opacity=".16"/>
+</svg>

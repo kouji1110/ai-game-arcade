@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { FIRST, GUESTS, HOUSE, light, SPOTS, TIMES, viewsIn } from '../../lib/mieru-dake';
+import { ART, darkness, face, figure, mark, Y } from '../../lib/mieru-dake-art';
+
+const tool = TOOLS.find((t) => t.slug === 'mieru-dake')!;
+/** On the page the rooms stand as a guest comes to them; the work goes the other way, to the front door. */
+const visit = (['genkan', 'ima', 'toire', 'senmen', 'daidokoro', 'neru'] as const).map((id) => HOUSE.find((r) => r.id === id)!);
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <div class="mrd" data-mrd>
+    <section class="mrd-hall">
+      <header class="mrd-head">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1>{tool.title}</h1>
+        <div class="mrd-who" role="group" aria-label="だれが来ますか">
+          <span>だれが来ますか</span>
+          {GUESTS.map((g) => (
+            <button type="button" data-mrd-guest={g.id} aria-pressed={FIRST.guests.includes(g.id) ? 'true' : 'false'}>
+              <Fragment set:html={face(g.id)} />{g.short}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <div class="mrd-house" data-mrd-house>
+        {visit.map((r) => {
+          const view = viewsIn(r.id, 'otona')[0]!;
+          const open = FIRST.rooms.includes(r.id);
+          return (
+            <div class:list={['mrd-room', r.id === 'ima' && 'is-now', !open && 'is-shut']} data-mrd-room={r.id}>
+              <button type="button" class="mrd-see" data-mrd-look={r.id} aria-label={`${r.name}を見る`}>
+                <svg viewBox="0 0 320 254" aria-hidden="true">
+                  <rect width="320" height="254" fill={ART[r.id].wall} />
+                  <g set:html={ART[r.id].back} />
+                  <path data-mrd-dark fill="#171328" fill-opacity=".84" fill-rule="evenodd" d={darkness(light(view, r.id))} />
+                  <rect y="240" width="320" height="14" fill={ART[r.id].floor} />
+                  <g set:html={ART[r.id].front} />
+                  {SPOTS.filter((s) => s.room === r.id).map((s) => <g class="mrd-spot" data-mrd-spot={s.id} transform={`translate(${s.x} ${Y(s.h)})`}><circle r="17" /><g set:html={mark(s)} /></g>)}
+                  <g data-mrd-guest-in set:html={figure(view)} />
+                  <g class="mrd-door"><rect width="320" height="254" fill="#33284a" /><rect x="98" y="26" width="124" height="214" fill="#7c4a33" /><rect x="110" y="40" width="100" height="84" fill="#6b3d28" /><rect x="110" y="138" width="100" height="90" fill="#6b3d28" /><circle cx="205" cy="131" r="6" fill="#f4c542" /><rect y="240" width="320" height="14" fill="#241b38" /></g>
+                </svg>
+              </button>
+              <p class="mrd-name"><b>{r.name}</b><span data-mrd-count></span></p>
+              <button type="button" class:list={['mrd-pass', open && 'is-open']} data-mrd-pass={r.id}>{open ? '閉める' : '開ける'}</button>
+            </div>
+          );
+        })}
+      </div>
+      <p class="mrd-say" data-mrd-say role="status">明るい所が、お客さんの目がとどく所です。よごれを押すと、だれに見えるかが出ます。</p>
+    </section>
+
+    <section class="mrd-plan" aria-labelledby="mrd-plan-title">
+      <div class="mrd-do">
+        <div class="mrd-time" role="group" aria-label="そうじにかけられる時間">
+          <span>そうじにかけられる時間</span>
+          {TIMES.map((t) => <button type="button" data-mrd-min={t.min} aria-pressed={t.min === FIRST.min ? 'true' : 'false'}>{t.name}</button>)}
+        </div>
+        <h2 id="mrd-plan-title" data-mrd-title></h2>
+        <p data-mrd-lead></p>
+        <div data-mrd-todo></div>
+        <details data-mrd-later-box hidden>
+          <summary data-mrd-later-title></summary>
+          <ul data-mrd-later></ul>
+        </details>
+        <button type="button" class="mrd-go" data-mrd-send>家族に送る</button>
+        <p role="status" class="mrd-sent" data-mrd-sent></p>
+      </div>
+      <div class="mrd-never">
+        <h2 data-mrd-never-title></h2>
+        <p class="mrd-big" data-mrd-saved></p>
+        <ul data-mrd-never></ul>
+        <div data-mrd-shut></div>
+      </div>
+    </section>
+
+    <ToolSheet slug="mieru-dake" joined>
+      <h2>どうやって決めているか</h2>
+      <p>家を横から切った図の上で、お客さんの目の高さから、よごれまでまっすぐ線を引きます。とちゅうに家具がなければ「見える」、ぶつかれば「見えない」です。立つ、すわる、寝る、しゃがむで、目の高さは変わります。</p>
+      <p>時間がたりないときは、長く見られる所と、短い時間で終わる所を先にします。順番は、上から下へ、奥の部屋から玄関へ。ほこりは下に落ちるからです。</p>
+      <h2>うちとちがう所</h2>
+      <p>家具の高さはよくある大きさです。冷蔵庫は170cm、げた箱は床から90cm、本棚は170cm。時間は運営のAIが考えた目安です。家具の置き方がちがうときは、その場にすわってみるのがいちばん確かです。</p>
+      <h2>見えなくても、やる所</h2>
+      <p>風呂は、この図にありません。泊まる人がいるなら、排水口、床、鏡の順に30分ほど別に見ておいてください。</p>
+      <p>はいはいの子が来るなら、見た目より先に、床の小さい物を拾ってください。ボタン電池、硬貨、豆は、口に入ると危険です。</p>
+      <p>コンセントのほこりと、ストーブのまわりの燃えやすい物は、火事のもとになります。だれにも見えなくても、年に1度は見てください。</p>
+      <p>えらんだことと、終わった印は、このブラウザだけが覚えます。どこにも送りません。このツールは{tool.aiTools.join('と')}が作りました。</p>
+    </ToolSheet>
+  </div>
+
+  <NextPicks current="tool:mieru-dake" intro />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initMieruDake } from '../../scripts/mieru-dake';
+
+  onPage('tool-mieru-dake', initMieruDake);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-mieru-dake.css';
+</style>

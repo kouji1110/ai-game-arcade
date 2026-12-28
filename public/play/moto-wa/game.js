@@ -1,4 +1,4 @@
-import { JAM, ROOMS, between, clean, clueOf, countDone, rankOf, stateAt, tryBack } from './logic.js';
+import { JAM, ROOMS, between, clean, clueOf, countDone, nextRoom, rankOf, stateAt, tryBack } from './logic.js';
 import { PEOPLE, ROOMS as WALLS, THINGS } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -81,6 +81,13 @@ function choose(k) {
   keys();
 }
 
+/** 見終わったあとの「次の部屋」。次がもう解いた部屋なら、まだの部屋へ */
+function after() {
+  const i = at + 1;
+  const left = countDone(log) < ROOMS.length;
+  return i < ROOMS.length && !log[ROOMS[i].id] ? i : left ? nextRoom(log) : i;
+}
+
 /* ---- 下の操作 ---- */
 /** 「ばあちゃん」のとちゅうで行が切れないように */
 const whole = (t) => t.replaceAll('ばあちゃん', 'ば\u2060あ\u2060ちゃん');
@@ -95,7 +102,7 @@ function keys() {
   if (phase === 'point') $('keys').innerHTML = `<button class="btn main" data-do="point" ${on ? '' : 'disabled'}>${on ? `もとは、${name}！` : 'きっかけは、どれ？'}</button>`;
   else if (phase === 'back') $('keys').innerHTML = `${count}<button class="btn main" data-do="back" ${on ? '' : 'disabled'}>${on ? `◀◀ ${name}をもどす` : '最後に起きたのは？'}</button>`;
   else if (phase === 'moto') $('keys').innerHTML = '<button class="btn main" data-do="film">はじめから、通して見る</button>';
-  else if (phase === 'end') $('keys').innerHTML = `<button class="btn" data-do="film">もう一度見る</button><button class="btn main" data-do="next">${at < ROOMS.length - 1 ? '次の部屋' : 'ほかの部屋'}</button>`;
+  else if (phase === 'end') $('keys').innerHTML = `<button class="btn" data-do="film">もう一度見る</button><button class="btn main" data-do="next">${after() < ROOMS.length ? '次の部屋' : 'ほかの部屋'}</button>`;
   else $('keys').innerHTML = '';
 }
 function start(i) {
@@ -296,7 +303,7 @@ function shut() {
   $('over').hidden = true;
   from?.focus?.({ preventScroll: true });
 }
-const openTo = () => Math.min(ROOMS.length - 1, countDone(log));
+const openTo = () => nextRoom(log);
 function list() {
   const rows = ROOMS.map((r, i) => {
     const v = log[r.id];
@@ -313,7 +320,7 @@ const skip = () => {
   hurry = true;
   $('keys').innerHTML = '';
 };
-const DO = { point, back, film, skip, shut, next: () => (at < ROOMS.length - 1 ? start(at + 1) : list()) };
+const DO = { point, back, film, skip, shut, next: () => (after() < ROOMS.length ? start(after()) : list()) };
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (b?.dataset.do) return DO[b.dataset.do]();
@@ -353,7 +360,7 @@ addEventListener('keydown', (e) => {
 /* ---- はじめの画面 ---- */
 function title() {
   const d = countDone(log);
-  $('goNote').textContent = d ? (d < ROOMS.length ? `つづき ${d + 1}つめの部屋` : 'さいごの部屋をもう一度') : '1つめは、こぼれた麦茶';
+  $('goNote').textContent = d ? (d < ROOMS.length ? `つづき ${openTo() + 1}つめの部屋` : 'さいごの部屋をもう一度') : '1つめは、こぼれた麦茶';
   $('goList').hidden = !d;
   $('listNote').textContent = `${d}/${ROOMS.length}`;
 }

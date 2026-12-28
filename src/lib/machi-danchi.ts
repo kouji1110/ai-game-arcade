@@ -84,6 +84,11 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
     art: line('M14 46h212', '#cbbf9f', 2.5) + line('M16 46l12-10 12 8 12-16 14 8 12-14 14 10 12-6 14 18 12 12 14-6 12 12 14-8 12 14 14-10 12 6 14-12', '#d8432f', 4)
       + body(76, 150, '#3f6fa3', '#33303a', { arms: 'M90 92l20 2M62 92l-6 22' }) + body(166, 150, '#e0a24e', '#4a3428', { arms: 'M152 92l-20 2M180 92l6 22' }) + circ(113, 94, 7, SKIN) + line('M129 93l-10-7M129 95l-10 6', SKIN, 5),
   },
+  'page:tools/mieru-dake/': {
+    spot: '見える所だけきれいな部屋', label: 'お客さんに見える所だけ、大そうじ', kind: '使う', day: '2026-12-28', wall: '#2c2545',
+    art: path('M58 76L240 6V140H58Z', '#f0c46a') + rect(168, 62, 52, 88, '#7c4a33', 3) + line('M194 70v72M186 106v8M202 106v8', '#4d2c22', 3) + rect(172, 44, 20, 18, '#fffaf0', 2) + line('M182 44q-2-14 8-20M182 44q-4-12-12-14', '#4f7f3a', 3.5)
+      + [[226, 136], [232, 118], [228, 98]].map(([x, y]) => oval(x!, y!, 9, 7, '#8f8a99')).join('') + rect(220, 62, 20, 78, '#2c2545aa') + body(44, 150, '#2f7a78', '#4d2c22', { arms: 'M58 96l12 14' }) + circ(53, 75, 3, INK) + rect(74, 132, 40, 18, '#c9935a', 2) + [14, 26].map((x) => oval(x, 146, 10, 6, '#8f8a99')).join(''),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

@@ -266,6 +266,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:fukubukuro', newYear: true, min: 4, feel: 'word', laugh: true, say: { hitori: 'だれかの顔を思いうかべて3つ選びます。いらないものは店が足します。', futari: '同じときに1つずつ詰めて、せーので送りあいます。', minna: '右どなりの人に送ります。いらないものが1周するまで。' } },
   { ref: 'tool:yokokujou', min: 3, feel: 'word', laugh: true, say: { hitori: '冷蔵庫のプリンに予告状を出します。字は新聞の切り抜き。', kodomo: '新聞の字を1つずつ押すと、切って貼れます。', futari: '1人が予告状を書いて、もう1人が何を守るか考えます。' } },
   { ref: 'tool:mukai', min: 3, feel: 'touch', say: { futari: '3分だけ、声を出さずに指で書いて話します。', kodomo: '向かい合って、なぞなぞを書きあいます。' } },
+  { ref: 'tool:mieru-dake', min: 4, feel: 'think', say: { hitori: '来る人をえらんで、その人の目がとどかない所をさがします。', futari: '1人がよごれを指さして、もう1人がおとなに見えるかを当てます。', kodomo: '5歳の子だけに見えるほこりを図の中でさがします。' } },
   { ref: 'tool:breaker', min: 3, feel: 'think', say: { hitori: '家のアンペアを選んで、レンジを押します。落ちるかどうかは、押す前に出ます。', futari: '1人が「次はケトル」と言い、もう1人が落ちるかを当てます。', kodomo: 'まっくらになったら、だれが押したかを目の向きでさがします。', minna: '家族で使いたいものを1つずつ言って、落とさない順番を出します。' } },
   { ref: 'tool:reiji', min: 3, feel: 'action', say: { hitori: '好きな曲で練習すると、数字が0になった瞬間にサビが来ます。', futari: 'リンクを送ると、離れていても同じ瞬間に同じサビを聞けます。', minna: '全員がスマホで同じ画面を開いて、いっせいに押します。' } },
   { ref: 'tool:daifugo', min: 4, feel: 'think', say: { hitori: '子どものころのルールだけを表にして、1000回やってみます。', futari: '1人がルールを決めて送り、もう1人の家とちがう所をくらべます。', minna: 'トランプを配る前に、1人1枚ずつ、入れたいルールを表にします。' } },

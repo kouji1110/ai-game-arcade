@@ -7,3 +7,4 @@
 - On a phone the two round buttons lie over the top corners of the room: nothing that matters at x < 60 or x > 340 above y = 60.
 - Look: ink lines and flat colours printed a little out of place (`ink`), nobody has the same head. The poster is a cassette whose windows are eyes.
 - Letters: after new names or headings `node scripts/game-letters.mjs moto-wa`, then `python3 scripts/game-letters-fill.py`. Clues are in the device's own type.
+- Six rooms since 第571回; 「大みそかの長ぐつ」 stands fifth, before the video, which has to stay last. Which room opens is asked of `nextRoom` (the first one not solved), never of the number of solved ones: who had finished five would have been sent past the new one.

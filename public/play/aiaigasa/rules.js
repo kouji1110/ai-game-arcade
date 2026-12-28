@@ -10,6 +10,15 @@ const MINE = 58; // 自分のほう。コートが厚い
 export const PUSHED = 2; // 気づいた相手が、傘を押しかえしている秒数
 const SPEED = 190; // 傘を動かせる速さ（1秒に何cm）
 export const ME = { x: -34, w: 22, h: 136 };
+/*
+ * 背の高い人（eyes: 'tall'）だけ、傘を上げ下げする。頭のてっぺんが傘より上にある。
+ * 看板の下では頭を下げて、こっちを見る。傘もそのとき下げる。
+ */
+export const HIGH = 230; // いちばん高く持ったときのふち
+export const HEAD = 212; // 立っているときの頭のてっぺん
+export const BOW = 34; // 頭を下げると、これだけ低くなる
+export const SNAG = 202; // ふちがこれより高いと、看板に当たる
+const SKULL = 12; // 頭の半分の幅
 
 /** 体の幅のうち、雨が当たっている割合（0〜1）。肩の高さまで落ちてくるあいだに、雨は wind のぶん横へずれる。 */
 export function bare(u, wind, who, rim = TOP) {
@@ -45,21 +54,42 @@ export function looksOf(stage) {
   });
   const cars = (stage.cars ?? []).filter(() => stage.eyes === 'car').map((t) => ({ warn: t, at: t + 0.95, to: t + 2.2 }));
   const slow = (stage.looks ?? []).map(([t, warn, dur]) => ({ warn: t - warn, at: t, to: t + dur }));
-  return [...said, ...cars, ...slow].sort((a, b) => a.at - b.at);
+  const signs = (stage.signs ?? []).map((t) => ({ warn: t - 1.6, at: t, to: t + 1.3, sign: true }));
+  return [...said, ...cars, ...slow, ...signs].sort((a, b) => a.at - b.at);
 }
 export function begin(stage) {
-  return { t: 0, u: 0, me: 0, you: 0, seen: 0, pushed: 0, hold: 0, turn: 0, looking: false, caught: false, rush: 0, next: null, rest: 0, made: null, splashed: 0, saved: 0, looks: looksOf(stage) };
+  return { t: 0, u: stage.eyes === 'tall' ? -34 : 0, rim: TOP, duck: 0, bonk: 0, me: 0, you: 0, seen: 0, pushed: 0, hold: 0, turn: 0, looking: false, caught: false, rush: 0, next: null, rest: 0, made: null, splashed: 0, saved: 0, looks: looksOf(stage) };
 }
 export const windAt = (stage, t) => along(stage.wind, t);
 export function partnerAt(stage, st) {
   const far = along(stage.x, st.t);
   const x = st.made === null ? far : far + (29 - far) * Math.min(1, (st.t - st.made) / 2);
-  return { x, w: stage.w, h: stage.h };
+  return { x, w: stage.w, h: stage.h - (st.duck ?? 0) * 20 };
 }
 /** 車の水は、傘を相手のむこうまで出しておけば当たらない。 */
 export const SHIELD = 40;
-/** 1こま進める。want = 指が置きたい傘の場所。起きたことの名前を返す。 */
-export function step(stage, st, dt, want) {
+/** 気づかれた。傘を押しかえされる。 */
+function catchOut(st, out, how) {
+  st.seen++;
+  st.pushed = PUSHED;
+  out.push('caught');
+  if (how) out.push(how);
+}
+/** 傘を頭より低いまま寄せると、頭に当たって止まる。当たれば、その人はふりむく。 */
+function bump(st, you, was, out) {
+  const top = HEAD - BOW * st.duck;
+  const edge = you.x - SKULL - RIM;
+  if (st.u <= edge + 0.01 || st.rim >= top - 1) return;
+  const side = was <= edge + 0.01; // 横からぶつかった
+  if (side) st.u = edge;
+  else st.rim = top;
+  if (st.pushed === 0) {
+    st.bonk = 1.3;
+    catchOut(st, out, 'bonk');
+  }
+}
+/** 1こま進める。want = 指が置きたい傘の場所。lift = 置きたい高さ。起きたことの名前を返す。 */
+export function step(stage, st, dt, want, lift = TOP) {
   const out = [];
   const before = st.t;
   st.t += dt;
@@ -69,8 +99,16 @@ export function step(stage, st, dt, want) {
   const goal = st.pushed > 0 ? -34 : Math.max(-60, Math.min(you.x + 34, want));
   const was = st.u;
   st.u += Math.max(-SPEED * dt, Math.min(SPEED * dt, goal - st.u));
-  st.me = Math.min(1, st.me + (bare(st.u, wind, ME) * dt) / MINE);
-  st.you = Math.min(1, st.you + (bare(st.u, wind, you) * dt * (st.pushed > 0 ? 0.5 : 1)) / (stage.full ?? FULL));
+  if (stage.eyes === 'tall') {
+    const down = st.looks.some((l) => st.t >= l.at - SOON && st.t < l.to);
+    st.duck = Math.max(0, Math.min(1, st.duck + dt * (down ? 2.6 : -0.55)));
+    st.bonk = Math.max(0, st.bonk - dt);
+    const high = Math.max(TOP, Math.min(HIGH, lift));
+    st.rim += Math.max(-150 * dt, Math.min(150 * dt, high - st.rim));
+    bump(st, you, was, out);
+  }
+  st.me = Math.min(1, st.me + (bare(st.u, wind, ME, st.rim) * dt) / MINE);
+  st.you = Math.min(1, st.you + (bare(st.u, wind, you, st.rim) * dt * (st.pushed > 0 ? 0.5 : 1)) / (stage.full ?? FULL));
   for (const c of stage.cars ?? []) {
     if (before < c && st.t >= c) {
       const ok = st.u >= SHIELD;
@@ -98,14 +136,18 @@ export function step(stage, st, dt, want) {
   const soon = !!look && !on && look.at - st.t < SOON;
   if (soon && !st.soon) out.push('soon');
   st.soon = soon;
-  st.turn += ((on ? 1 : soon ? 0.42 : 0) - st.turn) * Math.min(1, dt * (on ? 14 : 9));
+  st.turn += ((on || st.bonk > 0 ? 1 : soon ? 0.42 : 0) - st.turn) * Math.min(1, dt * (on ? 14 : 9));
+  // 看板の下を通るとき、傘が高いままだと当たる
+  if (look?.sign && before < look.at && st.t >= look.at && st.rim > SNAG && st.pushed === 0) {
+    st.told = look;
+    st.bonk = 1.3;
+    catchOut(st, out, 'snag');
+  }
   // けんか中の友だちが気づくのは、自分のほうへ傘が寄っているときだけ
   st.hold = on && (stage.eyes === 'quarrel' ? st.u : Math.abs(st.u)) > FAIR ? st.hold + dt : 0;
   if (!stage.blind && on && look !== st.told && st.hold > 0.14) {
     st.told = look;
-    st.seen++;
-    st.pushed = PUSHED;
-    out.push('caught');
+    catchOut(st, out);
     if (stage.eyes === 'quarrel' && st.made === null) {
       st.made = st.t;
       st.looks = [];

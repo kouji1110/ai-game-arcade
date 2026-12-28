@@ -2,7 +2,7 @@
  * 絵。うしろから見た2人と、ぬれた通り。長さは計算と同じセンチで、2人の立つ所が奥ゆき 300。
  * 色は人ごとに1組（空・壁・道・明かり・傘）。
  */
-import { RIM, TOP, along } from './rules.js';
+import { HIGH, RIM, TOP, along } from './rules.js';
 
 const INK = '#12141f';
 export const LOOKS = {
@@ -13,6 +13,7 @@ export const LOOKS = {
   tomodachi: { sky: '#6a7079', far: '#565c66', wall: '#40454f', wall2: '#363b44', road: '#30343c', walk: '#50565f', light: '#cfd6dc', rain: '#dfe5ea', umb: '#8e99a6', umb2: '#74808e', coat: '#2f5fa8' },
   buchou: { sky: '#7fa7a0', far: '#5f8b86', wall: '#3f6b68', wall2: '#355c5a', road: '#2c4c4c', walk: '#517b76', light: '#ffd98a', rain: '#e6f7f1', umb: '#1f5fae', umb2: '#174c8d', coat: '#5d7a35' },
   'ano-hito': { sky: '#4a3560', far: '#5d4474', wall: '#372649', wall2: '#2d1f3d', road: '#271b36', walk: '#4c3a60', light: '#ffb36b', rain: '#e8d7f5', umb: '#e8e2f0', umb2: '#cbbfd8', coat: '#e9a0a0' },
+  itoko: { sky: '#d9a79a', far: '#b78489', wall: '#875c6b', wall2: '#744d5d', road: '#4f3848', walk: '#8e6c79', light: '#ffe7a6', rain: '#fff3ee', umb: '#2e8a7a', umb2: '#1f6a5e', coat: '#e8c14a' },
   saigo: { sky: '#33506b', far: '#43627e', wall: '#263d54', wall2: '#1e3347', road: '#1b2d40', walk: '#38556e', light: '#ffc861', rain: '#d8e8f5', umb: '#c9362c', umb2: '#a72a22', coat: '#f0c23a' },
 };
 const poly = (c, pts, color) => {
@@ -31,9 +32,9 @@ const line = (c, d, color, w) => {
 };
 
 /** 画面の大きさから、2人の立つ所と縮尺。 */
-export function layout(W, H, deck = 0, shift = 0) {
+export function layout(W, H, deck = 0, shift = 0, up = 232) {
   const h = H - deck;
-  const s = Math.min(W / (176 + Math.abs(shift) * 0.6), (h * 0.74) / 232);
+  const s = Math.min(W / (176 + Math.abs(shift) * 0.6), (h * 0.74) / up);
   return { W, H, s, cx: W / 2 - shift * s, gy: h - Math.max(18, h * 0.045), hor: 0 };
 }
 const DEPTH = 300;
@@ -347,6 +348,31 @@ const PEOPLE = {
       shape(c, `M${-r * (1 - 0.5 * k)} ${r * 0.6} Q${-r * 1.24 * (1 - 0.24 * k)} ${-r * 1.2} 0 ${-r * 1.2} Q${r * 1.24} ${-r * 1.2} ${r} ${r * 0.6} L${r * 0.8} ${r * 0.72} L${-r * (0.8 - 0.6 * k)} ${r * 0.72}Z`, hair);
     });
   },
+  /** 背の高いいとこ。坊主の四角い頭と、横に出た耳。看板の下ではひざを曲げて首をすくめる */
+  itoko(c, p, t) {
+    const d = p.duck ?? 0;
+    legs(c, 21, 100 - d * 14, t, 7, '#23283a', '#f4f1e8');
+    const b = coat(p.w, p.h, 92 - d * 14, 0.92);
+    shape(c, b, '#2f4f8f');
+    line(c, `M${-p.w * 0.86} ${-p.h + 18} L${-p.w * 0.84} ${-96 + d * 14} M${p.w * 0.86} ${-p.h + 18} L${p.w * 0.84} ${-96 + d * 14}`, '#f4f1e8', 4);
+    // 肩にかけた長いくつ入れ
+    line(c, `M${-p.w * 0.5} ${-p.h + 2} L${p.w * 0.7} ${-108 + d * 14}`, '#f4f1e8', 3);
+    c.fillStyle = '#c9402f';
+    c.beginPath(), c.roundRect(p.w * 0.45, -112 + d * 14, 15, 30, 7), c.fill();
+    stain(c, b, p, p.wet, 1);
+    head(c, -p.h - 23 + d * 14, 13, p.turn, '#4a4038', '#c78f68', (c, r, k, hair, skin) => {
+      // 耳は大きく、横に出る
+      for (const s of [-1, 1]) {
+        if (s < 0 && k > 0.5) continue;
+        c.fillStyle = skin;
+        c.beginPath(), c.ellipse(s * r * (1.02 - (s > 0 ? 0.75 * k : 0)), r * 0.05, r * 0.3, r * 0.46, s * 0.25, 0, 7), c.fill();
+      }
+      face(c, r, k, skin, { nose: 0.34, eye: 'dot', mouth: -r * 0.04 });
+      shape(c, `M${-r * (0.92 - 0.5 * k)} ${r * 0.34} L${-r * (0.96 - 0.3 * k)} ${-r * 0.95} Q${-r * 0.9} ${-r * 1.28} ${-r * 0.5} ${-r * 1.3} L${r * 0.5} ${-r * 1.3} Q${r * 0.96} ${-r * 1.26} ${r * 0.96} ${-r * 0.9} L${r * 0.92} ${r * 0.34} Q0 ${r * 0.62} ${-r * (0.92 - 0.5 * k)} ${r * 0.34}Z`, hair);
+      // つむじ
+      line(c, `M${r * 0.12} ${-r * 0.95} q${r * 0.2} ${-r * 0.14} ${r * 0.26} ${r * 0.08} q${-r * 0.06} ${r * 0.3} ${-r * 0.38} ${r * 0.16} q${-r * 0.2} ${-r * 0.3} ${r * 0.08} ${-r * 0.46}`, '#8b7a69', r * 0.09);
+    });
+  },
   mother(c, p, t) {
     legs(c, 16, 44, t, 7.4, '#d9a27c', '#2f2530');
     const b = coat(p.w, p.h, 36, 1.2);
@@ -384,20 +410,50 @@ function person(c, v, kind, p, t) {
   c.restore();
 }
 
+/* ---- 低い看板 ---- */
+/** 道の上にさがった看板。通る時刻に、2人の頭の高さを過ぎる。 */
+function signs(c, v, st, stage, front) {
+  const { s, cx, gy } = v;
+  const hor = gy - EYE * s;
+  const at = (x, y, z) => [cx + (x * s * DEPTH) / z, hor + ((EYE - y) * s * DEPTH) / z];
+  for (let i = (stage.signs?.length ?? 0) - 1; i >= 0; i--) {
+    const z = DEPTH + (stage.signs[i] - st.t) * 300;
+    if (z < 238 || z > 2400 || z < DEPTH !== front) continue;
+    const q = (s * DEPTH) / z;
+    const [color, ink] = [['#f4ead6', '#c9362c'], ['#c9362c', '#fff6e6'], ['#1f6a5e', '#fff6e6']][i % 3];
+    // 通りすぎたら、うすくして2人をかくさない
+    c.globalAlpha = front ? ((z - 238) / (DEPTH - 238)) * 0.85 : 1;
+    const [x0, y0] = at(-160, 246, z);
+    const [x1, y1] = at(108, 206, z);
+    c.fillStyle = INK;
+    for (const x of [-130, -20, 80]) c.fillRect(at(x, 0, z)[0] - 1.4 * q, y0 - 70 * q, 2.8 * q, 72 * q);
+    c.fillStyle = color;
+    c.fillRect(x0, y0, x1 - x0, y1 - y0);
+    c.fillStyle = INK;
+    c.fillRect(x0, y1 - 4 * q, x1 - x0, 4 * q);
+    c.fillStyle = ink;
+    c.font = `700 ${26 * q}px Kasa, serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(stage.boards[i % 3], at(-52, 0, z)[0], (y0 + y1) / 2 - 2 * q);
+    c.globalAlpha = 1;
+  }
+}
+
 /* ---- 傘 ---- */
-function umbrella(c, v, u, holder, k, side, bob) {
+function umbrella(c, v, u, holder, k, side, bob, rim = TOP) {
   const { s, cx, gy } = v;
   const tilt = Math.max(-0.2, Math.min(0.2, (u - holder.x) * 0.0022 * side));
-  const hand = { x: holder.x + side * (holder.w - 3), y: 106 };
+  const hand = { x: holder.x + side * (holder.w - 3), y: 106 + (rim - TOP) };
   c.save();
   c.translate(cx, gy - bob);
   c.scale(s, s);
   // 柄と、持っている手
-  line(c, `M${hand.x} ${-hand.y + 9} L${u} ${-TOP - 20}`, '#2a2b33', 3);
+  line(c, `M${hand.x} ${-hand.y + 9} L${u} ${-rim - 20}`, '#2a2b33', 3);
   line(c, `M${holder.x + side * (holder.w - 5)} ${-holder.h + 14} Q${holder.x + side * (holder.w + 6)} ${-holder.h + 28} ${hand.x} ${-hand.y}`, holder.sleeve, 11);
   c.fillStyle = '#d9a27c';
   c.beginPath(), c.arc(hand.x + side, -hand.y, 6, 0, 7), c.fill();
-  c.translate(u, -TOP);
+  c.translate(u, -rim);
   c.rotate(tilt);
   const R = RIM;
   // 内がわ
@@ -412,7 +468,7 @@ function umbrella(c, v, u, holder, k, side, bob) {
 export function makeRain(n = 190) {
   return { drops: Array.from({ length: n }, () => ({ x: (Math.random() - 0.5) * 420, y: Math.random() * 330, v: 560 + Math.random() * 190, far: Math.random() < 0.4 })), bits: [], last: 0 };
 }
-export function rainStep(r, dt, wind, u, bodies, half, high) {
+export function rainStep(r, dt, wind, u, bodies, half, high, rim = TOP) {
   const drop = (d) => ((d.y = high + Math.random() * 40), (d.x = (Math.random() - 0.5) * 2 * (half + 60) - wind * high * 0.5));
   let onUmb = 0;
   for (const d of r.drops) {
@@ -424,7 +480,7 @@ export function rainStep(r, dt, wind, u, bodies, half, high) {
       continue;
     }
     const dx = Math.abs(d.x - u);
-    const roof = TOP + 32 * (1 - (dx / RIM) ** 2);
+    const roof = rim + 32 * (1 - (dx / RIM) ** 2);
     if (dx < RIM && y0 >= roof && d.y < roof) {
       onUmb++;
       if (Math.random() < 0.5) r.bits.push({ x: d.x, y: roof + 1, vx: (d.x - u) * 1.4 + (Math.random() - 0.5) * 40, vy: 55, life: 0.22 });
@@ -438,7 +494,7 @@ export function rainStep(r, dt, wind, u, bodies, half, high) {
     }
   }
   // 傘のふちから落ちるしずく
-  if (Math.random() < dt * 9) r.bits.push({ x: u + (Math.random() < 0.5 ? -1 : 1) * (RIM + 1), y: TOP - 2, vx: 0, vy: -20, life: 0.75, fat: true });
+  if (Math.random() < dt * 9) r.bits.push({ x: u + (Math.random() < 0.5 ? -1 : 1) * (RIM + 1), y: rim - 2, vx: 0, vy: -20, life: 0.75, fat: true });
   for (const b of r.bits) (b.x += b.vx * dt), (b.y += b.vy * dt), (b.vy -= 620 * dt), (b.life -= dt);
   r.bits = r.bits.filter((b) => b.life > 0 && b.y > -2).slice(-160);
   return onUmb;
@@ -522,9 +578,11 @@ export function scene(c, v, stage, st, r, wind, { you }) {
     person(c, v, 'child', { ...stage.child, wet: st.you, turn: st.turn }, st.t);
     umbrella(c, v, st.u, { ...stage.mother, sleeve: '#7d9f97' }, k, 1, bob);
   } else {
+    signs(c, v, st, stage, false);
     person(c, v, 'me', { ...stage.me, wet: st.me, turn: 0 }, st.t);
-    person(c, v, stage.id, { ...you, wet: st.you, turn: st.turn, soft: st.made !== null }, st.t);
-    umbrella(c, v, st.u, { ...stage.me, sleeve: '#857a66' }, k, 1, bob);
+    person(c, v, stage.id, { ...you, wet: st.you, turn: st.turn, soft: st.made !== null, duck: st.duck }, st.t);
+    umbrella(c, v, st.u, { ...stage.me, sleeve: '#857a66' }, k, 1, bob, st.rim);
+    signs(c, v, st, stage, true);
     if (stage.eyes === 'quarrel' && st.warn > 0) breath(c, v, you, st.warn);
   }
   if (r) rain(c, v, r, wind, k);

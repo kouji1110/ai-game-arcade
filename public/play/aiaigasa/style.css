@@ -65,6 +65,7 @@ body.is-keys #view:focus-visible { outline: 4px solid #fff; outline-offset: -5px
 .btn.main { background: var(--red); color: #fff6e6; flex-basis: 100%; }
 #card.pick { width: min(620px, 100%); }
 #card ol { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+#card li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 #card li button { width: 100%; min-height: 58px; padding: 6px 12px; text-align: left; border-radius: 4px 18px 4px 18px; background: #e4d6b8; font: 700 17px/1.25 var(--label); }
 #card li small { display: block; font: 600 13px/1.4 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif; }
 #card li button:disabled { opacity: 0.55; cursor: default; }

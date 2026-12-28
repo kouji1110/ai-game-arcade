@@ -1,0 +1,114 @@
+/* 「お客さんに見える所だけ、大そうじ」: a house at night, lit only where a guest looks. */
+.mrd { --night: #171328; --paper: #fffaf0; --mrd-ink: #1a1626; color: var(--mrd-ink); }
+.mrd [hidden] { display: none !important; }
+:where(.mrd) button { font: inherit; color: inherit; cursor: pointer; }
+.mrd :is(button, input, summary):focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow: 0 0 0 6px #fff; }
+.mrd-hall { margin-inline: calc(50% - 50vw); padding: 10px 14px 24px; background: var(--night); color: #fff; }
+.mrd .back a { color: var(--mrd-ink); background: var(--paper); }
+.mrd-head h1 { margin: 2px 0 10px; font-family: var(--display); font-weight: 800; font-size: var(--fs-2xl); line-height: 1.2; word-break: auto-phrase; --ph: 1; }
+
+.mrd-who { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 12px; }
+.mrd-who > span, .mrd-time > span { grid-column: 1 / -1; font-size: var(--fs-sm); }
+.mrd-who button { display: grid; justify-items: center; align-content: end; min-height: 76px; padding: 4px 0 6px; border: 0; border-radius: var(--r-md); background: #332c4d; color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1.3; letter-spacing: -.04em; }
+/* Who comes has a tick, as on the other tools. */
+.mrd-who button { position: relative; }
+.mrd-who button[aria-pressed='true']::after { content: '✓'; position: absolute; top: 2px; left: 7px; font-size: 14px; }
+.mrd-who svg { display: block; width: 46px; height: 50px; opacity: .55; }
+.mrd-who button[aria-pressed='true'] { background: var(--paper); color: var(--mrd-ink); }
+.mrd-who button[aria-pressed='true'] svg { opacity: 1; }
+
+/* On a phone one room is large and the other five stand under it. */
+.mrd-house { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.mrd-room { min-width: 0; }
+.mrd-room.is-now { grid-column: 1 / -1; order: -1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 10px; }
+.mrd-see { display: block; width: 100%; padding: 0; border: 0; background: none; }
+.mrd-room.is-now .mrd-see { grid-column: 1 / -1; }
+.mrd-see svg { display: block; width: 100%; height: auto; border-radius: 3px; }
+.mrd-name { margin: 0; }
+.mrd-room:not(.is-now) .mrd-name { padding-top: 3px; font-size: 12px; text-align: center; line-height: 1.3; }
+@media (max-width: 759px) { .mrd-room:not(.is-now) :is(.mrd-name span, .mrd-pass) { display: none; } }
+.mrd-room.is-now .mrd-name { grid-column: 1 / 3; }
+.mrd-room.is-now .mrd-name b { margin-right: 10px; font-size: var(--fs-lg); }
+.mrd-name span { display: block; font-size: var(--fs-sm); line-height: 1.3; white-space: nowrap; }
+.mrd-pass { min-width: 84px; white-space: nowrap; min-height: 44px; padding: 4px 16px; border: 0; border-radius: var(--r-pill); background: #ffe100; font-size: var(--fs-sm); font-weight: 700; }
+.mrd .mrd-pass { color: var(--mrd-ink); }
+.mrd-pass.is-open { background: #cfc6e4; }
+.mrd-door { display: none; }
+.is-shut .mrd-door { display: inline; }
+.mrd-room.is-empty :is([data-mrd-guest-in]) { display: none; }
+
+.mrd-spot circle { fill: none; }
+.mrd-spot.is-never { opacity: .45; }
+.mrd-spot.is-on circle { fill: #ffe100; fill-opacity: .55; }
+.mrd-spot.is-held circle { stroke: #fff; stroke-width: 3; }
+.mrd-spot.is-held { opacity: 1; }
+.mrd-spot.is-out { display: none; }
+.mrd-room:not(.is-now) .mrd-spot circle { r: 20; }
+.mrd-say { min-height: 3.4em; margin: 12px 0 0; font-size: var(--fs-sm); line-height: 1.7; }
+
+.mrd-plan { margin-inline: calc(50% - 50vw); }
+.mrd-do { padding: 24px 16px 32px; background: #f0c46a; }
+.mrd-do > * { max-width: 620px; margin-inline: auto; }
+.mrd-time { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mrd-time button { min-height: 48px; padding: 4px; border: 0; border-radius: var(--r-pill); background: var(--paper); font-weight: 700; }
+.mrd-time button[aria-pressed='true'] { background: var(--mrd-ink); color: #fff; }
+.mrd-plan h2 { margin: 24px auto 6px; font-family: var(--display); font-weight: 800; font-size: var(--fs-2xl); line-height: 1.25; word-break: auto-phrase; --ph: 1; }
+.mrd-do > p { margin-block: 0 14px; line-height: 1.7; }
+.mrd-do h3 { margin: 18px 0 2px; font-size: var(--fs-md); font-weight: 700; }
+.mrd-do ul { margin: 0; padding: 0; list-style: none; }
+.mrd-do li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; min-height: 60px; border-top: 2px solid #d3a241; }
+.mrd-do li > :is(label, p) { display: flex; align-items: center; gap: 12px; min-height: 58px; margin: 0; }
+.mrd-do label { cursor: pointer; }
+.mrd-do li input { flex: none; width: 26px; height: 26px; margin: 0; accent-color: var(--mrd-ink); }
+.mrd-do li b { display: block; font-weight: 700; line-height: 1.4; }
+.mrd-do li small { display: block; font-size: var(--fs-xs); line-height: 1.45; }
+.mrd-do li:has(:checked) b { text-decoration: line-through; text-decoration-thickness: 2px; }
+.mrd-do li button { min-width: 62px; min-height: 44px; padding: 4px 12px; border: 0; border-radius: var(--r-pill); background: var(--paper); font-weight: 700; }
+.mrd-do details { margin-top: 18px; }
+.mrd-do summary { display: flex; align-items: center; min-height: 48px; font-weight: 700; cursor: pointer; }
+.mrd-do summary::before { content: '＋'; margin-right: 8px; }
+.mrd-do details[open] summary::before { content: '−'; }
+.mrd-do .mrd-go { display: block; width: 100%; min-height: 54px; margin-top: 22px; border: 0; border-radius: var(--r-pill); background: #ffe100; font-weight: 700; font-size: var(--fs-lg); }
+.mrd-do .mrd-sent { margin-top: 10px; white-space: pre-line; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.mrd-do .mrd-sent:empty { display: none; }
+
+.mrd-never { padding: 12px 16px 36px; background: #33284a; color: #fff; }
+.mrd-never > * { max-width: 620px; margin-inline: auto; }
+.mrd-never .mrd-big { margin-block: 0 14px; font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, 12vw, 4.6rem); line-height: 1.1; }
+.mrd-never ul { display: flex; flex-wrap: wrap; gap: 0 18px; padding: 0; margin-block: 0 14px; list-style: none; }
+.mrd-never li button { min-height: 44px; padding: 4px 0; border: 0; background: none; text-decoration: line-through; text-decoration-color: #b7a9dc; text-align: left; line-height: 1.4; }
+.mrd-never div p { margin: 8px 0 0; line-height: 1.7; font-size: var(--fs-sm); }
+
+@media (min-width: 760px) {
+  .mrd-hall { padding: 14px max(24px, calc(50vw - 620px)) 26px; }
+  .mrd-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 32px; margin-bottom: 14px; }
+  .mrd-head .back { grid-column: 1 / -1; }
+  .mrd-head h1 { font-size: clamp(1.75rem, 3vw, 2.6rem); }
+  .mrd-who { grid-template-columns: repeat(5, 84px); margin: 0 0 10px; gap: 6px; }
+  .mrd-who button { font-size: 12.5px; }
+  .mrd-house { grid-template-columns: repeat(3, 1fr); gap: 14px 12px; }
+  .mrd-house .mrd-room, .mrd-house .mrd-room.is-now { grid-column: auto; order: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; }
+  .mrd-house .mrd-room .mrd-see { grid-column: 1 / -1; }
+  .mrd-house .mrd-room .mrd-name { grid-column: auto; padding: 0; text-align: left; font-size: var(--fs-sm); }
+  .mrd-house .mrd-room .mrd-name b { margin-right: 10px; font-size: var(--fs-lg); }
+  .mrd-house .mrd-room .mrd-name span { display: inline-block; }
+  .mrd-house .mrd-room .mrd-pass { display: block; }
+  .mrd-say { min-height: 1.7em; font-size: var(--fs-md); }
+}
+/* The house and everything that is pressed for it on one screen. */
+@media (min-width: 1100px) {
+  .mrd-hall { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 0 32px; justify-content: center; padding: 16px 24px 20px; grid-template-columns: 280px minmax(0, clamp(760px, calc((100svh - 260px) * 1.89), 1180px)); }
+  .mrd-head { display: block; }
+  .mrd-head h1 { margin: 14px 0 22px; }
+  .mrd-who { grid-template-columns: repeat(3, 1fr); }
+  .mrd-house { grid-column: 2; grid-row: 1 / 3; }
+  .mrd-say { align-self: start; margin: 0; }
+  .mrd-hall { grid-template-rows: auto 1fr; }
+}
+@media (min-width: 1000px) {
+  .mrd-plan { display: grid; grid-template-columns: 1.25fr 1fr; }
+  .mrd-do { padding: 34px 48px 48px max(24px, calc(50vw - 620px)); }
+  .mrd-never { padding: 34px max(24px, calc(50vw - 620px)) 48px 48px; }
+  .mrd-do > *, .mrd-never > * { max-width: none; }
+  .mrd-never .mrd-big { font-size: clamp(3rem, 5vw, 4.6rem); }
+}
