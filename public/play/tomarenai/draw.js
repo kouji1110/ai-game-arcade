@@ -11,6 +11,15 @@ export function soap(big, n = 0) {
 }
 /** くっついた石けん: 大きい1つに、ちびたのが貼りついている */
 export const stuck = () => soap(true).replace(/<\/g>$/, `<g transform="translate(5 -9) rotate(-9) scale(1.06)">${soap(false)}</g></g>`);
+/** 1日ぶんのかけら。色は曜日 */
+export const kakera = (hue) => soap(false).replace(IVORY, hue).replace('#dcc59a', '#101b3a').replace('#e6d0a6', '#fff');
+let cut = 0;
+/** かけらをくっつけた、日曜の石けん。hues: 残っているかけらの色 */
+export function striped(hues, n = 0) {
+  const id = `kk${cut++}`;
+  const k = 78 / hues.length;
+  return `<g class="bar"><rect x="-48" y="-34" width="96" height="78" rx="30" fill="${INK}" opacity=".35"/><clipPath id="${id}"><rect x="-48" y="-39" width="96" height="78" rx="30"/></clipPath><g clip-path="url(#${id})">${hues.map((h, i) => `<rect x="-50" y="${-39 + i * k}" width="100" height="${k + 0.5}" fill="${h}"/>${i ? `<path d="M-50 ${-39 + i * k}q12-6 25 0t25 0 25 0 25 0" fill="none" stroke="#fff" stroke-width="4"/>` : ''}`).join('')}</g><rect x="-46" y="-37" width="92" height="74" rx="28" fill="none" stroke="${INK}" stroke-opacity=".55" stroke-width="4"/></g>${n ? `<text class="num" x="0" y="13" text-anchor="middle" font-size="40" fill="${INK}" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${n}</text>` : ''}`;
+}
 const at = (x, y, s) => `<g transform="translate(${x * 100 + 50} ${y * 100 + 50})">${s}</g>`;
 const c = (x, y, r, f, more = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${more}/>`;
 
@@ -43,12 +52,50 @@ export function wall(w, high) {
   return s;
 }
 
+/** 盤の物の名前。はじめて見る人に、物のそばへ付ける */
+const TAGS = { G: 'ゴール。通るだけでよい', o: '桶。ぶつかる', x: '排水口。大きいと平気', m: 'マット。止まる', '*': '泡。ぜんぶ集める', '=': 'すきま。小さいと通れる', b: '軽い桶。すべる' };
+export function tags(L, seen) {
+  const say = { ...TAGS };
+  if (L.big) say.S = `${L.big}回で小さくなる`;
+  if (L.twin && !seen.includes('s')) Object.assign(say, { G: 'くっついてから', s: '2つともすべる' });
+  const all = [];
+  const taken = [];
+  for (let y = 1; y < L.h - 1; y++) for (let x = 1; x < L.w - 1; x++) {
+    const k = L.crates.includes(y * L.w + x) ? 'b' : L.grid[y][x];
+    if (k !== '.') all.push([k, x, y]);
+  }
+  all.push(['S', ...L.start]);
+  if (L.twin) all.push(['s', ...L.twin]);
+  const boxes = all.map(([, x, y]) => [x * 100 + 8, y * 100 + 8, x * 100 + 92, y * 100 + 92]);
+  const hit = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  let s = '';
+  for (const k of Object.keys(say)) {
+    if (seen.includes(k) && !(k === 'G' && say.s)) continue;
+    const w = say[k].length * 31 + 26;
+    let best = null;
+    // 同じ物がいくつもあれば、ほかの物にいちばんかぶらない所へ
+    for (const [, x, y] of all.filter((a) => a[0] === k)) for (const [dy, tip] of [[96, -1], [-44, 1]]) for (const lean of [0, w / 2 - 34, 34 - w / 2]) {
+      const left = Math.min(Math.max(x * 100 + 50 - w / 2 + lean, 104), (L.w - 1) * 100 - w - 4);
+      const top = y * 100 + dy;
+      const box = [left, top, left + w, top + 48];
+      const bad = boxes.reduce((a, b) => a + hit(box, b), 0) + taken.reduce((a, b) => a + 4 * hit(box, b), 0) + (top < 60 || top + 48 > (L.h - 1) * 100 + 40 ? 1e6 : 0);
+      if (!best || bad < best.bad) best = { bad, box, x: x * 100 + 50, tip };
+    }
+    if (!best) continue;
+    const [l, t, , b] = best.box;
+    taken.push(best.box);
+    const e = best.tip < 0 ? t : b;
+    s += `<path d="M${best.x - 11} ${e}L${best.x} ${e + best.tip * 13}L${best.x + 11} ${e}Z" fill="#fff"/><rect x="${l}" y="${t}" width="${w}" height="48" rx="24" fill="#fff"/><text x="${l + w / 2}" y="${t + 35}" text-anchor="middle" font-size="30" font-weight="700" fill="${INK}">${say[k]}</text>`;
+  }
+  return s;
+}
+
 /** 動かない物ぜんぶ。plugs: ふさがった排水口 */
 export function board(L, plugs = []) {
   const W = (L.w - 2) * 100;
   const H = (L.h - 2) * 100;
   let s = `<rect x="78" y="78" width="${W + 44}" height="${H + 52}" rx="30" fill="${INK}"/><rect x="78" y="78" width="${W + 44}" height="${H + 44}" rx="30" fill="#e9eef7"/>`;
-  for (let y = 1; y < L.h - 1; y++) for (let x = 1; x < L.w - 1; x++) s += `<rect x="${x * 100}" y="${y * 100}" width="100.5" height="100.5" fill="${FLOOR[(x + y) % 2]}"/><path d="M${x * 100} ${y * 100 + 50}h100M${x * 100 + 50} ${y * 100}v100M${x * 100} ${y * 100}h100M${x * 100} ${y * 100}v100" stroke="#2b4684" stroke-width="3"/><path d="M${x * 100 + 8} ${y * 100 + 20}v-11h12M${x * 100 + 58} ${y * 100 + 70}v-11h12" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="4" stroke-linecap="round"/>`;
+  for (let y = 1; y < L.h - 1; y++) for (let x = 1; x < L.w - 1; x++) s += `<rect x="${x * 100}" y="${y * 100}" width="100.5" height="100.5" fill="${FLOOR[(x + y) % 2]}"/><path d="M${x * 100} ${y * 100 + 50}h100M${x * 100 + 50} ${y * 100}v100" stroke="#304c8c" stroke-width="2"/><path d="M${x * 100} ${y * 100}h100M${x * 100} ${y * 100}v100" stroke="#22396f" stroke-width="5"/><path d="M${x * 100 + 8} ${y * 100 + 20}v-11h12M${x * 100 + 58} ${y * 100 + 70}v-11h12" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="4" stroke-linecap="round"/>`;
   for (let y = 1; y < L.h - 1; y++) for (let x = 1; x < L.w - 1; x++) {
     const k = L.grid[y][x];
     if (k === 'o') s += at(x, y, oke);

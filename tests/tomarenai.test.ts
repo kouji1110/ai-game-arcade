@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import * as daily from '../public/play/tomarenai/kyou.js';
+import { WEEKS as weekRows } from '../public/play/tomarenai/daily.js';
 import * as data from '../public/play/tomarenai/levels.js';
 import * as rules from '../public/play/tomarenai/rules.js';
 
@@ -12,7 +14,74 @@ const { parse, begin, slide, solve } = rules as unknown as {
   slide: (l: object, s: State, d: number) => Move | null;
   solve: (l: object, from?: State) => { len: number; ways: number; moves: number[] } | null;
 };
+type Day = Level & { day: string; big: number; sunday?: boolean; pars?: number[] };
+const WEEKS = weekRows as unknown as string[][];
+const { FROM, bestWith, levelOf, monday, pieces, readDays, retrace, shift, today } = daily as unknown as {
+  FROM: string;
+  bestWith: (pars: number[], have: number) => { par: number; k: number };
+  levelOf: (ymd: string) => Day;
+  monday: (ymd: string) => string;
+  pieces: (days: object, mon: string) => number[];
+  readDays: (raw: unknown) => Record<string, { n: number; p: string; k?: number }>;
+  retrace: (lv: Day, p: string, k?: number) => number[][][] | null;
+  shift: (ymd: string, n: number) => string;
+  today: (now?: number) => string;
+};
 const [RIGHT, LEFT, DOWN] = [0, 1, 2];
+
+describe('石けんは止まれない: きょうの1面', () => {
+  it('has a week for every row, each day solved in just the number of moves it says', () => {
+    const seen = new Set(CHAPTERS.flatMap((c) => c.levels.map((l) => l.rows.join(''))));
+    for (let i = 0; i < WEEKS.length * 7; i++) {
+      const lv = levelOf(shift(FROM, i));
+      expect(seen.has(lv.rows.join('')), lv.day).toBe(false);
+      seen.add(lv.rows.join(''));
+      if (!lv.sunday) expect(solve(parse(lv.rows, lv.big))?.len, lv.day).toBe(lv.par);
+      // Any number of pieces gets there, but only one number gives the shortest way, and it is not always the most.
+      else expect([0, 1, 2, 3, 4, 5, 6].map((k) => solve(parse(lv.rows, k))?.len), lv.day).toEqual(lv.pars);
+    }
+    const right = WEEKS.map((_, w) => bestWith(levelOf(shift(FROM, w * 7 + 6)).pars!, 6).k);
+    expect(new Set(right).size).toBeGreaterThan(3);
+    expect(right.filter((k) => k === 6).length).toBeLessThan(WEEKS.length / 2);
+  });
+
+  it('needs the wearing down from Monday to Friday: neither a soap that stays large nor one that is small from the start gets there as quickly', () => {
+    for (let i = 0; i < WEEKS.length * 7; i++) {
+      const lv = levelOf(shift(FROM, i));
+      if (i % 7 > 4) continue;
+      expect(lv.big, lv.day).toBeGreaterThan(0);
+      for (const big of [0, 99]) expect(solve(parse(lv.rows, big))?.len ?? 99, lv.day).toBeGreaterThan(lv.par);
+    }
+  });
+
+  it('turns over at midnight in Japan and begins its weeks on Monday', () => {
+    expect([today(Date.parse('2026-12-28T14:59:00Z')), today(Date.parse('2026-12-28T15:00:00Z'))]).toEqual(['2026-12-28', '2026-12-29']);
+    expect([monday('2027-01-03'), monday('2027-01-04')]).toEqual(['2026-12-28', '2027-01-04']);
+    expect(levelOf(shift(FROM, WEEKS.length * 7)).rows).toEqual(levelOf(FROM).rows);
+  });
+
+  it('counts the pieces of one week only, and never asks for more than there are', () => {
+    const days = readDays({ '2026-12-27': { n: 5, p: '01' }, '2026-12-28': { n: 4, p: '0123' }, '2026-12-30': { n: 5, p: '0' }, '2027-01-02': { n: 5, p: 'x' }, nonsense: { n: 1, p: '0' }, '2027-01-03': { n: 6, k: 9, p: '1' } });
+    expect(Object.keys(days)).toEqual(['2026-12-27', '2026-12-28', '2026-12-30', '2027-01-03']);
+    expect(days['2027-01-03']!.k).toBeUndefined();
+    expect(pieces(days, '2026-12-28')).toEqual([0, 2]);
+    expect(bestWith([10, 8, 9, 10, 6, 7, 8], 3)).toEqual({ par: 8, k: 1 });
+    expect(bestWith([10, 8, 9, 10, 6, 7, 8], 6)).toEqual({ par: 6, k: 4 });
+  });
+
+  it('draws the way of before from the moves alone, and nothing when they do not arrive', () => {
+    for (const day of ['2026-12-29', '2027-01-02', '2027-01-03']) {
+      const lv = levelOf(day);
+      const { par, k } = lv.sunday ? bestWith(lv.pars!, 6) : { par: lv.par, k: 0 };
+      const p = solve(parse(lv.rows, lv.sunday ? k : lv.big))!.moves;
+      expect(p.length).toBe(par);
+      const ways = retrace(lv, p.join(''), k)!;
+      const [x, y] = ways[0]!.at(-1)!;
+      expect(lv.rows[y!]![x!], day).toBe('G');
+      expect(retrace(lv, p.slice(0, -1).join(''), k)).toBeNull();
+    }
+  });
+});
 
 describe('石けんは止まれない', () => {
   it('has 86 levels, each solved in just the number of moves it says', () => {

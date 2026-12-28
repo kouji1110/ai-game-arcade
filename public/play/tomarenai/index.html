@@ -18,8 +18,9 @@
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
           <button class="poster-btn main" id="go"><b>はじめる</b><span id="goNote"></span></button>
-          <button class="poster-btn" id="goList"><b>面をえらぶ</b><span id="listNote"></span></button>
+          <button class="poster-btn" id="goDaily"><b>きょうの1面</b><span id="dailyNote"></span></button>
           <div class="poster-row">
+            <button class="poster-link" id="goList">面をえらぶ</button>
             <button class="poster-link" id="goHelp">遊び方</button>
             <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
           </div>
@@ -35,6 +36,7 @@
         <div id="room" tabindex="0" role="application" aria-label="盤。矢印キーで石けんをすべらせる"><svg id="svg" aria-hidden="true"></svg></div>
         <div id="foot">
           <p id="msg" role="status" aria-live="polite"></p>
+          <div id="kakera" role="group" aria-label="くっつけるかけら" hidden></div>
           <div id="tools">
             <p id="count"><b id="moves">0</b>手<span id="par"></span></p>
             <button class="tool" id="undo">1手もどす</button>
@@ -42,6 +44,7 @@
             <button class="tool" id="hint">ヒント</button>
           </div>
           <div id="done" hidden>
+            <svg id="prize" viewBox="-56 -46 112 96" aria-hidden="true" hidden></svg>
             <p id="head"></p>
             <p id="sub"></p>
             <div><button class="btn" id="again">もう一度</button><button class="btn main" id="next">つぎの面へ</button></div>
@@ -58,6 +61,16 @@
         <div id="tabs" role="group" aria-label="章"></div>
         <p id="about"></p>
         <div id="soaps"></div>
+      </section>
+      <section class="screen" id="week" aria-label="1週間の棚">
+        <header>
+          <button class="icon" id="weekBack" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <h2 id="weekName">今週の棚</h2>
+          <p id="weekSum"></p>
+        </header>
+        <p id="weekAbout" aria-live="polite"></p>
+        <div id="days"></div>
+        <button class="tool" id="weekTurn"></button>
       </section>
       <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
     </div>

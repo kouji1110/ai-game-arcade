@@ -37,7 +37,7 @@ button {
 p, h2 { margin: 0; }
 [hidden] { display: none !important; }
 #app, .screen, #play { position: absolute; inset: 0; }
-#play, #list { display: none; }
+#play, #list, #week { display: none; }
 #app[data-screen='title'] #title { display: block; }
 #app:not([data-screen='title']) #title { display: none; }
 button:focus-visible, #room:focus-visible {
@@ -71,7 +71,7 @@ button:focus-visible, #room:focus-visible {
 #svg .num { font-family: Stamp, sans-serif; }
 #svg .soap { cursor: grab; }
 #foot { position: relative; min-height: 142px; padding: 0 12px max(12px, env(safe-area-inset-bottom, 0px)); display: grid; align-content: end; }
-#msg { min-height: 48px; display: grid; place-items: center; padding: 0 6px 8px; font-size: 16px; line-height: 1.45; font-weight: 700; text-align: center; text-wrap: balance; }
+#msg { min-height: 56px; display: grid; place-items: center; padding: 0 6px 8px; font-size: 16px; line-height: 1.45; font-weight: 700; text-align: center; text-wrap: balance; white-space: pre-line; }
 #tools { display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 6px; align-items: center; width: min(520px, 100%); margin-inline: auto; }
 #count { min-width: 74px; font-size: 14px; font-weight: 700; line-height: 1.2; }
 #count b { font-family: Stamp, sans-serif; font-weight: 400; font-size: 32px; margin-right: 2px; }
@@ -82,7 +82,9 @@ button:focus-visible, #room:focus-visible {
 #done { position: absolute; inset: auto 0 0; min-height: 100%; padding: 14px 16px max(14px, env(safe-area-inset-bottom, 0px)); display: grid; align-content: center; justify-items: center; gap: 4px; background: var(--ivory); color: #16244a; border-radius: 26px 26px 0 0; animation: up 0.28s ease-out; }
 @keyframes up { from { transform: translateY(60px); opacity: 0; } }
 #head { font-family: Stamp, sans-serif; font-size: 24px; line-height: 1.3; text-align: center; }
-#sub { font-size: 14px; line-height: 1.5; font-weight: 700; text-align: center; }
+#sub { font-size: 14px; line-height: 1.5; font-weight: 700; text-align: center; text-wrap: balance; white-space: pre-line; }
+#prize { display: none; width: 190px; height: 160px; margin-bottom: 10px; }
+#prize[hidden] { display: none; }
 #done > div { width: min(420px, 100%); display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: 6px; }
 .btn { min-height: 52px; padding: 4px 14px; border-radius: 18px; background: #dfe6f6; color: #16244a; font-size: 16px; font-weight: 700; }
 .btn.main { background: #ffcf2e; border: 3px solid #101b3a; }
@@ -107,6 +109,31 @@ button:focus-visible, #room:focus-visible {
 #soaps .best::after { color: #ffcf2e; }
 #soaps .won i { transform: translateY(-6px); }
 
+/* 1週間の棚 */
+#app[data-screen='week'] #week { display: flex; flex-direction: column; align-items: center; }
+#week header { display: flex; align-items: center; gap: 6px; width: 100%; padding: max(4px, env(safe-area-inset-top, 0px)) 14px 4px 6px; }
+#week h2 { font-family: Stamp, sans-serif; font-weight: 400; font-size: 22px; }
+#weekSum { margin-left: auto; font-size: 15px; font-weight: 700; }
+#weekAbout { white-space: pre-line; min-height: 62px; display: grid; align-content: center; padding: 4px 18px; font-size: 15px; line-height: 1.5; font-weight: 700; text-align: center; text-wrap: balance; }
+#days { flex: 1; min-height: 0; width: min(560px, 100%); padding: 4px 12px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, minmax(0, 150px)); align-content: center; gap: 10px 0; }
+#days button { min-height: 0; padding: 4px 0 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; align-items: center; border-bottom: 9px solid #c9863f; }
+#days button:last-child { grid-column: 1 / -1; }
+#days b { font-family: Stamp, sans-serif; font-weight: 400; font-size: 19px; line-height: 1.1; }
+#days svg { width: 100%; height: 100%; min-height: 0; }
+#days span { padding-bottom: 5px; font-size: 14px; line-height: 1.2; font-weight: 700; color: #c3d0f0; }
+#days .later svg { opacity: 0.28; }
+#days .now { background: linear-gradient(transparent, rgba(255, 207, 46, 0.3)); }
+#days .now span { padding: 3px 14px; margin-bottom: 5px; border-radius: 99px; background: #ffcf2e; color: #101b3a; }
+#days .best span { color: #ffcf2e; }
+#weekTurn { flex: none; min-width: 200px; min-height: 48px; margin: 10px 0 max(14px, env(safe-area-inset-bottom, 0px)); padding: 4px 20px; }
+/* 日曜の盤の下: くっつけるかけら */
+#kakera { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; width: min(520px, 100%); margin: 0 auto 6px; }
+#kakera button { min-height: 44px; display: grid; place-items: center; padding: 0; }
+#kakera i { width: 100%; height: 34px; border-radius: 17px; display: grid; place-items: center; background: var(--h); color: #101b3a; box-shadow: inset 0 0 0 3px #fff; font: 400 17px/1 Stamp, sans-serif; transition: transform 0.15s; }
+#kakera .off i { background: none; box-shadow: inset 0 0 0 3px var(--h); color: var(--h); transform: scale(0.86); }
+#kakera .none i { background: none; box-shadow: none; border: 2px dashed #8fa4d6; color: #c3d0f0; }
+#kakera .worn i { transform: scale(0.72); opacity: 0.5; }
+
 #sheet { position: absolute; z-index: 5; inset: 0; padding: 14px; display: grid; place-items: center; background: rgba(9, 16, 36, 0.66); }
 #card { width: min(460px, 100%); max-height: 100%; padding: 20px 18px 16px; border-radius: 28px; background: var(--ivory); color: #16244a; }
 #card h2 { font-family: Stamp, sans-serif; font-weight: 400; font-size: 23px; margin-bottom: 10px; }
@@ -117,8 +144,9 @@ button:focus-visible, #room:focus-visible {
 
 @media (max-height: 660px) {
   #foot { min-height: 118px; }
-  #msg { min-height: 40px; font-size: 14px; padding-bottom: 5px; }
+  #msg { min-height: 47px; font-size: 14px; padding-bottom: 5px; }
   .tool { min-height: 46px; }
+  #weekAbout { min-height: 48px; font-size: 14px; }
   #done { padding-block: 8px 10px; }
   #head { font-size: 21px; }
   #card { padding: 14px 14px 12px; }
@@ -128,7 +156,9 @@ button:focus-visible, #room:focus-visible {
   #tabs { grid-template-columns: repeat(7, 1fr); width: min(1080px, 100%); margin-inline: auto; }
   #tabs button:last-child { grid-column: auto; }
   #soaps { grid-template-columns: repeat(5, 1fr); width: min(820px, 100%); }
-  #msg { font-size: 19px; }
+  #msg { min-height: 64px; font-size: 19px; }
+  #days { width: min(760px, 100%); grid-template-rows: repeat(3, minmax(0, 190px)); }
+  #weekAbout { font-size: 18px; }
   #list h2 { font-size: 26px; }
 }
 /* 横長: 盤の横に、字と道具 */
@@ -142,7 +172,14 @@ button:focus-visible, #room:focus-visible {
   #count span { margin-left: 8px; }
   #done { inset: 0 16px 16px 0; border-radius: 26px; min-height: 0; }
 }
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) {
+  #prize:not([hidden]) { display: block; }
+}
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  #weekAbout { min-height: 34px; font-size: 14px; }
+  #days { width: 100%; grid-template-columns: repeat(7, 1fr); grid-template-rows: minmax(0, 150px); }
+  #days button:last-child { grid-column: auto; }
+  #weekTurn { min-height: 44px; margin: 6px 0 8px; }
   #tabs { grid-template-columns: repeat(7, 1fr); }
   #tabs button:last-child { grid-column: auto; }
   #tabs button { min-height: 46px; font-size: 13px; }

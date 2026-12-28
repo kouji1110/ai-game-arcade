@@ -45,6 +45,7 @@ export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'warete-kara', note: '割れた皿のかけらをつないで、金でとめる' },
   { slug: 'tabeta-no-wa', note: 'つまみ食いの夜をばれないうそで答える' },
   { slug: 'kono-ashi', note: 'くすぐって、こたつの足がだれのか当てる' },
+  { slug: 'tomarenai', note: 'かけらをためて、日曜にくっつける石けんのパズル' },
   { slug: 'ippo-juunen', note: '1歩で10年。家に囲まれずに友だちの所へ' },
 ];
 const MAX_DAYS = 400;
