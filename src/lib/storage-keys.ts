@@ -38,6 +38,8 @@ export const TECHO_KEY = 'aga-techo';
 export const SEN_KEY = 'aga-sen';
 /** 「うちの数字」 in さいごの1分: "a5b23" (src/lib/saigo/uchi.ts). */
 export const UCHI_KEY = 'aga-uchi';
+/** How many sets of five were finished in さいごの1分, so that the next one is new (src/lib/saigo/mon.ts). */
+export const MON_KEY = 'aga-saigo';
 /** The domino somebody chose in 「年が明けるまで倒れるドミノ」 (public/art/domino/). */
 export const DOMINO_KEY = 'aga-domino';
 export const TANPEN_KEY = 'aga-tanpen';

@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SECONDS } from '../../lib/saigo';
-import { KINDS } from '../../lib/saigo/uchi';
+import { KINDS, THINGS } from '../../lib/saigo/uchi';
+import { catsLeft } from '../../lib/saigo/mon';
 import { joinBase } from '../../lib/paths';
 import { sagasuWorks } from '../../lib/sagasu-works';
 
@@ -17,47 +18,53 @@ const seconds = SECONDS.filter((s) => s.at).map((s) => {
 const zero = SECONDS.at(-1)!;
 ---
 
-<BaseLayout title="さいごの1分" description="60から0まで、作品の中に本当に出てくる数字で数える1分です。毎晩23時59分に、ひとりでに始まります。大みそかは声に出して。" town="page:machi/saigo-no-1pun/">
-  <div class="sg" data-sg>
+<BaseLayout title="さいごの1分" description="60から数えて、答えの数字が来たら押す。1分で8問です。ねこの指はぜんぶで何本？" town="page:machi/saigo-no-1pun/">
+  <div class="sg is-intro" data-sg>
     <section class="sg-stage" data-sg-stage aria-labelledby="sg-title">
-      <div class="sg-wall" data-sg-wall style={`background:${seconds[0]!.wall}`}>
-        <svg viewBox="0 0 400 400" aria-hidden="true" data-sg-art set:html={seconds[0]!.art} />
+      <div class="sg-wall" data-sg-wall style={`background:${THINGS.cat.wall}`}>
+        <svg viewBox="0 0 400 400" aria-hidden="true" data-sg-art set:html={catsLeft(60, 520)} />
         <ul class="sg-found" data-sg-found aria-label="出てきた、うちの数字" hidden></ul>
+        <p class="sg-strip" data-sg-strip><b data-sg-strip-n>60</b><span data-sg-strip-say></span></p>
       </div>
       <div class="sg-cap">
         <div class="sg-intro" data-sg-intro>
           <h1 id="sg-title">さいごの1分</h1>
-          <p data-sg-lead>ゲームや小説の数字で、60から0まで。</p>
+          <p data-sg-lead>60から1まで、1秒に1つ。答えだと思う数字が来たら、押します。1分で8問。</p>
           <div class="sg-row">
-            <button type="button" class="btn btn-hi" data-sg-go>1分、数えてみる</button>
-            <p class="sg-wait"><span data-sg-when>ほんとうの1分は、毎晩23時59分</span><b data-sg-wait></b></p>
+            <button type="button" class="btn btn-hi" data-sg-go>問題を見る</button>
+            <p class="sg-wait"><span data-sg-when>ほんとうの1分は毎晩23時59分</span><b data-sg-wait></b></p>
           </div>
-          <a class="sg-to" href="#uchi" data-sg-to>うちの数字をまぜて送る</a>
+          <p class="sg-more"><a class="sg-to" href="#uchi" data-sg-to>自分の問題を作って送る</a><button type="button" class="sg-to" data-sg-watch>押さずに見る</button></p>
         </div>
+        <div class="sg-end" data-sg-end hidden>
+          <p class="sg-big" data-sg-big tabindex="-1"></p>
+          <p data-sg-small></p>
+        </div>
+        <div class="sg-row sg-after">
+          <button type="button" class="btn btn-hi" data-sg-send>友だちに送る</button>
+          <button type="button" class="btn sg-dark" data-sg-again>つぎの問題</button>
+          <button type="button" class="btn sg-dark" data-sg-make>自分の問題を作る</button>
+          <p class="sg-note" data-sg-sent aria-live="polite"></p>
+        </div>
+        <p class="sg-key" data-sg-key hidden><i></i>押した所　<i class="is-true"></i>本当の数（線の左が60）</p>
+        <ul class="sg-mon" data-sg-mon hidden></ul>
+        <button type="button" class="btn btn-hi sg-ready" data-sg-ready-go hidden>読んだら、60から数える</button>
         <div class="sg-run" data-sg-run hidden>
           <p class="sg-say" data-sg-say></p>
           <p class="sg-from" data-sg-from><a href={seconds[0]!.href} data-sg-link></a></p>
           <div class="sg-row">
             <button type="button" class="btn sg-dark" data-sg-stop aria-pressed="false">止める</button>
+            <button type="button" class="btn sg-dark" data-sg-quit hidden>やめる</button>
             <button type="button" class="btn sg-dark" data-sg-sound aria-pressed="false">音を出す</button>
             <p class="sg-note" data-sg-note aria-live="polite"></p>
-          </div>
-        </div>
-        <div class="sg-end" data-sg-end hidden>
-          <p class="sg-big" data-sg-big tabindex="-1"></p>
-          <p data-sg-small></p>
-          <div class="sg-row">
-            <button type="button" class="btn btn-hi" data-sg-send>友だちをさそう</button>
-            <button type="button" class="btn sg-dark" data-sg-again>もう一度</button>
-            <p class="sg-note" data-sg-sent aria-live="polite"></p>
           </div>
         </div>
       </div>
     </section>
 
     <section class="sg-mine" id="uchi" aria-labelledby="sg-mine-title">
-      <h2 id="sg-mine-title">うちの数字をまぜる</h2>
-      <p>家族の人数や、知りあって何年か。5つまで入れると、その秒だけ、うちの絵になります。</p>
+      <h2 id="sg-mine-title">自分のことで、問題を作る</h2>
+      <p>今年会えた回数や、あやまった回数。5つまで。相手は、答えだと思う数字が来たときに押します。</p>
       <ul class="sg-own" data-sg-own></ul>
       <div class="sg-kinds" data-sg-kinds role="group" aria-label="まぜる数字">
         {KINDS.map((k) => (
@@ -68,12 +75,13 @@ const zero = SECONDS.at(-1)!;
         ))}
       </div>
       <div class="sg-row" data-sg-ready hidden>
-        <button type="button" class="btn btn-hi" data-sg-post>この1分を送る</button>
+        <button type="button" class="btn btn-hi" data-sg-post>この問題を送る</button>
         <button type="button" class="btn" data-sg-look>先に見てみる</button>
       </div>
       <div class="sg-letter" data-sg-letter hidden>
-        <p>こう届きます。送る前に、ひとこと足せます。</p>
+        <p>こう届きます。送る前にひとこと足せます。</p>
         <blockquote data-sg-text></blockquote>
+        <p data-sg-answers></p>
       </div>
       <p class="sg-told" data-sg-told aria-live="polite"></p>
     </section>

@@ -1,6 +1,9 @@
 import { dayOf, lastOf, numberAt, toMidnight, waitWords, wordsAtZero } from '../../lib/saigo';
 import { keepAwake } from '../awake';
-import { ownNumbers } from './saigo-uchi';
+import { hand, ownNumbers } from './saigo-uchi';
+import { questions } from './saigo-mon';
+import { catsLeft } from '../../lib/saigo/mon';
+import { THINGS } from '../../lib/saigo/uchi';
 
 /** さいごの1分: the clock of the page. The pictures are in the list below the stage; each second its picture is copied up. */
 export function openMinute(signal: AbortSignal): void {
@@ -21,12 +24,16 @@ export function openMinute(signal: AbortSignal): void {
   const now = () => Date.now() + (Number.isFinite(moved) ? moved : 0);
   const fixed = asked.has('n') ? Number(asked.get('n')) : NaN;
 
-  type Mode = 'intro' | 'rehearsal' | 'real' | 'end';
+  type Mode = 'intro' | 'ready' | 'rehearsal' | 'real' | 'end';
   let mode: Mode = 'intro';
+  /** With the five questions, or only to look at. */
+  let asking = false;
   /** When a rehearsal comes to 0; while it is stopped, how much is left. */
   let ends = 0;
   let held: number | null = null;
   let shown = -1;
+  /** The heap that lies on the wall, so that it lies still. */
+  let lying = '';
   let timer = 0;
   let seen = true;
 
@@ -59,14 +66,26 @@ export function openMinute(signal: AbortSignal): void {
     if (n === shown) return;
     shown = n;
     const tile = tiles.get(n);
-    const own = uchi.at(n, mode === 'intro');
+    const wide = Math.min(1300, (wall.clientWidth / Math.max(1, wall.clientHeight * 0.96 - 70)) * 400 * 0.94);
+    const heap = asking ? mon.heap(n, wide) : undefined;
+    const own = asking ? (heap ?? mon.own(n)) : mode === 'intro' ? { n, wall: THINGS.cat.wall, say: '', art: catsLeft(n, wide) } : uchi.at(n, false);
     const from = (tile ?? $('zero')).querySelector('svg')!;
-    art.innerHTML = own?.art ?? from.innerHTML;
+    if (!heap || heap.art !== lying) art.innerHTML = own?.art ?? from.innerHTML;
     wall.style.background = own?.wall ?? tile?.dataset.wall ?? $('zero').dataset.wall ?? '';
-    art.classList.remove('is-in');
-    void art.getBoundingClientRect();
-    art.classList.add('is-in');
-    if (own && mode !== 'intro') uchi.found(own);
+    const same = !!heap && heap.art === lying;
+    lying = heap?.art ?? '';
+    wall.classList.toggle('is-heap', !!heap?.open);
+    if (!same) {
+      art.classList.remove('is-in');
+      void art.getBoundingClientRect();
+      art.classList.add('is-in');
+    }
+    if (own && mode === 'rehearsal' && !asking) uchi.found(own);
+    if (mode === 'intro') {
+      $('strip-n').textContent = String(n);
+      $('strip-say').textContent = `ねこが${n}匹。1秒に1匹ずつ帰ります。`;
+    }
+    if (asking) mon.at(n, heap);
     $('from').hidden = !!own;
     if (own) $('say').textContent = own.say;
     if (!tile || own) return;
@@ -81,9 +100,19 @@ export function openMinute(signal: AbortSignal): void {
     if (mode === 'intro' || mode === 'end') uchi.forget();
     mode = next;
     $('intro').hidden = next !== 'intro';
-    $('run').hidden = next !== 'rehearsal' && next !== 'real';
+    const running = next === 'rehearsal' || next === 'real';
+    $('run').hidden = !running;
     $('end').hidden = next !== 'end';
-    stopButton.hidden = next === 'real';
+    $('ready-go').hidden = next !== 'ready';
+    $('key').hidden = !asking || next !== 'end';
+    $('mon').hidden = !asking || next === 'intro';
+    $('strip').hidden = next !== 'intro' && (!asking || (next !== 'ready' && !running));
+    root.classList.toggle('is-intro', next === 'intro');
+    $('say').hidden = asking;
+    root.classList.toggle('is-asking', asking && next !== 'intro');
+    root.classList.toggle('is-over', next === 'end');
+    stopButton.hidden = next === 'real' || asking;
+    $('quit').hidden = !asking || next !== 'rehearsal';
     tellFrom();
     awake.check();
   };
@@ -92,9 +121,11 @@ export function openMinute(signal: AbortSignal): void {
     tick(0);
     // A moment past midnight, so that the date is the new one.
     const words = wordsAtZero(now() + (real ? 500 : 0), real);
-    $('big').textContent = real ? words.big : uchi.askAtZero() || words.big;
-    $('small').textContent = uchi.atZero() || words.small;
-    if (uchi.fromFriend) $('send').textContent = 'うちの数字で送りかえす';
+    const told = asking ? mon.over() : undefined;
+    $('big').textContent = real ? words.big : (told?.big ?? words.big);
+    $('small').textContent = told ? (real ? `${words.small}あなたは「${told.big}」。${told.small}` : told.small) : uchi.atZero() || words.small;
+    $('sent').textContent = '';
+    $('send').textContent = asking && mon.fromFriend ? '返事を送る' : '友だちに送る';
     const inside = $('run').contains(document.activeElement);
     turnTo('end');
     if (inside) $('big').focus({ preventScroll: true });
@@ -114,6 +145,8 @@ export function openMinute(signal: AbortSignal): void {
     else if (left <= 60_000) {
       if (mode !== 'real') {
         held = null;
+        // Whoever only looks goes on looking; everybody else gets the five of this evening.
+        if (mode !== 'rehearsal') ask(mode !== 'ready');
         turnTo('real');
         $('note').textContent = `${lastOf(now())}の、ほんとうのさいごの1分です。`;
       }
@@ -122,6 +155,8 @@ export function openMinute(signal: AbortSignal): void {
       show(n);
       next = left % 1000 || 1000;
     } else if (mode === 'rehearsal' && held === null) {
+      // Nothing is left to press or to wait for: the last seconds only.
+      if (asking && mon.settled(shown) && ends - performance.now() > 3000) ends = performance.now() + 3000;
       const rest = ends - performance.now();
       const n = numberAt(rest);
       if (n === 0) finish(false);
@@ -139,10 +174,26 @@ export function openMinute(signal: AbortSignal): void {
   };
 
   const uchi = ownNumbers(root, signal, () => { shown = -1; if (mode === 'intro') beat(); }, () => {
+    asking = false;
     start();
     wall.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
   });
+  const mon = questions(root, signal, { sent: uchi.sent, seconds: () => shown, now, running: () => mode === 'rehearsal' || mode === 'real', pressed: () => tick(20) });
+  const ask = (tonight: boolean) => {
+    asking = true;
+    mon.lay(tonight);
+  };
   const awake = keepAwake(() => (mode === 'rehearsal' && held === null) || mode === 'real' || toMidnight(now()) < 15 * 60_000, signal);
+  /** The five questions, to be read before the count. */
+  const ready = () => {
+    if (toMidnight(now()) <= 60_000) return beat();
+    ask(false);
+    turnTo('ready');
+    shown = -1;
+    show(60);
+    $('ready-go').focus({ preventScroll: true });
+    wall.scrollIntoView({ block: 'start', behavior: 'auto' });
+  };
   const start = () => {
     if (toMidnight(now()) <= 60_000) return beat();
     held = null;
@@ -152,14 +203,15 @@ export function openMinute(signal: AbortSignal): void {
     turnTo('rehearsal');
     shown = -1;
     beat();
-    stopButton.focus({ preventScroll: true });
+    if (!asking) stopButton.focus({ preventScroll: true });
+    else mon.focus();
   };
   const hold = () => {
     if (mode === 'real') {
       $('note').textContent = 'ほんとうの1分は止まりません。';
       return;
     }
-    if (mode !== 'rehearsal') return;
+    if (mode !== 'rehearsal' || asking) return;
     if (held === null) held = Math.max(1, ends - performance.now());
     else {
       ends = performance.now() + held;
@@ -171,10 +223,25 @@ export function openMinute(signal: AbortSignal): void {
     beat();
   };
 
-  $('go').addEventListener('click', start);
-  $('again').addEventListener('click', start);
+  $('go').addEventListener('click', ready);
+  $('again').addEventListener('click', () => {
+    mon.leaveLink();
+    ready();
+  });
+  $('ready-go').addEventListener('click', start);
+  $('watch').addEventListener('click', () => {
+    asking = false;
+    start();
+  });
+  $('quit').addEventListener('click', () => {
+    turnTo('intro');
+    asking = false;
+    shown = -1;
+    beat();
+    $('go').focus({ preventScroll: true });
+  });
   stopButton.addEventListener('click', hold);
-  wall.addEventListener('click', hold);
+  wall.addEventListener('click', () => (asking ? mon.pressWall() : hold()));
   soundButton.addEventListener('click', () => {
     sounding = !sounding;
     audio ??= new AudioContext();
@@ -182,21 +249,15 @@ export function openMinute(signal: AbortSignal): void {
     soundButton.textContent = sounding ? '音を消す' : '音を出す';
     if (sounding) tick(20);
   });
-  $('send').addEventListener('click', async () => {
-    if (uchi.fromFriend || uchi.count) return uchi.send($('sent'));
-    const text = `${dayOf(now()).m === 12 ? '12月31日' : 'きょう'}の23時59分に、これを開いておいて。60から0まで、いっしょに数えない？`;
-    const url = location.origin + location.pathname;
+  $('send').addEventListener('click', () => {
     const told = $('sent');
-    try {
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text, url });
-      else {
-        await navigator.clipboard.writeText(`${text}\n${url}`);
-        told.textContent = 'コピーしました。貼りつけて送れます。';
-      }
-    } catch (error) {
-      if ((error as Error).name !== 'AbortError') told.textContent = '送れませんでした。アドレスをコピーして送ってください。';
+    if (asking) {
+      const { text, url } = mon.letter();
+      return void hand(text, url, told);
     }
+    return void hand(`${dayOf(now()).m === 12 ? '12月31日' : 'きょう'}の23時59分に、これを開いておいて。60から0まで、いっしょに数えない？`, location.origin + location.pathname, told);
   });
+  $('make').addEventListener('click', uchi.toMine);
   const eye = new IntersectionObserver(([entry]) => { seen = !!entry?.isIntersecting; });
   eye.observe(wall);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); }, { signal });
@@ -213,6 +274,15 @@ export function openMinute(signal: AbortSignal): void {
     held = Math.max(1, fixed * 1000);
     stopButton.textContent = 'つづける';
     tellFrom();
+  }
+  // Somebody answered the questions I made of my own numbers: only the answers, no minute.
+  const answer = mon.answered();
+  if (answer) {
+    asking = true;
+    $('big').textContent = answer.big;
+    $('small').textContent = answer.small;
+    turnTo('end');
+    show(1);
   }
   beat();
 }

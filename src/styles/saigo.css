@@ -209,3 +209,284 @@
     transform: scale(0.94);
   }
 }
+
+/* The five questions: one row each, pressed when the count comes to the answer. */
+.sg-strip {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  margin: 0;
+  padding: 4px max(20px, calc(50vw - 460px));
+  background: #15161a;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sg-strip[hidden],
+.sg-mon[hidden],
+.sg-say[hidden],
+.sg-ready[hidden] {
+  display: none;
+}
+
+.sg-strip b {
+  min-width: 1.25em;
+  font-family: var(--display);
+  font-size: var(--fs-3xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.sg-strip span {
+  flex: 1;
+  font-size: var(--fs-sm);
+  color: #b9bcc6;
+}
+
+.sg-strip.is-news span {
+  color: #ffffff;
+}
+
+.sg.is-asking .sg-wall > svg,
+.sg.is-intro .sg-wall > svg {
+  inset: 70px 6% 4%;
+  height: calc(96% - 70px);
+}
+
+.sg-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
+button.sg-to {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sg-mon {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sg-one {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: #34363f;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+button.sg-one {
+  cursor: pointer;
+}
+
+.sg-mon .sg-one .sg-ask {
+  font-size: var(--fs-sm);
+}
+
+/* As high before the press as after it: the rows must not move under a finger. */
+.sg-mon.has-friend button.sg-one {
+  min-height: 62px;
+}
+
+.sg-one.is-pressed {
+  background: #22242b;
+  cursor: default;
+}
+
+.sg-ask {
+  flex: 1;
+}
+
+.sg-ask i {
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: #ffffff;
+  color: #15161a;
+  font-size: var(--fs-2xs);
+  font-style: normal;
+}
+
+.sg-one small {
+  color: #c9ccd4;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.sg-ask small {
+  display: block;
+}
+
+li.sg-one {
+  flex-wrap: wrap;
+  padding-block: 9px 12px;
+}
+
+.sg-after .sg-note {
+  flex-basis: 100%;
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.sg-after .sg-note:empty {
+  display: none;
+}
+
+.sg-tell {
+  flex: 1 0 100%;
+}
+
+.sg-key {
+  padding-top: 18px;
+  font-size: var(--fs-sm);
+}
+
+.sg-key i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #ff8a63;
+}
+
+.sg-key i.is-true {
+  background: #ffffff;
+}
+
+/* The minute as a line: the thin mark is where one pressed, the white one is the truth. */
+.sg-bar {
+  position: relative;
+  flex: 1 0 100%;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: #5a5d69;
+}
+
+.sg-bar > * {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.sg-bar s {
+  height: 4px;
+  background: #ff8a63;
+}
+
+.sg-bar u,
+.sg-bar em {
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: #ff8a63;
+}
+
+.sg-bar em {
+  background: #ffffff;
+}
+
+.sg-wall.is-heap {
+  cursor: pointer;
+}
+
+.sg.is-asking .sg-wall.is-heap {
+  box-shadow: inset 0 0 0 5px var(--hi);
+}
+
+.sg-you,
+.sg-true {
+  white-space: nowrap;
+}
+
+.sg-true {
+  padding: 2px 10px;
+  border-radius: var(--r-sm);
+  background: #ffffff;
+  color: #15161a;
+  font-size: var(--fs-xs);
+}
+
+.sg-you b,
+.sg-true b {
+  margin-inline: 2px;
+  font-size: var(--fs-lg);
+}
+
+.sg-wall {
+  scroll-margin-top: var(--head-top);
+}
+
+.sg.is-asking .sg-from {
+  display: none;
+}
+
+/* The rows stay where they were read when the count begins. */
+.sg.is-asking .sg-run .sg-row {
+  min-height: 48px;
+  margin-top: 12px;
+}
+
+.sg-ready {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.sg-after {
+  display: none;
+}
+
+.sg.is-over .sg-after {
+  display: flex;
+}
+
+.sg.is-over .sg-stage {
+  grid-template-rows: 150px auto;
+  height: auto;
+  min-height: 0;
+}
+
+.sg.is-over .sg-mon {
+  margin-top: 10px;
+}
+
+.sg.is-answer [data-sg-send] {
+  display: none;
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .sg-strip {
+    padding-inline: 14px;
+  }
+
+  .sg.is-asking .sg-stage {
+    grid-template: minmax(0, 1fr) / 2fr 3fr;
+    height: auto;
+    min-height: calc(100svh - var(--head-top));
+  }
+}

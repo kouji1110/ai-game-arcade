@@ -67,6 +67,13 @@ const pot = (i: number) => {
   return line(`M0 6Q${side * 2}-34 ${side * 20}-30T${side * 36} 0`, '#7b7a4a', 5) + oval(side * 36, 6, 7, 13, '#a08c4c') + oval(side * 14, -20, 6, 12, '#a08c4c') + path('M-26 4H26L18 42H-18Z', '#b8593a') + rect(-30, -2, 60, 12, '#cf6d4b', 3);
 };
 const clock = (i: number) => circ(-24, -28, 13, '#2b2d36') + circ(24, -28, 13, '#2b2d36') + circ(0, 4, 38, '#e2503f') + circ(0, 4, 29, PAPER) + turn((i * 37) % 60, 0, 4, line('M0 4V-16M0 4H15', INK, 5)) + line('M-24 34-32 44M24 34 32 44', '#2b2d36', 6);
+/** What comes flying onto the wall to be counted (mon.ts): each in a square of 100 round its middle. */
+export const THINGS = {
+  cat: { name: 'ねこ', unit: '匹', wall: '#8a6bb0', draw: cat },
+  mochi: { name: 'もち', unit: '個', wall: '#c8503a', draw: mochi },
+  clock: { name: '目ざまし時計', unit: '個', wall: '#23345c', draw: clock },
+  box: { name: '段ボール', unit: '箱', wall: '#4f7a5b', draw: box },
+} as const;
 const card = (i: number) => turn(((i * 7) % 9) - 4, 0, 0, rect(-30, -42, 60, 84, PAPER) + rect(12, -36, 13, 17, '#d8402f') + line('M0-26V22', INK, 5) + line('M-17-4V30', '#9b9484', 3));
 
 /** The house whose floors are lit one by one up to one's own. */
@@ -121,10 +128,10 @@ export const KINDS: readonly Kind[] = [
   { id: 'h', ask: 'うちは何階', first: 3, unit: '階', wall: '#8db4d6', say: (n) => `うちは${n}階`, art: (n) => tower(n) + num(112, 262, n > 9 ? 176 : 220, '#16243d', n) },
   { id: 'i', ask: '駅から何分', first: 12, unit: '分', wall: '#e6ecf1', say: (n) => `駅から歩いて${n}分`, art: (n) => num(118, 172, 170, '#24384f', n) + steps(n) },
   { id: 'j', ask: 'もちを食べる数', first: 4, unit: '個', wall: '#c8503a', say: (n) => `正月のもち、${n}個`, art: (n) => over(n, PAPER, pack(n, BOX, mochi)) },
-  { id: 'k', ask: 'あやまった回数', first: 7, unit: '回', wall: '#d9b44a', say: (n) => `今年、${n}回あやまった`, art: (n) => over(n, INK, pack(n, BOX, bow)) },
+  { id: 'k', ask: '今年、あやまった回数', first: 7, unit: '回', wall: '#d9b44a', say: (n) => `今年、${n}回あやまった`, art: (n) => over(n, INK, pack(n, BOX, bow)) },
   { id: 'l', ask: '寝ぼうの数', first: 6, unit: '日', wall: '#23345c', say: (n) => `今年の寝ぼう、${n}日`, art: (n) => over(n, PAPER, pack(n, BOX, clock)) },
   { id: 'm', ask: '引っこした回数', first: 2, unit: '回', wall: '#4f7a5b', say: (n) => `引っこし、${n}回`, art: (n) => over(n, PAPER, pack(n, BOX, box)) },
-  { id: 'n', ask: 'つづいた日数', first: 21, unit: '日', wall: '#5b6470', say: (n) => `${n}日、つづいた`, art: calendar },
+  { id: 'n', ask: '日記や運動がつづいた日数', first: 21, unit: '日', wall: '#5b6470', say: (n) => `${n}日、つづいた`, art: calendar },
   { id: 'o', ask: '枯らした植木鉢', first: 2, unit: '鉢', wall: '#a9c4a0', say: (n) => `枯らした植木鉢、${n}つ`, art: (n) => over(n, '#2f4a2c', pack(n, BOX, pot)) },
 ];
 const byId = new Map(KINDS.map((k) => [k.id, k]));
@@ -143,6 +150,11 @@ export function tidy(list: readonly Mine[]): Mine[] {
 export const write = (list: readonly Mine[]): string => tidy(list).map((m) => m.id + m.n).join('');
 export const read = (text: string): Mine[] =>
   /^([a-z]\d{1,2}){1,20}$/.test(text) ? tidy([...text.matchAll(/([a-z])(\d{1,2})/g)].map((m) => ({ id: m[1]!, n: Number(m[2]) }))) : [];
+
+/** For the address, where nobody should read the answers by looking: `#m=`. `#u=` with plain numbers was sent until 2026-12-29 and is still read. */
+export const hide = (list: readonly Mine[]): string => tidy(list).map((m) => m.id + String((m.n * 23 + m.id.charCodeAt(0)) % 61).padStart(2, '0')).join('');
+export const unhide = (text: string): Mine[] =>
+  /^([a-z]\d\d){1,20}$/.test(text) ? tidy([...text.matchAll(/([a-z])(\d\d)/g)].map((m) => ({ id: m[1]!, n: ((((Number(m[2]) - m[1]!.charCodeAt(0)) % 61) + 61) * 8) % 61 }))) : [];
 
 /** The number a new kind begins with: the nearest free one, so that adding never fails. */
 export function firstFree(list: readonly Mine[], from: number): number {

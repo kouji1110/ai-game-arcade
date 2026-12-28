@@ -1,5 +1,6 @@
 import { UCHI_KEY } from '../../lib/storage-keys';
-import { type Mine, MOST, KINDS, firstFree, kindOf, ownSeconds, read, tidy, write } from '../../lib/saigo/uchi';
+import { type Mine, MOST, KINDS, firstFree, hide, kindOf, ownSeconds, read, tidy, write } from '../../lib/saigo/uchi';
+import { askOf, readLink } from '../../lib/saigo/mon';
 import { dayOf } from '../../lib/saigo';
 
 type Shown = { n: number; wall: string; say: string; art: string };
@@ -21,11 +22,24 @@ const keep = (list: readonly Mine[]) => {
 };
 const picture = (s: { wall: string; art: string }) => `<svg viewBox="0 0 400 400" aria-hidden="true" style="background:${s.wall}">${s.art}</svg>`;
 
+/** Hands a line and its link over: the phone's own sheet, or the clipboard. */
+export async function hand(text: string, url: string, told: HTMLElement): Promise<void> {
+  try {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text, url });
+    else {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      told.textContent = 'コピーしました。貼りつけて送れます。';
+    }
+  } catch (error) {
+    if ((error as Error).name !== 'AbortError') told.textContent = `送れませんでした。このアドレスを送ってください。 ${url}`;
+  }
+}
+
 /** 「うちの数字」: the place where they are chosen, and what the minute shows of them (one's own, or those of the friend who sent the link). */
 export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () => void, look: () => void) {
   const $ = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>(`[data-sg-${name}]`)!;
   let mine = kept();
-  const sent = read(location.hash.startsWith('#u=') ? location.hash.slice(3) : '');
+  const sent = readLink(location.hash).own ?? [];
   let friend = sent.length > 0 && write(sent) !== write(mine);
   let seconds = ownSeconds(friend ? sent : mine);
   const list = $('own');
@@ -35,13 +49,12 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
   const takeMine = () => {
     friend = false;
     seconds = ownSeconds(mine);
-    $('lead').textContent = mine.length ? `うちの数字が${mine.length}つ、まざっています。` : 'ゲームや小説の数字で、60から0まで。';
-    $('send').textContent = mine.length ? 'この1分を送る' : '友だちをさそう';
+    $('lead').textContent = '60から1まで、1秒に1つ。答えだと思う数字が来たら、押します。1分で8問。';
   };
   const words = () => {
     const { m, d } = dayOf(Date.now());
-    const midnight = m === 12 ? `\n${d === 31 ? '今夜' : '大みそか'}の23時59分に開くと、そのまま年が明けます。` : '';
-    return `この1分のどこかに、うちの数字が${mine.length}つまぎれています。見つけられる？${midnight}`;
+    const midnight = m === 12 ? `\n${d === 31 ? '今夜' : '大みそか'}の23時59分に開くと、0で新年です。` : '';
+    return `わたしのことで、${mine.length}問つくりました（${mine.map((m) => askOf(m.id)).join('、')}）。60から数えるので、答えだと思う数字で押してください。${midnight}`;
   };
   const paint = () => {
     list.innerHTML = mine.map((m) => {
@@ -54,6 +67,7 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
     $('ready').hidden = !mine.length;
     $('letter').hidden = !mine.length;
     $('text').textContent = words();
+    $('answers').textContent = `答え（相手には見えません）：${mine.map((m) => `${kindOf(m.id)!.ask} ${m.n}`).join('、')}`;
     for (const b of root.querySelectorAll<HTMLButtonElement>('[data-sg-kind]')) b.hidden = mine.some((m) => m.id === b.dataset.sgKind);
     $('kinds').hidden = mine.length >= MOST;
     $('told').textContent = mine.length >= MOST ? '5つ入りました。どれかをやめると、ほかの数字を入れられます。' : '';
@@ -113,21 +127,10 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
   });
 
   const send = async (told: HTMLElement) => {
-    if (friend || !mine.length) {
-      document.getElementById('sg-mine-title')!.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      return;
-    }
+    if (!mine.length) return;
     const text = words();
-    const url = `${location.origin}${location.pathname}#u=${write(mine)}`;
-    try {
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text, url });
-      else {
-        await navigator.clipboard.writeText(`${text}\n${url}`);
-        told.textContent = 'コピーしました。貼りつけて送れます。';
-      }
-    } catch (error) {
-      if ((error as Error).name !== 'AbortError') told.textContent = `送れませんでした。このアドレスを送ってください。 ${url}`;
-    }
+    const url = `${location.origin}${location.pathname}#m=${hide(mine)}`;
+    await hand(text, url, told);
   };
   $('post').addEventListener('click', () => void send($('told')));
   $('look').addEventListener('click', () => {
@@ -135,19 +138,21 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
     look();
   });
   // The same tab may be given another link while the page is open.
-  window.addEventListener('hashchange', () => { if (location.hash.startsWith('#u=')) location.reload(); }, { signal });
+  window.addEventListener('hashchange', () => { if (/^#[umq]=/.test(location.hash)) location.reload(); }, { signal });
 
   takeMineOrFriend();
   paint();
   function takeMineOrFriend() {
     if (!friend) return takeMine();
-    $('lead').textContent = `送ってくれた人の数字が${sent.length}つ、まぎれています。`;
+    $('lead').textContent = `送ってくれた人のことで、${sent.length}問。60から1まで数えるあいだに、答えだと思う数字で押します。`;
     $('to').hidden = true;
   }
 
   return {
     get fromFriend() { return friend; },
-    get count() { return seconds.size; },
+    /** The numbers the link brought, whoever they belong to. */
+    sent,
+    toMine: () => document.getElementById('sg-mine-title')!.scrollIntoView({ block: 'start', behavior: 'smooth' }),
     /** What stands at this second instead of a work. A friend's numbers are not shown before the minute begins. */
     at: (n: number, before: boolean): Shown | undefined => (before && friend ? undefined : seconds.get(n)),
     /** It is gone in a second: a small copy stays in the corner. */
@@ -156,17 +161,13 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
       met.hidden = false;
       met.insertAdjacentHTML('beforeend', `<li data-n="${s.n}">${picture(s)}<span>${s.say}</span></li>`);
     },
-    /** Whoever was asked to look for them is asked again before the answer. */
-    askAtZero: () => (friend ? `${sent.length}つ、見つけましたか。` : ''),
     forget: () => {
       met.replaceChildren();
       met.hidden = true;
     },
     atZero: () => {
       if (!seconds.size) return '';
-      const all = [...seconds.values()].sort((a, b) => b.n - a.n).map((s) => s.say).join('。');
-      return friend ? `答え：${all}。` : `${all}。`;
+      return `${[...seconds.values()].sort((a, b) => b.n - a.n).map((s) => s.say).join('。')}。`;
     },
-    send,
   };
 }
