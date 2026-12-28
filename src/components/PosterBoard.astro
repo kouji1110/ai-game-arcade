@@ -2,10 +2,11 @@
 import type { CollectionEntry } from 'astro:content';
 import { DAILY_GAMES } from '../lib/daily';
 import { cardTags, tagLabel } from '../lib/games';
-import { BOARD_COLUMNS, FEW_COLUMNS, foldAt, planWall } from '../lib/poster-board';
+import { BOARD_COLUMNS, FEW_COLUMNS, foldAt, planWall, restsAt } from '../lib/poster-board';
 import { gamePath, joinBase } from '../lib/paths';
 import { pic } from '../lib/pic';
 import { sheetsOf } from '../lib/series';
+import type { WallLine } from '../lib/wall-lines';
 import RecordBadge from './RecordBadge.astro';
 
 /**
@@ -25,19 +26,22 @@ interface Props {
   more?: string;
   /** Added to every address: the daily wall opens the day's puzzle itself. */
   hash?: string;
+  /** What stands on the bare stretches between the posters (a computer only), each with the colours of its game. */
+  lines?: readonly (WallLine & { title: string; sheet: string; ink: string })[];
 }
-const { games, tone = 'ink', end, hash = '', fold, more = 'のこりのゲームも' } = Astro.props;
+const { games, tone = 'ink', end, hash = '', fold, more = 'のこりのゲームも', lines = [] } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const daily = new Map(DAILY_GAMES.map((d) => [d.slug, d]));
 const sheets = sheetsOf(games);
 const count = sheets.length;
 // A series hangs large, so that each of its strips can be pressed.
 const must = sheets.flatMap((s, i) => (s.series ? [i] : []));
+const rests = restsAt(count).slice(0, lines.length);
 const few = count < 7;
 // Seven to eleven would leave one poster alone in a second row of eight.
 const some = !few && count < 12;
 // Which posters hang large and how wide the last sheet is, for each width the wall can have (poster-board.ts).
-const walls = (few ? FEW_COLUMNS : BOARD_COLUMNS).map((c) => [c, planWall(count, c, must)] as const);
+const walls = (few ? FEW_COLUMNS : BOARD_COLUMNS).map((c) => [c, planWall(count, c, must, rests)] as const);
 const shown = fold ? foldAt(count, fold, must) : count;
 const folded = shown < count;
 const bigAt = (i: number) => walls.filter(([, w]) => w.big.includes(i)).map(([c]) => `--b${c}:2`).join(';') || undefined;
@@ -47,8 +51,20 @@ const bigAt = (i: number) => walls.filter(([, w]) => w.big.includes(i)).map(([c]
   <li class:list={['pb-title', `is-${tone}`]}><div><slot name="title" /></div></li>
   {
     sheets.map(({ games: parts, series }, i) => {
+      const line = lines[rests.indexOf(i)];
+      const rest = line && (
+        <li class="pb-rest" style={`--g:${line.sheet};--i:${line.ink}`}>
+          <a href={gamePath(base, line.slug)}>
+            <q>{line.say}</q>
+            <span>{line.who}</span>
+            <b>「{line.title}」を遊ぶ<i aria-hidden="true">→</i></b>
+          </a>
+        </li>
+      );
       if (series)
         return (
+          <Fragment>
+          {rest}
           <li style={`${bigAt(i)};--g:${series.ground}`} class:list={['pb-series', i >= shown && 'pb-late']} data-game={parts.map((g) => g.id).join(' ')}>
             <p><strong>{series.title}</strong><span>{series.ask}</span></p>
             {parts.map((g) => {
@@ -63,12 +79,15 @@ const bigAt = (i: number) => walls.filter(([, w]) => w.big.includes(i)).map(([c]
               );
             })}
           </li>
+          </Fragment>
         );
       const game = parts[0]!;
       const { title, tags, players } = game.data;
       const large = walls.some(([c, w]) => c >= 6 && w.big.includes(i));
       const kind = daily.get(game.id)?.note ?? cardTags(tags).filter((t) => t !== 'minna').slice(0, 2).map(tagLabel).join('・');
       return (
+        <Fragment>
+        {rest}
         <li style={bigAt(i)} class={i >= shown ? 'pb-late' : undefined} data-game={game.id}>
           <a href={`${gamePath(base, game.id)}${hash}`} data-new-id={`g:${game.id}`}>
             <span class="pb-sheet" style={`view-transition-name: game-${game.id}`}>
@@ -93,6 +112,7 @@ const bigAt = (i: number) => walls.filter(([, w]) => w.big.includes(i)).map(([c]
           </a>
           <RecordBadge slug={game.id} />
         </li>
+        </Fragment>
       );
     })
   }

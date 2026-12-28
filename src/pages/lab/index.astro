@@ -8,15 +8,18 @@ import { joinBase } from '../../lib/paths';
 import { hasQuick } from '../../lib/lab/quick';
 import { komaOf } from '../../lib/lab/koma';
 import { first } from '../../lib/lab/ichimoji';
+import { LAB_COLUMNS, lastSheet } from '../../lib/lab/tiles';
 import { siteThousand } from '../../lib/lab/site-sizes';
 
 /**
  * 勘で答える○問: one question as large as the window. Picking an answer runs the whole experiment where the pictures
- * were (quick.ts), and the ring or cross follows. The answers appear only after that. Under it, every question by its first picture.
+ * were (quick.ts), and the ring or cross follows. The answers appear only after that. Under it, every
+ * question on a sheet of its own colour, pasted edge to edge; one that has been tried turns over and shows what the answer was.
  */
 const base = import.meta.env.BASE_URL;
 const firsts = siteThousand().map(([, n]) => first(n)).join('');
 /** In words: a cross at the corner of a picture is taken for a button that closes it. */
+const rows = LAB_COLUMNS.map((c) => [c, lastSheet(EXPERIMENTS.length, c)] as const);
 const MARKS = '<b class="lq-mark"><i class="o">当たり</i><i class="x">はずれ</i></b>';
 ---
 
@@ -84,20 +87,25 @@ const MARKS = '<b class="lq-mark"><i class="o">当たり</i><i class="x">はず�
     <ol role="list">
       {
         EXPERIMENTS.map((e, i) => (
-          <li>
-            <a href={`#q-${e.slug}`} class="lq-tile" data-lq-tile={e.slug} >
-              <span class="lq-pic"><svg viewBox="0 0 240 160" aria-hidden="true" set:html={komaOf(e.slug)[0]} /><Fragment set:html={MARKS} /></span>
+          <li style={i ? undefined : rows.map(([c, r]) => `--w${c}:${r.first}`).join(';')}>
+            <a href={`#q-${e.slug}`} class="lq-tile" data-lq-tile={e.slug} style={wallStyle(e.slug)}>
+              <span class="lq-pic"><svg viewBox="0 0 240 160" aria-hidden="true" set:html={komaOf(e.slug)[0]} /></span>
+              {/* Filled in by the script only when the question has been tried: the page's own text never tells. */}
+              <span class="lq-ans" data-lq-ans />
               <span class="lq-name">{e.title}</span>
+              <Fragment set:html={MARKS} />
             </a>
           </li>
         ))
       }
+      <li class="lq-end" style={rows.map(([c, r]) => `--e${c}:${r.end}`).join(';')}>
+        <p data-lq-say role="status"></p>
+        <p class="lq-tools" data-lq-tools hidden>
+          <button type="button" class="btn" data-lq-share>結果を送る</button>
+          <button type="button" class="btn btn-quiet" data-lq-reset>はじめから</button>
+        </p>
+      </li>
     </ol>
-    <p data-lq-say role="status"></p>
-    <p class="lq-tools" data-lq-tools hidden>
-      <button type="button" class="btn" data-lq-share>結果を送る</button>
-      <button type="button" class="btn btn-quiet" data-lq-reset>はじめからやり直す</button>
-    </p>
   </div>
 </BaseLayout>
 
@@ -124,6 +132,7 @@ const MARKS = '<b class="lq-mark"><i class="o">当たり</i><i class="x">はず�
         const pick = mine[e.slug]?.pick ?? -1;
         const row = document.querySelector<HTMLElement>(`[data-lq="${e.slug}"]`)!;
         for (const el of [row, q(`[data-lq-tile="${e.slug}"]`)]) el.dataset.mark = mark === 'open' && pick >= 0 ? 'picked' : mark;
+        q(`[data-lq-tile="${e.slug}"] [data-lq-ans]`).textContent = mark === 'open' || !e.ask ? '' : e.ask.choices[e.ask.answer]!;
         row.querySelectorAll<HTMLButtonElement>('.lq-choices button').forEach((b, i) => {
           b.setAttribute('aria-pressed', String(i === pick));
           b.disabled = mark !== 'open';
@@ -150,7 +159,7 @@ const MARKS = '<b class="lq-mark"><i class="o">当たり</i><i class="x">はず�
       }
       const { right, wrong, open } = score(EXPERIMENTS, mine);
       q('[data-lq-say]').textContent = right + wrong === 0
-        ? '答えを押すと、絵に「当たり」か「はずれ」がつきます。'
+        ? '答えた問題は、ここで裏返って本当の答えになります。'
         : `${right + wrong}問こたえて、当たりは${right}問。カメの部長は${kameScore(EXPERIMENTS, mine)}問。${open ? `のこりは${open}問です。` : wrong > right ? 'たいていの人は半分も当たりません。' : '勘を信じても、だいじょうぶそうです。'}`;
       q('[data-lq-tools]').hidden = right + wrong === 0;
     }

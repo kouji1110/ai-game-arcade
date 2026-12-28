@@ -170,6 +170,22 @@ const rows = [
         { signal },
       );
     }
+    // While the wall goes down past the eye the bar steps out of the way; it is back when the wall stands still or goes up.
+    let last = window.scrollY;
+    let still = 0;
+    window.addEventListener(
+      'scroll',
+      () => {
+        const by = window.scrollY - last;
+        last = window.scrollY;
+        window.clearTimeout(still);
+        if (by < 0) box.classList.remove('is-away');
+        else if (by > 0 && !box.contains(document.activeElement) && !$('rows').classList.contains('is-open')) box.classList.add('is-away');
+        still = window.setTimeout(() => box.classList.remove('is-away'), 700);
+      },
+      { signal, passive: true },
+    );
+    signal.addEventListener('abort', () => window.clearTimeout(still));
     window.addEventListener('storage', update, { signal });
     window.addEventListener('pageshow', update, { signal });
   });

@@ -29,7 +29,20 @@
   margin: 0;
 }
 
-.kan-back a {
+.kan-below {
+  position: absolute;
+  top: 26px;
+  right: 30px;
+  margin: 0;
+}
+
+/* Gone during a ride: one is in the gondola then. */
+.is-riding .kan-below {
+  display: none;
+}
+
+.kan-back a,
+.kan-below a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -179,6 +192,12 @@
   .kan-back {
     top: 18px;
     left: 20px;
+  }
+
+  .kan-below {
+    top: 18px;
+    right: 20px;
+    font-size: var(--fs-sm);
   }
 
   .kan-desk {

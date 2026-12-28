@@ -12,6 +12,11 @@ export const FEW_COLUMNS = [2, 4] as const;
 export const FOLD = 8;
 export const FOLD_LONG = 36;
 
+/** From this many sheets across (a computer) the long wall has bare stretches between the posters. */
+export const REST_FROM = 6;
+/** Before which posters they come, about a third and two thirds of the way down; none on a short wall. */
+export const restsAt = (count: number): number[] => (count < 40 ? [] : [Math.round(count * 0.32), Math.round(count * 0.68)]);
+
 export interface Wall {
   /** Which posters hang four times as large (positions among the games). */
   big: number[];
@@ -20,11 +25,10 @@ export interface Wall {
 }
 
 /** Pastes as a browser does with `grid-auto-flow: dense`: heading, games, end. True when no sheet is missing anywhere. */
-function full(count: number, columns: number, big: ReadonlySet<number>, end: number): boolean {
+function full(count: number, columns: number, big: ReadonlySet<number>, end: number, rests: readonly number[] = []): boolean {
   const taken: boolean[] = [];
   let from = 0;
   let last = 0;
-  const sizes = [1, ...Array.from({ length: count }, (_, i) => (big.has(i) ? 2 : 1))];
   const put = (w: number, h: number) => {
     while (taken[from]) from++;
     for (let at = from; ; at++) {
@@ -37,15 +41,23 @@ function full(count: number, columns: number, big: ReadonlySet<number>, end: num
       return at;
     }
   };
-  for (const s of sizes) put(s, s);
+  put(1, 1);
+  for (let i = 0; i < count; i++) {
+    if (rests.includes(i)) put(columns, 1);
+    const s = big.has(i) ? 2 : 1;
+    put(s, s);
+  }
   const at = put(end, 1);
   const rows = Math.ceil(last / columns);
   for (let i = 0; i < rows * columns; i++) if (!taken[i]) return false;
   return Math.floor(at / columns) === rows - 1;
 }
 
-/** `must`: the sheets that hang large at every width (a series, lib/series.ts). */
-export function planWall(count: number, columns: number, must: readonly number[] = []): Wall {
+/**
+ * `must`: the sheets that hang large at every width (a series, lib/series.ts). `rests`: before which posters a bare stretch as
+ * wide as the wall comes (lib/wall-lines.ts); only a wall of REST_FROM sheets or more has them.
+ */
+export function planWall(count: number, columns: number, must: readonly number[] = [], rests: readonly number[] = []): Wall {
   // About every ninth, as on a real wall; a short one has none unless it needs one to end straight.
   const wish = count < 12 ? 0 : Math.round(count / 9);
   const most = Math.min(count, wish + columns);
@@ -63,7 +75,7 @@ export function planWall(count: number, columns: number, must: readonly number[]
         if (at < count) big.add(at);
       }
       if (big.size !== n) continue;
-      if (full(count, columns, big, end)) return { big: [...big], end };
+      if (full(count, columns, big, end, columns < REST_FROM ? [] : rests)) return { big: [...big], end };
     }
   }
   return { big: [...must], end: columns - ((count + 1 + must.length * 3) % columns) || columns };

@@ -248,74 +248,176 @@ main:has(> .lq-stage:is([style*='on-wall:#0f1014'], [style*='on-wall: #0f1014'])
 }
 
 .lq-score {
-  display: grid;
-  gap: 14px 28px;
-  margin-top: 20px;
+  --cols: 3;
+  margin-inline: calc(50% - 50vw);
 }
 .lq-score ol {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px 10px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.lq-score li {
+  grid-column: span var(--w3, 1);
 }
 .lq-score p {
   margin: 0;
   font-weight: 700;
 }
-.lq-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 
-/* Every question by its first picture; once it has been tried, a ring or a cross lies on it. */
+/* Every question by its first picture, on its own wall; once it has been tried the sheet has turned over: the answer. */
 .lq-tile {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
-  color: var(--text);
+  align-content: start;
+  gap: 8px;
+  height: 100%;
+  padding: 9px 8px 14px;
+  background: var(--wall);
+  color: var(--on-wall);
   font-size: var(--fs-xs);
   font-weight: 700;
   line-height: 1.35;
   text-decoration: none;
 }
 .lq-pic {
-  position: relative;
   display: block;
   overflow: hidden;
-  border-radius: var(--r-sm, 10px);
   background: #fff;
-  box-shadow: inset 0 0 0 1px var(--line);
 }
 .lq-pic > svg {
   display: block;
   width: 100%;
+  max-height: 180px;
 }
 .lq-pic text {
   font-family: var(--display);
   font-weight: 800;
 }
-.lq-pic .lq-mark {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  padding: 3px 9px;
+.lq-ans {
+  display: none;
+  align-content: center;
+  aspect-ratio: 3 / 2;
+  font-family: var(--sans);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+/* Without the word it was taken for what one had picked oneself. */
+.lq-ans::before {
+  content: '答え';
+  font-family: var(--sans);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: normal;
+}
+.lq-tile:is([data-mark='right'], [data-mark='wrong']) {
+  background: color-mix(in srgb, var(--wall) 22%, #fff);
+  color: #0f1014;
+}
+.lq-tile:is([data-mark='right'], [data-mark='wrong']) .lq-pic {
+  display: none;
+}
+.lq-tile:is([data-mark='right'], [data-mark='wrong']) .lq-ans {
+  display: grid;
+}
+.lq-tile .lq-mark {
+  margin: 0;
+  justify-self: start;
+  padding: 2px 9px;
   font-size: var(--fs-xs);
 }
-.lq-tile[data-mark='right'] .lq-pic > svg,
-.lq-tile[data-mark='wrong'] .lq-pic > svg {
-  opacity: 0.45;
+.lq-tile[aria-current='true'] {
+  box-shadow: inset 0 0 0 5px currentColor;
 }
-.lq-tile[aria-current='true'] .lq-pic {
-  outline: 4px solid var(--text);
+.lq-tile:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: -9px;
+}
+@media (hover: hover) {
+  .lq-tile:hover .lq-name {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
 }
 .lq-name {
   min-width: 0;
   overflow-wrap: anywhere;
   word-break: auto-phrase;
   --ph: 1;
+}
+/* How one has done: what is left of the last row. */
+.lq-score .lq-end {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  grid-column: span var(--e3);
+  min-height: 120px;
+  padding: 16px;
+  background: #0f1014;
+  color: #fff;
+}
+.lq-end .btn {
+  background: #fff;
+  color: #0f1014;
+}
+.lq-end .btn-quiet {
+  background: #2b2e37;
+  color: #fff;
+}
+.lq-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .lq-score {
+    --cols: 5;
+  }
+  .lq-score li {
+    grid-column: span var(--w5, 1);
+  }
+  .lq-score .lq-end {
+    grid-column: span var(--e5);
+  }
+}
+@media (min-width: 1000px) {
+  .lq-score {
+    --cols: 8;
+  }
+  .lq-score li {
+    grid-column: span var(--w8, 1);
+  }
+  .lq-score .lq-end {
+    grid-column: span var(--e8);
+    padding: 24px;
+  }
+  .lq-tile {
+    padding: 14px 14px 18px;
+    font-size: var(--fs-sm);
+  }
+  .lq-ans {
+    letter-spacing: normal;
+    font-size: var(--fs-xl);
+  }
+}
+@media (min-width: 1700px) {
+  .lq-score {
+    --cols: 10;
+  }
+  .lq-score li {
+    grid-column: span var(--w10, 1);
+  }
+  .lq-score .lq-end {
+    grid-column: span var(--e10);
+  }
 }
 
 @media (max-width: 759px) {
@@ -360,24 +462,12 @@ main:has(> .lq-stage:is([style*='on-wall:#0f1014'], [style*='on-wall: #0f1014'])
   .lq-choices button {
     min-height: 64px;
   }
-  .lq-score {
-    margin-top: 28px;
-  }
-  .lq-score ol {
-    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-  }
 }
 /* 「べつの問題へ」 is quiet until this one has been answered. */
 .lq > li:not(.is-out) [data-lq-next] {
   background: none;
   color: var(--on-wall);
   box-shadow: inset 0 0 0 2px currentColor;
-}
-@media (prefers-color-scheme: dark) {
-  .lq-tile[data-mark='wrong'] .lq-mark {
-    background: var(--text);
-    color: var(--bg);
-  }
 }
 /* Four answers two by two on a tablet; two pictures with the question beside them on a computer, not over an empty half. */
 @media (min-width: 760px) and (max-width: 1050px) {

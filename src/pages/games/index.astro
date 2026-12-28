@@ -11,7 +11,11 @@ import { DAILY_GAMES } from '../../lib/daily';
 import { DAILY_HASH } from '../../lib/quick-start';
 import { FOLD, FOLD_LONG } from '../../lib/poster-board';
 import { kidsPath } from '../../lib/kodomo';
+import { readFileSync } from 'node:fs';
+import { OWN_SCREEN, sheetIn } from '../../lib/game-sheet';
 import { joinBase } from '../../lib/paths';
+import { wallLines } from '../../lib/wall-lines';
+import { jstDayKey } from '../../lib/artworks';
 
 const base = import.meta.env.BASE_URL;
 const games = publishedGames(await getCollection('games'));
@@ -19,6 +23,12 @@ const isDaily = (id: string) => DAILY_GAMES.some((d) => d.slug === id);
 // Each game hangs once: the ones that change every day on their own wall.
 const dailies = games.filter((g) => isDaily(g.id));
 const others = games.filter((g) => !isDaily(g.id));
+// The bare stretches of the wall: a line of a game on the colour of its poster, another pair every day (the site is built many times a day).
+const lines = wallLines(jstDayKey(new Date())).map((l) => ({
+  ...l,
+  title: games.find((g) => g.id === l.slug)!.data.title,
+  ...(sheetIn(readFileSync(`public/play/${l.slug}/index.html`, 'utf8')) ?? OWN_SCREEN[l.slug]!),
+}));
 ---
 
 <BaseLayout roomsOn="dark" title="ゲーム" description="AIが作ったブラウザゲームの一覧。登録なしで、スマホでもPCでもすぐに遊べます。">
@@ -30,7 +40,7 @@ const others = games.filter((g) => !isDaily(g.id));
   <div class="board" data-board>
     <div class="board-in">
     <section aria-labelledby="games-title">
-      <PosterBoard games={others} fold={FOLD_LONG} end={{ href: joinBase(base, 'nanpun/'), title: '迷ったら', text: '時間と人数から、代わりにえらびます' }}>
+      <PosterBoard games={others} fold={FOLD_LONG} lines={lines} end={{ href: joinBase(base, 'nanpun/'), title: '迷ったら', text: '時間と人数から、代わりにえらびます' }}>
         <Fragment slot="title">
           <h1 id="games-title">ゲーム</h1>
           <p>
@@ -108,6 +118,7 @@ const others = games.filter((g) => !isDaily(g.id));
 
 <style is:global>
   @import '../../styles/records.css';
+  @import '../../styles/games-bar.css';
   @import '../../styles/games-board.css';
   @import '../../styles/games-fav.css';
 </style>

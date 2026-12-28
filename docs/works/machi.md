@@ -67,6 +67,11 @@
 
 - One turn of the wheel of 海べの遊園地, two and a half minutes. `src/lib/kanransha.ts` turns a point of the map into a point of the window at any height and holds what the loudspeaker says (`SIGHTS`, by how far one can see; ≤44 letters, never a hint or an ending); `kanransha-sheet.ts` puts every building of the map on one sheet at build time, so a new house stands in the window by itself (one wider than 280 needs a line in `WIDE`). Houses the visitor has not been to are pointed out first. A sled is seen on the evening of 24 December only: no page says so. `?at=2026-12-24T20:30&t=64` shows a moment of a ride.
 
+## 観覧車を回す (`/machi/kanransha/mawasu/`)
+
+- The other end of 観覧車に乗る: the wheel turns while the round button is held and slides on for up to 1.6s; five riders ask one thing each. Sums, riders and words are in `src/lib/kanransha-mawasu.ts` (test: every wish can come true within 40s). Nobody is punished: a miss is just another story (≤60 letters, concrete and a little odd, no lesson). The attendant never sees the view; only the riders tell it. No word on what happened in 「まっくらな観覧車が回った」.
+- Nothing is drawn while nothing moves. The button alone has `touch-action: none` (`tests/touch-scroll.test.ts`).
+
 ## 3番バス (`/machi/bus/`)
 
 - One bus round the town by the clock (`src/lib/bus/route.ts`: 22 stops of 28 seconds; `LAP_WORDS` says how long a lap takes), on the map and seen from the side. The street is cut out of `machi-art.ts` building by building, so a new place on the map also stands there.

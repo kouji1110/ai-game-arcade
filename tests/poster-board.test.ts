@@ -1,14 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SERIES, sheetsOf } from '../src/lib/series';
-import { BOARD_COLUMNS, FEW_COLUMNS, FOLD, FOLD_LONG, foldAt, planWall } from '../src/lib/poster-board';
+import { BOARD_COLUMNS, FEW_COLUMNS, FOLD, FOLD_LONG, REST_FROM, foldAt, planWall, restsAt } from '../src/lib/poster-board';
 
 /** Pastes the wall as a browser does with `grid-auto-flow: dense` and gives back the rows. */
-function paste(count: number, columns: number, must: number[] = []): { rows: boolean[][]; endRow: number } {
-  const { big, end } = planWall(count, columns, must);
+function paste(count: number, columns: number, must: number[] = [], rests: number[] = []): { rows: boolean[][]; endRow: number } {
+  const { big, end } = planWall(count, columns, must, rests);
   const rows: boolean[][] = [];
   let endRow = -1;
-  const sheets = [[1, 1], ...Array.from({ length: count }, (_, i) => (big.includes(i) ? [2, 2] : [1, 1])), [end, 1]];
+  const sheets = [[1, 1], ...Array.from({ length: count }, (_, i) => [...(rests.includes(i) && columns >= REST_FROM ? [[columns, 1]] : []), big.includes(i) ? [2, 2] : [1, 1]]).flat(), [end, 1]];
   for (const [w, h] of sheets) {
     for (let at = 0; ; at++) {
       const [r, c] = [Math.floor(at / columns), at % columns];
@@ -44,6 +44,17 @@ describe('the wall of posters', () => {
           const { rows } = paste(count, columns, [at]);
           expect(planWall(count, columns, [at]).big, `${count}, ${columns} wide`).toContain(at);
           expect(rows.every((row) => Array.from({ length: columns }, (_, i) => row[i]).every(Boolean)), `${count} sheets, ${columns} wide, large at ${at}`).toBe(true);
+        }
+  });
+
+  it('ends straight with bare stretches between the posters', () => {
+    for (const columns of BOARD_COLUMNS.filter((c) => c >= REST_FROM))
+      for (let count = 40; count <= 120; count++)
+        for (const must of [[], [10]]) {
+          const { rows, endRow } = paste(count, columns, must, restsAt(count));
+          const at = `${count} games, ${columns} wide`;
+          expect(rows.every((row) => Array.from({ length: columns }, (_, i) => row[i]).every(Boolean)), at).toBe(true);
+          expect(endRow, at).toBe(rows.length - 1);
         }
   });
 

@@ -63,7 +63,10 @@ describe('swipes on a phone scroll the page', () => {
 
   it('blocks touch gestures only on the open game layer, and on the drawing field of /nikki/ while drawing', () => {
     // 「歩いてとどく年賀状」 is one screen like a game, never longer than the window; only its sheet of paper takes the finger.
-    const ALLOWED = ['src/styles/game-play.css', 'src/styles/nikki.css', 'src/pages/tools/aruku-nenga.astro', 'src/styles/tools-kakizome.css', 'src/styles/tools-mukai.css'];
+    const ALLOWED = ['src/styles/game-play.css', 'src/styles/nikki.css', 'src/pages/tools/aruku-nenga.astro', 'src/styles/tools-kakizome.css', 'src/styles/tools-mukai.css', 'src/styles/kanransha-mawasu.css'];
+    // 観覧車を回す: the wheel turns only while the round button is held, so a finger that moves a little on it must not
+    // turn into scrolling. The button alone (124px wide, in the middle of the desk); the page moves under a finger anywhere else.
+    expect(read('src/styles/kanransha-mawasu.css')).toMatch(/\.mw-push\s*\{[^}]*touch-action:\s*none/);
     // 「迷うとにじむ書き初め」: the sheet lies on a desk that covers the whole window and is closed until somebody wants to write.
     const desk = read('src/styles/tools-kakizome.css');
     expect(desk).toMatch(/\.kz-paper\s*\{[^}]*touch-action:\s*none/);

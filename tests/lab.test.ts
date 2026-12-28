@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { WALLS, contrast, onWall } from '../src/lib/lab/walls';
+import { LAB_COLUMNS, lastSheet } from '../src/lib/lab/tiles';
 import { COUNTS, LINES as UPRIGHTS, RUNGS, chances, endOf as downOf, fairFrom, ladder, startFor, trail } from '../src/lib/lab/amidakuji';
 import { Ant, LAWS } from '../src/lib/lab/ant';
 import { BOTH, NOBODY, RULES, exact as cardShares, mendsIn, pairs as cardPairs, run as cardYears, stateOf } from '../src/lib/lab/nengajo';
@@ -1200,5 +1201,16 @@ describe('the order of the questions', () => {
     expect(askedOn('2027-01-08').at(-1)!.slug).toBe('nengajo');
     expect(askedOn('2027-11-30').length).toBe(EXPERIMENTS.length);
     expect(askedOn('2027-12-01')[0]!.slug).toBe('nengajo');
+  });
+});
+
+describe('the sheets under the question', () => {
+  it('fill every row at every width, whatever the number of questions', () => {
+    for (const columns of LAB_COLUMNS)
+      for (let count = 1; count < 80; count++) {
+        const { first, end } = lastSheet(count, columns);
+        expect((count - 1 + first + end) % columns, `${count} in ${columns}`).toBe(0);
+        expect(end).toBeGreaterThan(1);
+      }
   });
 });

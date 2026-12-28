@@ -78,11 +78,11 @@
   display: contents;
 }
 
-.board-in.is-filtered :is(.pb-end, .is-hi, .pb-split) {
+.board-in.is-filtered :is(.pb-end, .is-hi, .pb-split, .pb-rest) {
   display: none;
 }
 
-.pb li:not(.pb-title, .pb-end, .pb-more) {
+.pb li:not(.pb-title, .pb-end, .pb-more, .pb-rest) {
   grid-area: span var(--big) / span var(--big);
 }
 
@@ -315,6 +315,61 @@ html:has(.gf:not([hidden])) {
   }
 }
 
+/* A bare stretch between the posters, as wide as the wall: one thing said in a game (lib/wall-lines.ts). Computers only. */
+.pb .pb-rest {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  background: var(--g);
+}
+
+.pb-rest a {
+  position: static;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  min-height: 300px;
+  padding: 40px;
+  color: var(--i);
+  text-align: center;
+}
+
+.pb-rest q {
+  quotes: none;
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 4.4vw, 4.75rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.pb-rest span {
+  font-size: var(--fs-base);
+}
+
+.pb-rest b {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 2px currentColor;
+  font-size: var(--fs-sm);
+}
+
+.pb-rest i {
+  font-style: normal;
+}
+
+.pb-rest a:hover b {
+  background: var(--i);
+  color: var(--g);
+}
+
 /* The heading is a sheet of the wall too; its letters are as wide as the sheet. */
 .pb-title > div {
   position: absolute;
@@ -525,94 +580,6 @@ html:has(.gf:not([hidden])) {
   font-size: var(--fs-lg);
 }
 
-/* ---------- The bar at the foot of the window: whom one plays with, what one feels like ---------- */
-.gf {
-  position: sticky;
-  z-index: 20;
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  display: grid;
-  justify-items: center;
-  width: max-content;
-  max-width: calc(100vw - 16px);
-  /* It comes to rest below the wall. */
-  margin: 14px auto 40px;
-}
-
-.gf[hidden],
-.gf [hidden] {
-  display: none;
-}
-
-/* The radio's own bar stands in the same place while it plays. */
-@media (max-width: 1180px) {
-  body:has(.radio-mini:not([hidden])) .gf {
-    bottom: calc(82px + env(safe-area-inset-bottom));
-  }
-}
-
-.gf-rows {
-  display: flex;
-  align-items: center;
-  gap: 4px 18px;
-  padding: 6px;
-  border-radius: 30px;
-  background: var(--ink);
-  outline: 2px solid #ffffff;
-}
-
-.gf p {
-  display: flex;
-  gap: 2px;
-  margin: 0;
-}
-
-.gf button {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: transparent;
-  color: #ffffff;
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.gf button:hover {
-  background: #2b2e37;
-}
-
-.gf button[aria-pressed='true'] {
-  background: #ffffff;
-  color: #14161b;
-}
-
-/* Without a mouse row: one button that says what is chosen, and the choices above it. */
-.gf .gf-open {
-  display: none;
-}
-
-.gf-word {
-  margin-bottom: 8px;
-  padding: 4px 16px;
-  border-radius: 22px;
-  background: #ffffff;
-  outline: 2px solid var(--ink);
-  color: #0f1014;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  text-align: center;
-}
-
-.gf-word a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: inherit;
-}
-
 .games-kinds {
   margin-top: 56px;
 }
@@ -691,6 +658,10 @@ body:has(.board-kinds) .town {
 @media (max-width: 900px) {
   .board {
     --cols: 5;
+  }
+
+  .pb .pb-rest {
+    display: none;
   }
 
   .pb li {
