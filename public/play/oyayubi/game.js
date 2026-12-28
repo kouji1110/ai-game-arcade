@@ -1,7 +1,7 @@
 /* 親指で犯人が見えない: 画面と進みかた。本は books.js、めくる・気づくは logic.js、顔と親指は faces.js */
-import { ADS, COLS, DAYS, live } from './books.js';
+import { ADS, COLS, DAYS, live, under } from './books.js';
 import { RED, INK, PAPER, TINT, face, pose, thumb } from './faces.js';
-import { dozing, long, look, pageOf, peeked, start, step, thumbOf, tick, words } from './logic.js';
+import { dozing, gotUnder, hurry, long, look, pageOf, peeked, start, step, thumbOf, tick, words } from './logic.js';
 import { hush, run, sfx, sound } from './sound.js';
 
 const SLUG = 'oyayubi';
@@ -31,7 +31,7 @@ const was = load(`${SLUG}:kiroku`) ?? {};
 const save = { days: {}, slow: was.slow === true, line: Number.isInteger(was.line) ? was.line : null };
 for (const d of DAYS) {
   const v = was.days?.[d.id];
-  if (v && typeof v === 'object') save.days[d.id] = { hit: v.hit === true, under: Number(v.under) || 0, caught: Number(v.caught) || 0, secs: Math.min(9000, Number(v.secs) || 0) };
+  if (v && typeof v === 'object') save.days[d.id] = { hit: v.hit === true, under: Number(v.under) || 0, caught: Number(v.caught) || 0, secs: Math.min(9000, Number(v.secs) || 0), key: v.key === true };
 }
 sound.on = load(`${SLUG}:muted`) !== true;
 const MYS = DAYS.filter((d) => d.ask);
@@ -53,6 +53,7 @@ let shown = '';
 let note = { text: '', until: 0 };
 let away = 0;
 let wasLooking = false;
+let warned = false;
 let mem = 0;
 let timers = [];
 const later = (f, ms) => timers.push(setTimeout(f, ms));
@@ -116,6 +117,7 @@ function ride(i) {
   const day = DAYS[i];
   s = start(day, save.slow);
   mode = 'read';
+  told = {};
   holding = key = false;
   away = 0;
   shown = '';
@@ -140,9 +142,12 @@ function ride(i) {
   s.idle = true;
   desk.focus({ preventScroll: true });
 }
+/** 下の帯は、いつも同じ「押して読む」。広告は、読んでいないあいだ、案内のところに出る */
+let poster = '';
 function ad(n) {
   const [a, b] = ADS[n % ADS.length];
-  $('foot').innerHTML = s.idle === false || no > 0 ? `<p class="ad">${a}<small>${b}</small></p>` : '<p class="ad">本を押しているあいだ<small>となりの人の本を、横目で読めます</small></p>';
+  poster = `<em>${a}　<small>${b}</small></em>`;
+  if (!$('foot').querySelector('.next')) $('foot').innerHTML = '<div class="strip"><p class="ad">ここを押しているあいだ<small>となりの人の本を、横目で読める</small></p><button class="next" data-next="1" disabled>つぎの<br />ページへ</button></div>';
 }
 
 /* ---- となりの人の目 ---- */
@@ -156,8 +161,8 @@ function eyes(dt) {
   else if (s.show && mode === 'read') to = { x: -0.5, y: 0.2, o: 1, b: 1, c: 0 };
   else if (away > 0) to = { x: 0, y: 0, o: 1, b: 1, c: 0 };
   else if (dozing(s) && mode === 'read') to = { x: 0, y: 1, o: 0, b: -0.3, c: 0 };
-  else to = { x: 0.35 + scan * 0.18 - p * 1.35, y: 0.85 - p * 0.35, o: 0.46 + p * 0.22, b: 0, c: p > 0.25 ? p : 0 };
-  if (mode === 'read' && step(s).p === 5 && day === 'tue') to.b = 0.6;
+  else to = { x: 0.35 + scan * 0.18 - p * 1.35, y: 0.85 - p * 0.35, o: 0.46 + p * 0.12 + Math.max(0, p - 0.7) * 1.4, b: Math.max(0, p - 0.7) * 3, c: p > 0.25 ? p : 0 };
+  if (mode === 'read' && step(s).p === 4 && day === 'tue') to.b = 0.6;
   const k = calm ? 1 : 1 - Math.exp(-dt * (away > 0 ? 22 : 9));
   for (const q in now) now[q] += (to[q] - now[q]) * k;
   const svg = $('face').firstElementChild;
@@ -184,8 +189,7 @@ function frame(t) {
     if (looking && s.idle) {
       s.idle = false;
       run(true);
-      tell(no === 0 ? '動かすと、読む所が動く' : s.day.order[0].say ?? '', 3600);
-      if (no === 0) ad(3);
+      tell(no === 0 ? '見つかる前に、指をはなす' : (s.day.order[0].say ?? ''), 3600);
     }
     eye.x += (eye.tx - eye.x) * Math.min(1, dt * 16);
     eye.y += (eye.ty - eye.y) * Math.min(1, dt * 16);
@@ -193,7 +197,13 @@ function frame(t) {
       for (const e of tick(s, dt, looking)) happen(e);
       if (mode !== 'read') return;
     }
-    if (looking && s.hide <= 0) look(s, eye.x, eye.y);
+    // もうすぐ気づかれる
+    const near1 = looking && s.sus > 0.74 && !s.show && !s.day.kind;
+    if (near1 && !warned) tell('……？', 1500, true);
+    warned = near1;
+    if (looking && s.hide <= 0) {
+      look(s);
+    }
     if (looking && !wasLooking) beat += 1;
     if (!looking && wasLooking) ad(beat + no);
     wasLooking = looking;
@@ -201,15 +211,22 @@ function frame(t) {
     desk.classList.toggle('look', looking && s.hide <= 0);
     desk.classList.toggle('away', s.hide > 0);
     desk.classList.toggle('nod', dozing(s));
-    near.style.setProperty('--x', `${(16.4 - 1.15 - 0.875 - eye.x * 1.75).toFixed(2)}em`);
-    near.style.setProperty('--y', `${(1.5 + eye.y + 0.5).toFixed(2)}em`);
+    const nx = $('foot').querySelector('.next');
+    if (nx) {
+      nx.disabled = s.idle || s.hide > 0 || Boolean(step(s).count) || !s.seen[step(s).p].size;
+      const say = step(s).count ? 'まだ<br />めくらない' : s.at === s.day.order.length - 1 ? 'つぎの<br />駅へ' : 'つぎの<br />ページへ';
+      if (nx.dataset.say !== say) nx.innerHTML = nx.dataset.say = say;
+      nx.classList.toggle('ready', !nx.disabled && gotUnder(s));
+    }
     const bars = $('stops').children;
     s.day.order.forEach((_, i) => bars[i]?.style.setProperty('--k', i < s.at ? 1 : i === s.at ? Math.min(1, s.t / long(s)) : 0));
     paint();
-    if (note.text && t > note.until) {
-      note.text = '';
-      $('say').innerHTML = '';
-    }
+    if (note.text && t > note.until) note.text = '';
+    if (!note.text && !s.idle) {
+      const now = looking ? '' : poster;
+      if ($('say').dataset.ad !== now) $('say').innerHTML = now;
+      $('say').dataset.ad = now;
+    } else $('say').dataset.ad = '-';
     if (!calm && !s.hide && !dozing(s)) book.style.rotate = `${(Math.sin(t / 900) * 0.45).toFixed(2)}deg`;
   }
   eyes(dt);
@@ -219,13 +236,22 @@ function happen(e) {
   if (e === 'shift') {
     putThumb();
     sfx.shift();
-    if (!dozing(s) && (told.shift = (told.shift ?? 0) + 1) < 3) tell('持ちなおした。親指が動いた！', 2200);
+    if (!dozing(s) && (told.shift = (told.shift ?? 0) + 1) < 3) tell(told.shift === 1 ? 'じっと見ていたら、親指がどいた！' : '持ちなおした。親指がどいた！', 2800);
   } else if (e === 'back') putThumb();
+  else if (e === 'ease') {
+    putThumb();
+    sfx.shift();
+    if ((told.ease = (told.ease ?? 0) + 1) < 3) tell('見ていないと思って、親指をどけた', 2600);
+  } else if (e === 'cover') {
+    putThumb();
+    sfx.shift();
+    if ((told.cover = (told.cover ?? 0) + 1) < 3) tell('この人は、じっと見ると親指でかくす', 2600);
+  }
   else if (e === 'caught') {
     away = 1.5;
     holding = key = false;
     sfx.cough();
-    tell(['目が合った！', 'また目が合った！', 'せきばらいされた'][Math.min(2, s.caught - 1)], 2400, true);
+    tell(step(s).count || step(s).doze !== undefined ? '目が合った！' : '目が合った！　ページをめくられた', 2400, true);
   } else if (e === 'show') {
     sfx.shift();
     putThumb();
@@ -271,8 +297,12 @@ function arrive() {
   s.sus = 0;
   s.show = false;
   mem = 0;
+  guess = null;
   recall();
 }
+/** 答えた名前。決めたあとは、決め手の行をさがす */
+let guess = null;
+let line = -1;
 /** 思い出す: 見えた字だけのページ */
 function recall() {
   const o = s.day.order;
@@ -280,8 +310,9 @@ function recall() {
   const p = s.day.pages[i];
   set(near, live(p.cols), (c, r) => (s.seen[i].has(c * 100 + r) ? '' : 'no'));
   $('no').textContent = p.no;
-  $('foot').innerHTML = `<div class="turner"><button data-go="1" ${mem === o.length - 1 ? 'disabled' : ''}>← つぎ</button><span>読んだ順に ${mem + 1}／${o.length}</span><button data-go="-1" ${mem === 0 ? 'disabled' : ''}>まえ →</button></div><div class="picks">${s.day.picks.map((n) => `<button class="pick" data-pick="${n}">${n}</button>`).join('')}</div>`;
-  $('say').innerHTML = `<b>${s.day.ask}</b>`;
+  $('foot').innerHTML = `<div class="turner"><button data-go="1" ${mem === o.length - 1 ? 'disabled' : ''}>← つぎ</button><span>読んだ順に ${mem + 1}／${o.length}</span><button data-go="-1" ${mem === 0 ? 'disabled' : ''}>まえ →</button></div>${guess ? '<div class="picks one"><button class="pick main" data-key="1" disabled>決め手は、この行</button><button class="pick" data-back="1">犯人をえらびなおす</button></div>' : `<div class="picks">${s.day.picks.map((n) => `<button class="pick" data-pick="${n}">${n}</button>`).join('')}</div>`}`;
+  $('say').innerHTML = guess ? `<b>「${guess}」だと分かる1行を押す</b>` : `<b>${s.day.ask}</b>`;
+  line = -1;
   size();
 }
 $('foot').addEventListener('click', (e) => {
@@ -293,18 +324,45 @@ $('foot').addEventListener('click', (e) => {
     recall();
     const again = $('foot').querySelector(`[data-go="${b.dataset.go}"]`);
     (again.disabled ? $('foot').querySelector('[data-go]:not(:disabled)') : again)?.focus({ preventScroll: true });
-  } else if (b.dataset.pick) answer(b.dataset.pick);
-  else if (b.dataset.line) ink(Number(b.dataset.line));
+  } else if (b.dataset.pick) {
+    guess = b.dataset.pick;
+    mode = 'key';
+    sfx.pick();
+    desk.classList.add('key');
+    recall();
+    desk.focus({ preventScroll: true });
+  } else if (b.dataset.back) {
+    guess = null;
+    mode = 'ask';
+    sfx.pick();
+    desk.classList.remove('key');
+    recall();
+  } else if (b.dataset.key && line >= 0) answer(guess, [s.day.order[mem].p, line]);
+  else if (b.dataset.next) {
+    sfx.pick();
+    hurry(s);
+  } else if (b.dataset.line) ink(Number(b.dataset.line));
   else if (b.dataset.lend) lend();
 });
 
+/** 決め手の行に印をつける */
+function mark(c) {
+  const n = near.children.length;
+  line = Math.max(0, Math.min(n - 1, c));
+  [...near.children].forEach((el, i) => el.classList.toggle('sel', i === line));
+  $('foot').querySelector('[data-key]').disabled = false;
+}
+
 /** ホームの人が窓ごしに、さいごのページを見せてくれる */
-function answer(name) {
+function answer(name, why) {
   mode = 'mado';
+  desk.classList.remove('key');
   const ok = name === s.day.hit;
+  s.why = why;
+  s.key = ok && s.day.key.some(([p, c]) => p === why[0] && c === why[1]);
   const p = peeked(s.day, s.seen);
   const old = save.days[s.day.id];
-  save.days[s.day.id] = { hit: ok || old?.hit === true, under: Math.max(p.got, old?.under ?? 0), caught: s.caught, secs: Math.round(s.secs) };
+  save.days[s.day.id] = { hit: ok || old?.hit === true, under: Math.max(p.got, old?.under ?? 0), caught: s.caught, secs: Math.round(s.secs), key: s.key || old?.key === true };
   keep();
   sfx.pick();
   const m = $('mado');
@@ -326,6 +384,11 @@ function answer(name) {
   }, 1200);
   later(go, calm ? 14000 : 9400);
 }
+/** 決め手の行。親指の下だった字は赤く */
+const keyLine = (day) => {
+  const [p, c] = s.key ? s.why : day.key[0];
+  return [...day.pages[p].cols[c]].map((ch, r) => (under(day.pages[p].a, c, r) ? `<u>${ch}</u>` : ch)).join('');
+};
 function result(ok, p, name) {
   if (mode !== 'mado') return;
   mode = 'done';
@@ -333,11 +396,11 @@ function result(ok, p, name) {
   ok ? sfx.hit() : sfx.miss();
   const day = s.day;
   const next = DAYS[no + 1];
-  card(`<h2 id="cardTitle" class="big">${ok ? '当たり' : 'はずれ'}</h2><p>${day.ask.replace('？', '')}……答えは「${day.hit}」${ok ? '' : `（「${name}」とこたえた）`}</p>
-<p class="quote">${day.last.cols.join('')}</p>${day.clue.map((c) => `<p>${c}</p>`).join('')}${day.kind ? `<p>${s.caught ? 'きのう本をかたむけてあげた子です。目が合うと、親指をどけてくれました。' : 'いちども目を合わせませんでした。この子は、目が合うと親指をどけて見せてくれます。'}</p>` : ''}
+  card(`<h2 id="cardTitle" class="big">${ok ? (s.key ? '当たり' : '犯人は当たり') : 'はずれ'}</h2><p>${day.ask.replace('？', '')}……答えは「${day.hit}」${ok ? '' : `（「${name}」とこたえた）`}</p>
+${ok ? `<p class="why">${s.key ? '決め手も当たり' : '決め手は、ちがう行でした。正しくは'}<b>${keyLine(day)}</b></p>` : ''}${day.clue.map((c) => `<p>${c}</p>`).join('')}${day.kind ? `<p>${s.caught ? 'きのう本をかたむけてあげた子です。目が合うと、親指をどけてくれました。' : 'いちども目を合わせませんでした。この子は、目が合うと親指をどけて見せてくれます。'}</p>` : ''}
 <div class="nums"><span>親指の下を読めた <b>${p.got}</b>／${p.all}</span><span>目が合った <b>${s.caught}</b>回</span></div>
 ${next ? `<div class="row"><button class="btn main" data-do="next">${next.name}の朝へ<small>${next.who}</small></button></div>` : '<div class="row"><button class="btn main" data-do="days">朝をえらぶ</button></div>'}<div class="row two"><button class="btn soft" data-do="pages">本を見る</button><button class="btn soft" data-do="again">もう一度のぞく</button></div>`);
-  send(`「親指で犯人が見えない」${day.name}の朝『${day.book}』\n${ok ? '犯人を当てた' : '犯人を外した'}・親指の下 ${p.got}/${p.all}・目が合った ${s.caught}回`, `${day.name}の朝　${ok ? '犯人を当てた' : '犯人を外した'}`, `親指の下 ${p.got}／${p.all}　目が合った ${s.caught}回`);
+  send(`「親指で犯人が見えない」${day.name}の朝『${day.book}』\n${ok ? (s.key ? '犯人も決め手も当てた' : '犯人を当てた') : '犯人を外した'}・親指の下 ${p.got}/${p.all}・目が合った ${s.caught}回`, `${day.name}の朝　${ok ? (s.key ? '犯人も決め手も当てた' : '犯人を当てた') : '犯人を外した'}`, `親指の下 ${p.got}／${p.all}　目が合った ${s.caught}回`);
 }
 /** 答えのあとは、親指の下も読める */
 function pages(at = 0) {
@@ -407,11 +470,13 @@ function lend() {
     run(false);
     sfx.hit();
     const secs = DAYS.reduce((n, d) => n + (save.days[d.id]?.secs ?? 0), 0);
-    const hit = MYS.filter((d) => save.days[d.id]?.hit).length;
-    const under = MYS.reduce((n, d) => n + (save.days[d.id]?.under ?? 0), 0);
-    const all = MYS.reduce((n, d) => n + peeked(d, d.pages.map(() => new Set())).all, 0);
-    card(`<h2 id="cardTitle">木曜はおわり</h2><p>木曜までに、となりの本を ${secs}秒のぞきました。</p><div class="nums"><span>犯人を当てた <b>${hit}</b>／${MYS.length}</span><span>親指の下を読めた <b>${under}</b>／${all}</span></div><p>${under < all ? '親指の下に、まだ読んでいない言葉があります。' : '親指の下の言葉を、ぜんぶ読みました。'}</p><div class="row"><button class="btn main" data-do="next">金曜の朝へ<small>${DAYS[no + 1].who}</small></button></div><div class="row two"><button class="btn soft" data-do="again">もう一度</button><button class="btn soft" data-do="days">朝をえらぶ</button></div>`);
-    send(`「親指で犯人が見えない」月曜からずっと、となりの本を${secs}秒のぞいた\n犯人を当てた ${hit}/${MYS.length}・親指の下 ${under}/${all}`, `となりの本を ${secs}秒のぞいた`, `犯人を当てた ${hit}／${MYS.length}　親指の下 ${under}／${all}`);
+    // 木曜までのぶん。金曜は、まだ来ていない
+    const till = MYS.filter((d) => DAYS.indexOf(d) < no);
+    const hit = till.filter((d) => save.days[d.id]?.hit).length;
+    const got = till.reduce((n, d) => n + (save.days[d.id]?.under ?? 0), 0);
+    const all = till.reduce((n, d) => n + peeked(d, d.pages.map(() => new Set())).all, 0);
+    card(`<h2 id="cardTitle">木曜はおわり</h2><p>木曜までに、となりの本を ${secs}秒のぞきました。</p><div class="nums"><span>犯人を当てた <b>${hit}</b>／${till.length}</span><span>親指の下を読めた <b>${got}</b>／${all}</span></div><p>${got < all ? '親指の下に、まだ読んでいない言葉があります。' : '親指の下の言葉を、ぜんぶ読みました。'}</p><div class="row"><button class="btn main" data-do="next">金曜の朝へ<small>${DAYS[no + 1].who}</small></button></div><div class="row two"><button class="btn soft" data-do="again">もう一度</button><button class="btn soft" data-do="days">朝をえらぶ</button></div>`);
+    send(`「親指で犯人が見えない」月曜からずっと、となりの本を${secs}秒のぞいた\n犯人を当てた ${hit}/${till.length}・親指の下 ${got}/${all}`, `となりの本を ${secs}秒のぞいた`, `犯人を当てた ${hit}／${till.length}　親指の下 ${got}／${all}`);
   }, 2600);
 }
 
@@ -443,12 +508,12 @@ function days() {
   const rows = DAYS.map((d, i) => {
     const v = save.days[d.id];
     const o = open(i);
-    return `<button class="btn ${v ? 'soft' : o ? 'main' : 'soft'}" data-day="${i}" ${o ? '' : 'disabled style="opacity:.4"'}>${d.name}の朝<small>${o ? (v ? (d.ask ? `『${d.book}』${v.hit ? '当たり' : 'はずれ'}・親指の下 ${v.under}` : '読みおわった') : d.who) : 'まだ来ていない'}</small></button>`;
+    return `<button class="btn ${v ? 'soft' : o ? 'main' : 'soft'}" data-day="${i}" ${o ? '' : 'disabled style="opacity:.4"'}>${d.name}の朝<small>${o ? (v ? (d.ask ? `『${d.book}』${v.hit ? (v.key ? '決め手も当たり' : '当たり') : 'はずれ'}・親指の下 ${v.under}` : '読みおわった') : d.who) : 'まだ来ていない'}</small></button>`;
   }).join('');
   card(`<h2 id="cardTitle">どの朝に乗る？</h2><div class="row">${rows}</div><div class="row two"><button class="btn soft" data-do="slow">${slowText()}</button><button class="btn" data-do="close">とじる</button></div>`);
 }
 function help() {
-  card(`<h2 id="cardTitle">遊び方</h2><p>本を押しているあいだだけ、横目で読めます。動かすと、読む所が動きます。</p><p>見つづけると、となりの人が気づきはじめます。まゆが上がったら、はなして広告を見るふり。</p><p>気づかれかけると、本を持ちなおします。<b>親指がどくのは、そのときだけ</b>です。</p><p>駅に着いたら、犯人を当ててください。</p><p>キーボード：矢印で動かす、スペースを押しているあいだ見る</p><div class="row two"><button class="btn soft" data-do="slow">${slowText()}</button><button class="btn main" data-do="close">とじる</button></div>`);
+  card(`<h2 id="cardTitle">遊び方</h2><p>下の帯か本を押しているあいだだけ、横目で読めます。</p><p>見つづけると、となりの人が気づきはじめます。目が合うと、ページをめくられます。その前にはなして、広告を見るふり。</p><p>気づかれかけると、本を持ちなおします。<b>親指がどくのは、そのときだけ</b>です。</p><p>ただし、となりの人は毎朝ちがいます。じっと見るとかくす人もいます。</p><p>駅に着いたら、犯人と、決め手になった1行を当ててください。</p><p>キーボード：スペースを押しているあいだ見る、N でつぎのページ</p><div class="row two"><button class="btn soft" data-do="slow">${slowText()}</button><button class="btn main" data-do="close">とじる</button></div>`);
 }
 function home() {
   timers.forEach(clearTimeout);
@@ -480,6 +545,12 @@ function aim(e) {
 }
 for (const el of [desk, $('foot')]) {
   el.addEventListener('pointerdown', (e) => {
+    if (mode === 'key' && el === desk) {
+      const r = $('paper').getBoundingClientRect();
+      if (e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) return;
+      return mark(Math.round((r.right - e.clientX) / (r.width / 16.4) / 1.75 - 1.16));
+    }
+    if (e.target.closest('.next')) return;
     if (mode !== 'read' || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
     sfx.wake();
@@ -511,6 +582,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (e.key === 'm' || e.key === 'M') return toggle();
+  if ((e.key === 'n' || e.key === 'N') && mode === 'read') return $('foot').querySelector('.next:not(:disabled)')?.click();
   if (ARROW[e.key] && !$('card').contains(document.activeElement)) e.preventDefault();
   if (mode === 'read' && $('over').hidden) {
     if (e.key === ' ' && document.activeElement?.tagName !== 'BUTTON') {
@@ -523,7 +595,9 @@ addEventListener('keydown', (e) => {
       eye.tx = Math.max(-0.4, Math.min(COLS - 0.6, eye.tx + ARROW[e.key][0]));
       eye.ty = Math.max(0.5, Math.min(12.5, eye.ty + ARROW[e.key][1]));
     }
-  } else if ((mode === 'ask' || mode === 'pages') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) $('foot').querySelector(e.key === 'ArrowLeft' ? '[data-go="1"],[data-turn="1"]' : '[data-go="-1"],[data-turn="-1"]')?.click();
+  } else if (mode === 'key' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) mark(line + (e.key === 'ArrowDown' ? 1 : -1));
+  else if (mode === 'key' && e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') $('foot').querySelector('[data-key]')?.click();
+  else if ((mode === 'ask' || mode === 'key' || mode === 'pages') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) $('foot').querySelector(e.key === 'ArrowLeft' ? '[data-go="1"],[data-turn="1"]' : '[data-go="-1"],[data-turn="-1"]')?.click();
   else if (mode === 'ask' && /^[1-4]$/.test(e.key)) $('foot').querySelectorAll('.pick')[Number(e.key) - 1]?.click();
 });
 addEventListener('keyup', (e) => e.key === ' ' && (key = false));

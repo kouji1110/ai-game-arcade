@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { DAYS, hidden, live, under } from '../public/play/oyayubi/books.js';
-import { look, peeked, start, thumbOf, tick } from '../public/play/oyayubi/logic.js';
+import { gotUnder, look, peeked, start, thumbOf, tick } from '../public/play/oyayubi/logic.js';
 
 type Page = { no: number; cols: string[]; alt?: string[]; a: [number, number]; b: [number, number] };
-type Day = { id: string; ask?: string; hit?: string; picks?: string[]; pages: Page[]; last?: { cols: string[] }; order: { p: number }[]; lines?: string[] };
+type Day = { id: string; ask?: string; hit?: string; picks?: string[]; pages: Page[]; last?: { cols: string[] }; order: { p: number }[]; key?: [number, number][]; lines?: string[] };
 const days = DAYS as unknown as Day[];
 const same = (p: Page) => p.a[0] === p.b[0] && p.a[1] === p.b[1];
 
@@ -33,17 +33,56 @@ describe('親指で犯人が見えない', () => {
       if (d.ask) expect(d.picks).toContain(d.hit);
     }
   });
+  it('what settles it lies under the thumb, on the page the neighbour opens with', () => {
+    for (const d of days) for (const [p, c] of (d.key ?? []).slice(0, 1)) expect([...d.pages[p]!.cols[c]!].some((_, r) => under(d.pages[p]!.a, c, r)), `${d.id} ${p} ${c}`).toBe(true);
+    expect(days.filter((d) => d.ask && !d.key?.length)).toEqual([]);
+  });
+  it('on Tuesday the thumb is lifted for whoever looks away, and covers again under a long look', () => {
+    const s = start(DAYS[1]!);
+    s.at = 1;
+    const got: string[] = [];
+    for (let i = 0; i < 20; i += 1) got.push(...tick(s, 0.1, false));
+    expect(got).toEqual(['ease']);
+    expect(thumbOf(s)).toBe(DAYS[1]!.pages[0]!.b);
+    for (let i = 0; i < 20; i += 1) got.push(...tick(s, 0.1, true));
+    expect(got).toEqual(['ease', 'cover']);
+  });
+  it('whoever is caught loses the rest of the page', () => {
+    const s = start(DAYS[0]!);
+    const got: string[] = [];
+    let t = 0;
+    while (!got.includes('turn')) {
+      got.push(...tick(s, 0.1, true));
+      t += 0.1;
+    }
+    expect(got.filter((e) => e !== 'back')).toEqual(['shift', 'caught', 'turn']);
+    expect(t).toBeLessThan(9);
+  });
+  it('a glance is enough for what stands beside the thumb; what lies under it waits for the thumb', () => {
+    const s = start(DAYS[0]!);
+    for (let i = 0; i < 10; i += 1) {
+      tick(s, 0.1, true);
+      look(s);
+    }
+    expect(gotUnder(s)).toBe(false);
+    for (let i = 0; i < 40; i += 1) {
+      tick(s, 0.1, true);
+      look(s);
+    }
+    expect(gotUnder(s)).toBe(true);
+    expect(s.caught).toBe(0);
+  });
   it('looking on moves the thumb, then the eyes meet; looking away calms', () => {
     const s = start(DAYS[0]!);
     const got: string[] = [];
-    for (let i = 0; i < 40; i += 1) got.push(...tick(s, 0.1, true));
+    for (let i = 0; i < 42; i += 1) got.push(...tick(s, 0.1, true));
     expect(got).toEqual(['shift']);
+    const calm = structuredClone(s);
+    expect(Array.from({ length: 40 }, () => tick(calm, 0.1, false)).flat()).toEqual(['back']);
+    expect(calm.sus).toBeLessThan(0.1);
     expect(thumbOf(s)).toBe(DAYS[0]!.pages[0]!.b);
     for (let i = 0; i < 30; i += 1) got.push(...tick(s, 0.1, true));
     expect(got).toContain('caught');
-    for (let i = 0; i < 40; i += 1) got.push(...tick(s, 0.1, false));
-    expect(s.sus).toBeLessThan(0.1);
-    expect(got.at(-1)).toBe('back');
   });
   it('on Friday whoever meets the eyes is shown what lies under the thumb, for that page', () => {
     const fri = DAYS.find((d) => d.id === 'fri')!;
@@ -71,7 +110,7 @@ describe('親指で犯人が見えない', () => {
         if (s.sus > 0.9) on = false;
         if (s.sus < 0.35) on = true;
         tick(s, 0.1, on);
-        if (on && !s.hide && !s.over) look(s, (i * 0.09) % 8, 3 + ((i * 0.5) % 9));
+        if (on && !s.hide && !s.over) look(s);
       }
       expect(s.over).toBe(true);
       expect(s.caught).toBe(0);

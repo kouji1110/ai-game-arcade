@@ -24,6 +24,8 @@ export const MOMENTS = {
   'yuki-no-ashiato': { moves: [['press', 'どんどん遊ぶ'], ['wait', 3500]] },
   // The harisen has just come down in front of a laughing hall.
   tsukkomi: { moves: [['start'], ['wait', 24500], ['drag', [[290, 760], [290, 760]], 40], ['wait', 1300]] },
+  // The finger on the advertisement, the eyes on the page, the thumb on the word.
+  oyayubi: { moves: [['start'], ['wait', 600], ['hold', 140, 680, 1500, true]] },
   // The first knock and what comes back.
   'kabe-don': { moves: [['start'], ['wait', 600], ['drag', [[190, 300], [190, 300]], 40], ['wait', 5600]] },
   // The page itself is the riddle: whoever opens it is to know nothing.
