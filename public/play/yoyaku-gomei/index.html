@@ -6,6 +6,7 @@
     <title>予約は5名様です</title>
     <link rel="stylesheet" href="title.css" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="furo.css" />
     <script src="phrase.js" defer></script>
   </head>
   <body>
@@ -13,10 +14,11 @@
       <section class="poster hung" id="title" aria-label="はじめの画面" style="--sheet: #0b4748; --sheet-ink: #ffffff">
         <div class="poster-head">
           <h1>予約は<br />5名様です</h1>
-          <p>なのに、7人いる。みんな、知っている顔。<br />2匹のたぬきを、1人で見つける話し合い。</p>
+          <p>なのに、7人いる。みんな、知っている顔。<br />話を聞いて、2匹のたぬきを見つけます。</p>
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
+          <button class="poster-btn" id="furo"><b>ひと風呂</b><span id="furoNote"></span></button>
           <div class="two"><button class="poster-btn main" id="start"><b>宴会場に入る</b><span id="count">1人・5分くらい</span></button>
           <button class="poster-btn" id="daily"><b>今日の宴会</b><span id="dailyNote"></span></button></div>
           <div class="poster-row" id="places">

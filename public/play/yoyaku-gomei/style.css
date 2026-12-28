@@ -66,6 +66,15 @@ p, h2, li { word-break: auto-phrase; --ph: 1; text-wrap: pretty; }
 .faces i { position: absolute; top: 3px; right: 3px; min-width: 21px; height: 20px; border-radius: 4px; background: var(--paper); color: var(--ink); font-size: 13px; line-height: 20px; font-weight: 900; font-style: normal; text-align: center; }
 .faces i.bad { background: var(--red); color: #fff; }
 .faces i.n { background: var(--red); color: #fff; }
+/* だれが、だれのことを言ったか */
+.faces { position: relative; }
+.faces.aimed { padding-bottom: 30px; }
+.faces svg.aims { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; pointer-events: none; }
+.aims path { fill: none; stroke: #ff9b86; stroke-width: 3.5; stroke-linecap: round; }
+.aims .tip { fill: #ff9b86; stroke: none; }
+.aims .good path { stroke: #86e0bd; }
+.aims .good .tip { fill: #86e0bd; stroke: none; }
+.aims g { animation: gone 0.25s both reverse; }
 .stage { position: relative; flex: 1 1 0; min-height: 96px; overflow: hidden; background: var(--deep); }
 .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .fact { position: absolute; left: 10px; right: 10px; top: 8px; min-height: 44px; padding: 5px 14px; border-radius: 4px; background: #072f31; border-left: 5px solid var(--hi); color: #fff; font-size: 13px; line-height: 1.4; font-weight: 700; text-align: left; }
@@ -121,6 +130,8 @@ p, h2, li { word-break: auto-phrase; --ph: 1; text-wrap: pretty; }
 .says.big li { grid-template-columns: 44px 1fr; gap: 10px; align-items: start; font-size: 15px; font-weight: 700; }
 .says.big svg { width: 44px; height: 44px; border-radius: 5px; background: var(--world-soft); }
 .says.big b { margin-right: 6px; }
+.says.hunch { gap: 5px; margin-top: 8px; }
+.says.hunch li { align-items: center; }
 .says em { display: block; margin-top: 4px; padding: 4px 10px; border-radius: 4px; background: var(--paper); color: var(--ink); font-size: 13px; font-style: normal; }
 .flash { animation: flash 0.9s both; }
 @keyframes flash { from { opacity: 0.95; } to { opacity: 0.2; } }
@@ -128,6 +139,16 @@ p, h2, li { word-break: auto-phrase; --ph: 1; text-wrap: pretty; }
 @keyframes mark { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
 .shake { animation: shake 0.5s 0.05s both; }
 @keyframes shake { 0%, 100% { transform: none; } 15%, 55% { transform: translateX(-7px); } 35%, 75% { transform: translateX(7px); } }
+
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .stage.slim { min-height: 62px; }
+  .says.big.hunch li { grid-template-columns: 38px 1fr; font-size: 14px; line-height: 1.38; }
+  .says.big.hunch svg { width: 38px; height: 38px; }
+  .hunch + .mind { font-size: 13px; padding-block: 5px; }
+}
+
+/* 欄間のまるい窓は、縦の画面だと、おかみさんの話の下から半分だけ出て、こわれて見えた（第584回） */
+@media (max-aspect-ratio: 1/1) { .mado { display: none; } }
 
 /* 会計のくつ箱: 2足は、葉っぱだった */
 .genkan { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0 8px; }

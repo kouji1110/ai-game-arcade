@@ -3,6 +3,7 @@ import { RYOKAN_ART, shoes } from './draw.js';
 import { EKI_ART } from './eki-draw.js';
 import { STRONG } from './knots.js';
 import { PLACES, askWords, clueWords, gist, heardOf, helloWords, lastWords, murmurs, pushText, reasonText, say, thought } from './words.js';
+import { openFuro, furoNote } from './furo-view.js';
 import { cardOf, markDay, resultOf, streakLine, todayOf, ymdNow } from './daily.js';
 
 const SLUG = 'yoyaku-gomei';
@@ -76,14 +77,36 @@ function faces(point = false) {
     return `<button data-act="who" data-i="${i}" class="${cls}" aria-label="${san(i)}${state ? `、${state}` : ''}${mark ? `、しるし${mark}` : ''}">${D.chip(i, { out: W.id === 'eki' && tan ? 'snow' : g.how[i] })}<span>${W.NAMES[i]}</span>${pair(!on && tan ? 'foe' : on ? '' : 'none')}${n ? `<i class="n">${n}</i>` : mark ? `<i class="${mark === '×' ? 'bad' : ''}">${mark}</i>` : ''}${aim ? YUBI : ''}</button>`;
   }).join('')}</div>`;
 }
-function show({ stage, cls = '', words, foot, on = {}, fact = true, strip = true, live = false, point = '' }) {
+function show({ stage, cls = '', words, foot, on = {}, fact = true, strip = true, live = false, point = '', says = [] }) {
   stop();
   acts = on;
   $('app').dataset.screen = 'view';
   view.className = '';
   const f = fact && ui.clue ? `<button class="fact" data-act="clues">${U.host}「<b>${nb(ui.clue.short)}</b>」</button>` : '';
   view.innerHTML = `<header class="bar"><button data-act="quit">やめる</button><b>${ui.head}</b>${g.alive[YOU] ? '<button data-act="rules">遊び方</button>' : '<button data-act="skip">結果まで進める</button>'}</header>${strip ? faces(point === 'faces') : ''}<div class="stage ${cls}">${stage}${f}</div><div class="words" ${live ? 'aria-live="polite"' : ''}>${words}</div><div class="foot">${foot}</div>`;
+  if (strip) arrows(says);
   view.querySelector('.foot .go:not(.sub, .dim, :disabled)')?.focus({ preventScroll: true });
+}
+/** だれが、だれのことを言ったか: 顔の列の下に矢印。赤はうたがっている、緑は信じている */
+const PLUS = new Set(['suspect', 'expose', 'turn']);
+function aims(l) {
+  if (l.act === 'nose' || l.act === 'nose2') return (l.res ?? []).map((r) => ({ s: l.s, x: r.x, bad: r.t }));
+  if (!PLUS.has(l.act) && l.act !== 'trust' || !Number.isInteger(l.x) || l.x === l.s) return [];
+  return [{ s: l.s, x: l.x, bad: l.act !== 'trust' }];
+}
+function arrows(says) {
+  const list = says.flatMap(aims);
+  const box = view.querySelector('.faces');
+  if (!list.length || !box) return;
+  box.classList.add('aimed');
+  const cells = [...box.querySelectorAll('button')];
+  const at = (i) => cells[i].offsetLeft + cells[i].offsetWidth / 2;
+  const top = cells[0].offsetTop + cells[0].offsetHeight;
+  const paths = list.map(({ s, x, bad }, k) => {
+    const [a, b] = [at(s) + (k % 3 - 1) * 5, at(x) + (list.filter((o, j) => j < k && o.x === x).length * 11)];
+    return `<g class="${bad ? 'bad' : 'good'}" style="animation-delay:${k * 0.12}s"><path d="M${a} ${top + 1}C${a} ${top + 25} ${b} ${top + 27} ${b} ${top + 9}"/><path class="tip" d="M${b - 6} ${top + 11}L${b} ${top + 1}L${b + 6} ${top + 11}Z"/></g>`;
+  }).join('');
+  box.insertAdjacentHTML('beforeend', `<svg class="aims" aria-hidden="true">${paths}</svg>`);
 }
 const go = (act, label, cls = '', more = '') => `<button class="go ${cls}" data-act="${act}" ${more}>${label}</button>`;
 view.addEventListener('click', (e) => {
@@ -110,6 +133,13 @@ function home() {
   $('app').dataset.screen = 'title';
   const r = read('score', { win: 0, all: 0 });
   $('count').textContent = r.all ? `${r.all}回とまって${r.win}勝` : '1人・5分くらい';
+  // はじめての人は、1分で1匹見やぶる「ひと風呂」から。3つ解くか、宴会に出たことがあれば、宴会が先
+  const bath = furoNote(read('furo', {}));
+  const fresh = !r.all && bath.done < 3;
+  $('app').dataset.fresh = String(fresh);
+  $('furoNote').textContent = bath.note;
+  $('furo').classList.toggle('main', fresh);
+  $('start').classList.toggle('main', !fresh);
 }
 
 /* ---------- 重ねて出す紙 ---------- */
@@ -319,12 +349,40 @@ function openTalk() {
 function next() {
   if (ui.pending.length) return speech(ui.pending.shift());
   if (ui.turn === ui.askAt && !g.said[YOU].has(`s${g.day}`)) { ui.askAt = -1; return askYou(); }
+  if (g.day === 1 && ui.turn === 0 && ui.queue.length > 3) return hunches();
   ui.turn += 1;
   const i = ui.queue.shift();
   if (i === undefined) return ready();
   const l = keep(L.speak(g, i));
   ui.pending.push(...L.rest(g).map(keep));
   speech(l);
+}
+/**
+ * 1日目のはじめは、だれも手がかりを持っていない。4人ぶんの「なんとなく」を1人ずつ聞かせると、することのない画面が続くので、
+ * 1つの画面にならべる（第584回）。わけのある話や、役の名のりが出たら、そこで止めて、その話は1人の画面で聞く。
+ */
+const vague = (l) => ['suspect', 'trust'].includes(l.act) && (l.r === null || l.r === undefined) || ['chat', 'unsure'].includes(l.act);
+function hunches() {
+  const list = [];
+  const room = innerHeight < 660 ? 3 : 4;
+  while (list.length < room && ui.queue.length) {
+    ui.turn += 1;
+    const l = keep(L.speak(g, ui.queue.shift()));
+    const more = L.rest(g).map(keep);
+    if (!vague(l)) { ui.pending.push(l, ...more); break; }
+    list.push(l);
+    if (more.some((m) => m.act !== 'defend') || list.length + more.length > room) { ui.pending.push(...more); break; }
+    list.push(...more);
+  }
+  if (list.length < 2) { ui.pending.unshift(...list); return next(); }
+  ui.now = null;
+  show({
+    stage: D.roomScene(), cls: 'slim', live: true, says: list,
+    words: `<h2>みんなの、さいしょの勘</h2><ul class="says big hunch">${list.map((l) => `<li>${D.chip(l.s)}<span><b>${W.NAMES[l.s]}</b>「${l.text}」</span></li>`).join('')}</ul>${ui.teach ? '<p class="mind">どれも、ただの勘です。赤い矢印の先が、うたがわれている人です。</p>' : ''}`,
+    foot: talkFoot(),
+    on: { next, butt },
+  });
+  list.forEach((l, k) => later(k * 260, () => blip(l.s)));
 }
 /** そのときの言葉と、頭の中を、その場で書きとめておく（あとで変わらないように） */
 function keep(l) {
@@ -361,6 +419,7 @@ function hint(l) {
   if (!ui.teach || l.s === YOU || ui.dream || l.act === 'nose' && g.roles[YOU] === 'nose') return ['', ''];
   const role = l.act === 'nose' ? (ui.noses.size > 1 ? 'rival' : 'nose') : l.act === 'watch' ? 'watch' : '';
   if (role) return [`<p class="mind">${nb(U.hint[role])}</p>`, ''];
+  if (l.act === 'trust' && !ui.green) { ui.green = true; return ['<p class="mind">緑の矢印の先は、人だと信じている相手です。</p>', '']; }
   // わけのない「なんとなく」は、手がかりとまちがえられやすい
   if (l.act === 'suspect' && (l.r === null || l.r === undefined)) return [`<p class="mind">${U.hint.guess}</p>`, ''];
   const quiet = ui.chances === L.CHANCES && l.act !== 'defend';
@@ -374,7 +433,7 @@ function speech(l) {
   const mood = moodOf(l) === 'glad' && l.act !== 'chat' ? 'talk' : moodOf(l);
   const [more, point] = hint(l);
   show({
-    stage: D.hallScene(l.s, { mood, tic: l.tic ?? -1 }), cls: 'talk-in', live: true, point,
+    stage: D.hallScene(l.s, { mood, tic: l.tic ?? -1 }), cls: 'talk-in', live: true, point, says: [l],
     words: `<p class="who">${l.s === YOU ? 'あなた' : san(l.s)}${l.tic >= 0 ? `<small>${W.TICS[l.s][l.tic]}</small>` : ''}</p><p class="line">「${l.text}」</p>${ui.dream && l.s !== YOU ? `<p class="mind">${l.mind}</p>` : more}`,
     foot: talkFoot(undefined, undefined, point),
     on: { next, butt },
@@ -705,6 +764,16 @@ function setPlace(id) {
 $('places').addEventListener('click', (e) => { const id = e.target.closest('[data-place-id]')?.dataset.placeId; if (id) { write('place', id); setPlace(id); } });
 $('start').addEventListener('click', () => begin());
 $('daily').addEventListener('click', startDaily);
+$('furo').addEventListener('click', () => {
+  setPlace('ryokan'); // ひと風呂は、いつも山の旅館。えらんである場所は、もどったときのまま
+  openFuro({
+    D, view, read, write, sheet, go, home, nb, calm, later,
+    paint(html, on, cls = '') { stop(); acts = { quit: home, ...on }; $('app').dataset.screen = 'view'; view.className = `furo ${cls}`; view.innerHTML = html; },
+    on(o) { acts = { quit: home, ...o }; },
+    banquet: () => { home(); begin(); },
+    sounds: { splash, pon, tap: () => tone(520, 0.05, { vol: 0.05 }) },
+  });
+});
 $('help').addEventListener('click', rules);
 $('habits').addEventListener('click', habits);
 const wants = () => { for (const b of document.querySelectorAll('[data-want]')) b.setAttribute('aria-pressed', String(b.dataset.want === want)); };

@@ -543,6 +543,8 @@ export function order(g) {
   const round = () => { const k = key(); return cpu.toSorted((a, b) => k.get(b) - k.get(a)); };
   const one = round();
   const two = round();
+  // 1日目は手がかりが少なく、2周めはほとんど勘だけになる。1周で票へ（第584回）
+  if (g.day === 1) return one;
   if (two[0] === one.at(-1) && two.length > 1) two.push(two.shift());
   return [...one, ...two.slice(0, Math.max(2, two.length - 2))];
 }

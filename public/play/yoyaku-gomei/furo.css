@@ -1,0 +1,56 @@
+/* ひと風呂: おかみさんの話の下に、全員のせりふ。せりふそのものがボタン */
+#furo b { white-space: nowrap; }
+[data-fresh='true'] #daily, [data-fresh='true'] #wants { display: none; }
+#view.furo .host { flex: none; display: grid; grid-template-columns: 60px 1fr; gap: 10px; align-items: center; margin: 0 12px; padding: 0 14px 0 0; border-radius: 6px; background: #4b3a63; overflow: hidden; }
+.furo .host svg { width: 60px; height: 60px; display: block; align-self: end; background: #6a548a; }
+.furo .host p { padding: 7px 0; font-size: 16px; line-height: 1.45; font-weight: 800; text-wrap: wrap; }
+.furo .rule, .furo .miss { flex: none; margin: 8px 12px 0; padding: 0 4px; font-size: 14px; line-height: 1.5; font-weight: 600; color: #dcebe6; }
+.furo .rule b { color: var(--hi); font-weight: 800; }
+.furo .miss { padding: 7px 12px; border-radius: 4px; background: var(--red); color: #fff; font-weight: 800; }
+.furo .table { flex: 1 1 0; min-height: 0; display: grid; grid-auto-rows: minmax(0, 104px); align-content: center; gap: 6px; padding: 8px 12px; }
+.furo .say { min-height: 44px; min-width: 0; display: grid; grid-template-columns: 58px 1fr; gap: 10px; align-items: center; padding: 0 12px 0 0; border-radius: 6px; background: var(--paper); color: var(--ink); text-align: left; overflow: hidden; }
+.furo .say > svg { width: 58px; height: 100%; max-height: 76px; min-height: 0; align-self: end; display: block; }
+.furo .say span { font-size: 16px; line-height: 1.4; font-weight: 700; word-break: auto-phrase; --ph: 1; }
+.furo .say b { margin-right: 4px; font: 800 17px/1.3 var(--min); color: #8c1c22; }
+.furo .say i { font-style: normal; font-weight: 600; color: #5d5148; }
+.furo .say[aria-pressed='true'] { background: var(--hi); box-shadow: inset 0 0 0 3px #fff; }
+.furo .say.odd { box-shadow: inset 0 0 0 3px var(--red); }
+.furo .table.n3 .say span, .furo .table.n4 .say span { font-size: 18px; }
+.furo .say .nb { margin: 0; }
+.furo .words .line { font-size: 17px; }
+.baths { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.baths button { position: relative; min-height: 62px; border-radius: 6px; background: #ecdcb3; font: 800 22px/1 var(--min); }
+.baths button.done { background: #57a9b5; color: #fff; }
+.baths button:disabled { opacity: 0.4; }
+.baths svg { position: absolute; left: 50%; top: 4px; width: 34px; margin-left: -17px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+.baths button.done b { position: relative; top: 9px; }
+@media (max-height: 660px) {
+  .furo .table { gap: 4px; padding-block: 5px; }
+  .furo .table.n6 .say span, .furo .table.n7 .say span { font-size: 14px; line-height: 1.3; }
+  .furo .host p { font-size: 15px; line-height: 1.35; padding: 4px 0; }
+  .furo .foot .go { min-height: 48px; }
+  #app .furo .foot, #view.furo .foot { padding-bottom: 8px; }
+}
+@media (min-aspect-ratio: 1/1) {
+  #app[data-screen='view'] #view.furo:not(.wet) { display: flex; width: min(100%, 820px); margin-inline: auto; padding-inline: 14px; }
+}
+@media (max-height: 460px) {
+  .furo .table { grid-template-columns: 1fr 1fr; }
+  .furo .table .say span, .furo .table.n3 .say span, .furo .table.n4 .say span { font-size: 14px; line-height: 1.3; }
+  .furo .host svg { height: 44px; }
+}
+[data-fresh='true'] .two { grid-template-columns: 1fr; }
+@media (min-width: 900px) and (min-height: 600px) {
+  .furo .host p, .furo .rule, .furo .miss { font-size: 18px; }
+  .furo .table .say span, .furo .table.n3 .say span, .furo .table.n4 .say span { font-size: 20px; }
+  .furo .say b { font-size: 20px; }
+}
+@media (max-height: 460px) {
+  .furo .rule, .furo .miss { margin-top: 4px; }
+  .furo .table { gap: 4px; }
+  .furo .table .say span, .furo .table.n3 .say span, .furo .table.n4 .say span { font-size: 13px; line-height: 1.25; }
+  .furo .say { min-height: 0; }
+}
+/* 5問めからは、しっぽが早くうく */
+.quick .tail, .quick .before, .quick .after { animation-delay: 0.8s; }
+.quick .ring.late { animation-delay: 0.9s; }
