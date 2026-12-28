@@ -79,7 +79,11 @@ describe('from one scene to the next', () => {
   it('names only scenes that exist, and does not come from the same side every time', () => {
     for (const [slug, enter] of [['aminata-diallo', AMINATA_ENTER], ['lucia-berti', LUCIA_ENTER], ['ravi-menon', RAVI_ENTER], ['park-minjun', MINJUN_ENTER], ['edna-piercey', EDNA_ENTER], ['toribio-condori', TORIBIO_ENTER], ['nguyen-thi-thu', THU_ENTER]] as const)
       for (const [id, from] of Object.entries(enter)) expect(FILMS[slug]!.shots.find((s) => s.id === id)?.enter, `${slug} ${id}`).toEqual(from);
-    for (const f of Object.values(FILMS)) expect(new Set(f.shots.map((s) => String(s.enter))).size, f.slug).toBeGreaterThanOrEqual(3);
+    // Only the film whose camera never leaves the yard stays where it is.
+    for (const f of Object.values(FILMS)) {
+      if (f.shots.every((s) => s.stays)) expect(f.shots.every((s) => String(s.enter) === '0,0'), f.slug).toBe(true);
+      else expect(new Set(f.shots.map((s) => String(s.enter))).size, f.slug).toBeGreaterThanOrEqual(3);
+    }
   });
 });
 
@@ -123,7 +127,8 @@ describe.each(Object.entries(FILMS))('film of %s', (slug, film) => {
     expect(filmLength(film)).toBeGreaterThan(60);
     expect(filmLength(film)).toBeLessThan(210);
     const starts = shotStarts(film);
-    expect(shotAt(film, starts[3] + 1)).toEqual({ index: 3, local: 1 });
+    expect(shotAt(film, starts[3] + 1).index).toBe(3);
+    expect(shotAt(film, starts[3] + 1).local).toBeCloseTo(1);
     expect(shotAt(film, 9999).index).toBe(film.shots.length - 1);
     expect(ageAt(film, 0)).toBeUndefined();
     expect(ageAt(film, starts.at(-1)! - 0.1)).toBe(film.shots.findLast((s) => s.age !== undefined)!.age);

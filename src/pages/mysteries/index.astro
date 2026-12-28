@@ -59,7 +59,7 @@ const group = publishedMysteries(await getCollection('mysteries'));
         ))}
       </ol>
       <div class="liar-play" data-liar-play hidden>
-        <p role="status" data-liar-say>この{wall.length}枚のポスターにも、うそつきが1枚います。</p>
+        <p role="status" data-liar-say><span>この{wall.length}枚のうち、</span><span>1枚はうそつきです。</span></p>
         <button type="button" class="btn" data-liar-ask>しゃべらせる</button>
       </div>
     </div>

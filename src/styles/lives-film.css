@@ -230,6 +230,15 @@
   font-weight: 700;
 }
 
+.film-before {
+  padding: 4px 14px;
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--fs-sm);
+  text-wrap: balance;
+}
+
 .film-bar {
   display: flex;
   align-items: center;

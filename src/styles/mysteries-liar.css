@@ -215,6 +215,11 @@
   --ph: 1;
 }
 
+/* 「うそつき」 was broken after its first letter. */
+.liar-play p span {
+  display: inline-block;
+}
+
 /* While they speak, the question stands over them. */
 .is-asking .liar-play {
   grid-column: 1 / -1;

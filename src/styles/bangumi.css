@@ -195,15 +195,17 @@
 }
 
 .bg-now b {
-  white-space: nowrap;
-  writing-mode: vertical-rl;
-  padding: 5px 2px;
+  /* Two letters one under the other. Not written downward: some fonts then push the second out of the box. */
+  width: 1.5em;
+  padding: 5px 0;
   background: var(--on-hi);
   color: var(--hi);
   font-family: var(--sans);
   font-size: var(--fs-md);
   font-weight: 700;
   line-height: 1.2;
+  text-align: center;
+  word-break: break-all;
 }
 
 .bg-now time {

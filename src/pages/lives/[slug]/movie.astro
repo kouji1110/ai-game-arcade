@@ -27,11 +27,12 @@ const { name, short, born, bornPlace, country } = person.data;
 const film = FILMS[person.id];
 const base = import.meta.env.BASE_URL;
 const length = filmLength(film);
+const words = film.shots.some((s) => s.caption);
 const starts = shotStarts(film);
 const last = Math.max(...person.data.years.map((y) => y.age));
 ---
 
-<BaseLayout title={`${film.title}（ムービー）`} description={`${bornPlace}（${country}）で生まれた${short}の一生を、1本の線で描く${clock(length)}のムービー。見ているだけで進みます。`} image={filmPosterPath(base, person.id)}>
+<BaseLayout title={`${film.title}（ムービー）`} description={`${bornPlace}（${country}）で生まれた${short}の一生を${words ? '、1本の線で' : '、動かないカメラで、字を1つも出さずに'}描く${clock(length)}のムービー。見ているだけで進みます。`} image={filmPosterPath(base, person.id)}>
   <div class="hue film-page" style={`--hue:${hue}`}>
     <div class="film-hall">
     <div class="film" data-film={person.id}>
@@ -39,7 +40,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
         <source media="(max-width: 700px)" srcset={pic(`/films/tall-${person.id}.jpg`, 390).src} />
         <img {...pic(`/films/${person.id}.jpg`, 390, 1200)} alt="" width="1200" height="675" />
       </picture>
-      <canvas data-film-canvas role="img" aria-label={`${short}の一生を描いたアニメーション。文は画面の下に出ます。`}></canvas>
+      <canvas data-film-canvas role="img" aria-label={`${short}の一生を描いたアニメーション。${words ? '文は画面の下に出ます。' : '字は出ません。場面の説明は、この下の「好きな場面から見る」にあります。'}`}></canvas>
       <div class="film-text" aria-hidden="true">
         <p class="film-age" data-film-age hidden><b data-film-n></b>歳<span data-film-year></span></p>
         <p class="film-caption" data-film-caption></p>
@@ -48,6 +49,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
       <button type="button" class="film-start" data-film-start>
         <span class="btn btn-hi">再生する</span>
         <span class="film-length">{clock(length)}・音が出ます</span>
+        {film.before && <span class="film-before">{film.before}</span>}
       </button>
     </div>
     <div class="film-bar">

@@ -44,6 +44,8 @@ export interface Shot {
   /** Where the scene comes in from, against the one before, which leaves the other way: from the right when not given.
    * [0, 0] is the same place at another time: nothing moves, one is seen through the other. */
   enter?: Pt;
+  /** The camera stays and the place goes on: the scene is there at once, whole, and hides its own change (照代: a night goes by). */
+  stays?: true;
   /** Where the light comes from. */
   glow?: { x: number; y: number; r: number; colour: string; a: number };
   /** The line's colour and width. */
@@ -85,6 +87,8 @@ export interface Film {
   /** One line for the card that leads to the film. */
   pitch: string;
   born: number;
+  /** What a visitor should know before it begins (under the button). */
+  before?: string;
   /** The colour of the name on the first and last card, where the ground is too dark for the usual brown. */
   card?: string;
   shots: readonly Shot[];
@@ -287,8 +291,8 @@ export function drawFilm(ctx: CanvasRenderingContext2D, film: Film, t: number, w
   // At the same place one is seen through the other; elsewhere the old scene is gone before the new one comes.
   const same = !slideX && !slideY;
   // The line alone is in the picture only for a breath: it used to be more than a second in every scene.
-  const out = prev ? 1 - ramp(local, 0.05, same ? 0.8 : 0.6) : 0;
-  const inn = prev ? ramp(local, 0.45, same ? 1.5 : 1.2) : ramp(local, 0.1, 1);
+  const out = prev && !shot.stays ? 1 - ramp(local, 0.05, same ? 0.8 : 0.6) : 0;
+  const inn = shot.stays ? 1 : prev ? ramp(local, 0.45, same ? 1.5 : 1.2) : ramp(local, 0.1, 1);
   const layer = (name: 'under' | 'over') => {
     for (const [s, at, a, eye, away] of [[prev, fromT, out, camA, -c], [shot, local, inn, camB, (1 - come) * 0.6]] as const) {
       if (!s?.[name] || a <= 0) continue;
