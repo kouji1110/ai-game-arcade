@@ -1,0 +1,20 @@
+---
+/** Every age that has something to say, as a wall of numbers in the colour of whoever speaks first there. */
+import { AGES, picksAt } from '../lib/onaidoshi';
+import { onaidoshiPath } from '../lib/paths';
+
+interface Props {
+  hues: ReadonlyMap<string, number>;
+  now?: number;
+}
+const { hues, now } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<ol class="on-grid">
+  {AGES.map((age) => (
+    <li>
+      <a href={onaidoshiPath(base, age)} aria-label={`${age}歳`} aria-current={age === now ? 'page' : undefined} style={`--hue:${hues.get(picksAt(age)[0]!.slug) ?? 0}`}>{age}</a>
+    </li>
+  ))}
+</ol>

@@ -13,7 +13,7 @@ import { jstYear } from '../lib/lives';
 import { paradeSeconds } from '../lib/parade-data';
 import type { Cast, Meet } from '../lib/lives-cast';
 import { hereAt, lastSpan, openingYear, tellOf, tellers, wallCaption, wallColumns, wallYears, yearAt } from '../lib/lives-wall';
-import { lifePath, lifeTimelinePath, paradePath } from '../lib/paths';
+import { lifePath, lifeTimelinePath, onaidoshiPath, paradePath } from '../lib/paths';
 
 interface Props {
   people: readonly Cast[];
@@ -106,8 +106,9 @@ const cols = wallColumns(n);
 </section>
 <p class="lw-all">
   <a class="btn btn-hi lw-film" href={paradePath(base)}>みんなの一生を早送りで見る（{paradeClock.replace(':', '分')}秒）</a>
-  <a href="#beside" data-beside-go hidden>あなたの一生と並べる</a>
+  <a href={onaidoshiPath(base)} data-same-age={onaidoshiPath(base)} hidden></a>
   <a href={lifeTimelinePath(base, year)} data-all-year>{year}年を全員ぶん読む</a>
+  <button type="button" data-forget hidden>わたしの生まれた年を消す</button>
 </p>
 
 <script>

@@ -470,14 +470,6 @@
 }
 
 /* A line out of a life, not a title. */
-.lv-rows.is-lines strong {
-  font-family: inherit;
-  font-size: var(--fs-md);
-  font-weight: 500;
-  line-height: 1.8;
-  word-break: normal;
-}
-
 .lv-rows span {
   display: block;
   font-size: var(--fs-sm);
@@ -526,14 +518,13 @@
   color: var(--muted);
 }
 
-.lv-foot button {
+.lw-all button:not([hidden]) {
   min-height: 44px;
   padding: 0 8px;
   border: 0;
   background: none;
-  color: var(--text);
+  color: #b9bcc7;
   font: inherit;
-  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }

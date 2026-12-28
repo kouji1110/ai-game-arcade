@@ -153,6 +153,11 @@ export function tanpenPath(base: string, id?: string): string {
   return joinBase(base, `lives/tanpen/${id ? `${id}/` : ''}`);
 }
 
+/** 「同い年」: what people of one age were doing; without an age, the wall of ages. */
+export function onaidoshiPath(base: string, age?: number): string {
+  return joinBase(base, `lives/onaidoshi/${age === undefined ? '' : `${age}/`}`);
+}
+
 /** One person's life, optionally at one year. */
 export function lifePath(base: string, slug: string, age?: number): string {
   return joinBase(base, `lives/${slug}/${age === undefined ? '' : `#age-${age}`}`);

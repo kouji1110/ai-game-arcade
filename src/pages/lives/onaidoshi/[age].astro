@@ -1,0 +1,99 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AgeGrid from '../../../components/AgeGrid.astro';
+import LifePicture from '../../../components/LifePicture.astro';
+import { isFuture, lifeHues, publishedPeople } from '../../../lib/lives';
+import { AGES, picksAt } from '../../../lib/onaidoshi';
+import { LINE_MOST } from '../../../lib/onaidoshi-letter';
+import { lifePath, onaidoshiPath } from '../../../lib/paths';
+
+export const getStaticPaths = (() => AGES.map((age) => ({ params: { age: String(age) }, props: { age } }))) satisfies GetStaticPaths;
+interface Props {
+  age: number;
+}
+const { age } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const people = publishedPeople(await getCollection('people'));
+const hues = lifeHues(people);
+const now = new Date();
+const rows = picksAt(age).map(({ slug, text }) => {
+  const { short, country, born } = people.find((p) => p.id === slug)!.data;
+  const year = born + age;
+  return { slug, text, short, where: `${country}・${year}年`, future: isFuture(year, now), hue: hues.get(slug) ?? 0 };
+});
+const at = AGES.indexOf(age);
+const [before, after] = [AGES[at - 1], AGES[at + 1]];
+---
+
+<BaseLayout
+  roomsOn="dark"
+  title={`${age}歳のとき、何してた？`}
+  description={`${age}歳のとき、物語の中の人たちは何をしていたか。偉人は1人も出てきません。「${rows[0]!.text}」`}
+>
+  <article class="on" data-on={age} data-on-src={onaidoshiPath(base)}>
+    <header class="on-head">
+      <p class="back"><a href={onaidoshiPath(base)}>← 年をえらぶ</a></p>
+      <p class="on-cheer" data-on-cheer hidden>おめでとう。</p>
+      <h1><b>{age}</b>歳のとき</h1>
+      <p class="on-lead">物語の中の人たちがしていたこと。偉人は1人も出てきません。</p>
+      <nav aria-label="となりの年">
+        {before !== undefined && <a href={onaidoshiPath(base, before)}>← {before}歳</a>}
+        {after !== undefined && <a href={onaidoshiPath(base, after)}>{after}歳 →</a>}
+      </nav>
+    </header>
+
+    <section class="on-friend" data-on-friend hidden>
+      <p data-on-said></p>
+      <small>これを送ってくれた人</small>
+      <a class="btn" href="#kaku">わたしも1行書いて返す</a>
+    </section>
+
+    <ol class="on-rows" data-on-rows>
+      {rows.map((r, i) => (
+        <li style={`--hue:${r.hue}`}>
+          <a href={lifePath(base, r.slug, age)}>
+            <LifePicture slug={r.slug} phone={i ? 56 : 96} wide={i ? 72 : 300} eager={i === 0} />
+            <span>
+              <q>{r.text}</q>
+              <small><b>{r.short}、{age}歳</b> <span class="nw">{r.where}</span>{r.future && <span class="nw">（これから）</span>}</small>
+            </span>
+          </a>
+          <button type="button" data-on-pick={i} data-on-text={`「${r.text}」（${r.short}）`}>この文を送る</button>
+        </li>
+      ))}
+    </ol>
+    <p role="status" data-on-told></p>
+    <p class="on-note">人を押すと、その人のその年のつづきが読めます。</p>
+
+    <form class="on-form" id="kaku" data-on-form>
+      <h2>あなたは、何をしていましたか</h2>
+      <p class="on-fill">
+        <label><input type="number" inputmode="numeric" min={AGES[0]} max={AGES.at(-1)} value={age} data-on-age aria-label="何歳のとき" />歳のとき、わたしは</label>
+        <input type="text" maxlength={LINE_MOST} autocomplete="off" enterkeyhint="done" placeholder="スマホを冷蔵庫に入れた。" aria-label="していたこと" data-on-line />
+      </p>
+      <label class="on-check"><input type="checkbox" data-on-birthday />誕生日のお祝いとして送る</label>
+      <button type="submit" class="btn btn-hi">友だちに送る</button>
+      <p class="on-preview"><small>届く文</small><span data-on-preview></span></p>
+      <p role="status" data-on-sent></p>
+      <p class="on-note">書いたことはサーバーに送りません。リンクの中に入るので、リンクを持っている人は読めます。</p>
+    </form>
+
+    <section class="on-more">
+      <h2>ほかの年は</h2>
+      <AgeGrid hues={hues} now={age} />
+      <p class="on-note">出てくるのは「いくつもの一生」の架空の人たちです。</p>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../../lib/page-life';
+  import { startOnaidoshi } from '../../../scripts/onaidoshi';
+  onPage('onaidoshi', startOnaidoshi);
+</script>
+
+<style is:global>
+  @import '../../../styles/lives-onaidoshi.css';
+</style>

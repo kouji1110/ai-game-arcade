@@ -48,6 +48,7 @@ const all = [
   '/lives/futari/',
   '/lives/tanpen/',
   '/lives/shitteiru/',
+  '/lives/onaidoshi/',
   ...TANPEN.map((t) => `/lives/tanpen/${tanpenId(t)}/`),
   '/about/',
   '/sagasu/',
@@ -294,6 +295,13 @@ for (const path of paths) {
     const shot = await wide.locator(wall).first().screenshot();
     await wide.close();
     html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, say);
+  } else if (path === '/lives/onaidoshi/') {
+    const wide = await browser.newPage({ viewport: { width: 1240, height: 1200 }, colorScheme: 'light' });
+    await wide.goto(site + path);
+    await wide.addStyleTag({ content: '.on-grid{gap:6px!important;grid-template-columns:repeat(17,1fr)!important}.on-grid a{height:80px!important}' });
+    const shot = await wide.locator('.on-grid').screenshot();
+    await wide.close();
+    html = mapCard({ title: '何歳ですか' }, `data:image/png;base64,${shot.toString('base64')}`, 'その年のとき、人は何をしていたか。偉人は出てきません');
   } else if (path === '/lives/tanpen/') {
     const wide = await browser.newPage({ viewport: { width: 1240, height: 1200 }, colorScheme: 'light' });
     await wide.goto(site + path);

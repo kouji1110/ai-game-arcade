@@ -1,0 +1,36 @@
+/* 「同い年」 on /lives/: one sentence, as large as the band. */
+.on-band {
+  --side: max(clamp(16px, 3vw, 48px), calc(50vw - 620px));
+  display: block;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: clamp(36px, 4.8vw, 80px) var(--side);
+  background: #f3efe3;
+  color: #14181a;
+  text-decoration: none;
+}
+
+.on-band h2 {
+  margin: 0 0 14px;
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  line-height: 1.25;
+}
+
+.on-band q {
+  display: block;
+  max-width: 24em;
+  quotes: none;
+  color: oklch(0.36 0.09 var(--hue));
+  font-family: var(--mincho);
+  font-size: clamp(1.1875rem, 2.6vw, 2.25rem);
+  line-height: 1.6;
+}
+
+.on-band p {
+  margin: 12px 0 18px;
+}
+
+.on-band .btn {
+  background: #14181a;
+  color: #f3efe3;
+}

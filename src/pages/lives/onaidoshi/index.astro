@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AgeGrid from '../../../components/AgeGrid.astro';
+import { lifeHues, publishedPeople } from '../../../lib/lives';
+import { livesPath } from '../../../lib/paths';
+
+/** 「同い年」: docs/works/lives.md */
+const base = import.meta.env.BASE_URL;
+const hues = lifeHues(publishedPeople(await getCollection('people')));
+---
+
+<BaseLayout
+  roomsOn="dark"
+  title="同い年"
+  description="いまのあなたと同じ年のとき、物語の中の人たちは何をしていたか。偉人は1人も出てきません。年の数字を押すと出てきます。"
+>
+  <div class="on on-door">
+    <p class="back"><a href={livesPath(base)}>← いくつもの一生</a></p>
+    <h1>何歳ですか</h1>
+    <p class="on-lead">物語の中の人たちが、その年で何をしていたかが出ます。偉人は1人も出てきません。</p>
+    <AgeGrid hues={hues} />
+    <p class="on-note">出てくるのは「いくつもの一生」の架空の人たちです。友だちの年を選ぶと、そのまま誕生日に送れます。</p>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  @import '../../../styles/lives-onaidoshi.css';
+</style>

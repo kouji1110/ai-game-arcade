@@ -1,0 +1,374 @@
+/* ---------- 同い年 (/lives/onaidoshi/): one age, one sentence a person ---------- */
+
+.on {
+  --side: max(clamp(16px, 3vw, 48px), calc(50vw - 620px));
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 16px var(--side) 56px;
+  background: var(--ink);
+  color: #f3efe3;
+}
+
+/* The page is dark to its end: the town stands at dusk. */
+body:has(.on) .town {
+  --far-town: #1f2128;
+  --ground: #1b1d23;
+  margin-top: 0;
+  background: var(--ink);
+}
+
+main:has(> .on) {
+  padding-bottom: 0;
+}
+
+body:has(.on) .site-footer {
+  --ground: #1b1d23;
+}
+
+.on .back {
+  margin: 0 0 16px;
+}
+
+.on h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4.4vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.on h1 b {
+  margin-right: 0.06em;
+  font-size: clamp(6rem, 15vw, 12rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.on h2 {
+  margin: 0 0 16px;
+  font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+  line-height: 1.3;
+}
+
+.on-lead,
+.on-note {
+  margin: 8px 0 0;
+  color: #b9bcc7;
+}
+
+.on-note {
+  max-width: 46em;
+  font-size: var(--fs-xs);
+}
+
+.on-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0 24px;
+  padding-bottom: 24px;
+}
+
+.on-head > * {
+  grid-column: 1 / -1;
+}
+
+.on-head .on-lead {
+  grid-column: 1;
+}
+
+.on-head nav {
+  grid-column: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.on-head nav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 12%);
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.on-cheer {
+  margin: 8px 0 12px;
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 7vw, 5rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* What the friend wrote comes before everybody else. */
+.on-friend {
+  margin: 0 calc(-1 * var(--side));
+  padding: clamp(28px, 4vw, 56px) var(--side);
+  background: #f3efe3;
+  color: #14181a;
+}
+
+.on-friend p {
+  margin: 0 0 12px;
+  font-family: var(--mincho);
+  font-size: clamp(1.75rem, 4vw, 3.25rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#kaku {
+  scroll-margin-top: 80px;
+}
+
+.on-friend .btn {
+  margin-top: 16px;
+  background: #14181a;
+  color: #f3efe3;
+}
+
+/* The first is a wall in that person's colour, the rest stand on the black. */
+.on-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(32px, 5vw, 80px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.on-rows li:first-child {
+  grid-column: 1 / -1;
+  margin: 0 calc(-1 * var(--side)) 16px;
+  padding: clamp(24px, 4vw, 56px) var(--side);
+  background: oklch(0.36 0.09 var(--hue));
+}
+
+.on-rows a {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  padding: 20px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.on-rows li:first-child a {
+  grid-template-columns: 300px minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 88px);
+  padding: 0;
+}
+
+.on-rows .life-pic {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.on-rows q {
+  display: block;
+  quotes: none;
+  font-family: var(--mincho);
+  font-size: clamp(1.1875rem, 1.9vw, 1.5rem);
+  line-height: 1.7;
+}
+
+.on-rows li:first-child q {
+  font-size: clamp(1.625rem, 4vw, 3.25rem);
+  line-height: 1.5;
+}
+
+.on-rows small,
+.on-friend small {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+}
+
+.on-rows small {
+  color: #c9ccd6;
+}
+
+.on-rows a:is(:hover, :focus-visible) q {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.on-rows button {
+  min-height: 44px;
+  margin: -8px 0 8px 92px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #c9ccd6;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+.on-rows li:first-child button {
+  margin: 8px 0 0 calc(300px + clamp(32px, 6vw, 88px));
+  color: #f3efe3;
+}
+
+/* One's own sentence, with two gaps to fill. */
+.on-form {
+  margin: 40px calc(-1 * var(--side)) 0;
+  padding: clamp(32px, 4.4vw, 64px) var(--side);
+  background: #f3efe3;
+  color: #14181a;
+}
+
+.on-form .on-note {
+  color: #474a55;
+}
+
+.on-fill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin: 0 0 16px;
+  font-family: var(--mincho);
+  font-size: clamp(1.1875rem, 2.4vw, 1.75rem);
+}
+
+.on-fill label {
+  white-space: nowrap;
+}
+
+.on-fill input {
+  min-height: 48px;
+  border: 0;
+  border-bottom: 3px solid #14181a;
+  border-radius: 0;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.on-fill input[type='number'] {
+  width: 3.2em;
+  margin-right: 0.2em;
+  text-align: center;
+  appearance: textfield;
+}
+
+.on-fill input::-webkit-inner-spin-button {
+  display: none;
+}
+
+.on-fill input[type='text'] {
+  flex: 1 1 18em;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.on-fill input::placeholder {
+  color: #6b6e79;
+}
+
+.on-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.on-check input {
+  width: 22px;
+  height: 22px;
+  accent-color: #14181a;
+}
+
+.on-preview {
+  max-width: 40em;
+  margin: 16px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.on-preview small {
+  display: block;
+  color: #474a55;
+}
+
+.on-more {
+  padding-top: 40px;
+}
+
+/* ---------- the wall of ages ---------- */
+
+.on-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(44px, 6.4vw, 84px), 1fr));
+  gap: 3px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.on-grid a {
+  display: grid;
+  place-items: center;
+  height: clamp(44px, 5.6vw, 72px);
+  background: oklch(0.42 0.1 var(--hue));
+  color: #f3efe3;
+  font-size: clamp(1.1875rem, 2vw, 1.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.on-grid a:is(:hover, :focus-visible, [aria-current]) {
+  background: #f3efe3;
+  color: #14181a;
+}
+
+@media (max-width: 760px) {
+  .on-head :is(.on-lead, nav) {
+    grid-column: 1 / -1;
+  }
+
+  .on-head nav {
+    margin-top: 14px;
+  }
+
+  .on-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .on-rows a {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px 0;
+  }
+
+  .on-rows li:first-child a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .on-rows li:first-child .life-pic {
+    order: 2;
+    width: 96px;
+  }
+
+  .on-rows button {
+    margin-left: 70px;
+  }
+
+  .on-rows li:first-child button {
+    margin-left: 0;
+  }
+}

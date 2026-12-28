@@ -1,6 +1,7 @@
 /** The wall of いくつもの一生 at work (LifeWall.astro): the year, whom the words follow, and the visitor's own place. */
-import { alongside, BORN_KEY, BORN_MIN, nearestPeer, parseBorn, type NarabePerson } from '../lib/lives-narabe';
+import { BORN_KEY, BORN_MIN, parseBorn, type NarabePerson } from '../lib/lives-narabe';
 import { hereAt, tellOf, tellers, wallCaption, yearAt, type WallPerson } from '../lib/lives-wall';
+import { FIRST_AGE, LAST_AGE } from '../lib/onaidoshi-letter';
 import { lifeRuler } from './life-ruler';
 
 interface Print {
@@ -112,44 +113,23 @@ export function lifeWall(signal: AbortSignal): void {
   const form = find<HTMLFormElement>('[data-you-form]');
   const input = form.querySelector('input')!;
   const msg = find<HTMLElement>('[data-you-msg]');
-  const out = document.querySelector<HTMLElement>('[data-beside]');
+  const sameAge = find<HTMLAnchorElement>('[data-same-age]');
+  const forget = find<HTMLButtonElement>('[data-forget]');
   you.hidden = false;
-  const beside = (list: NarabePerson[]) => {
-    if (!out || born === undefined) return;
-    const root = wall.dataset.src!.replace('narabe.json', '');
-    const peer = nearestPeer(list, born);
-    const link = out.querySelector<HTMLAnchorElement>('[data-peer]')!;
-    if (peer) {
-      link.href = `${root}${peer.id}/`;
-      link.parentElement!.style.setProperty('--hue', String(peer.hue));
-      link.querySelector('[data-peer-who]')!.textContent = `${peer.born}年生まれ・${peer.label}`;
-      link.querySelector('strong')!.textContent = `いちばん年が近いのは${peer.short}`;
-    }
-    const { sameAge, bornYear, age } = alongside(list, born, thisYear);
-    // Somebody who was that old in the year the visitor was born belongs here too.
-    const rows = [...bornYear.filter((r) => r.age === age), ...sameAge];
-    out.querySelector('[data-same]')!.textContent = rows.length ? `いまのあなたと同じ、${age}歳のとき` : `${age}歳まで書かれた人はまだいません。`;
-    const row = out.querySelector<HTMLTemplateElement>('template')!;
-    out.querySelector('[data-same-list]')!.replaceChildren(...rows.map((r) => {
-      const li = row.content.firstElementChild!.cloneNode(true) as HTMLElement;
-      li.style.setProperty('--hue', String(r.hue));
-      li.querySelector('a')!.href = `${root}${r.id}/#age-${r.age}`;
-      li.querySelector('span')!.textContent = `${r.short}（${r.year}年）`;
-      li.querySelector('strong')!.textContent = r.line;
-      return li;
-    }));
-    out.hidden = false;
-  };
   const hang = (y: number, jump: boolean) => {
     born = y;
     form.hidden = true;
     find<HTMLElement>('[data-me]').hidden = false;
-    find<HTMLElement>('[data-beside-go]').hidden = false;
+    const age = thisYear - y;
+    sameAge.textContent = `${age}歳のとき、人は何をしていたか`;
+    sameAge.href = `${sameAge.dataset.sameAge!}${age}/`;
+    sameAge.hidden = age < FIRST_AGE || age > LAST_AGE;
+    forget.hidden = false;
     find('[data-me-born]').textContent = `${y}年`;
     const x = (v: number) => v - from + 0.5;
     if (thisYear >= from) find('[data-mine]').setAttribute('d', `M${x(Math.max(y, from))} ${people.length + 0.5}H${x(Math.min(thisYear, to))}`);
     show(jump ? Math.min(to, Math.max(from, y)) : year);
-    void load().then((list) => { beside(list); say(); }, () => { /* the place on the wall is there all the same */ });
+    void load().then(say, () => { /* the place on the wall is there all the same */ });
   };
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -165,11 +145,11 @@ export function lifeWall(signal: AbortSignal): void {
     settle();
     ruler.focus();
   }, on);
-  out?.querySelector('[data-forget]')?.addEventListener('click', () => {
+  forget.addEventListener('click', () => {
     try { localStorage.removeItem(BORN_KEY); } catch { /* nothing to remove */ }
     born = undefined;
-    out.hidden = true;
-    find<HTMLElement>('[data-beside-go]').hidden = true;
+    sameAge.hidden = true;
+    forget.hidden = true;
     input.value = '';
     form.hidden = false;
     find<HTMLElement>('[data-me]').hidden = true;
