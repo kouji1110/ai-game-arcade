@@ -54,6 +54,7 @@ const all = [
   '/nanpun/',
   '/shinbun/',
   '/shinbun/gougai/',
+  '/stories/tokuni-nashi/kakushigoto/',
   '/bangumi/',
   '/kane/',
   '/nikki/',
@@ -311,6 +312,16 @@ for (const path of paths) {
     const shot = await wide.locator('.gg-stage').screenshot();
     await wide.close();
     html = mapCard({ title: '号外を出す' }, `data:image/png;base64,${shot.toString('base64')}`, 'あなたの小さな出来事で、記者が4人来ます');
+  } else if (path === '/stories/tokuni-nashi/kakushigoto/') {
+    // The monitor at the word that hit.
+    const wide = await browser.newPage({ viewport: { width: 1200, height: 900 }, colorScheme: 'light', reducedMotion: 'reduce' });
+    await wide.goto(site + path);
+    await wide.click('[data-kg-word="迷子"]');
+    await wide.addStyleTag({ content: '.kg-machine{position:fixed!important;inset:0 auto auto 0;z-index:99;width:1200px!important;max-width:none!important;height:446px;padding:6px 60px;box-sizing:border-box;background:#4f6b86}' });
+    await wide.waitForTimeout(500);
+    const shot = await wide.screenshot({ clip: { x: 0, y: 0, width: 1200, height: 446 } });
+    await wide.close();
+    html = mapCard(d, `data:image/png;base64,${shot.toString('base64')}`, '「とくになし」と言う人の血圧は？');
   } else if (path === '/machi/bus/') {
     const wide = await browser.newPage({ viewport: { width: 1248, height: 1000 }, colorScheme: 'light' });
     // The shopping street at noon, with the bus standing in front of it.

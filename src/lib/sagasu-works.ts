@@ -30,6 +30,7 @@ const line = (s: string) => ({ s });
 /** The corners that are neither a work nor a person: name, reading, address, what one does there. Never what happens in them. */
 const CORNERS: readonly [string, string, string, string][] = [
   ['あしたの人と、交換日記', 'あしたのひととこうかんにっき', 'nikki/', '1日に1ページだけ書く日記。相手はあなたの1日先にいる人です。14日間。'],
+  ['かくしごとは数字に出る', 'かくしごとはすうじにでる ひみつ けつあつ とくになし ともだち', 'stories/tokuni-nashi/kakushigoto/', '「とくになし」と言う人のとなりでことばを3つ言って、血圧の数字からかくしごとを当てます。自分のかくしごとも友だちに送れます。'],
   ['号外を出す', 'ごうがい', 'shinbun/gougai/', 'あなたの小さな出来事が、となり町日報の一面になります。記者が4人来て、1時間後の続報も出ます。'],
   ['となり町日報', 'となりまちにっぽう', 'shinbun/', '毎日1枚の新聞。つぎの日の一面は、読んだ人の投票で決まります。'],
   ['番組表', 'ばんぐみひょう', 'bangumi/', 'このサイトで、きょうと、これから10日のあいだに起きること。'],

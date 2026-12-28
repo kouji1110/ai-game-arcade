@@ -8,8 +8,9 @@ export function keepTecho(signal: AbortSignal): void {
   const page = root?.querySelector<HTMLElement>('[data-techo-days]');
   const form = root?.querySelector<HTMLFormElement>('[data-techo-write]');
   const when = root?.querySelector<HTMLElement>('[data-techo-when]');
+  const only = root?.querySelector<HTMLButtonElement>('[data-techo-mine]');
   const go = root?.querySelector<HTMLAnchorElement>('[data-techo-today]');
-  if (!root || !page || !form || !when || !go) return;
+  if (!root || !page || !form || !when || !go || !only) return;
   const days = parseTecho();
   const load = () => {
     try { return parseMine(localStorage.getItem(TECHO_KEY)); } catch { return parseMine(null); }
@@ -27,6 +28,7 @@ export function keepTecho(signal: AbortSignal): void {
     if (state === shown) return;
     shown = state;
     page.innerHTML = techoHtml(days, now, kept.mine);
+    only.hidden = out.filter((d) => kept.mine[d.key]).length < 2;
     const over = techoOver(now);
     const last = out.at(-1);
     go.hidden = over || !last;
@@ -54,6 +56,12 @@ export function keepTecho(signal: AbortSignal): void {
     mine?.setAttribute('tabindex', '-1');
     mine?.focus({ preventScroll: true });
     mine?.scrollIntoView({ block: 'center' });
+  }, { signal });
+  only.addEventListener('click', () => {
+    const on = root.classList.toggle('is-mine-only');
+    only.setAttribute('aria-pressed', String(on));
+    only.textContent = on ? '夫婦の行も見る' : '自分の行だけを見る';
+    (on ? root : only).scrollIntoView({ block: on ? 'start' : 'center' });
   }, { signal });
   const timer = setInterval(draw, 20_000);
   signal.addEventListener('abort', () => clearInterval(timer));

@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import NextPicks from '../../../components/NextPicks.astro';
+import { MOST, SAMPLES, lowerOf, roundOf } from '../../../lib/kakushigoto';
+import { storyPath } from '../../../lib/paths';
+
+/** 「とくになし」, played by two: docs/works/stories.md */
+const base = import.meta.env.BASE_URL;
+const first = SAMPLES[0]!;
+const { calm, words } = roundOf(first);
+---
+
+<BaseLayout
+  town="story:tokuni-nashi"
+  roomsOn="dark"
+  title="かくしごとは数字に出る"
+  description="「とくになし」と言う人の血圧を、となりでことばを言いながらはかります。3回で、かくしごとを当てられますか。"
+>
+  <article class="kg" data-kg data-arm={first.arm}>
+    <header class="kg-head">
+      <p class="back"><a href={storyPath(base, 'tokuni-nashi')}>← 小説「とくになし」</a></p>
+      <h1>かくしごとは<wbr />数字に出る</h1>
+    </header>
+    <p class="kg-reply" data-kg-reply hidden></p>
+
+    <div class="kg-play" data-kg-play>
+      <p class="kg-lead" role="status" data-kg-lead><b>{first.who}</b>は、きょうも「とくになし」と言っています。</p>
+      <svg class="kg-machine" viewBox="0 0 360 178" role="img" aria-label={`血圧計。上は${calm}`} data-kg-machine>
+        <path class="kg-tube" d="M196 128C226 166 236 104 262 100" />
+        <g class="kg-arm">
+          <path class="kg-limb" d="M384 38L248 118" />
+          <path class="kg-hand" d="M250 117L230 129" />
+          <path class="kg-claws" d="M208 128l-12 4M213 141l-9 9M225 150l-3 12" />
+          <path class="kg-sleeve" d="M396 31L344 61.500" />
+        </g>
+        <g class="kg-cuff"><path d="M318 77L276 101.500" /><path class="kg-seam" d="M309 57L330 94" /></g>
+        <rect class="kg-body" x="6" y="8" width="192" height="162" rx="22" />
+        <rect class="kg-lcd" x="20" y="22" width="164" height="112" rx="8" />
+        <text class="kg-up" x="174" y="92" text-anchor="end" data-kg-up>{calm}</text>
+        <text class="kg-low" x="174" y="126" text-anchor="end" data-kg-low>{lowerOf(calm)}</text>
+        <text class="kg-tag" x="27" y="39">上</text><text class="kg-tag" x="27" y="126">下</text>
+        <rect class="kg-knob" x="76" y="144" width="52" height="16" rx="8" />
+      </svg>
+
+      <div data-kg-ask>
+        <h2 data-kg-count>となりで言うことばを選んでください（3回）</h2>
+        <div class="kg-words" data-kg-words>{words.map((w) => <button type="button" data-kg-word={w.word}>{w.word}</button>)}</div>
+      </div>
+      <form class="kg-guess" data-kg-guess hidden>
+        <label for="kg-answer">何をかくしていると思いますか</label>
+        <div><input id="kg-answer" type="text" maxlength={MOST.guess} autocomplete="off" enterkeyhint="done" placeholder="分からなければ空のままで" /><button type="submit" class="btn btn-hi">本当のことを聞く</button></div>
+      </form>
+
+      <ol class="kg-book" data-kg-book aria-label="手帳">
+        <li><span class="kg-day">きのう</span><span class="kg-num">{calm}</span><span class="kg-say">とくになし</span></li>
+      </ol>
+      <div class="kg-after" data-kg-after hidden>
+        <p class="kg-turn">聞いたあなたの数字が、こんどは上がっています。</p>
+        <button type="button" class="btn btn-hi" data-kg-write>わたしのかくしごとを書く</button>
+        <button type="button" class="kg-second" data-kg-answer hidden>当てた結果だけ友だちに返す</button>
+        <button type="button" class="kg-second" data-kg-more>別の人の血圧をはかる</button>
+        <p role="status" data-kg-told></p>
+      </div>
+    </div>
+
+    <form class="kg-form" id="kaku" data-kg-form>
+      <h2>あなたのかくしごとも、友だちに当ててもらえます</h2>
+      <p><label for="kg-secret">かくしていること</label><input id="kg-secret" type="text" maxlength={MOST.secret} autocomplete="off" placeholder="プリンを食べたのは、わたし" required /></p>
+      <p><label for="kg-jump">言われたら、いちばんどきっとすることば</label><input id="kg-jump" type="text" maxlength={MOST.word} autocomplete="off" placeholder="プリン" required /></p>
+      <p><label for="kg-little">少しだけどきっとすることば</label><input id="kg-little" type="text" maxlength={MOST.word} autocomplete="off" placeholder="スプーン" /></p>
+      <fieldset>
+        <legend>言われても平気なことば</legend>
+        <div>{[1, 2, 3].map((n) => <input type="text" maxlength={MOST.word} autocomplete="off" aria-label={`平気なことば ${n}`} data-kg-calm />)}</div>
+        <button type="button" class="kg-second" data-kg-shuffle>別の3つにする</button>
+      </fieldset>
+      <button type="submit" class="btn btn-hi">友だちに送る</button>
+      <button type="button" class="kg-second" data-kg-look>自分で先に見てみる</button>
+      <p role="status" data-kg-sent></p>
+      <p class="kg-note">書いたことはサーバーに送りません。送るリンクの中に入るので、リンクを持っている人は読めます。</p>
+    </form>
+    <p class="kg-note">あそびの数字です。本当の血圧は分かりません。</p>
+    <noscript><p class="kg-note">血圧をはかるには、JavaScriptを使える状態で開いてください。</p></noscript>
+  </article>
+  <NextPicks current="story:tokuni-nashi" />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../../lib/page-life';
+  import { startKakushigoto } from '../../../scripts/kakushigoto';
+  onPage('kakushigoto', startKakushigoto);
+</script>
+
+<style is:global>
+  @import '../../../styles/stories-kakushigoto.css';
+</style>
