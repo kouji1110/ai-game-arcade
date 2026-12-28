@@ -40,7 +40,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
         <source media="(max-width: 700px)" srcset={pic(`/films/tall-${person.id}.jpg`, 390).src} />
         <img {...pic(`/films/${person.id}.jpg`, 390, 1200)} alt="" width="1200" height="675" />
       </picture>
-      <canvas data-film-canvas role="img" aria-label={`${short}の一生を描いたアニメーション。${words ? '文は画面の下に出ます。' : '字は出ません。場面の説明は、この下の「好きな場面から見る」にあります。'}`}></canvas>
+      <canvas data-film-canvas role="img" aria-label={`${short}の一生を描いたアニメーション。${words ? '文は画面の下に出ます。' : '字は出ません。「場面の説明を出す」を押すと、何が起きたかが文で出ます。'}`}></canvas>
       <div class="film-text" aria-hidden="true">
         <p class="film-age" data-film-age hidden><b data-film-n></b>歳<span data-film-year></span></p>
         <p class="film-caption" data-film-caption></p>
@@ -62,6 +62,7 @@ const last = Math.max(...person.data.years.map((y) => y.age));
     <header class="film-name film-plate">
       <h1>{film.title}</h1>
       <p class="film-go">
+        {!words && <button type="button" class="btn" data-film-tell aria-pressed="false">場面の説明を出す</button>}
         <a class="btn" href={lifePath(base, person.id)}>文章で読む</a>
         <a class="btn btn-quiet" href={cinemaPath(base)}>ほかの映画</a>
         <button type="button" class="btn btn-quiet" data-film-look hidden>元の色で見る</button>
@@ -145,6 +146,10 @@ const last = Math.max(...person.data.years.map((y) => y.age));
       if (e.detail === 0) scenes[6]?.focus({ preventScroll: true });
     });
     let on = -1;
+    /** A film without a word, seen again with what happens in each scene (第593回). */
+    const tell = document.querySelector<HTMLButtonElement>('[data-film-tell]');
+    let telling = false;
+    const said = (shot: Film['shots'][number]) => (telling ? shot.silent ?? shot.caption : shot.caption);
 
     const player = mountPlayer(stage, {
       id: film.slug,
@@ -174,11 +179,12 @@ const last = Math.max(...person.data.years.map((y) => y.age));
         const showing = Math.min(1, Math.max(0, (local - FLOW * 0.6) / 0.6), Math.max(0, (shot.dur - local) / 0.4));
         if (caption.dataset.shot !== shot.id) {
           caption.dataset.shot = shot.id;
-          setCaption(caption, shot.caption);
+          setCaption(caption, said(shot));
         }
-        caption.hidden = !shot.caption;
-        caption.style.opacity = started ? String(captionAt(shot, local)) : '0';
+        caption.hidden = !said(shot);
+        caption.style.opacity = started ? String(captionAt({ ...shot, caption: said(shot) }, local)) : '0';
         const isCard = started && shot.age === undefined;
+        if (tell && isCard && index > 0 && !telling) tell.textContent = '説明つきで、もう一度見る';
         card.hidden = !isCard;
         if (isCard) {
           const end = index > 0;
@@ -195,6 +201,18 @@ const last = Math.max(...person.data.years.map((y) => y.age));
       try { localStorage.setItem(FILM_KEY, JSON.stringify({ ...memory(), plain })); } catch { /* Private windows: only this visit. */ }
       showLook();
       player.repaint();
+    });
+    tell?.addEventListener('click', () => {
+      telling = !telling;
+      tell.setAttribute('aria-pressed', String(telling));
+      tell.textContent = telling ? '説明を消す' : '場面の説明を出す';
+      delete caption.dataset.shot;
+      if (!telling) return player.repaint();
+      // Asked for before the first scene or after the last: from the beginning.
+      if (player.at() < 1 || player.at() >= filmLength(film) - 1) player.jump(0);
+      else player.repaint();
+      stage.scrollIntoView({ block: 'center' });
+      player.go();
     });
     for (const b of scenes) {
       b.addEventListener('click', () => {

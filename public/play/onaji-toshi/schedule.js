@@ -29,13 +29,13 @@ window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2027-01-12","year":1993,"slugs":["dorjiin-enebish","marisol-cruz","toribio-condori","lucia-berti"]},
   {"day":"2027-01-13","year":2004,"slugs":["romel-cagas","dorjiin-enebish","marisol-cruz","lucia-berti"]},
   {"day":"2027-01-14","year":1961,"slugs":["sevim-arslan","iwanaga-teruyo","edna-piercey","siiri-lahtinen"]},
-  {"day":"2027-01-15","year":1969,"slugs":["mitsuhashi-yoko","aminata-diallo","edna-piercey","siiri-lahtinen"]},
+  {"day":"2027-01-15","year":2062,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","marisol-cruz"]},
   {"day":"2027-01-16","year":2029,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","edna-piercey"]},
   {"day":"2027-01-17","year":2023,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","wagih-nassar"]},
   {"day":"2027-01-18","year":2056,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","toribio-condori"]},
   {"day":"2027-01-19","year":1950,"slugs":["edna-piercey","wagih-nassar","mulu-wolde","siiri-lahtinen"]},
   {"day":"2027-01-20","year":2021,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","wagih-nassar"]},
-  {"day":"2027-01-21","year":2030,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","edna-piercey"]},
+  {"day":"2027-01-21","year":2059,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","marisol-cruz"]},
   {"day":"2027-01-22","year":2013,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","lucia-berti"]},
   {"day":"2027-01-23","year":2050,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","park-minjun"]},
   {"day":"2027-01-24","year":1965,"slugs":["aminata-diallo","iwanaga-teruyo","edna-piercey","siiri-lahtinen"]},
@@ -53,8 +53,8 @@ window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2027-02-05","year":1996,"slugs":["dorjiin-enebish","marisol-cruz","toribio-condori","lucia-berti"]},
   {"day":"2027-02-06","year":1946,"slugs":["wagih-nassar","mulu-wolde","lucia-berti","siiri-lahtinen"]},
   {"day":"2027-02-07","year":2012,"slugs":["nguyen-thi-thu","dorjiin-enebish","marisol-cruz","lucia-berti"]},
-  {"day":"2027-02-08","year":2054,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","toribio-condori"]},
+  {"day":"2027-02-08","year":1969,"slugs":["mitsuhashi-yoko","aminata-diallo","edna-piercey","siiri-lahtinen"]},
   {"day":"2027-02-09","year":2008,"slugs":["nguyen-thi-thu","dorjiin-enebish","marisol-cruz","lucia-berti"]},
   {"day":"2027-02-10","year":1998,"slugs":["dorjiin-enebish","marisol-cruz","toribio-condori","lucia-berti"]},
-  {"day":"2027-02-11","year":2052,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","toribio-condori"]}
+  {"day":"2027-02-11","year":2063,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","marisol-cruz"]}
 ];

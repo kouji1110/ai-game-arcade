@@ -1,0 +1,66 @@
+/* 「半分ずつの顔」: two halves of one face on a wall of pale blue, red for who began the notebook, navy for the other. */
+.kh { --wall: #bcd7e6; --deep: #17233d; --red: #d8402c; --navy: #22408c; margin-inline: calc(50% - 50vw); padding: 10px 16px 28px; background: var(--wall); color: var(--deep); }
+.kh [hidden] { display: none; }
+.kh button { font: inherit; color: inherit; cursor: pointer; }
+.kh .back a { background: var(--deep); color: #fff; }
+.kh-head h1 { margin: 4px 0; color: inherit; font-size: clamp(2rem, 10vw, 4.6rem); line-height: 1.1; }
+.kh-head > p:last-child { margin: 0; max-width: 24em; min-height: 3.2em; line-height: 1.6; }
+.kh-a { color: var(--red); }
+.kh-b { color: var(--navy); }
+.kh .is-open path { fill: none; stroke: var(--deep); stroke-width: 3; stroke-dasharray: 7 8; opacity: 0.55; }
+
+.kh-face { display: grid; justify-items: center; }
+.kh-face svg { width: min(62vw, 30svh, 260px); overflow: visible; }
+.kh-told:empty { display: none; }
+/* Until both are there the halves stand a little apart. */
+.kh-face :is(.kh-a, .kh-b) { transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) 0.25s; }
+.kh-face:not(.is-whole) .kh-a { translate: -6px 0; }
+.kh-face:not(.is-whole) .kh-b { translate: 6px 0; }
+.kh-face .is-fresh { transform-origin: 100px 100px; animation: kh-press 0.28s cubic-bezier(0.3, 0, 0.3, 1); }
+/* Once whole, the face looks from one to the other. */
+.kh-face.is-whole:has(.is-fresh) svg { animation: kh-nod 0.9s 0.55s ease-in-out; }
+@keyframes kh-nod { 30% { rotate: -9deg; } 65% { rotate: 9deg; } }
+@keyframes kh-press { from { scale: 1.35; opacity: 0; } 70% { scale: 0.96; opacity: 1; } }
+.kh-says { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: min(100%, 320px); margin: 4px 0 0; font-weight: 700; text-align: center; }
+.kh-says span:first-child { text-align: right; color: #a82a19; }
+.kh-says span:last-child { text-align: left; color: var(--navy); }
+.kh-says i { display: block; color: var(--deep); font-size: var(--fs-xs); font-style: normal; font-weight: 500; }
+
+.kh-side h2 { margin: 10px 0 6px; color: inherit; font: 700 var(--fs-md) var(--sans); }
+.kh-kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.kh-kinds button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 74px; padding: 5px 0; border: 0; border-radius: var(--r-md); background: #dcebf3; font-size: var(--fs-2xs); font-weight: 700; line-height: 1.3; }
+.kh-kinds svg { height: 42px; overflow: visible; color: var(--red); }
+.kh[data-me='b'] .kh-kinds svg { color: var(--navy); }
+.kh-kinds [aria-pressed='true'] { background: #fff; box-shadow: inset 0 0 0 3px var(--deep); }
+.kh-go { display: block; width: 100%; min-height: 56px; margin-top: 10px; }
+.kh .kh-go:not(:hover) { color: var(--on-hi); }
+@media (hover: none) { .kh .kh-go { color: var(--on-hi); } }
+.kh .kh-go { font-size: var(--fs-lg); font-weight: 700; }
+.kh-again, .kh-more button { min-height: 46px; padding: 0 14px; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
+.kh-again { display: block; margin: 6px auto 0; }
+.kh-told { margin: 6px 0 0; text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
+
+.kh-book { margin-top: 22px; }
+.kh-book h2 { margin: 0 0 10px; color: inherit; font-size: var(--fs-xl); }
+.kh-book ol { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px 6px; margin: 0; padding: 0; list-style: none; }
+.kh-book li { text-align: center; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.kh-book li svg { display: block; width: 100%; max-width: 92px; margin-inline: auto; overflow: visible; }
+.kh-book [aria-current] span { font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.kh-open { margin: 14px 0 0; font-size: var(--fs-sm); }
+.kh-more { margin: 14px 0 0; text-align: center; }
+
+@media (min-width: 900px) {
+  .kh { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 0 5vw; align-items: center; padding: 20px max(24px, calc(50vw - 600px)) 48px; }
+  .kh-head { grid-column: 1; align-self: end; }
+  .kh-face { grid-column: 1; }
+  .kh-face svg { width: min(30vw, 44svh, 420px); }
+  .kh-side { grid-column: 2; grid-row: 1 / span 2; }
+  .kh-kinds button { min-height: 112px; font-size: var(--fs-sm); }
+  .kh-kinds svg { height: 68px; }
+  .kh-book { grid-column: 1 / -1; }
+  .kh-book ol { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kh-face :is(.kh-a, .kh-b) { transition: none; }
+  .kh-face .is-fresh, .kh-face.is-whole:has(.is-fresh) svg { animation: none; }
+}

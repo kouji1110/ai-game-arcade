@@ -4,6 +4,7 @@ import KetsuatsuLook from './KetsuatsuLook.astro';
 import { TECHO_START } from '../lib/techo-days';
 import { jstDay, parseTecho } from '../lib/techo';
 import { techoHtml } from '../lib/techo-html';
+import { toolPath } from '../lib/paths';
 
 const now = Math.max(Date.now(), Date.parse(`${TECHO_START}T12:00:00+09:00`));
 ---
@@ -23,6 +24,7 @@ const now = Math.max(Date.now(), Date.parse(`${TECHO_START}T12:00:00+09:00`));
     </form>
     <p class="kt-when" data-techo-when>この手帳は、1月31日まで毎日書かれます。</p>
   </div>
+  <p class="techo-kao"><a href={toolPath(import.meta.env.BASE_URL, 'kao-hanbun')}>離れて暮らす人とも、毎日ひとこと</a></p>
 </div>
 
 <KetsuatsuLook />
@@ -32,3 +34,8 @@ const now = Math.max(Date.now(), Date.parse(`${TECHO_START}T12:00:00+09:00`));
   import { keepTecho } from '../scripts/techo';
   onPage('techo-story', (signal) => keepTecho(signal));
 </script>
+
+<style>
+  .techo-kao { margin: 18px 0 0; text-align: center; font-family: var(--sans); }
+  .techo-kao a { display: inline-block; padding: 12px 18px; border-radius: var(--r-pill); background: #bcd7e6; color: #17233d; font-weight: 700; line-height: 1.4; text-decoration: none; }
+</style>

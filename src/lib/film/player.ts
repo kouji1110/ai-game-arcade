@@ -177,5 +177,5 @@ export function mountPlayer(stage: HTMLElement, { length, notes, air, paint: dra
     if (note) note.textContent = `${clock(t)}から${muted ? '' : '・音が出ます'}`;
     paint();
   };
-  return { go, jump, cue, repaint: paint };
+  return { go, jump, cue, repaint: paint, at: () => t };
 }

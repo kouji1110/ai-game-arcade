@@ -58,7 +58,9 @@
 .nz-size { grid-column: 1 / -1; align-items: center; }
 .nz-size output { flex: 2; font-size: var(--fs-sm); text-align: center; font-weight: 700; }
 .nz-go { display: block; width: 100%; min-height: 58px; margin-top: 14px; }
-.nz .nz-go { color: var(--on-hi); font-size: var(--fs-lg); font-weight: 700; }
+.nz .nz-go:not(:hover) { color: var(--on-hi); }
+@media (hover: none) { .nz .nz-go { color: var(--on-hi); } }
+.nz .nz-go { font-size: var(--fs-lg); font-weight: 700; }
 .nz-print-go { display: block; min-height: 46px; margin: 6px auto 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
 .nz-care { margin: 10px 0 0; font-size: var(--fs-sm); line-height: 1.6; }
 .nz-told { margin: 6px 0 0; line-height: 1.6; }

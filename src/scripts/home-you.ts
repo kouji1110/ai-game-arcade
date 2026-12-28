@@ -100,6 +100,14 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
         return row && { about: 'techo', kind: 'とくになし、2冊め', line: row.line, more: row.more, href: joinBase(import.meta.env.BASE_URL, `stories/tokuni-nashi-2/#d-${row.day}`), paint: words('血圧') };
       }),
     );
+  const faces = read(here, 'tool:kao-hanbun:books');
+  if (faces)
+    jobs.push(
+      import('../lib/kao-hanbun').then(({ waiting }) => {
+        const row = waiting(faces, Date.now());
+        return row && { about: 'kao', kind: '半分ずつの顔', line: row.line, more: row.more, href: joinBase(import.meta.env.BASE_URL, `tools/kao-hanbun/#b=${row.id}`), paint: words('半分') };
+      }),
+    );
   const lent = read(here, SEN_KEY);
   if (lent)
     jobs.push(

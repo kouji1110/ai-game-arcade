@@ -14,3 +14,5 @@
 - On a phone `/tools/` opens with the tool of the day and eight signs of the first group; the other groups are one bar each with their number (第561回, `is-open`, `is-all`: 8.5 windows at 360 became 3.8). Without scripts all stand open (`scripting: enabled`).
 - `nazori` (紙をのせると字が光る) has its own notes: `docs/works/tools/nazori.md`.
 - `tatsu` (机に置くと、立つ) has its own notes: `docs/works/tools/tatsu.md`.
+- `kao-hanbun` (半分ずつの顔) has its own notes: `docs/works/tools/kao-hanbun.md`.
+- `.btn-hi` turns dark only under a mouse (`ui.css`): a rule of a tool that sets its colour must leave the hover alone, or the words vanish on black (第594回: three tools did).

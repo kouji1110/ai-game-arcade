@@ -26,7 +26,9 @@
 .tt-field { display: block; margin-top: 12px; font-weight: 700; }
 .tt-field input { display: block; width: 100%; min-height: 50px; margin-top: 4px; padding: 0 14px; border: 0; border-radius: var(--r-md); background: #fff; color: #17161b; font: 700 var(--fs-lg) var(--sans); }
 .tt-go { display: block; width: 100%; min-height: 58px; margin-top: 12px; }
-.tt .tt-go { color: var(--on-hi); font-size: var(--fs-lg); font-weight: 700; }
+.tt .tt-go:not(:hover) { color: var(--on-hi); }
+@media (hover: none) { .tt .tt-go { color: var(--on-hi); } }
+.tt .tt-go { font-size: var(--fs-lg); font-weight: 700; }
 .tt-send { display: block; min-height: 46px; margin: 4px auto 0; padding: 0 16px; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
 .tt-told { margin: 4px 0 0; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
 .tt-told:empty { display: none; }

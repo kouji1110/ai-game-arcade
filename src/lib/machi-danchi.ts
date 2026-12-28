@@ -150,6 +150,11 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
     art: rect(0, 128, 240, 22, '#b9793d') + body(70, 130, '#e0a92e', '#33303a', { arms: 'M84 76l22-12M56 76l-8 22' }) + body(168, 130, '#38507a', '#4a3428', { arms: 'M154 76l-22-22M180 76l8 22' }) + line('M120 130V84', '#1d1a18', 4) + rect(113, 72, 14, 18, '#8d8d88', 5)
       + path('M134 56l-34-22 6-10 8-2 6-6 10 0 8-2Z', '#fffdf4') + line('M134 56l5 5', '#1d1a18', 6),
   },
+  'page:tools/kao-hanbun/': {
+    spot: '左右の色がちがう大きな顔がある部屋', label: '半分ずつの顔', kind: '使う', day: '2026-12-28', wall: '#bcd7e6',
+    art: path('M117 14a56 56 0 0 0 0 112Z', '#d8402c') + path('M123 14a56 56 0 0 1 0 112Z', '#22408c') + line('M84 66q9 9 18 0M117 94q-14 0-20-10', '#ffffff', 5) + path('M136 62h26a13 11 0 0 1-26 0Z', '#ffffff') + path('M123 82q10 1 10 12t-10 12Z', '#ffffff')
+      + body(34, 150, '#2f7a5f', '#8a8d95', { arms: 'M48 100l22-10' }) + body(208, 150, '#c98a2c', '#33303a', { arms: 'M194 100l-20-10' }),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

@@ -277,6 +277,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:yokokujou', min: 3, feel: 'word', laugh: true, say: { hitori: '冷蔵庫のプリンに予告状を出します。字は新聞の切り抜き。', kodomo: '新聞の字を1つずつ押すと、切って貼れます。', futari: '1人が予告状を書いて、もう1人が何を守るか考えます。' } },
   { ref: 'tool:mukai', min: 3, feel: 'touch', say: { futari: '3分だけ、声を出さずに指で書いて話します。', kodomo: '向かい合って、なぞなぞを書きあいます。' } },
   { ref: 'tool:nazori', min: 5, feel: 'touch', say: { hitori: '祝い箸の袋やぽち袋に、家族の名前をスマホの光でなぞって書きます。', futari: '1人が紙をおさえて、1人が筆ペンでなぞります。', kodomo: '自分の名前を打って、光る字を自分でなぞります。' } },
+  { ref: 'tool:kao-hanbun', min: 1, feel: 'talk', say: { hitori: '離れて暮らす人に、きょうの顔を半分だけ送ります。', futari: '半分ずつ押して、2人で1つの顔を作ります。' } },
   { ref: 'tool:tatsu', min: 3, feel: 'touch', laugh: true, say: { hitori: 'スマホを机に置いて、画面の水のコップをななめから見ます。', futari: '1人が画びょうの画面を机に置いて、もう1人をよびます。', kodomo: '自分の名前を机の上に立たせます。', minna: '穴から出てきたカメを、1人ずつ片目で見ます。' } },
   { ref: 'tool:mieru-dake', min: 4, feel: 'think', say: { hitori: '来る人をえらんで、その人の目がとどかない所をさがします。', futari: '1人がよごれを指さして、もう1人がおとなに見えるかを当てます。', kodomo: '5歳の子だけに見えるほこりを図の中でさがします。' } },
   { ref: 'tool:breaker', min: 3, feel: 'think', say: { hitori: '家のアンペアを選んで、レンジを押します。落ちるかどうかは、押す前に出ます。', futari: '1人が「次はケトル」と言い、もう1人が落ちるかを当てます。', kodomo: 'まっくらになったら、だれが押したかを目の向きでさがします。', minna: '家族で使いたいものを1つずつ言って、落とさない順番を出します。' } },

@@ -1,0 +1,19 @@
+<!-- 半分ずつの顔: 右と左で様子のちがう、半分ずつの顔が1つに合わさる。割れ目は電話の線 -->
+<style>body{background:#8fbcd6}</style>
+<svg width="640" height="400" viewBox="0 0 640 400">
+  <defs>
+    <filter id="r" filterUnits="userSpaceOnUse" x="-20" y="-20" width="680" height="440"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+    <filter id="k" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 4 -2.600"/></filter>
+  </defs>
+  <g filter="url(#r)">
+    <path d="M306 50A158 158 0 0 0 306 366Z" fill="#cf3f2b"/>
+    <path d="M334 34A158 158 0 0 1 334 350Z" fill="#20325c"/>
+    <path d="M306 28H232Q206 28 206 54V92H306Z" fill="#fff3dc"/><path d="M206 76H306" stroke="#cf3f2b" stroke-width="9"/>
+    <path d="M208 190q24 22 48 0" fill="none" stroke="#fff3dc" stroke-width="13" stroke-linecap="round"/>
+    <path d="M306 276Q276 276 258 250" fill="none" stroke="#fff3dc" stroke-width="13" stroke-linecap="round"/>
+    <path d="M376 172h62a31 27 0 0 1 -62 0Z" fill="#fff3dc"/><path d="M368 172h78" stroke="#fff3dc" stroke-width="10" stroke-linecap="round"/>
+    <path d="M334 226Q364 228 364 262T334 298Z" fill="#fff3dc"/>
+    <path d="M452 34h56l-52 48h56" fill="none" stroke="#ffd21f" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <rect width="640" height="400" filter="url(#k)" opacity=".16"/>
+</svg>

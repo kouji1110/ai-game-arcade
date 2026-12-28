@@ -160,9 +160,18 @@
   color: var(--on-hi);
 }
 
-.btn-hi:hover {
-  background: var(--text);
-  color: var(--bg);
+/* Only with a mouse: on a phone the hover stays after the press, and a yellow button that turned black looked broken. */
+@media (hover: hover) {
+  .btn-hi:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+}
+@media (hover: none) {
+  .btn-hi:hover {
+    background: var(--hi);
+    color: var(--on-hi);
+  }
 }
 
 /* Small labels */
