@@ -15,6 +15,7 @@ const TEXT = `
 えき|駅|どこで降りる人かをおぼえる>games/oriru-eki; 3分だけ先に来年になる>stories/sanpun-dake-rainen; 左の手袋がとどく>stories/shuuten-no-wasuremono-01; 影だけが本音でおどる>gallery/ekimae-machiawase|電車
 えれべえたあ|エレベーター|まちがえて6階で降りる>stories/nanakai-de; 真上から見る>stories/teiin-9mei; 止まったので階段をおりる>stories/juunikai-kara; 上りと下り、先に来るのを当てる>lab/erebeta
 おしいれ|押し入れ|すきまなくしまう>games/oshiire; 大人が1人ずつかくれに来る>stories/oshiire-manin
+おおみそか|大みそか|さいごの60秒を数える>machi/saigo-no-1pun; 財布ひとつで年を越す>games/otsuri; 4日ぶんの列が倒れ終わる>gallery/domino; みかんが1つ足りない>stories/mikan-ga-hitotsu
 おつり|おつり|小銭がいちばん少なくなるように払う>games/otsuri; 六地蔵の前で値切る>stories/negiri-jizo
 おでん|おでん|夜中の2時まで煮る>games/yofuke-oden
 おにぎり|おにぎり|鼻の前に出すと夢に出る>games/hatsuyume

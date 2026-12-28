@@ -26,7 +26,7 @@ export function kyouList(ms: number, guide: Guide, days = 7): KyouList {
       if (every && said.has(s.title)) continue;
       said.add(s.title);
       coming.push({
-        at: midnight(ymd) + s.min * 60, len: s.len, title: s.title, note: s.note ?? '', href: s.href!, ...PLAIN[s.title],
+        at: midnight(ymd) + s.min * 60, len: s.len, title: s.title, ...(s.note && { note: s.note }), href: s.href!, ...PLAIN[s.title],
         ...(every ? { every } : !before.has(s.title) && { rare: true }), ...(s.pick && { pick: true }),
       });
     }

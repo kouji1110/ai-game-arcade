@@ -110,6 +110,11 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
       + path('M100 108q-4-24 40-24t40 24Z', '#ffffff') + path('M114 86q-2-20 26-20t26 20Z', '#ffffff') + circ(140, 58, 10, '#e58a2b') + line('M100 108h80M114 86h52', '#d9d5c8', 2)
       + body(52, 150, '#5d7391', '#d9d9d9') + body(218, 150, '#b7655f', '#ececec'),
   },
+  'page:machi/saigo-no-1pun/': {
+    spot: '23時59分のまま待っている部屋', label: 'さいごの1分', kind: '見る', day: '2026-12-28', wall: '#ff6a3d',
+    art: circ(92, 62, 48, '#fffaf0') + Array.from({ length: 12 }, (_, i) => turn(i * 30, 92, 62, line('M92 20v6', INK, i % 3 ? 2 : 4))).join('') + line('M92 62l-2-24', INK, 6) + line('M92 62l-5-36', INK, 4) + line('M92 70l-9-46', '#d8392b', 2.5) + circ(92, 62, 5, INK)
+      + body(166, 150, '#2f4a78', '#33303a', { arms: 'M152 92l-26-22M180 92l8 22' }) + rect(196, 128, 32, 22, '#7a4a33', 3) + circ(212, 122, 8, '#f08a2c'),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

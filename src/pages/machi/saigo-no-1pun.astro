@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SECONDS } from '../../lib/saigo';
+import { joinBase } from '../../lib/paths';
+import { sagasuWorks } from '../../lib/sagasu-works';
+
+const base = import.meta.env.BASE_URL;
+const real = new Map((await sagasuWorks(base)).map((w) => [w.h, w.t]));
+const seconds = SECONDS.filter((s) => s.at).map((s) => {
+  const [path, age] = s.at.split('#');
+  const href = joinBase(base, `${path}/`);
+  const title = real.get(href);
+  if (!title) throw new Error(`さいごの1分: ${s.at} はサイトにありません`);
+  return { ...s, title: path!.startsWith('lives/') ? `${title}の一生` : title, href: href + (age ? `#${age}` : '') };
+});
+const zero = SECONDS.at(-1)!;
+---
+
+<BaseLayout title="さいごの1分" description="60から0まで、作品の中に本当に出てくる数字で数える1分です。毎晩23時59分に、ひとりでに始まります。大みそかは声に出して。" town="page:machi/saigo-no-1pun/">
+  <div class="sg" data-sg>
+    <section class="sg-stage" data-sg-stage aria-labelledby="sg-title">
+      <div class="sg-wall" data-sg-wall style={`background:${seconds[0]!.wall}`}>
+        <svg viewBox="0 0 400 400" aria-hidden="true" data-sg-art set:html={seconds[0]!.art} />
+      </div>
+      <div class="sg-cap">
+        <div class="sg-intro" data-sg-intro>
+          <h1 id="sg-title">さいごの1分</h1>
+          <p>ゲームや小説に出てくる数字で、60から0まで。</p>
+          <div class="sg-row">
+            <button type="button" class="btn btn-hi" data-sg-go>1分、数えてみる</button>
+            <p class="sg-wait"><span data-sg-when>ほんとうの1分は、毎晩23時59分</span><b data-sg-wait></b></p>
+          </div>
+        </div>
+        <div class="sg-run" data-sg-run hidden>
+          <p class="sg-say" data-sg-say></p>
+          <p class="sg-from" data-sg-from><a href={seconds[0]!.href} data-sg-link></a></p>
+          <div class="sg-row">
+            <button type="button" class="btn sg-dark" data-sg-stop aria-pressed="false">止める</button>
+            <button type="button" class="btn sg-dark" data-sg-sound aria-pressed="false">音を出す</button>
+            <p class="sg-note" data-sg-note aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="sg-end" data-sg-end hidden>
+          <p class="sg-big" data-sg-big tabindex="-1"></p>
+          <p data-sg-small></p>
+          <div class="sg-row">
+            <button type="button" class="btn btn-hi" data-sg-send>友だちをさそう</button>
+            <button type="button" class="btn sg-dark" data-sg-again>もう一度</button>
+            <p class="sg-note" data-sg-sent aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-all" aria-labelledby="sg-all-title">
+      <h2 id="sg-all-title">60の数字が出てくる作品</h2>
+      <ol>
+        {seconds.map((s) => (
+          <li>
+            <a href={s.href} data-sg-second={s.n} data-wall={s.wall} data-say={s.say} data-title={s.title} data-astro-reload={s.at.startsWith('stories/') || undefined} aria-label={`${s.n}：${s.say}。「${s.title}」`}>
+              <svg viewBox="0 0 400 400" aria-hidden="true" style={`background:${s.wall}`} set:html={s.art} />
+              <span>{s.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <div hidden data-sg-zero data-wall={zero.wall}><svg viewBox="0 0 400 400" set:html={zero.art} /></div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { openMinute } from '../../scripts/machi/saigo';
+  onPage('saigo-no-1pun', openMinute);
+</script>
+
+<style is:global>
+  @import '../../styles/saigo.css';
+</style>

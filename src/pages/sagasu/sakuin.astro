@@ -6,7 +6,7 @@ import { SAKUIN, sakuinRows } from '../../lib/sakuin';
 
 /** The index of the site, as at the back of a book. A computer shows the whole of it in columns, a phone one row of the kana table at a time. */
 const base = import.meta.env.BASE_URL;
-const KIND: Record<string, string> = { games: 'ゲーム', stories: '小説', gallery: '絵', tools: 'ツール', damashie: 'だまし絵', zukan: '図鑑', lab: '実験室', mysteries: '謎とき', lives: '一生', shinbun: '新聞', kane: 'みんなで', nikki: 'ふたりで' };
+const KIND: Record<string, string> = { games: 'ゲーム', stories: '小説', gallery: '絵', tools: 'ツール', damashie: 'だまし絵', zukan: '図鑑', lab: '実験室', mysteries: '謎とき', lives: '一生', shinbun: '新聞', kane: 'みんなで', nikki: 'ふたりで', machi: '町' };
 const kindOf = (at: string) => KIND[at.split('/')[0]!] ?? '';
 const hrefOf = (at: string) => {
   const [path, age] = at.split('#');

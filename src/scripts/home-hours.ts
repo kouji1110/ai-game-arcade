@@ -41,7 +41,7 @@ export async function openHours(root: HTMLElement, signal: AbortSignal): Promise
       if (show) {
         pane.href = show.href;
         put(pane, 'title', show.title);
-        put(pane, 'note', show.note);
+        put(pane, 'note', show.note ?? '');
         put(pane, 'wait', i ? waitOf(show.at, now) : 'いま');
       } else if (!i && air) {
         pane.href = `${import.meta.env.BASE_URL}radio/`;

@@ -326,9 +326,21 @@ const dominoes: Draw = ({ c, shape, rect, disc, line }) => {
   [[34, 0], [12, 0.12], [-12, 0.5], [-36, 0.86], [-60, 1.1], [-84, 1.24]].forEach(([x, a], i) => tile(x!, a!, cols[i % 4]!));
 };
 
+/** The second hand is nearly at the top: twelve strokes, the last quarter still light. */
+const lastMinute: Draw = ({ c, disc, line }) => {
+  disc(0, -86, 84, c('#ff6a3d'));
+  disc(0, -86, 66, c('#fffaf0'));
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6;
+    line([[Math.sin(a) * 50, -86 - Math.cos(a) * 50], [Math.sin(a) * 58, -86 - Math.cos(a) * 58]], INK, i % 3 ? 4 : 8);
+  }
+  line([[0, -86], [-14, -132]], c('#d8392b'), 8);
+  disc(0, -86, 8, INK);
+};
+
 /** By the words of the programme, so that a new show needs no code to appear; without a picture the town stands alone. */
 const SCENES: readonly [RegExp, Draw][] = [
   [/^町のテレビ/, television], [/音楽会/, concert], [/部長/, tortoise], [/おたより|年賀状/, letters], [/消灯/, lightsOut], [/初日の出/, sunrise], [/もちつき/, mochi], [/獅子舞/, lion], [/鐘/, bell],
-  [/^ドミノ/, dominoes], [/跳ぶ/, jump], [/電話/, phone], [/日記/, diary], [/時計/, clock], [/^小説/, shop], [/2027年|年明け/, world], [/歌/, horns], [/銀行/, notes], [/温泉/, bath],
+  [/さいごの1分/, lastMinute], [/^ドミノ/, dominoes], [/跳ぶ/, jump], [/電話/, phone], [/日記/, diary], [/時計/, clock], [/^小説/, shop], [/2027年|年明け/, world], [/歌/, horns], [/銀行/, notes], [/温泉/, bath],
 ];
 export const sceneOf = (title: string): Draw | undefined => SCENES.find(([words]) => words.test(title))?.[1];

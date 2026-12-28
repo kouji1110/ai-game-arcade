@@ -11,7 +11,7 @@ export interface Coming {
   /** Minutes it lasts. */
   len: number;
   title: string;
-  note: string;
+  note?: string;
   href: string;
   /** Comes round every hour from `at` to the end of that day. */
   every?: boolean;

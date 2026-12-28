@@ -235,6 +235,11 @@ export function showsOf(ymd: string, guide: Guide, today = nowIn(Date.now()).ymd
   if (ymd === '2026-12-31') out.push({ min: at(23, 30), len: 30, ch: 'sky', title: 'ドミノの列が、終わりに近づく', note: '4日間たおれつづけた103万6800枚。さいごの1枚が、0時ちょうどに鐘を鳴らす', href: `${base}gallery/domino/`, mark: '終' });
   // The road at the top of the home page (toshikoshi.ts).
   if (ymd === '2026-12-31') out.push({ min: at(23, 59), len: 1, ch: 'play', title: '町ごと跳ぶ', note: '年が変わる瞬間、だれも地球にいないように。トップの雪の道で', href: base, pick: true, mark: '生' });
+  // さいごの1分 (src/lib/saigo) runs by itself every night; the table names it from the day it was made.
+  if (ymd >= '2026-12-28') {
+    const eve = ymd.endsWith('-12-31');
+    out.push({ min: at(23, 59), len: 1, ch: 'play', title: eve ? `${ymd.slice(0, 4)}年さいごの1分` : 'きょうさいごの1分', note: eve ? '声に出して' : ymd === '2026-12-28' ? '60から0まで、作品の中の本当の数字で数える' : undefined, href: `${base}machi/saigo-no-1pun/`, mark: ymd === '2026-12-28' ? '新' : undefined, pick: ymd === '2026-12-28' });
+  }
   // Kiritimati turns at 19:00 Japan time (orderOf in shinnen.ts).
   if (ymd === '2026-12-31') out.push({ min: at(19), len: 300, ch: 'sky', title: '世界でいちばん早い2027年', note: 'キリスィマスィ島から順に年が明ける。日本はその5時間後', href: `${base}tools/shinnen/`, pick: true });
   // First light reaches Minamitorishima at 5:27 and Yonaguni at 7:31 (morningOf in hinode.ts).

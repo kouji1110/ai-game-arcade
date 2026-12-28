@@ -121,6 +121,7 @@ const OPENED: Readonly<Record<string, string>> = {
   'page:lab/kazoe-aruki/': 'ちがうカードから歩きはじめた2人',
   'page:lab/harigane/': '曲げた針金',
   'page:lab/watasu/': '1枚ずつ、だれかにわたす100人',
+  'page:machi/saigo-no-1pun/': 'さいごの1分',
   'page:lab/gyakuten/': '毎日じゃんけん、逆転は何回',
   'page:lab/omikuji/': '大吉が出るまで引く人ばかりの神社',
   'page:lab/himo/': '地球をひと回りするひも',

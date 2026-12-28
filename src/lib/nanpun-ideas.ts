@@ -191,6 +191,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'page:machi/nigaoe', min: 2, feel: 'watch', say: { hitori: '町の5人が会ったことのないあなたをかきます。', futari: 'それぞれのスマホでかいてもらって、見せあいます。', minna: 'みんなの似顔絵をならべて、だれか当てます。' } },
   { ref: 'page:gallery/kanban', min: 3, feel: 'watch', say: { hitori: '看板に1枚ずつ近づいて、小さい字を読みます。', kodomo: '夜になる前に、どの字が消えるか当てっこします。', futari: '消える字を先に言って、当たったら1点。' } },
   { ref: 'tool:stamp', min: 1, feel: 'watch', say: { hitori: '18個ならんだ部長から、きょうの返事を1つ。', futari: 'スタンプだけで会話してみます。先に文字を打ったら負け。' } },
+  { ref: 'page:machi/saigo-no-1pun', min: 1, feel: 'watch', say: { hitori: '60から0まで、ちょうど1分。気になった数字の作品へ行けます。', futari: 'ぐうぜん知っている数字が出たら、声に出します。', kodomo: '60からさかさに、いっしょに大きな声で数えます。', minna: '全員で声をそろえて数えます。大みそかの練習に。' } },
   { ref: 'page:machi/dekiru-made', min: 2, feel: 'watch', say: { hitori: '空き地に町が建っていきます。', kodomo: '「いま、なにが建った？」と聞きながら見ます。' } },
   { ref: 'page:kane', min: 2, feel: 'touch', say: { hitori: '1回つくと、小さな煩悩が1つ。手ばなすか、持っておくか。', kodomo: '丸太を引いて、はなすとゴーンと鳴ります。', futari: '1人1回。出てきた煩悩を手ばなすかどうかは、相手が決めます。', minna: '1人1回ずつ。出てきた煩悩は声に出して読みます。' } },
   { ref: 'page:radio/hako', min: 15, feel: 'watch', say: { hitori: '50通のおたよりを新しいほうから。ながら聞きに向いています。', futari: 'クイズは答えが先に出ます。問題を当てっこしながら聞きます。' } },
