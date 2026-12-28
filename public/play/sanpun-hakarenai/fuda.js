@@ -34,7 +34,7 @@ export const moving = (all) => all.some(({ s }) => until(s) > 0);
 
 const keyOf = (all) => all.map(({ c, s }) => `${c}:${s.u.map((g) => g.top).join('|')}`).join('/');
 /** どう分かれても1つに決まる、いちばん少ない待つ回数。{ n, turns } turns = 次に返すもの。なければ null */
-export function plan(q, all = begin(q), limit = 7) {
+export function plan(q, all = begin(q), limit = 8) {
   const memo = new Map();
   const size = q.glasses.length;
   const sets = [...Array(1 << size).keys()].slice(0).map((m) => [...Array(size).keys()].filter((i) => m & (1 << i)));

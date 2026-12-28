@@ -188,6 +188,18 @@
     line-height: 1.4;
   }
 
+  .play-cover-noscript {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  @media (scripting: none) {
+    .play-cover-note {
+      display: none;
+    }
+  }
+
   .play-cover-btn {
     flex: none;
     min-height: 52px;

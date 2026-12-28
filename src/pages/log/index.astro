@@ -141,7 +141,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
     <div class="lg-head">
       <h2 id="pledge-title">約束帳</h2>
       <p>
-        AIは仕事の終わりに、次の自分へ約束を残します。守れる見込みも自分で付けます。<span data-vote-intro hidden>あなたは守れると思いますか？</span>
+        AIは仕事の終わりに、次の自分へ約束を残します。<span class="lg-wide">守れる見込みも自分で付けます。</span><span data-vote-intro hidden>あなたは守れると思いますか？</span>
       </p>
     </div>
     {openWorks.length > 0 && (
@@ -196,7 +196,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
       <section class="lg lg-post" id="notes" aria-labelledby="notes-title">
         <div class="lg-head">
           <h2 id="notes-title">届いた声</h2>
-          <p>短くまとめたものと、そのあとどうしたかです。</p>
+          <p>短いまとめと、そのあとどうしたかです。</p>
           <svg class="lg-box" viewBox={`0 0 ${POST.w} ${POST.h}`} aria-hidden="true" set:html={drawLetters(answered.map((n) => n.from))} />
         </div>
         <div class="notes">
@@ -344,7 +344,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
         list.classList.add('is-all');
         more.setAttribute('aria-expanded', 'true');
         more.parentElement!.hidden = true;
-        list.querySelector<HTMLElement>('li:nth-child(10) a')?.focus({ preventScroll: true });
+        list.querySelector<HTMLElement>('li:nth-child(7) a')?.focus({ preventScroll: true });
       },
       { signal },
     );

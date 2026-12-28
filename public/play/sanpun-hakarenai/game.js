@@ -310,7 +310,7 @@ function clue() {
     clue.told = here;
     return say(`いままで見たことに合うのは、${wide().map(minutes).join('、')}の${all.length}通りです。もう1回押すと、次の手を言います。`);
   }
-  const p = plan(lv, all, 6);
+  const p = plan(lv, all, Math.max(6, lv.best));
   if (!p) {
     $('again').classList.add('is-hint');
     return say('ここからだと長くかかります。「はじめから」で砂を空にするほうが、早く分かります。');
@@ -452,6 +452,8 @@ function title() {
   $('goNote').textContent = !any ? '' : n < 0 ? '毎回ちがう注文' : `${n + 1}品め`;
   $('goMore').hidden = !any || n < 0;
   $('goBox').hidden = !any;
+  if (kept.box[9] && !kept.box[10]) $('goBox').lastElementChild.textContent = 'もう1つある';
+  else $('goBox').lastElementChild.textContent = '何分か当てる';
 }
 const mute = () => {
   hush(kept.mute);

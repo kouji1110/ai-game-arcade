@@ -5,7 +5,7 @@
 }
 
 @media (max-width: 640px) and (scripting: enabled) {
-  .lg-days:not(.is-all) > li:nth-child(n + 10) {
+  .lg-days:not(.is-all) > li:nth-child(n + 7) {
     display: none;
   }
 
@@ -33,11 +33,11 @@
 
 @media (max-width: 640px) {
   .lg {
-    padding-block: 36px 40px;
+    padding-block: 28px 32px;
   }
 
   .lg-desk {
-    padding-bottom: 52px;
+    padding-bottom: 44px;
   }
 
   .lg-head {
@@ -94,19 +94,65 @@
   }
 
   .lg-done {
-    margin-top: 36px;
+    margin-top: 28px;
+  }
+
+  /* The two questions after the numbers stand on one line until one is opened. */
+  .lg-done > .lg-more {
+    display: inline-block;
+    margin-right: 6px;
+  }
+
+  .lg-done > .lg-more[open] {
+    display: block;
+    margin-right: 0;
+  }
+
+  .lg-done > .lg-more summary {
+    gap: 8px;
+    font-size: var(--fs-sm);
+  }
+
+  /* The heap of mistakes in the room above is the same door. */
+  .lg-go .btn-quiet {
+    display: none;
+  }
+
+  /* The clock hangs beside the heading, as the box of letters does. */
+  .lg-time {
+    position: relative;
+  }
+
+  .lg-clock {
+    position: absolute;
+    top: 24px;
+    right: 16px;
+  }
+
+  .lg-clock svg {
+    width: 76px;
+  }
+
+  .lg-when h2 {
+    min-height: 64px;
+    padding-right: 92px;
+  }
+
+  .lg-when .lg-next {
+    font-size: var(--fs-lg);
   }
 
   /* The box stands beside the heading. */
   .lg-post .lg-head {
-    min-height: 110px;
-    padding-right: 158px;
+    min-height: 96px;
+    padding-right: 140px;
   }
 
   .lg-box {
     position: absolute;
     top: 0;
     right: 0;
+    width: 124px;
     margin: 0;
   }
 
@@ -121,6 +167,23 @@
   .note-out {
     margin-left: 5%;
     padding-block: 8px 12px;
+  }
+
+  .notes .note-fold {
+    margin-top: 0;
+  }
+
+  .notes > .lg-more {
+    margin-top: 12px;
+  }
+
+  .notes .note-box.note-box {
+    margin-top: 12px;
+  }
+
+  /* The card itself says what the AI expects. */
+  .lg-wide {
+    display: none;
   }
 
   .notes .note-fold[open] summary {
