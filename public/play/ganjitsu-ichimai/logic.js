@@ -50,9 +50,8 @@ export const truckX = (d) => -620 + (d / TRUCK) * 2240;
 export const TRUCK_HALF = 520;
 const SNOW = 3.4;
 
-function draft(seed, i) {
+function draft(seed, i, def = YEAR[i]) {
   const r = rng(seed);
-  const def = YEAR[i];
   const idle = {};
   for (const w of def.who) {
     const list = [];
@@ -83,6 +82,12 @@ function draft(seed, i) {
     frames: Array.from({ length: 24 }, () => (r() < 0.55 ? 'ok' : ['まばたき', '近い', '固まる'][Math.floor(r() * 3)])),
   };
 }
+
+/** A day that is not one of the ten years (real.js): the looks of year `i`, its own people and happenings. */
+export const dayOf = (seed, i, def) => draft(seed, i, def);
+/** When the lion's mouth is on somebody's head, in seconds after it comes in; and when it has gone. */
+export const BITE = [0.9, 3.3];
+export const LION = 4.1;
 
 /** A year in which everybody can be good at once for at least a quarter of a second. */
 export function makeYear(seed, i) {
@@ -125,6 +130,7 @@ export function pose(y, who, t, calls) {
   for (const e of y.events) {
     const s = t - e.at;
     if (e.kind === 'truck' && s > 0 && s < TRUCK && Math.abs(truckX(s) - SPOT[who][0]) < TRUCK_HALF) return bad('トラック', { behind: true });
+    if (e.kind === 'shishi' && e.on === who && s > BITE[0] && s < BITE[1]) return bad('獅子', { lid: 0, mouth: 'open' });
     if (e.kind === 'snow' && e.on === who && s > 0 && s < SNOW) return bad('雪', { lid: 0, mouth: 'flat', snow: s });
     if (e.kind === 'bird' && s > 0.2 && s < BIRD && who !== 'tab' && who !== 'jii') return bad('鳥', { look: [0.9 - (s / BIRD) * 1.8, -0.9], mouth: 'o' });
   }

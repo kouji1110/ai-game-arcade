@@ -17,8 +17,10 @@
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
+          <button class="poster-btn" id="realGo" hidden><b>本当の元日の1枚</b><span></span></button>
           <button class="poster-btn main" id="start"><b>2018年からはじめる</b><span id="best"></span></button>
           <div class="poster-row">
+            <button class="poster-link" id="realNote">本当の元日にも、1枚だけ</button>
             <button class="poster-link" id="goHelp">遊び方</button>
           </div>
         </div>
@@ -61,6 +63,18 @@
         <h2 id="total"></h2>
         <p id="sum"></p>
         <button class="btn cut" id="again">もう10年</button>
+      </section>
+
+      <section class="panel" id="book" aria-label="本当の元日のアルバム">
+        <div id="turn">
+          <button id="bookPrev" aria-label="前の年">←</button>
+          <b id="bookYear"></b>
+          <button id="bookNext" aria-label="次の年">→</button>
+        </div>
+        <p id="bookDays"></p>
+        <div id="bookSays" role="status"><p id="bookText"></p><p id="bookSub"></p></div>
+        <button class="btn cut" id="bookGo"></button>
+        <button id="bookBack">はじめの画面へ</button>
       </section>
 
       <div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">

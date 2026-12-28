@@ -128,7 +128,7 @@ export function gameOf(i) {
   return { ...g, i, lap, gap: g.gap * (0.6 + k * 0.4), see: Math.max(0.35, g.see * 0.7), who: g.who.map((q) => ({ ...q, wait: q.wait * (0.6 + k * 0.4), up: Math.max(0.8, q.up * (0.7 + k * 0.3)), miss: q.miss * k, duck: Math.min(0.8, q.duck + lap * 0.15) })) };
 }
 
-function wallOf(high, r) {
+export function wallOf(high, r) {
   const snow = new Float64Array(N);
   for (let i = 0; i < N; i++) {
     const x = Math.abs((i + 0.5) * CELL - SPAN);
@@ -170,7 +170,9 @@ export function snowNear(k) {
   for (let i = col(-REACH); i <= col(REACH); i++) s += k.snow[i] * CELL;
   return s;
 }
-export const canThrow = (w, k) => !k.out && k.scoop <= 0 && !(k.dizzy > 0) && (k.hold > 0 || snowNear(k) >= BALL * k.big * 1.6);
+/** 手の届く所に、雪玉1つぶんの雪があるか。 */
+export const hasSnow = (k) => k.hold > 0 || snowNear(k) >= BALL * k.big * 1.6;
+export const canThrow = (w, k) => !k.out && k.scoop <= 0 && !(k.dizzy > 0) && hasSnow(k);
 
 /** 立つとき、自分の前の壁から、雪をひとつかみ。 */
 export function grab(w, k) {
@@ -437,6 +439,8 @@ function think(w, k) {
     if (k.t > 0) return;
     // みんなで同時には立たない
     if (w.calm > 0 || !canThrow(w, k)) {
+      // 1つの校庭（yard.js）では、雪のなくなった子は、こっちの雪をとりに来る
+      if (w.yard && k.up < 0.1 && w.quiet > 2 && !hasSnow(k) && hasSnow(w.me) && w.foes.every((q) => !q.run || q.out)) return dash(w, k);
       k.t = 0.3;
       return;
     }
@@ -502,8 +506,17 @@ export function step(w) {
     w.bell = true;
     w.draw = !leading(w);
     finish(w, leading(w) > 0);
-  }
+  } else if (w.yard && stuck(w)) {
+    // だれも投げられないまま、時間だけ過ぎるのはやめて、チャイム
+    w.stall = (w.stall ?? 0) + DT;
+    if (w.stall > 1.5) {
+      w.bell = true;
+      w.draw = !leading(w);
+      finish(w, leading(w) > 0);
+    }
+  } else w.stall = 0;
 }
+const stuck = (w) => !w.balls.length && !hasSnow(w.me) && w.foes.every((k) => k.out || (!k.run && !hasSnow(k)));
 function finish(w, won) {
   w.over = true;
   w.won = won;

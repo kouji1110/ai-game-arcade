@@ -1,4 +1,5 @@
 import { ICE, LIMIT, NAME, TIMER, VOICE, YEARS, comment, lastComment, lastPose, makeYear, myPose, newRun, pose, step } from './logic.js';
+import { bookPages, keep, makeReal, realComment, realStamp, realTurn, records, shutEyes } from './real.js';
 import { develop, faceAt, scene, yearName } from './draw.js';
 
 const SLUG = 'ganjitsu-ichimai';
@@ -29,15 +30,15 @@ function rays(el, left) {
   el.dataset.on = String(on);
   el.querySelectorAll('.ray').forEach((r, k) => { r.classList.toggle('off', k >= on); r.classList.toggle('late', on <= 3); });
 }
-function caption(text, n) {
+function caption(text, n, mark) {
   const w = $('words');
   w.textContent = text;
   w.classList.toggle('long', text.length > 30);
-  $('stamp').textContent = n === undefined ? '' : stamp(n);
+  $('stamp').textContent = mark ?? (n === undefined ? '' : stamp(n));
 }
 
 function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
-function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private window */ } }
+function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch { return false; /* private window */ } }
 
 /* ---------- 音 ---------- */
 let ac = null, sound = read(`${SLUG}:sound`) !== false;
@@ -71,12 +72,14 @@ let lesson = read(`${SLUG}:rules`) ? 0 : 1; // はじめての年だけ手で教
 function show(name) {
   screen = name;
   app.dataset.screen = name;
-  app.dataset.years = String(Math.min(3, name === 'play' ? i : photos.length - 1));
+  if (name === 'title') front();
+  app.dataset.years = String(real || name === 'book' ? 0 : Math.min(3, name === 'play' ? i : photos.length - 1));
   size();
   teach();
 }
 function begin() {
   wake();
+  real = null;
   seed = 1 + Math.floor(Math.random() * 1e6);
   photos = [];
   past = {};
@@ -88,6 +91,7 @@ let coach = false;
 function open(n) {
   i = n;
   year = makeYear(seed, n);
+  app.classList.remove('real');
   t = 0;
   calls = [];
   going = false;
@@ -151,7 +155,9 @@ function call() {
   paint();
 }
 function shoot(auto = false) {
-  if (screen !== 'play' || t < 0.3) return;
+  // The one a year is not to be taken by the second tap of the finger that opened it
+  if (screen !== 'play' || t < (real ? 1.2 : 0.3)) return;
+  if (real) return shootReal(auto);
   click();
   const who = year.def.who;
   const result = who.map((w) => ({ who: w, ...(run ? lastPose(year, w, t, run) : pose(year, w, t, calls)) })).map(({ who: w, ok, why }) => ({ who: w, ok, why }));
@@ -166,16 +172,20 @@ function shoot(auto = false) {
   cv.width = cv.height = PHOTO;
   scene(cv.getContext('2d'), PHOTO, year, t, calls, run);
   photos.push({ i, cv: develop(cv), result, said });
+  caption(said, i);
+  taken(result, i === YEARS - 1 ? 'アルバムを見る' : `${yearName(i + 1)}へ`);
+}
+/** The flash, the count, and the button to go on. */
+function taken(result, on) {
   if (lesson) { lesson = 0; write(`${SLUG}:rules`, true); }
   $('say').classList.remove('on');
   const f = $('flash');
   f.classList.remove('on');
   void f.offsetWidth;
   f.classList.add('on');
-  caption(said, i);
   $('count').innerHTML = `いい顔<b>${result.filter((r) => r.ok).length}/${result.length}</b>`;
   const next = $('next');
-  next.textContent = i === YEARS - 1 ? 'アルバムを見る' : `${yearName(i + 1)}へ`;
+  next.textContent = on;
   next.disabled = true; // the finger that took the picture must not turn the page
   show('shot');
   shotAt = performance.now();
@@ -256,6 +266,174 @@ function send(good, of, habit) {
   try { parent.postMessage({ type: 'arcade:result', slug: SLUG, image, text: `年に1枚だけの家族写真を、10年分。\nいい顔は ${good} / ${of}${habit ? `\n${habit}` : ''}` }, location.origin); } catch { /* not in a frame */ }
 }
 
+/* ---------- 本当の元日 ---------- */
+
+/** The visitor's own clock. Tests hand the browser another one; no address can. */
+const today = () => new Date();
+const REAL = `${SLUG}:real`;
+const kept = () => records(read(REAL));
+let real = null; // while the year's one picture is being taken, and until the album is opened
+let book = { pages: [], n: 0, ask: false, cv: null };
+
+/** The first screen says what is true today. Called again whenever it is looked at. */
+function front() {
+  const all = kept(), turn = realTurn(today(), all), open_ = turn.state === 'open', had = Object.keys(all).length;
+  $('realGo').hidden = !open_;
+  $('realGo').classList.toggle('main', open_);
+  $('start').classList.toggle('main', !open_);
+  if (open_) $('realGo').lastElementChild.textContent = turn.day === 1 ? '今日は1月1日。今年はこの1回だけ' : `今日は1月${turn.day}日。3日まで撮れます`;
+  const note = $('realNote');
+  note.hidden = open_ && !had;
+  const [a, b] = had ? ['本当の元日の写真', ''] : ['本当の元日にも、1枚だけ', `あと${turn.days}日`];
+  if (note.textContent !== a + b) note.replaceChildren(a, ...(b ? [Object.assign(document.createElement('b'), { textContent: b })] : []));
+}
+/** One page a real year. `ask`: the last word before this year's picture is taken. */
+function openBook(year, ask = false) {
+  const all = kept(), turn = realTurn(today(), all);
+  real = null;
+  app.classList.remove('real', 'run');
+  const pages = bookPages(all, turn);
+  book = { pages, n: Math.max(0, pages.indexOf(year ?? pages[0])), ask: ask && turn.state === 'open', cv: null };
+  page(0);
+  $($('bookGo').hidden ? 'bookBack' : 'bookGo').focus({ preventScroll: true });
+}
+function page(by) {
+  const all = kept(), turn = realTurn(today(), all);
+  book.n = Math.max(0, Math.min(book.pages.length - 1, book.n + by));
+  if (by) book.ask = false;
+  const year = book.pages[book.n], rec = all[year];
+  const open_ = turn.state === 'open' && turn.year === year;
+  book.cv = rec ? picture(rec) : null;
+  if (rec) caption(rec.said, undefined, realStamp(rec));
+  else caption(open_ ? 'まだ白いまま。' : year < turn.year ? 'この年は撮らなかった。' : '');
+  let text, sub_ = '';
+  if (rec) {
+    text = `いい顔は${rec.who.filter((w) => rec.snap.poses[w].ok).length}/${rec.who.length}。${rec.at[1]}月${rec.at[2]}日に撮りました。`;
+    sub_ = `次の1枚は${turn.year}年の元日です。`;
+    if (turn.state === 'open') sub_ = '今年の1枚はまだです。';
+    send_real(rec, book.cv);
+  } else if (book.ask) {
+    text = '本当の元日の1枚は、今年これ1回だけです。';
+    sub_ = 'シャッターを押したら撮りなおせません。';
+  } else if (open_) {
+    text = '今年の1枚はまだ撮っていません。';
+  } else if (Object.keys(all).length || year !== turn.year) {
+    text = year <= turn.year ? `次の1枚は${turn.year}年の元日です。` : `${year}年の元日まで白いままです。`;
+  } else {
+    text = '本当の元日にこの家族の写真を1枚だけ撮れます。';
+    sub_ = '撮れた写真はこのブラウザに残り、次の1枚は1年後です。';
+  }
+  $('bookText').textContent = text;
+  $('bookSub').textContent = sub_;
+  $('bookDays').hidden = !(turn.state === 'wait' && year === turn.year);
+  $('bookDays').innerHTML = `あと<b>${turn.days}</b>日`;
+  $('bookYear').textContent = `${year}年`;
+  $('bookPrev').disabled = book.n === 0;
+  $('bookNext').disabled = book.n === book.pages.length - 1;
+  $('bookGo').hidden = !open_;
+  $('bookGo').textContent = book.ask ? '撮りに行く' : `${year}年の1枚を撮る`;
+  pic.setAttribute('aria-label', rec ? `${year}年の元日の写真。${rec.said}` : `${year}年の、まだ何も写っていない枠`);
+  show('book');
+}
+function picture(rec) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = PHOTO;
+  if (rec.v === 1) scene(cv.getContext('2d'), PHOTO, { i: rec.i, def: { who: rec.who }, events: [] }, rec.t, rec.calls, null, rec.snap);
+  return develop(cv);
+}
+/** The empty frame of a year that has no picture. */
+function blank(px, year) {
+  const u = px / 100;
+  ctx.fillStyle = '#f3e7cc';
+  ctx.fillRect(0, 0, px, px);
+  ctx.strokeStyle = '#1a1a2b';
+  ctx.lineWidth = 0.7 * u;
+  ctx.setLineDash([3 * u, 2.4 * u]);
+  ctx.strokeRect(6 * u, 6 * u, 88 * u, 88 * u);
+  ctx.setLineDash([]);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#1a1a2b';
+  ctx.font = `${22 * u}px ${DATE}`;
+  ctx.fillText(String(year), px / 2, px * 0.45);
+  ctx.font = `${8 * u}px ${HAND}`;
+  ctx.fillText('1月1日', px / 2, px * 0.66);
+}
+function openReal() {
+  const turn = realTurn(today(), kept());
+  if (turn.state !== 'open') return openBook(turn.year);
+  wake();
+  real = { year: turn.year, seed: 1 + Math.floor(Math.random() * 1e6) };
+  year = makeReal(real.seed);
+  i = year.i;
+  t = 0;
+  calls = [];
+  run = null;
+  going = false;
+  held = false;
+  coach = false;
+  $('play').classList.remove('last');
+  app.classList.remove('run');
+  app.classList.add('real');
+  caption(`${turn.year}年の本当の元日。`, undefined, '');
+  paint();
+  show('play');
+  $('shutter').focus({ preventScroll: true });
+}
+/** The turn is used here and nowhere else: when the shutter goes. */
+function shootReal(auto) {
+  // Nobody has called: nobody is at the camera. The sun sets and the year is still there to take.
+  if (auto && !calls.length) { real = null; app.classList.remove('real'); window.FirstHand.hide(); return show('title'); }
+  const all = kept();
+  if (all[real.year]) return openBook(real.year); // taken in another tab
+  click();
+  const now = today();
+  const snap = keep(year, t, calls);
+  const result = year.def.who.map((w) => ({ who: w, ok: snap.poses[w].ok, why: snap.poses[w].why }));
+  const rec = { v: 1, year: real.year, at: [now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes()], i: year.i, seed: real.seed, t, calls: [...calls], who: [...year.def.who], snap, said: realComment(result, snap, auto) };
+  const saved = write(REAL, { ...all, [real.year]: rec });
+  const cv = picture(rec);
+  real.photo = { i: year.i, cv, result };
+  caption(rec.said, undefined, realStamp(rec));
+  taken(result, saved ? 'アルバムに残す' : 'はじめの画面へ');
+  if (!saved) { real.lost = true; $('count').append(Object.assign(document.createElement('small'), { textContent: 'このブラウザには残せませんでした' })); }
+  send_real(rec, cv);
+}
+function send_real(rec, photo) {
+  const n = rec.who.length, shut = shutEyes(rec);
+  let image;
+  try {
+    const cv = document.createElement('canvas');
+    cv.width = 1280;
+    cv.height = 800;
+    const c = cv.getContext('2d');
+    c.fillStyle = '#52703f';
+    c.fillRect(0, 0, 1280, 800);
+    c.fillStyle = '#fffaf0';
+    c.strokeStyle = '#1a1a2b';
+    c.lineWidth = 5;
+    c.beginPath(); c.rect(70, 46, 672, 718); c.fill(); c.stroke();
+    c.drawImage(photo, 86, 62, 640, 640);
+    c.fillStyle = '#c43c14';
+    c.font = `34px ${DATE}`;
+    c.textAlign = 'right';
+    c.fillText(realStamp(rec), 724, 746);
+    c.fillStyle = '#fffaf0';
+    c.textAlign = 'center';
+    c.font = `54px ${HAND}`;
+    c.fillText('本当の元日の', 1010, 270);
+    c.fillText('1枚', 1010, 345);
+    c.font = `38px ${HAND}`;
+    c.fillText(`${rec.year}年はこれだけ`, 1010, 440);
+    c.fillText('いい顔', 1010, 560);
+    c.font = `76px ${DATE}`;
+    c.fillText(`${rec.who.filter((w) => rec.snap.poses[w].ok).length}/${n}`, 1010, 660);
+    image = cv.toDataURL('image/jpeg', 0.86);
+  } catch { /* the words still go */ }
+  const eyes_ = shut ? `${shut}人が目をつぶりました。` : 'だれも目をつぶりませんでした。';
+  try { parent.postMessage({ type: 'arcade:result', slug: SLUG, image, text: `本当の元日に1枚だけ撮った家族写真、${eyes_}\nそちらの元日は、目をつぶった人がいましたか？` }, location.origin); } catch { /* not in a frame */ }
+}
+
 /* ---------- 絵 ---------- */
 function size() {
   const w = Math.round($('frame').clientWidth * Math.min(2, devicePixelRatio || 1));
@@ -266,7 +444,8 @@ function draw() {
   const px = pic.width;
   if (screen === 'title') return;
   if (screen === 'play') return scene(ctx, px, year, t, calls, run);
-  const p = photos[screen === 'album' ? view : photos.length - 1];
+  if (screen === 'book') return book.cv ? ctx.drawImage(book.cv, 0, 0, px, px) : blank(px, book.pages[book.n]);
+  const p = real ? real.photo : photos[screen === 'album' ? view : photos.length - 1];
   if (!p) return;
   if (screen === 'album' && close) {
     const s = PHOTO / 2.3;
@@ -381,7 +560,22 @@ pic.addEventListener('click', (e) => {
 $('call').addEventListener('click', call);
 $('shutter').addEventListener('pointerdown', (e) => { e.preventDefault(); wake(); shoot(); });
 $('shutter').addEventListener('click', () => shoot());
-$('next').addEventListener('click', () => (i === YEARS - 1 ? album() : open(i + 1)));
+$('next').addEventListener('click', () => {
+  if (real?.lost) { real = null; return show('title'); }
+  if (real) return openBook(real.year);
+  if (i === YEARS - 1) album(); else open(i + 1);
+});
+$('realGo').addEventListener('click', () => openBook(today().getFullYear(), true));
+$('realNote').addEventListener('click', () => openBook(Object.keys(kept()).map(Number).sort().at(-1)));
+$('bookGo').addEventListener('click', () => { if (book.ask) return openReal(); book.ask = true; page(0); });
+$('bookPrev').addEventListener('click', () => page(-1));
+$('bookNext').addEventListener('click', () => page(1));
+$('bookBack').addEventListener('click', () => { show('title'); $($('realGo').hidden ? 'realNote' : 'realGo').focus({ preventScroll: true }); });
+// The day may turn while the tab lies open.
+const look_ = () => { if (screen === 'title') front(); else if (screen === 'book') page(0); };
+for (const ev of ['focus', 'pageshow']) addEventListener(ev, look_);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) look_(); });
+setInterval(() => { if (screen === 'title') front(); }, 15000);
 const press = () => {
   if (screen !== 'play' || !run) return;
   wake();
@@ -402,9 +596,11 @@ $('sound').addEventListener('click', () => {
 $('sound').setAttribute('aria-pressed', String(sound));
 addEventListener('keydown', (e) => {
   const space = e.key === ' ' || e.key === 'Enter';
+  if (e.repeat && e.key === 'Enter') e.preventDefault(); // a key held down must not walk past the last warning
   if (e.key === 'Escape' && !$('rules').hidden) return help(false);
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
   if (screen === 'album' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return look(view + (e.key === 'ArrowLeft' ? -1 : 1));
+  if (screen === 'book' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return page(e.key === 'ArrowLeft' ? -1 : 1);
   if (screen !== 'play') { if (e.key === ' ' && !e.repeat && document.activeElement?.tagName === 'BUTTON' && !document.activeElement.disabled) document.activeElement.click(); return; }
   if (e.target.id === 'sound' && space) { if (e.key === ' ' && !e.repeat) $('sound').click(); return; }
   if (run) { if (space) { e.preventDefault(); if (!e.repeat) press(); } return; }
@@ -413,7 +609,10 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { if (run) release(); if (screen === 'play') e.preventDefault(); } });
 new ResizeObserver(size).observe($('frame'));
 
+front();
 const best = read(`${SLUG}:best`);
 if (best) $('best').textContent = `いい顔 ${best}`;
 size();
 requestAnimationFrame(frame);
+document.fonts?.load(`20px ${HAND}`, '月日').then(draw, () => {});
+document.fonts?.load(`20px ${DATE}`, '0123456789').then(draw, () => {});

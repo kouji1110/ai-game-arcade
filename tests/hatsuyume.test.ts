@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as L from '../public/play/hatsuyume/logic.js';
+import * as W from '../public/play/hatsuyume/wake.js';
 import { PICTURES } from '../public/play/hatsuyume/dreams.js';
 import { PEOPLE } from '../public/play/hatsuyume/room.js';
 
@@ -46,5 +47,40 @@ describe('初夢は、作れます', () => {
     const [first] = L.NIGHTS as [never];
     expect(run(first, 'musubi', 'musubi').moves).toBe(1);
     expect(run(first, ...Array(6).fill('mado')).awake).toBe(true);
+  });
+});
+
+describe('わたしが寝る', () => {
+  it('has nights whose dreams tell what was done, none of them told twice', () => {
+    for (const [i, n] of W.MINE.entries()) {
+      const seen = W.dreams(n.way);
+      expect(seen, `${i + 1}`).not.toContain(null);
+      const all = W.ways(seen, n.tools);
+      // 最後の夜だけは、つぎの2つの順番がどちらでもよい
+      expect(all, `${i + 1}`).toHaveLength(n.last ? 2 : 1);
+      for (const w of all) expect(W.check(w, seen)).toBeNull();
+      expect(W.confess(n.way).every((c: { who: string; line: string }) => PEOPLE[c.who as keyof typeof PEOPLE] && c.line)).toBe(true);
+    }
+  });
+  it('says where the dream first turns into another one', () => {
+    const seen = W.dreams(['surume', 'neko', 'yutanpo', 'neko', 'senko']);
+    // ゆたんぽのかわりにまど: ちがいが見えるのは、軽くなって飛んだあと
+    expect(W.check(['surume', 'neko', 'mado', 'neko', 'senko'], seen)).toEqual({ at: 4, got: 'ginga' });
+    expect(W.check(['surume', 'surume', 'mado', 'neko', 'senko'], seen)).toEqual({ at: 1, got: null });
+  });
+  it('makes another night with one answer, and carries a night in a link', () => {
+    let a = 5;
+    const random = () => (a = (a * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 40; i += 1) {
+      const way = W.another(random);
+      expect(W.ways(W.dreams(way))).toEqual([way]);
+      expect(W.decode(W.code(way))).toEqual(way);
+    }
+    expect(W.code(['musubi', 'neko', 'mado'])).toBe('0167');
+    expect(W.decode('0167')).toEqual(['musubi', 'neko', 'mado']);
+    for (const bad of ['', '12', '1167', '0011', '123456789', 'abcd']) expect(W.decode(bad), bad).toBeNull();
+  });
+  it('knows what was put there and what was taken away', () => {
+    expect(W.confess(['neko', 'neko', 'kutsu']).map((c: { on: boolean }) => c.on)).toEqual([true, false, true]);
   });
 });

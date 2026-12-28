@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BALL, DT, FULL, GAMES, LOW, N, RISE, SAFE, TALL, VMAX, advice, canThrow, cover, covered, depth, foresee, gameOf, grab, heap, heightOf, leading, open as openMatch, plan, putBack, rng, scoop, slump, snowNear, spill, step, sum, toss, total, trace } from '../public/play/kotei-yukigassen/logic.js';
+import { BALL, DT, FULL, GAMES, LOW, N, RISE, SAFE, TALL, VMAX, advice, canThrow, cover, covered, depth, foresee, gameOf, grab, heap, heightOf, leading, open as openMatch, plan, putBack, rng, scoop, slump, snowNear, spill, step, sum, toss, total, trace, VMIN, hasSnow } from '../public/play/kotei-yukigassen/logic.js';
+import { LEFT, TOUGH, done, leave as leaveMatch, left, meet as meetMatch, openYard as openLunch, yardFrom, yardTo } from '../public/play/kotei-yukigassen/yard.js';
 
 interface Kid {
   x: number;
@@ -48,8 +49,7 @@ const run = (w: Match, sec: number) => {
 };
 
 /** Somebody who stands up, aims for a while, and lets go with a certain error. `patient`: waits until the other side stands up. */
-function play(i: number, seed: number, o: { aim: number; wait: number; miss: number; guess: number; patient?: boolean; always?: boolean; lead?: boolean } | null) {
-  const w = open(gameOf(i), seed);
+function play(i: number, seed: number, o: { aim: number; wait: number; miss: number; guess: number; patient?: boolean; always?: boolean; lead?: boolean; blind?: boolean } | null, w = open(gameOf(i), seed)) {
   const r = rng(seed * 7 + 1);
   let t = 0.8;
   let aim = 0;
@@ -67,7 +67,8 @@ function play(i: number, seed: number, o: { aim: number; wait: number; miss: num
           const alive = w.foes.filter((k) => !k.out);
           const to = alive.find((k) => k.up > 0.5) ?? alive[Math.floor(r() * alive.length)];
           const p = to && aimAt(w, w.me, to, false, [RISE]);
-          if (p) toss(w, w.me, p.yaw + (r() + r() - 1) * o.miss * 0.6, RISE, Math.min(VMAX, p.v * (1 + (r() + r() - 1) * o.miss * 0.6) * (1 + off)));
+          if (o.blind) toss(w, w.me, (r() - 0.5) * 1.2, RISE, VMIN + r() * (VMAX - VMIN));
+          else if (p) toss(w, w.me, p.yaw + (r() + r() - 1) * o.miss * 0.6, RISE, Math.min(VMAX, p.v * (1 + (r() + r() - 1) * o.miss * 0.6) * (1 + off)));
           off *= 0.55;
           w.me.stand = false;
           t = o.wait * (0.7 + r() * 0.6);
@@ -215,7 +216,7 @@ describe('what the picture says', () => {
   });
 
   it('uses words a child of ten can read', () => {
-    const text = ['game.js', 'logic.js', 'index.html'].map((f) => readFileSync(join(import.meta.dirname, '../public/play/kotei-yukigassen', f), 'utf8').replace(/\/\*[^]*?\*\/|\/\/.*$/gm, '')).join('\n');
+    const text = ['game.js', 'logic.js', 'yard.js', 'map.js', 'index.html'].map((f) => readFileSync(join(import.meta.dirname, '../public/play/kotei-yukigassen', f), 'utf8').replace(/\/\*[^]*?\*\/|\/\/.*$/gm, '')).join('\n');
     expect(text).not.toMatch(/判定|相手|壁|守り|得点/);
   });
 
@@ -330,5 +331,98 @@ describe('the matches', () => {
     expect(again.who[0]!.miss).toBeLessThan(GAMES[0]!.who[0]!.miss);
     expect(again.who[0]!.wait).toBeLessThan(GAMES[0]!.who[0]!.wait);
     expect(FULL).toBeGreaterThan(4);
+  });
+});
+
+describe('「雪がなくなるまで」: one yard for a whole lunch break', () => {
+  type Yard = { no: number; mine: Float64Array; pool: number; start: number; over: boolean; lost: boolean };
+  const openYard = openLunch as unknown as (seed: number) => Yard;
+  const meet = meetMatch as unknown as (y: Yard) => Match & { field: { a: number }[]; loose: number; stall?: number };
+  const leave = leaveMatch as unknown as (y: Yard, w: Match) => { lost: boolean; worn: number; cleared: boolean };
+  /** Matches until the yard says it is over (or 30, which would be a lunch break without end). */
+  function lunch(seed: number, o: Parameters<typeof play>[2]) {
+    const y = openYard(seed);
+    let worst = 0;
+    while (!y.over && y.no < 30) {
+      const w = meet(y);
+      const before = left(y as never);
+      const q = play(y.no, seed * 31 + y.no, o, w);
+      const { worn } = leave(y, w);
+      // what left the yard is what somebody wears home, to the flake
+      worst = Math.max(worst, q.worst, Math.abs(before - worn - left(y as never)), Math.abs(total(w as never) - before));
+    }
+    return { y, worst };
+  }
+  const many = (o: Parameters<typeof play>[2]) => Array.from({ length: 8 }, (_, s) => lunch(s + 1, o));
+
+  it('is emptied by a steady hand in a handful of classes, and no flake is lost on the way', () => {
+    const runs = many(good);
+    const cleared = runs.filter((q) => q.y.over && !q.y.lost);
+    expect(cleared.length).toBeGreaterThanOrEqual(5);
+    for (const q of cleared) {
+      expect(q.y.no).toBeGreaterThanOrEqual(3);
+      expect(q.y.no).toBeLessThanOrEqual(14);
+      expect(done(q.y as never)).toBe(1);
+    }
+    for (const q of runs) expect(q.worst).toBeLessThan(1e-6);
+  });
+
+  it('is not emptied by throwing blindly, nor by only hiding, and every lunch break ends', () => {
+    for (const o of [{ aim: 0.15, wait: 0.2, miss: 0.3, guess: 0.3, blind: true }, null]) {
+      for (const q of many(o)) {
+        expect(q.y.lost).toBe(true);
+        expect(done(q.y as never)).toBeLessThan(0.99);
+        expect(q.worst).toBeLessThan(1e-6);
+      }
+    }
+  });
+
+  it('keeps my wall as the match left it, with the snow I wore brushed into it', () => {
+    const y = openYard(3);
+    const w = meet(y);
+    scoop(w.me.snow, -20, 20, 300);
+    Object.assign(w.me, { on: 200, hits: 2 });
+    const wall = sum(w.me.snow);
+    leave(y, w);
+    expect(sum(y.mine)).toBeGreaterThan(wall + 150);
+    expect(sum(y.mine)).toBeLessThanOrEqual(wall + 200 + 1e-6);
+    const next = meet(y);
+    expect(sum(next.me.snow)).toBeCloseTo(sum(y.mine), 6);
+    expect(next.me.hits).toBe(0);
+    expect(next.me.tough).toBe(TOUGH);
+    expect(total(next as never) - sum(next.me.snow)).toBeCloseTo(y.pool, 6);
+  });
+
+  it('rings the chime at once when nobody has a ball left to make', () => {
+    const w = meet(openYard(1));
+    for (const k of [w.me, ...w.foes]) k.snow.fill(1);
+    run(w, 6);
+    expect(w).toMatchObject({ over: true, bell: true });
+    expect(w.t).toBeLessThan(3);
+  });
+
+  it('sends a class without snow running for ours', () => {
+    const w = meet(openYard(1));
+    w.foes[0]!.snow.fill(0);
+    expect(hasSnow(w.foes[0] as never)).toBe(false);
+    for (let n = 0; n < 600 && !w.events.some((e) => e.k === 'run'); n++) step(w as never);
+    expect(w.events.some((e) => e.k === 'run')).toBe(true);
+  });
+
+  it('is over when the yard is nearly bare', () => {
+    const y = openYard(1);
+    const w = meet(y);
+    for (const k of [w.me, ...w.foes]) k.snow.fill((LEFT - 300) / 2 / (N * 3));
+    w.field.length = 0;
+    expect(leave(y, w).cleared).toBe(true);
+  });
+
+  it('goes on from the yard kept in the browser, and drops one that cannot be', () => {
+    const y = openYard(1);
+    const w = meet(y);
+    w.over = true;
+    leave(y, w);
+    expect(yardFrom(JSON.parse(JSON.stringify(yardTo(y))))).toMatchObject({ no: 1, mine: y.mine, pool: y.pool });
+    for (const bad of [null, {}, { ...y, mine: [1] }, { ...yardTo(y), no: 0 }, { ...yardTo(y), pool: -1 }, { ...yardTo(y), pool: 0, mine: yardTo(y).mine.map(() => 0) }]) expect(yardFrom(bad)).toBeNull();
   });
 });

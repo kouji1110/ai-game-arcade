@@ -7,3 +7,6 @@
 - Dream ids are in the links people send (`#yume-wo-misete-ne=<id>`) and in the records: never rename one. The hash is over 20 letters on purpose (the page of the game opens it at once).
 - `/kuma/` (2 January) is another thing: there everybody lays one thing beside a bear. Do not join the two.
 - In `room.js` a transform of SVG and a class with a CSS transform must not sit on one element (the steam once flew away).
+- **「わたしが寝る」** (第575回, `wake.js`, `neru.js`, `neru.css`): the other side of the same rules. The player sees only the dreams, one for each touch, and says what was done before each. `check` replays the answer with `touch` and compares dreams, so every way that gives the same dreams is right; never compare with the stored way. The point of a night is a touch that changes nothing at once and is told apart only later (`ways` counts how many answers are still alive). A new night must have one answer (the test asks), and `tools` may be fewer than nine only where it teaches.
+- Nights can be sent: `#neteiru-aida-ni-nani-shita=<numbers of ALL>`, 3 to 8 touches, a 0 in front of three. The order of `TOOLS` is therefore fixed; new things go at the end (and the pattern takes one digit each).
+- What the family says in the morning belongs to the thing, not to the night (`SAID`, `PUT`, `TAKEN`), so it also fits a night a friend made.

@@ -6,6 +6,7 @@
     <title>初夢は、作れます</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="dream.css" />
+    <link rel="stylesheet" href="neru.css" />
     <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
   </head>
@@ -19,6 +20,7 @@
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
           <button class="poster-btn main" id="go"><b>夢を見せる</b><span id="goNote"></span></button>
+          <button class="poster-btn second" id="goMine"><b>わたしが寝る</b><span id="mineNote"></span></button>
           <div class="poster-row">
             <button class="poster-link" id="goList">夜をえらぶ</button>
             <button class="poster-link" id="goFree">好きにさわる夜</button>
@@ -49,7 +51,33 @@
             <button class="btn" id="again">寝なおす</button>
             <button class="btn" id="hint">ヒント</button>
           </div>
+          <button class="btn" id="give" hidden>この夜を、友だちに当てさせる</button>
           <button class="btn main" id="next" hidden></button>
+        </div>
+      </main>
+      <main id="neru" aria-label="わたしが寝る">
+        <header class="bar">
+          <button class="icon" id="nHome" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong id="nCount"></strong>
+          <span class="icon"></span>
+        </header>
+        <div id="nDream">
+          <div id="nView" aria-hidden="true"></div>
+          <p id="nName"></p>
+          <div class="lid up" aria-hidden="true"></div>
+          <div class="lid down" aria-hidden="true"></div>
+          <p id="nTimes" aria-live="polite"></p>
+          <button class="btn" id="nSkip">とばして起きる</button>
+        </div>
+        <div id="nFoot">
+          <p id="nSay"></p>
+          <ol id="nStrip"></ol>
+          <div id="nTools" role="group" aria-label="されたこと"></div>
+          <div class="row">
+            <button class="btn" id="nAgain">もう1度見る</button>
+            <button class="btn" id="nWhy">夢の決まり</button>
+            <button class="btn main" id="nTry"></button>
+          </div>
         </div>
       </main>
       <p id="live" role="status" aria-live="polite"></p>

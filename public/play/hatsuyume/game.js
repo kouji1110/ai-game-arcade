@@ -2,16 +2,20 @@ import { ALL, DREAMS, FREE, NIGHTS, PLAIN, SMELLS, TOOLS, begin, solve, touch } 
 import { picture } from './dreams.js';
 import { PEOPLE, face, icon, room } from './room.js';
 import { hush, sfx, sound } from './sound.js';
+import { linkOf as nightLink, makeNeru } from './neru.js';
+import { LEAST, MINE, MOST, decode } from './wake.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'hatsuyume:v1';
-const save = { night: 0, best: 0, seen: [], mute: false };
+const save = { night: 0, best: 0, seen: [], mute: false, mine: 0, found: 0 };
 try {
   const old = JSON.parse(localStorage.getItem(KEY) ?? '{}');
   if (Number.isInteger(old.night) && old.night >= 0 && old.night < NIGHTS.length) save.night = old.night;
   if (Number.isInteger(old.best) && old.best >= 0) save.best = Math.min(NIGHTS.length, old.best);
   if (Array.isArray(old.seen)) save.seen = old.seen.filter((k) => Object.hasOwn(DREAMS, k));
   save.mute = old.mute === true;
+  if (Number.isInteger(old.mine) && old.mine >= 0) save.mine = Math.min(MINE.length, old.mine);
+  if (Number.isInteger(old.found) && old.found >= 0) save.found = old.found;
 } catch {
   /* はじめてか、こわれた記録 */
 }
@@ -45,6 +49,7 @@ const WAKE = {
   kame: { mikan: '……いま、起きました。5分前に。', musubi: '……いただきます。', senko: '……夏は半年後ですよ。' },
 };
 let s;
+let log = [];
 let index = 0;
 let free = false;
 let hints = 0;
@@ -65,6 +70,7 @@ function flipSound() {
 function title() {
   $('app').dataset.screen = 'title';
   $('goNote').textContent = save.best >= NIGHTS.length ? `見せた夢 ${save.seen.length}/${TOTAL}` : `第${save.night + 1}夜　${PEOPLE[NIGHTS[save.night].who].name}`;
+  $('mineNote').textContent = save.mine >= MINE.length ? `見やぶった夜 ${save.found}` : save.mine ? `${save.mine + 1}夜め` : '何をされたか当てる';
   $('goFree').hidden = $('goBook').hidden = $('goList').hidden = save.best < 1;
   $('go').focus({ preventScroll: true });
 }
@@ -77,6 +83,7 @@ function open(i, isFree = false, who = 'chichi', asked = null) {
   s = begin(asked ?? (isFree ? { ...FREE, who } : NIGHTS[i]));
   if (!isFree && !asked) save.night = i;
   keep();
+  log = [];
   $('app').dataset.screen = 'play';
   $('app').classList.toggle('free', isFree);
   $('count').textContent = asked ? 'あなたへのたのみごと' : isFree ? '好きにさわる夜' : `第${i + 1}夜　${PEOPLE[s.night.who].name}`;
@@ -136,6 +143,9 @@ function show() {
   $('next').textContent = s.done ? '朝にする' : 'もう1度、寝てもらう';
   $('again').disabled = s.moves === 0;
   $('hint').hidden = free;
+  $('give').hidden = !free || log.length < LEAST;
+  $('give').disabled = log.length > MOST;
+  $('give').textContent = log.length > MOST ? `友だちに当てさせるのは${MOST}回まで` : `この${log.length}回を、友だちに当てさせる`;
 }
 function wakeLine() {
   const w = WAKE[s.night.who] ?? {};
@@ -152,6 +162,7 @@ function use(t) {
   const before = s.dream;
   s = now;
   last = Date.now();
+  log.push(t);
   if (now.awake) sfx.up();
   else {
     if (SMELLS.includes(t)) sfx.smell();
@@ -255,6 +266,26 @@ const load = (svg, w, h) =>
     img.onerror = no;
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `))}`;
   });
+/** 寝る側の写真: 見た夢を順番に。何をされたかは書かない */
+async function strip(seen) {
+  const c = document.createElement('canvas');
+  c.width = 1280;
+  c.height = 800;
+  const g = c.getContext('2d');
+  g.fillStyle = '#23225a';
+  g.fillRect(0, 0, 1280, 800);
+  const cols = seen.length > 4 ? Math.ceil(seen.length / 2) : seen.length;
+  const rows = seen.length > 4 ? 2 : 1;
+  const w = Math.floor(1240 / cols);
+  const hi = Math.floor(590 / rows);
+  for (const [i, d] of seen.entries()) g.drawImage(await load(picture(d), w - 12, hi - 12), 26 + (i % cols) * w, 20 + Math.floor(i / cols) * hi);
+  g.drawImage(await load(face('me').replace(/<g class="opened">.*?<\/g>/g, ''), 240, 154), 50, 630);
+  g.fillStyle = '#fff';
+  g.textBaseline = 'middle';
+  g.font = '700 46px "Hiragino Sans", sans-serif';
+  g.fillText('わたしは、何をされた？', 340, 710);
+  return c.toDataURL('image/jpeg', 0.86);
+}
 async function photo(night) {
   const c = document.createElement('canvas');
   c.width = 1280;
@@ -307,11 +338,11 @@ function tell(d) {
   card(`<h2 id="cardTitle">「${label(d)}」の夢をたのむ</h2><p id="tellSay">相手にとどくのは夢の名前だけ。どうやって見せるかは相手が考えます。</p><input id="url" readonly aria-label="たのみごとのリンク" /><button class="btn main" data-first data-do="copy" data-id="${d}">リンクを送る</button><button class="btn" data-do="shut">とじる</button>`);
   $('url').value = linkOf(d);
 }
-async function copy(d) {
-  const text = `「${label(d)}」の夢が見たいです。寝ているあいだにお願いします。`;
+const copy = (d) => pass(`「${label(d)}」の夢が見たいです。寝ているあいだにお願いします。`, linkOf(d));
+async function pass(text, url) {
   try {
-    if (matchMedia('(pointer: coarse)').matches && navigator.share) return void (await navigator.share({ text, url: linkOf(d) }));
-    await navigator.clipboard.writeText(`${text}\n${linkOf(d)}`);
+    if (matchMedia('(pointer: coarse)').matches && navigator.share) return void (await navigator.share({ text, url }));
+    await navigator.clipboard.writeText(`${text}\n${url}`);
     $('tellSay').textContent = 'リンクをコピーしました。トークなどに貼ってください。';
   } catch (err) {
     if (err?.name === 'AbortError') return;
@@ -320,6 +351,12 @@ async function copy(d) {
     $('tellSay').textContent = '上のリンクをコピーして、送ってください。';
   }
 }
+/** さわった順番ごと送る: 友だちは寝る側になって、何をされたかを当てる */
+function give(way) {
+  card(`<h2 id="cardTitle">友だちに寝てもらう</h2><p id="tellSay">相手に見えるのは夢だけ。${way.length}回とも当てられるでしょうか。</p><input id="url" readonly aria-label="夜のリンク" /><button class="btn main" data-first data-do="copyNight">リンクを送る</button><button class="btn" data-do="shut">とじる</button>`);
+  $('url').value = nightLink(way);
+}
+const copyNight = () => pass('寝ているあいだに、わたしが何をしたか当ててください。見えるのは夢だけです。', $('url').value);
 function askedNight(d) {
   const who = ['chichi', 'imouto', 'haha', 'jii'][Object.keys(DREAMS).indexOf(d) % 4];
   const night = { who, wants: [d], tools: ALL, limit: 8, asked: true, ask: `だれかからの、たのみごと。${label(d)}の夢が見たい。`, morning: ['', DREAMS[d][1]] };
@@ -338,6 +375,7 @@ const ACTS = {
   tell: (b) => tell(b.dataset.id),
   copy: (b) => copy(b.dataset.id),
   start: () => (leave(), open(save.night, save.best >= NIGHTS.length), focusTool()),
+  copyNight,
   book,
   shut,
 };
@@ -370,6 +408,11 @@ $('go').addEventListener('click', () => {
   if (save.best >= NIGHTS.length) open(save.night, true);
   else open(save.night);
 });
+$('goMine').addEventListener('click', () => {
+  sfx.wake();
+  neru.go();
+});
+$('give').addEventListener('click', () => give([...log]));
 $('goList').addEventListener('click', nights);
 $('goFree').addEventListener('click', () => open(save.night, true));
 $('goBook').addEventListener('click', book);
@@ -399,6 +442,7 @@ window.addEventListener('keydown', (e) => {
     list[(at + (/Left|Up/.test(e.key) ? list.length - 1 : 1)) % list.length]?.focus();
   } else if (e.key === ' ' && document.activeElement === document.body) e.preventDefault();
 });
+const neru = makeNeru({ save, keep, card, leave, title, photo: strip, send: give });
 showSound();
 title();
 const came = (() => {
@@ -412,3 +456,14 @@ const came = (() => {
   return d && Object.hasOwn(DREAMS, d) ? d : null;
 })();
 if (came) open(save.night, false, '', askedNight(came));
+const night = (() => {
+  const from = (h) => /#neteiru-aida-ni-nani-shita=([0-9]+)/.exec(h)?.[1];
+  let n = from(location.hash);
+  try {
+    n ??= from(parent.location.hash);
+  } catch {
+    /* サイトの外 */
+  }
+  return n ? decode(n) : null;
+})();
+if (night) neru.friend(night);

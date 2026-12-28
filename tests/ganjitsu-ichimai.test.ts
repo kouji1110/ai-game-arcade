@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAP, ICE, LIMIT, SPOT, TIMER, VOICE, YEAR, YEARS, comment, lastPose, makeYear, myPose, newRun, pose, step, widest } from '../public/play/ganjitsu-ichimai/logic.js';
+import { FAMILY, bookPages, keep, makeReal, realComment, realStamp, realTurn, records, shutEyes } from '../public/play/ganjitsu-ichimai/real.js';
 
 type Year = ReturnType<typeof makeYear>;
 const seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -55,5 +56,57 @@ describe('元日に1枚だけ', () => {
       const result = y.def.who.map((who: string) => ({ who, ...pose(y, who, t, [2, 5.4]) }));
       expect(comment(result, { 'chichi:まばたき': 3, 'ani:スマホ': 4 }, false)).toMatch(/^[^{}]{5,60}$/);
     }
+  });
+});
+
+describe('本当の元日の1枚', () => {
+  // Local time, as the visitor's clock says it
+  const at = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min);
+  const rec = (year: number) => ({ v: 1, year, who: ['chichi'], snap: { poses: {} } });
+
+  it('opens from 0:00 on 1 January to 23:59 on the 3rd, and no other day', () => {
+    expect(realTurn(at(2026, 12, 31, 23, 59))).toMatchObject({ state: 'wait', year: 2027, days: 1 });
+    expect(realTurn(at(2027, 1, 1))).toMatchObject({ state: 'open', year: 2027, day: 1 });
+    expect(realTurn(at(2027, 1, 3, 23, 59))).toMatchObject({ state: 'open', year: 2027, day: 3 });
+    expect(realTurn(at(2027, 1, 4))).toMatchObject({ state: 'wait', year: 2028, days: 362 });
+    expect(realTurn(at(2026, 12, 28))).toMatchObject({ days: 4 });
+  });
+
+  it('starts in 2027', () => {
+    expect(realTurn(at(2026, 1, 1))).toMatchObject({ state: 'wait', year: 2027 });
+  });
+
+  it('gives one turn a year, also when the clock goes back', () => {
+    const kept = { 2027: rec(2027) };
+    expect(realTurn(at(2027, 1, 1, 12), kept)).toMatchObject({ state: 'taken', year: 2028 });
+    expect(realTurn(at(2027, 6, 1), kept)).toMatchObject({ state: 'wait', year: 2028 });
+    expect(realTurn(at(2028, 1, 2), kept)).toMatchObject({ state: 'open', year: 2028 });
+    const two = { 2027: rec(2027), 2028: rec(2028) };
+    expect(realTurn(at(2027, 1, 2), two)).toMatchObject({ state: 'taken', year: 2029 });
+  });
+
+  it('has a page for every year, and empty ones after', () => {
+    expect(bookPages({}, realTurn(at(2026, 12, 28)))).toEqual([2027, 2028, 2029]);
+    expect(bookPages({ 2027: rec(2027) }, realTurn(at(2027, 1, 1)))).toEqual([2027, 2028, 2029]);
+    expect(bookPages({ 2027: rec(2027) }, realTurn(at(2029, 1, 1)))).toEqual([2027, 2028, 2029]);
+    expect(records({ 2027: rec(2027), x: 1, 2028: null })).toEqual({ 2027: rec(2027) });
+    expect(records('broken')).toEqual({});
+  });
+
+  it('keeps everybody as they were, in a form that comes back from storage', () => {
+    for (const seed of seeds) {
+      const y = makeReal(seed);
+      expect(y.def.who).toEqual(FAMILY);
+      expect(widest(y)).toBeGreaterThanOrEqual(0.24);
+      expect(new Set(y.events.map((e: { on: string | null }) => e.on)).size).toBe(2);
+      const [first] = y.events;
+      const snap = keep(y, first.at + 1.5, [2]);
+      expect(snap.poses[first.on!].why).toBe('獅子');
+      expect(JSON.parse(JSON.stringify(snap))).toEqual(snap);
+      const result = FAMILY.map((who: string) => ({ who, ...snap.poses[who] }));
+      expect(realComment(result, snap, false)).toContain('獅子にかまれている');
+      expect(shutEyes({ who: FAMILY, snap })).toBeGreaterThan(0);
+    }
+    expect(realStamp({ at: [2027, 1, 2, 9, 0] })).toBe("'27 1 2");
   });
 });

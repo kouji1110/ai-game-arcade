@@ -2,6 +2,8 @@ import { BLUE, NAVY, RED, SANS, WHITE, arrow, blob, burst, canvasOf, finger, wor
 import { BALL, CELL, DT, G, GAMES, N, RISE, SAFE, SPAN, TALL, VMAX, VMIN, YAW, advice, canThrow, cover, depth, foresee, gameOf, grab, heightOf, leading, open, passes, plan, putBack, step, toss, trace, wallZ } from './logic.js';
 import { hush, sfx, sound } from './sound.js';
 import { arcs, backdrop, field, lens, papers } from './view.js';
+import { TOUGH, done, leave, meet, openYard, yardFrom, yardTo } from './yard.js';
+import { lunchMap } from './map.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'kotei-yukigassen';
@@ -68,10 +70,14 @@ let settle = 0;
 let grown = []; // いま高くなったかべ: { who, before, x0, x1, t }
 let seen = { rise: 0, safe: 0, duck: 0, low: 0, run: 0, lost: 0 }; // はじめの試合でもう見せた手引き
 let foe = null; // いま、立ってねらっている相手
+let run = null; // 「雪がなくなるまで」の校庭（yard.js）。ふつうの試合では null
 
-function start(i, seed = Math.floor(Math.random() * 1e6) + 1) {
-  no = i;
-  w = open(gameOf(i), seed);
+const newSeed = () => Math.floor(Math.random() * 1e6) + 1;
+function start(i, seed = newSeed(), lunch = null) {
+  run = lunch;
+  no = run ? run.no : i;
+  w = run ? meet(run) : open(gameOf(i), seed);
+  scene = null;
   words = [];
   missed = null;
   bits = [];
@@ -86,7 +92,8 @@ function start(i, seed = Math.floor(Math.random() * 1e6) + 1) {
   tell = { text: '', t: 0 };
   $('sheet').hidden = true;
   app.dataset.screen = 'play';
-  $('where').textContent = nameOf(i);
+  $('where').textContent = nameOf(no);
+  left();
   phase = 'call';
   pt = 0;
   layout();
@@ -110,7 +117,7 @@ function layout() {
 addEventListener('resize', () => {
   if (app.dataset.screen !== 'play') return;
   layout();
-  if (phase === 'card') still();
+  if (phase === 'card' && $('card').className === 'result') still();
 });
 
 /* ---- 投げる ---- */
@@ -332,6 +339,7 @@ function tick(dt, quiet = false) {
         for (const k of w.foes) k.glad = Math.max(0, (k.glad ?? 0) - DT);
       }
       for (const e of w.events.splice(0)) hear(e);
+      left();
       foe = w.foes.find((k) => !k.out && k.mode === 'aim' && k.up > 0.4) ?? null;
       guide(dt);
     }
@@ -407,8 +415,9 @@ function guide(dt) {
 /** 勝負がついたあとも、飛んでいる雪は落ちる。 */
 function after() {
   w.over = false;
-  const { won, draw, left } = w;
+  const { won, draw, left, bell } = w;
   w.left = 99;
+  w.stall = -99;
   const quiet = w.foes.map((k) => k.t);
   for (const k of w.foes) k.t = 9;
   w.calm = 9;
@@ -416,7 +425,7 @@ function after() {
   step(w);
   w.events = w.events.slice(0, n).concat(w.events.slice(n).filter((e) => e.k === 'puff'));
   w.foes.forEach((k, i) => (k.t = quiet[i]));
-  Object.assign(w, { over: true, won, draw, left });
+  Object.assign(w, { over: true, won, draw, left, bell });
 }
 function aimByKey(dt) {
   const v = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0);
@@ -758,7 +767,7 @@ function call(c) {
   c.font = `900 ${34 * V.px}px ${SANS}`;
   c.fillText(w.game.name, 0, -14 * V.px);
   c.font = `800 ${15 * V.px}px ${SANS}`;
-  c.fillText(w.game.line, 0, 22 * V.px);
+  c.fillText(run && !run.no ? '雪は、この校庭にあるだけ' : w.game.line, 0, 22 * V.px);
   c.restore();
 }
 
@@ -781,6 +790,7 @@ function sheet(html, cls = '') {
 function finish() {
   phase = 'card';
   $('say').textContent = '';
+  if (run) return lunchEnd();
   const q = (save.games[no] ??= at(no));
   q.tries++;
   const better = w.won && (!q.best || w.thrown < q.best);
@@ -827,15 +837,16 @@ function photo() {
   c.textBaseline = 'middle';
   c.font = `900 34px ${SANS}`;
   c.textAlign = 'left';
-  c.fillText(`${nameOf(no)}  ${ended.head}`, 34, 765);
+  c.fillText(run ? ended.head : `${nameOf(no)}  ${ended.head}`, 34, 765);
   c.textAlign = 'right';
   c.fillStyle = RED;
-  c.fillText(`${w.thrown}こ投げて ${w.hit}こ当てた`, 1246, 765);
+  c.fillText(ended.side ?? `${w.thrown}こ投げて ${w.hit}こ当てた`, 1246, 765);
   return cv2.toDataURL('image/jpeg', 0.86);
 }
-function send() {
+function send(
+  text = `校庭の雪合戦 ${nameOf(no)} ${ended.head}\n${w.thrown}こ投げて${w.hit}こ当てた。${w.gift ? `はずれた${w.gift}こは、あいてのかべになった` : 'あいてのかべには、1こもあげなかった'}`,
+) {
   if (parent === window) return;
-  const text = `校庭の雪合戦 ${nameOf(no)} ${ended.head}\n${w.thrown}こ投げて${w.hit}こ当てた。${w.gift ? `はずれた${w.gift}こは、あいてのかべになった` : 'あいてのかべには、1こもあげなかった'}`;
   let image;
   try {
     image = photo();
@@ -847,6 +858,97 @@ function send() {
   } catch {
     /* サイトの外 */
   }
+}
+/* ---- 雪がなくなるまで（yard.js） ---- */
+const LUNCH = `${SLUG}:lunch`;
+const best = (() => {
+  const d = read(LUNCH) ?? {};
+  return { fewest: num(d.fewest), most: Math.min(99, num(d.most)) };
+})();
+const HALF = `${SLUG}:lunch-now`; // とちゅうの校庭。クラスが帰るたびに覚える
+const kept = () => yardFrom(read(HALF));
+const bestNote = () => (best.fewest ? `さいこう ${best.fewest}クラス` : best.most ? `さいこう ${best.most}%` : '校庭は1つ');
+/** 遊んでいるあいだの、校庭の雪の細いぼう。当てるたびに、短くなる。 */
+function left() {
+  $('left').hidden = !run;
+  if (!run) return;
+  const worn = w.foes.reduce((a, k) => a + k.on, 0);
+  const u = done({ ...run, over: false, pool: run.pool - worn });
+  const width = `${Math.round((1 - u) * 100)}%`;
+  const bar = $('left').firstElementChild;
+  if (bar.style.width !== width) bar.style.width = width;
+}
+/** 校庭を上から見た絵を、カードの中の紙にかく。 */
+function map(now, was, kids) {
+  const el = $('card').querySelector('canvas');
+  const px = Math.min(2, devicePixelRatio || 1);
+  el.width = Math.round(el.clientWidth * px);
+  el.height = Math.round(el.clientHeight * px);
+  lunchMap(el.getContext('2d'), el.width, el.height, { now, was, kids });
+}
+function lunchAsk() {
+  const y = kept();
+  const u = y ? done(y) : 0;
+  sheet(`<h2 id="cardTitle">雪がなくなるまで</h2>
+    <canvas class="map" aria-hidden="true"></canvas>
+    <ul class="how">${[
+      ['校庭の雪は、', 'ここにあるだけ。'],
+      ['帰る子についた雪は、', '校庭からへる。'],
+      ['かべは、', '次の試合もそのまま。'],
+      [`雪玉${TOUGH}こぶんで`, '雪だるま。おしまい。'],
+    ].map((q) => `<li>${q.map((t) => `<span>${t}</span>`).join('')}</li>`).join('')}</ul>
+    <div class="row">${
+      y
+        ? `<button class="btn" data-do="lunch">はじめから</button><button class="btn main" data-do="back">つづきから</button>`
+        : '<button class="btn" data-do="ok">とじる</button><button class="btn main" data-do="lunch">はじめる</button>'
+    }</div>`, 'lunch');
+  map(u, 0, []);
+}
+let shown = 0; // 前に見せた、へった割合
+function lunchStart() {
+  shown = 0;
+  write(HALF, null);
+  start(0, newSeed(), openYard(newSeed()));
+}
+/** 試合のあと。帰った子は雪を着たまま、校庭の雪はそのぶん小さく。 */
+function lunchEnd() {
+  const n = run.no + 1;
+  const name = nameOf(run.no);
+  const res = leave(run, w);
+  write(HALF, run.over ? null : yardTo(run));
+  const u = done(run);
+  const pct = Math.round(u * 100);
+  const balls = Math.round(res.worn / BALL);
+  const sent = res.lost ? n - 1 : n;
+  if (res.cleared && (!best.fewest || n < best.fewest)) best.fewest = n;
+  if (run.over) {
+    best.most = Math.max(best.most, pct);
+    write(LUNCH, best);
+    if (!wins() && (best.fewest || best.most)) write(`arcade:record:${SLUG}`, { label: best.fewest ? `雪がなくなるまで ${best.fewest}クラス` : `校庭の雪を ${best.most}% へらした`, updatedAt: Date.now() });
+  }
+  const head = res.cleared ? '校庭の雪が、なくなりました' : res.lost ? 'きみが雪だるま' : `${name}が 帰った`;
+  const line = res.cleared
+    ? `<b>${n}</b>クラスで、ぜんぶ着せて帰した`
+    : res.lost
+      ? `校庭の雪は <b>${pct}</b>% へった。帰したのは ${sent}クラス`
+      : balls
+        ? `雪玉 <b>${balls}</b>こぶんを 着て帰った`
+        : 'だれも 雪を着ないで 帰った';
+  ended = { head, side: res.cleared ? `${n}クラスで、ぜんぶ` : `雪が ${pct}% へった` };
+  sheet(`<h2 id="cardTitle">${head}</h2>
+    <canvas class="map" role="img" aria-label="校庭の雪は、あと${100 - pct}%"></canvas>
+    <p class="pts">${line}</p>
+    <p class="note">${run.over ? (res.lost ? advice(w) : bestNote()) : `のこりの雪 ${100 - pct}%。次は${nameOf(run.no)}`}</p>
+    <div class="row">${
+      run.over
+        ? '<button class="btn" data-do="home">はじめへ</button><button class="btn main" data-do="lunch">もう一度</button>'
+        : '<button class="btn" data-do="home">やめる</button><button class="btn main" data-do="more">次のクラス</button>'
+    }</div>`, 'lunch');
+  map(u, shown, res.lost ? [{ ...w.me, name: 'me' }] : w.foes);
+  shown = u;
+  $('live').textContent = `${head}。校庭の雪は、あと${100 - pct}%。帰したクラス${sent}。`;
+  if (run.over)
+    send(`校庭の雪合戦「雪がなくなるまで」\n${res.cleared ? `${n}クラスに雪を着せて帰したら、校庭の雪がなくなった。何クラスでできる？` : pct ? `校庭の雪を${pct}%へらした所で、雪だるまにされた。もっとへらせる？` : '校庭の雪を少しもへらせないまま、雪だるまにされた。きみならへらせる？'}`);
 }
 function help() {
   sheet(`<h2 id="cardTitle">遊び方</h2>
@@ -880,6 +982,8 @@ function closeSheet() {
 
 /* ---- 画面の切りかえ ---- */
 function goHome() {
+  // 「雪がなくなるまで」は、帰ったクラスの分まで覚えている。いまのクラスとは、やりなおし
+  run = null;
   $('sheet').hidden = true;
   phase = 'idle';
   pull = stick = null;
@@ -893,6 +997,7 @@ const current = () => {
 };
 function refresh() {
   $('goNote').textContent = nameOf(current());
+  $('lunchNote').textContent = kept() ? `つづき ${kept().no + 1}クラスめ` : bestNote();
   $('titleSound').textContent = sound.on ? '音 入' : '音 切';
   for (const b of ['titleSound', 'sound']) $(b).setAttribute('aria-pressed', String(sound.on));
 }
@@ -908,6 +1013,13 @@ $('sheet').addEventListener('click', (e) => {
   if (b?.dataset.game) start(Number(b.dataset.game));
   else if (b?.dataset.do === 'next') start(no + 1);
   else if (b?.dataset.do === 'again') start(no);
+  else if (b?.dataset.do === 'lunch') lunchStart();
+  else if (b?.dataset.do === 'back') {
+    const y = kept();
+    shown = done(y);
+    start(0, newSeed(), y);
+  } else if (b?.dataset.do === 'more') start(0, newSeed(), run);
+  else if (b?.dataset.do === 'home') goHome();
   else if (b || e.target === $('sheet')) closeSheet();
 });
 $('go').addEventListener('click', () => {
@@ -916,6 +1028,11 @@ $('go').addEventListener('click', () => {
   start(current());
 });
 $('goList').addEventListener('click', list);
+$('goLunch').addEventListener('click', () => {
+  sfx.wake();
+  sfx.tick();
+  lunchAsk();
+});
 $('goHelp').addEventListener('click', help);
 $('titleSound').addEventListener('click', toggleSound);
 $('sound').addEventListener('click', toggleSound);
@@ -933,4 +1050,4 @@ refresh();
 requestAnimationFrame(frame);
 
 // 調べるとき用（画面の検査から使う）
-globalThis.yuki = { state: () => ({ w, V, phase, pt, ended }), start, photo, tick, yard };
+globalThis.yuki = { state: () => ({ w, V, phase, pt, ended, run }), start, photo, tick, yard };

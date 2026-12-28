@@ -1,6 +1,6 @@
 // The picture: 1000×1000, in the colours of the poster (mustard, ink, paper, red), and people with an inked edge.
 // Everybody has a head of their own shape; only わたし is ever yellow.
-import { FIRST, GAP, SPOT, TRUCK, imoAge, lastPose, myPose, nosy, pose, truckX, BIRD } from './logic.js';
+import { BITE, FIRST, GAP, LION, SPOT, TRUCK, imoAge, lastPose, myPose, nosy, pose, truckX, BIRD } from './logic.js';
 
 const SKIN = { jii: '#dba883', baa: '#f0c8a8', chichi: '#e3b08a', haha: '#f3cdb0', ani: '#eabb96', imo: '#f6d0b4', oji: '#e09a78', mio: '#f8dcc8', aka: '#fbd6c0', me: '#f1c6a4' };
 const INK = '#1a1a2b';
@@ -411,13 +411,46 @@ function truck(d) {
   });
 }
 
+/* ---------- 本当の元日の獅子舞 ---------- */
+
+/** Comes in from the nearer side, takes a head in its mouth, chews, and goes home. `s`: seconds since it came in. */
+function lion(on, i, s) {
+  const [fx, fy] = faceAt(on, i);
+  const side = fx < 500 ? -1 : 1;
+  const away = s < BITE[0] ? 1 - s / BITE[0] : s > BITE[1] ? (s - BITE[1]) / (LION - BITE[1]) : 0;
+  const k = away * away;
+  const chew = away ? 26 : Math.abs(Math.sin(s * 9)) * 12;
+  const x = fx + side * k * (side > 0 ? 1200 - fx : fx + 200), y = fy - 112 - k * 60 - chew;
+  // 唐草の体: かまれている人の上を通って、端の外へ
+  const cloth = `M${x} ${y - 66}Q${x + side * 190} ${y - 120} ${x + side * 640} ${y - 10}L${x + side * 640} ${y + 190}Q${x + side * 330} ${y + 120} ${x + side * 200} ${y + 170}Q${x + side * 130} ${y + 60} ${x + side * 40} ${y + 40}Z`;
+  inked(() => P(cloth, '#2f7a4c'));
+  g.save(); g.clip(new Path2D(cloth));
+  for (let n = 0; n < 24; n++) { const cx = x + side * (60 + (n % 8) * 78 + Math.floor(n / 8) * 30), cy = y - 60 + Math.floor(n / 8) * 86 + (n % 2) * 26; S(`M${cx} ${cy}a22 22 0 1 1 -16 -21a13 13 0 1 1 -4 22a6 6 0 1 1 5 -8`, '#f4ecd2', 6); }
+  g.restore();
+  at(x, y, 1, side * 0.1, () => inked(() => {
+    for (const d of [-1, 1]) { E(d * 104, -34, 30, 40, '#b81f18', d * 0.6); E(d * 104, -34, 13, 21, '#eeb12f', d * 0.6); }
+    P('M-104-46Q-100-106 0-108T104-46L116 50Q110 74 84 72H-84Q-110 74-116 50Z', '#d8261c');
+    for (let n = -3; n <= 3; n++) E(n * 27, -100 + Math.abs(n) * 5, 22, 20, '#fffaf0');
+    for (const d of [-1, 1]) {
+      P(`M${d * 8}-50Q${d * 50}-96 ${d * 100}-56Q${d * 74}-62 ${d * 72}-44Q${d * 40}-60 ${d * 8}-50Z`, '#fffaf0');
+      E(d * 46, -26, 29, 27, '#eeb12f'); E(d * 46, -24, 15, 15, INK); E(d * 41, -30, 5, 5, '#fff');
+      E(d * 30, 22, 30, 26, '#d8261c'); E(d * 30, 28, 9, 7, INK);
+      S(`M${d * 62} 24q${d * 26}-4 ${d * 32}-26`, '#eeb12f', 9);
+    }
+    R(-112, 52, 224, 30, '#eeb12f', 8);
+    for (let n = -3; n <= 3; n++) S(`M${n * 30} 54v26`, '#8a5a10', 4);
+    P('M-112 80l8 30 16-28ZM112 80l-8 30-16-28Z', '#fffaf0');
+  }));
+}
+
 /* ---------- 1枚ぶん ---------- */
 
 /**
  * Draws one moment on `ctx` (already sized to `px` square).
  * `run`: the last year's runner; `calls`: when somebody was called; returns nothing.
+ * `snap`: a picture kept for good (real.js): how everybody looked is read from it, not worked out again.
  */
-export function scene(ctx, px, y, t, calls = [], run = null) {
+export function scene(ctx, px, y, t, calls = [], run = null, snap = null) {
   g = ctx;
   const { i, def } = y;
   g.save();
@@ -425,25 +458,27 @@ export function scene(ctx, px, y, t, calls = [], run = null) {
   g.beginPath(); g.rect(0, 0, 1000, 1000); g.clip();
   yard(i, t);
   if (!run || run.p < 0.02) reflection(i);
-  const look = (w) => (run ? lastPose(y, w, t, run) : pose(y, w, t, calls));
+  const look = (w) => (snap ? { ...snap.poses[w] } : run ? lastPose(y, w, t, run) : pose(y, w, t, calls));
   const m = y.mask;
   const back = def.who.filter((w) => ['jii', 'chichi', 'haha', 'ani'].includes(w));
-  const near = !run && nosy(y, t, calls);
+  const dog = snap ? snap.dog : !run && nosy(y, t, calls) ? t - calls.filter((c) => c <= t).at(-1) - 2.1 - y.slow : null;
+  const near = dog !== null;
   for (const w of back) person(w, look(w), i, t, m);
   if (run && run.p >= 0.5) me(run, i, t);
   for (const w of ['baa', 'oji', 'mio', 'imo', 'aka']) if (def.who.includes(w)) { const p = look(w); if (w === 'oji' && i === 7) p.weep = true; person(w, p, i, t, m); }
   if (def.who.includes('tab')) tablet(look('tab'));
   if (def.who.includes('inu') && !near) person('inu', look('inu'), i, t, m);
   if (run && run.p < 0.5) { E(500, 968, 250, 24, '#a9cfe0'); S('M360 962l110-6M520 976l130-7', '#eef8fc', 7); me(run, i, t); }
-  for (const e of y.events) {
-    const s = t - e.at;
+  for (const e of snap ? snap.events : y.events) {
+    const s = snap ? e.s : t - e.at;
+    if (e.kind === 'shishi' && s > 0 && s < LION) lion(e.on, i, s);
     if (e.kind === 'bird' && s > 0 && s < BIRD) { const x = 960 - (s / BIRD) * 940, f = Math.sin(s * 22) * 24; at(x, 168 - Math.sin((s / BIRD) * 3) * 50, 1.2, 0, () => { P(`M-34 0Q0-18 34 6 0 16-34 0Z`, '#3a3f4a'); P(`M-8-4Q4 ${-30 - f} 34 ${-34 - f} 22-6 10 2Z`, '#565d6b'); P('M-34 0l-12-3 12-4Z', '#e09a3a'); }); }
     if (e.kind === 'snow' && s > -1.1 && s < 0.3) { const [x] = SPOT[e.on]; for (let k = 0; k < 9; k++) E(x - 50 + hash(k) * 100, 110 + ((s + 1.1) * 190 * (0.5 + hash(k + 5))) % 200, 4 + hash(k + 3) * 6, 4 + hash(k + 3) * 5, '#fff'); }
     if (e.kind === 'truck' && s > 0 && s < TRUCK) truck(s);
   }
   if (def.heavy || i === 7 || i === 9) for (let k = 0; k < (def.heavy ? 90 : 36); k++) { const v = 60 + hash(k) * 90; E((hash(k + 7) * 1100 + Math.sin(t + k) * 26) % 1000, (hash(k + 3) * 1000 + t * v) % 1000, 3 + hash(k + 11) * 5, 3 + hash(k + 11) * 5, '#ffffffdd'); }
   if (near) {
-    const d = t - calls.filter((c) => c <= t).at(-1) - 2.1 - y.slow;
+    const d = dog;
     const k = Math.min(1, d / 0.35, Math.max(0, (1.6 - d) / 0.3));
     at(520, 1330 - 560 * k, 3.5, Math.sin(d * 9) * 0.04, () => inked(() => WHO.inu({ look: [0, 0.4], lid: 1, mouth: 'flat', skin: '#c98a4b' })));
   }

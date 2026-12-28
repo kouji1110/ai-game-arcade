@@ -42,7 +42,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
 
 .panel { display: none; position: relative; flex: 1; flex-direction: column; align-items: stretch; width: min(100%, 560px); min-height: 0; padding-top: 16px; }
-[data-screen='play'] #play, [data-screen='shot'] #shot, [data-screen='album'] #album { display: flex; }
+[data-screen='play'] #play, [data-screen='book'] #book, [data-screen='shot'] #shot, [data-screen='album'] #album { display: flex; }
 .btn { flex: none; align-self: center; width: min(100%, 420px); min-height: 60px; margin: auto 0 18px; padding: 8px 20px; background: none; font: 400 25px/1.2 Kiri, var(--gothic); color: var(--paper); -webkit-text-stroke: 1.4px; }
 .btn.cut { color: var(--paper); }
 .btn.cut::after { background: var(--red); }
@@ -111,6 +111,32 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 #rules p { margin-bottom: 10px; font-weight: 600; }
 #rules .btn { display: block; margin: 14px auto 18px; }
 
+/* 本当の元日 */
+#title [hidden], #book [hidden] { display: none; }
+#title #realNote { background: var(--paper); color: var(--ink); box-shadow: none; }
+#realNote b { margin-left: 8px; color: var(--red); }
+#title .poster-btn span { font-family: var(--gothic); font-weight: 700; }
+/* 当日は、本当の元日の1枚がいちばん目立つ */
+#title #realGo { flex-direction: column; justify-content: center; gap: 2px; padding-block: 10px; background: #ffd53d; box-shadow: inset 0 -4px 0 #c99412; }
+#title #realGo b { font-size: calc(var(--btn-size) * 1.3); }
+#title #realGo span { font-size: 13px; text-align: center; }
+#title #start:not(.main) { background: none; box-shadow: inset 0 0 0 2px #ffffff99; color: #fff; }
+#count small { display: block; font-size: 17px; }
+#app[data-screen='book'] { --side: min(100vw - 48px, 100vh - 420px); }
+#book { align-items: center; padding-top: 14px; text-align: center; }
+#turn { display: flex; align-items: center; gap: 18px; }
+#turn b { min-width: 5.5em; font: 400 24px/1.2 Te, var(--gothic); -webkit-text-stroke: 0.7px; }
+#turn button { width: 48px; height: 48px; padding: 0; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); font-size: 22px; font-weight: 900; }
+#turn button:disabled { opacity: 0.35; cursor: default; }
+#bookDays { font: 400 24px/1.2 Te, var(--gothic); -webkit-text-stroke: 0.7px; }
+#bookDays b { margin: 0 6px; font: 400 46px/1.1 Hizuke, monospace; }
+#bookSays { margin-top: 8px; font-weight: 700; line-height: 1.5; max-width: 25em; }
+#bookSays p { text-wrap: balance; }
+#book .btn { margin: auto 0 0; }
+#bookBack { flex: none; min-height: 46px; margin: auto 0 10px; padding: 0 18px; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+#book .btn + #bookBack { margin-top: 6px; }
+#book .btn[hidden] + #bookBack { margin-top: auto; }
+
 @media (max-height: 760px) and (max-aspect-ratio: 1/1) {
   #app { --foot: 56px; --side: min(100vw - 40px, 100vh - 316px); padding-top: 10px; }
   .sheet { padding: 9px 9px 0; }
@@ -128,6 +154,12 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   #count { margin-top: 2px; }
   #count b { font-size: 46px; }
   #app[data-screen='album'] { --side: min(54vw, 100vh - 400px); }
+  #app[data-screen='book'] { --side: min(100vw - 40px, 100vh - 350px); }
+  #book { padding-top: 10px; }
+  #turn button { width: 44px; height: 44px; }
+  #bookDays b { font-size: 36px; }
+  #bookSays { margin-top: 4px; font-size: 15px; line-height: 1.4; }
+  #bookBack { margin-bottom: 4px; min-height: 44px; }
   #album { padding-top: 14px; }
   #grid { gap: 5px 7px; }
   #grid button { aspect-ratio: 1; padding: 3px 3px 7px; }
@@ -154,6 +186,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   #words, #words.long { font-size: 15px; line-height: 1.14; }
   #stamp { letter-spacing: 0; word-spacing: -1px; }
   #app[data-screen='album'] { --side: min(44vw, 100vh - 336px); }
+  #app[data-screen='book'] { --side: min(100vw - 80px, 100vh - 360px); }
   #grid { gap: 4px 6px; }
   #grid button { aspect-ratio: 1.5; padding: 2px 2px 4px; border-width: 1.5px; min-height: 44px; }
   #grid canvas { object-fit: cover; object-position: 50% 55%; }
@@ -162,6 +195,8 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @media (min-width: 600px) and (max-aspect-ratio: 1/1) {
   #app { --foot: 100px; --side: min(100vw - 100px, 100vh - 540px); padding-top: 24px; }
   #app[data-screen='album'] { --side: min(100vw - 200px, 100vh - 700px); }
+  #app[data-screen='book'] { --side: min(100vw - 100px, 100vh - 600px); }
+  #bookSays { font-size: 21px; }
   #words, #words.long { font-size: 25px; line-height: 1.35; }
   #stamp { font-size: 24px; margin-bottom: 16px; }
   .panel { padding-top: 24px; }
@@ -176,6 +211,12 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 }
 @media (min-aspect-ratio: 1/1) {
   #app { --foot: 76px; --side: min(100vh - 136px, 100vw - 420px); flex-direction: row; justify-content: center; align-items: center; gap: 30px; padding: 0 24px; }
+  #app[data-screen='book'] { --side: min(100vh - 136px, 100vw - 420px); }
+  #book { justify-content: center; padding-top: 0; }
+  #bookSays { font-size: 18px; margin-top: 12px; }
+  #turn button { width: 52px; height: 52px; }
+  #book .btn { margin-top: 24px; }
+  #bookBack, #book .btn[hidden] + #bookBack { margin: 14px 0 0; }
   .panel, #album { flex: 0 1 380px; align-self: stretch; width: auto; padding: 24px 0 0; }
   .sun { max-width: 360px; }
   #app[data-screen='album'] { --side: min(100vh - 136px, 100vw - 420px); }
@@ -198,6 +239,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   #call .cut { padding: 14px 10px 12px; }
   .btn { min-height: 48px; }
   #app[data-screen='album'] { --side: min(100vh - 78px, 100vw - 400px); }
+  #app[data-screen='book'] { --side: min(100vh - 78px, 100vw - 400px); }
   #grid { gap: 5px 8px; }
   #grid button { aspect-ratio: 1; padding: 3px 3px 7px; }
   #total { margin-top: 6px; font-size: 19px; }
