@@ -36,7 +36,7 @@ function tone(f0, f1, dur, vol, type = 'sine', delay = 0) {
   o.start(t);
   o.stop(t + dur + 0.03);
 }
-const VOICE = { baa: [215, 1.08], kouchou: [112, 1], uso: [135, 0.9], kuku: [330, 1.12], shitsumon: [365, 1.25], kame: [84, 0.9], machi: [190, 1] };
+const VOICE = { baa: [215, 1.08], kouchou: [112, 1], uso: [135, 0.9], kuku: [330, 1.12], shitsumon: [365, 1.25], kame: [84, 0.9], machi: [190, 1], kushami: [240, 1.3] };
 const VOWEL = [[760, 1200], [320, 2300], [360, 1050], [520, 1900], [480, 850]];
 /** ひと文字ずつ「あいうえお」のどれかの音にする。言葉には聞こえないが、しゃべっているのは分かる */
 function talk(who, text, slow) {
@@ -76,6 +76,7 @@ export function speak(who, text) {
   if (who === 'tokei') return void (tone(1500, 900, 0.05, 0.3, 'square'), tone(240, 160, 0.09, 0.3, 'triangle'));
   if (who === 'neko') return void (text === 'にゃ' ? tone(620, 420, 0.32, 0.16, 'triangle') : tone(58, 52, 1.2, 0.3, 'sawtooth'));
   if (who === 'densha') return void (tone(95, 60, 0.13, 0.5, 'triangle'), tone(95, 60, 0.13, 0.5, 'triangle', 0.17));
+  if (who === 'jihou') return void (text === 'ピッ' ? tone(880, 880, 0.1, 0.2, 'sine') : text === 'ポーン' ? tone(1760, 1750, 0.9, 0.2, 'sine') : tone(70, 190, 0.35, 0.12, 'sawtooth'));
   if (VOICE[who]) talk(who, text, who === 'kame');
 }
 export const sfx = {

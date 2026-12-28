@@ -70,6 +70,7 @@ export const IDEAS: readonly Idea[] = [
   // ---- ミステリー
   { ref: 'uso:hachiji', min: 3, feel: 'solve', say: { hitori: '記録は4つだけ。うそさがしをはじめてやるならここから。', futari: '2人で同じ画面を。先に見つけたほうは、だまって待ちます。' } },
   { ref: 'uso:ebi', min: 6, feel: 'solve', say: { hitori: 'ろうのえびをだれかがかじりました。うそは1行だけ。', futari: '1人が人の話、もう1人が残りの記録を読んで。' } },
+  { ref: 'uso:kanransha', min: 6, feel: 'solve', say: { hitori: '閉まった遊園地で、観覧車がひと回りしました。うそは1行だけ。', futari: '1人が人の話、もう1人が残りの記録を読んで。' } },
   { ref: 'uso:jitensha', min: 10, feel: 'solve', say: { hitori: '川に流された自転車が、直って帰ってきました。うそは1行だけ。', futari: '1人が人の話、もう1人が残りの記録を読んで。' } },
   { ref: 'uso:tebukuro', min: 10, feel: 'solve', say: { hitori: 'なくした手ぶくろが、2つ見つかります。うそは1行だけ。', futari: '1人が人の話、もう1人が残りの記録を読んで。' } },
   { ref: 'uso:tokei', min: 10, feel: 'solve', say: { hitori: '時計が正しかった夜の話です。紙に時刻を書くと早い。', futari: '1人が人の話、もう1人が時刻の記録を読んで。' } },
@@ -221,6 +222,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'page:lab/hakushu', min: 3, feel: 'think', say: { hitori: '200人の拍手が合図なしでどうなるか。予想してから。', futari: '予想を言いあってから、強さを上げます。', minna: '見たあとで本当にみんなで手をたたいてみてください。' } },
   { ref: 'page:lab/yukidama', min: 3, feel: 'think', say: { hitori: '予想してから、2人の雪玉を的に分けて投げます。', futari: '1人が妹、1人が兄。どちらの的に何球投げるかで勝負します。', minna: '「兄が勝つことはある？」を全員で手をあげてから。' } },
   { ref: 'page:lab/watasu', min: 3, feel: 'think', say: { hitori: '予想してから、100人が1枚ずつわたすのを1000回見ます。', futari: 'いちばん多い人が何枚になるか、言い合ってから。' } },
+  { ref: 'page:lab/gyakuten', min: 3, feel: 'think', say: { hitori: '予想してから、1年ぶんのじゃんけんを線にします。', futari: '何回入れかわるか言い合ってから、線を引きます。', minna: '全員で予想してから、1000軒ぶんを数えます。' } },
   { ref: 'page:lab/omikuji', min: 3, feel: 'think', say: { hitori: '予想してから、1000人に大吉が出るまで引いてもらいます。', kodomo: '何枚めで大吉が出るか当てっこしながら引きます。', futari: 'なわの大吉がどうなるか言い合ってから引きます。', minna: '初詣の前に全員で予想してからためします。' } },
   { ref: 'page:lab/himo', min: 3, feel: 'think', say: { hitori: '予想してから、4万kmのひもを10cmずつ長くします。', futari: '何が通れるか言い合ってから、足していきます。', kodomo: '何が通れるかを指さしてから、ボタンでひもをのばします。' } },
   { ref: 'page:lab/nengajo', newYear: true, min: 3, feel: 'think', say: { hitori: '予想してから、年賀状を1枚だけ出し忘れてみます。', futari: 'どうなるか言い合ってから、1枚押します。', minna: '全員で予想してから、1000組を30年ためします。' } },

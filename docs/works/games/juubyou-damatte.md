@@ -7,3 +7,4 @@
 - Times are whole hundredths, so that the sum is the sum of what was shown. The numbers in the link are places in `IDS`: add at the end only.
 - A new word lets the one before go at once (a tester could read neither), except in 「10人いっぺんに」, where the heap is the joke. That one opens when all ten have been met. The cat goes by itself at 9.4 s: before, somebody who did not stroke it lost five seconds.
 - Letters: only what is said aloud is in the poster's font (`loudOnes` in `game-letters.mjs`), then `python3 scripts/game-letters-fill.py juubyou-damatte/koe`.
+- Whoever joins after the first ten goes into `LATER` (`logic.js`), never into `TEN`: the first two games are the ten, 「10人いっぺんに」 opens with them, and unmet newcomers come first from the third game on (第568回: a sneeze that does not come, a time signal that is exact six times and then loses the line).

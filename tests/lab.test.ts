@@ -34,6 +34,7 @@ import { call, chanceUp, floorAt, goesUp, moment, ups } from '../src/lib/lab/ere
 import { around, grow, isLess, report } from '../src/lib/lab/friends';
 import { LAW, SEEDS, World, differ, lawName, spread } from '../src/lib/lab/life';
 import { crowd as worshippers, ownShare, tally as slipCount, tied, OWN_MEAN } from '../src/lib/lab/omikuji';
+import { DAYS, between, changeLaw, daysLaw, elderDays, lopsided, meanChanges, turnsOf, year, youngerAhead } from '../src/lib/lab/gyakuten';
 import { KAME, guessed, kameRight, kameSays, kameScore, markOf, parseGuesses, score, shareLine, watched } from '../src/lib/lab/guess';
 import { komaOf } from '../src/lib/lab/koma';
 import { EXPERIMENTS, askedOn, experimentOf } from '../src/lib/lab/list';
@@ -527,6 +528,43 @@ describe('地球をひと回りするひも', () => {
   });
 });
 
+describe('毎日じゃんけんの逆転', () => {
+  it('counts a change only when the lead passes to the other', () => {
+    expect(turnsOf([0, 1, 0, 1, 0, -1, 0, -1, 0, 1])).toEqual([5, 9]);
+    expect(elderDays([0, 1, 0, -1, -2])).toBe(2);
+  });
+  it('works out the chances: the sum, day by day, and homes played out', () => {
+    // Day by day: where the score stands, who led last, how often it has changed.
+    let now = new Map([['0,0,0', 1]]);
+    for (let day = 0; day < DAYS; day++) {
+      const next = new Map<string, number>();
+      for (const [key, p] of now) {
+        const [at, lead, n] = key.split(',').map(Number) as [number, number, number];
+        for (const v of [at + 1, at - 1]) {
+          const who = Math.sign(v) || lead;
+          const to = `${v},${who},${n + (lead && who !== lead ? 1 : 0)}`;
+          next.set(to, (next.get(to) ?? 0) + p / 2);
+        }
+      }
+      now = next;
+    }
+    const law = changeLaw();
+    const stepped = law.map(() => 0);
+    for (const [key, p] of now) stepped[Number(key.split(',')[2])]! += p;
+    law.forEach((p, r) => expect(stepped[r]).toBeCloseTo(p, 10));
+    expect(meanChanges()).toBeCloseTo(7.127, 3);
+    expect(law.indexOf(Math.max(...law))).toBe(0);
+    const days = daysLaw();
+    expect(lopsided(days)).toBeCloseTo(0.414, 3);
+    expect(between(days, 0.45, 0.55)).toBeCloseTo(0.063, 3);
+    const rnd = random(3);
+    const homes = Array.from({ length: 20000 }, () => year(rnd));
+    expect(homes.reduce((a, y) => a + turnsOf(y).length, 0) / homes.length).toBeCloseTo(meanChanges(), 0);
+    expect(homes.filter((y) => Math.max(elderDays(y), DAYS - elderDays(y)) > 0.9 * DAYS).length / homes.length).toBeCloseTo(lopsided(days), 1);
+    expect([0.5, 0.55].map((p) => youngerAhead(p))).toEqual([expect.closeTo(0.5, 9), expect.closeTo(0.0276, 4)]);
+  }, 30000);
+});
+
 describe('その場でためす', () => {
   /** What a run has to show for the answer in the list to be right, whatever the luck. */
   const holds: Record<string, (q: Quick) => boolean> = {};
@@ -535,7 +573,7 @@ describe('その場でためす', () => {
   const on = (lo: number, hi: number) => (q: Quick) => q.kind === 'spread' && (q.end === 'mean' ? mean(q.falls) : median(q.falls)) > lo && (q.end === 'mean' ? mean(q.falls) : median(q.falls)) < hi;
   Object.assign(holds, {
     'monty-hall': near(0.58, 0.75), hako: near(0.25, 0.38), seki: near(0.43, 0.57), mikan: near(0.3, 0.44), osaki: near(0.27, 0.4), erebeta: near(0.84, 0.94), shikaru: near(0.8, 0.93), janken: near(0.91, 0.98), kensa: near(0.02, 0.25), tomodachi: near(0.7, 0.95), omikuji: near(0.17, 0.23),
-    tanjobi: on(20, 26), bus: on(8.5, 11.5), gacha: on(26, 33), soba: on(2.9, 3.7), kiru: on(14, 18), kiroku: on(4.7, 5.7), watasu: on(45, 57),
+    gyakuten: on(6, 8.3), tanjobi: on(20, 26), bus: on(8.5, 11.5), gacha: on(26, 33), soba: on(2.9, 3.7), kiru: on(14, 18), kiroku: on(4.7, 5.7), watasu: on(45, 57),
     koukan: (q: Quick) => q.kind === 'rows' && Math.abs(mean(q.rows[0]!.hits) - mean(q.rows[1]!.hits)) < 0.05,
     saikoro: (q: Quick) => q.kind === 'rows' && q.rows.every((r) => mean(r.hits) < 0.5),
     kasa: (q: Quick) => q.kind === 'rows' && mean(q.rows[1]!.hits) > 0.01 && mean(q.rows[2]!.hits) < 0.0115,

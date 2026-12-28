@@ -121,7 +121,8 @@ function spread(p: Pen, q: Spread, when: number[], s: number, flag: number | nul
   if (flag !== null && (s < 1 || Math.abs(x(flag) - x(v)) > 6)) {
     c.font = font(13);
     // Away from where the result will stand, unless there is no room on that side.
-    const words = `あなた ${flag}${q.unit}`;
+    // A guess past the end of the line stands at the end, with an arrow.
+    const words = `あなた ${flag}${q.unit}${flag > q.to ? ' →' : ''}`;
     const room = c.measureText(words).width + 8;
     const leftward = x(flag) < x(v) ? x(flag) > room : x(flag) + room > w;
     c.textAlign = leftward ? 'right' : 'left';

@@ -3,17 +3,22 @@ export const GOAL = 1000;
 export const LAST = 1500; // ここまで押さなければ、そこで終わり
 export const QUIET = 'shizuka';
 export const TEN = ['baa', 'kouchou', 'neko', 'uso', 'machi', 'tokei', 'kuku', 'shitsumon', 'densha', 'kame'];
-const IDS = [QUIET, ...TEN]; // リンクの中の番号。並びは変えない（ふえたら、うしろに足す）
+/** あとから来た人。はじめの2回が終わると、まだ会っていない人から来る */
+export const LATER = ['kushami', 'jihou'];
+export const ALL = [...TEN, ...LATER];
+const IDS = [QUIET, ...ALL]; // リンクの中の番号。並びは変えない（ふえたら、うしろに足す）
 
 /** はじめの2回で10人みんなに会う。そのあとは、くじ */
-export function lineup(games, random = Math.random) {
+export function lineup(games, random = Math.random, met = {}) {
   if (games < 2) return [QUIET, ...TEN.slice(games * 5, games * 5 + 5)];
-  const pool = [...TEN];
+  const pool = [...ALL];
   for (let i = pool.length - 1; i > 0; i -= 1) {
     const j = Math.floor(random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  return [QUIET, ...pool.slice(0, 5)];
+  const fresh = LATER.filter((id) => !met[id]);
+  const five = [...fresh, ...pool.filter((id) => !fresh.includes(id))].slice(0, 5);
+  return [QUIET, ...pool.filter((id) => five.includes(id))];
 }
 export const cs = (ms) => Math.max(0, Math.min(LAST, Math.round(ms / 10)));
 export const off = (t) => t - GOAL;
@@ -66,7 +71,7 @@ export function fromHash(hash) {
 export function clean(x) {
   const n = (v) => (Number.isFinite(v) && v >= 0 ? Math.round(v) : 0);
   const met = {};
-  for (const id of TEN) {
+  for (const id of ALL) {
     const m = x?.met?.[id];
     if (Array.isArray(m) && n(m[0]) > 0 && Number.isFinite(m[1])) met[id] = [n(m[0]), Math.round(m[1]), n(m[2])];
   }

@@ -226,6 +226,11 @@ const KOMA: Record<string, readonly string[]> = {
     `${floor()}${[['318', 34], ['95', 100], ['640', 166]].map(([t, x]) => card(x as number, 104, t as string, t === '95' ? WHITE : HI, 0, 58, 58)).join('')}${[34, 166].map((x) => `<path d="M${x - 14} 48q0-28 14-28t14 28l5 7h-38z" fill="${WHITE}" ${EDGE}/><circle cx="${x}" cy="62" r="4.500" fill="${INK}"/>`).join('')}${word(219, 116, 30, '…')}`,
     `${grid(10, 5, (c, r) => `<rect x="${22 + c * 20}" y="${20 + r * 18}" width="15" height="13" rx="2" fill="${WHITE}" stroke="${INK}" stroke-width="3"/>`)}${word(120, 146, 26, '100枚')}`,
   ],
+  gyakuten: [
+    `${floor()}${man(48, 140, WHITE, 1.1, [34, -6])}${man(192, 140, GREY, 1.1)}<path d="M178 100L146 92" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M178 100L146 92" stroke="${GREY}" stroke-width="6" stroke-linecap="round"/>${dot([100, 92], WHITE)}${dot([138, 92], WHITE)}${word(48, 40, 22, '兄')}${word(192, 40, 22, '妹')}${word(120, 40, 20, '毎晩')}`,
+    `${[0, 1, 2].map((i) => `<ellipse cx="72" cy="${126 - i * 14}" rx="44" ry="10" fill="${WHITE}" ${EDGE}/>`).join('')}${floor()}${word(72, 52, 24, '皿洗い')}${word(178, 74, 38, '365')}${word(178, 106, 22, '日')}`,
+    `${box(34, 10, 172, 140, PALE, 10)}${box(58, 28, 124, 100, WHITE, 3)}<path d="M120 36V120M66 60H174" stroke="${INK}" stroke-width="3.500"/>${word(90, 53, 20, '兄')}${word(150, 53, 20, '妹')}<path d="M72 74v24M81 74v24M90 74v24M99 74v24M68 92l36-12M136 74v24M145 74v24M154 74v24" stroke="${INK}" stroke-width="3.500" stroke-linecap="round"/><circle cx="120" cy="28" r="8" fill="${INK}"/>`,
+  ],
   omikuji: [
     `${[0, 1, 2, 3, 4].map((i) => slip(52 + i * 34, 104, i === 2, 1.1)).join('')}${word(120, 142, 24, '5回に1回')}`,
     `${floor()}${man(40, 140, WHITE, 1.05, [24, -8])}${slip(92, 100, false)}${slip(124, 100, false)}${slip(156, 100, false)}${slip(196, 108, true, 1.2)}${arrow('M84 118H146', [150, 118], 0, 5)}`,

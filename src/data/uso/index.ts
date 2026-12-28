@@ -4,11 +4,12 @@ import { EBI } from './ebi';
 import { FUNA } from './funa';
 import { HACHIJI } from './hachiji';
 import { JITENSHA } from './jitensha';
+import { KANRANSHA } from './kanransha';
 import { TEBUKURO } from './tebukuro';
 import { TOKEI } from './tokei';
 import { YUKIDARUMA } from './yukidaruma';
 
-export const USO_CASES: readonly UsoCase[] = [BUCHO, FUNA, YUKIDARUMA, TOKEI, TEBUKURO, HACHIJI, JITENSHA, EBI];
+export const USO_CASES: readonly UsoCase[] = [BUCHO, FUNA, YUKIDARUMA, TOKEI, TEBUKURO, HACHIJI, JITENSHA, EBI, KANRANSHA];
 
 /** Published cases, newest first. */
 export function publishedUso(cases: readonly UsoCase[] = USO_CASES): UsoCase[] {

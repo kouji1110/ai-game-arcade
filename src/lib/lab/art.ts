@@ -289,7 +289,13 @@ function shrineRope(): string {
   const row = (y: number, n: number) => Array.from({ length: n }, (_, i) => { const x = 18 + (i * 284) / (n - 1); const u = (x + 6) / 332; return knot(Math.round(x), Math.round(y + 44 * u * (1 - u)), [-14, 8, -4, 16][i % 4]!); }).join('');
   return `${ground('#c83c14')}${line(26)}${row(26, 9)}${line(92)}${row(92, 8)}<g transform="translate(160 122) rotate(-6)"><rect x="-30" y="-38" width="60" height="112" rx="6" fill="${HI}" stroke="${INK}" stroke-width="6"/><g font-size="40" font-weight="800" text-anchor="middle" fill="${INK}"><text y="6">大</text><text y="52">吉</text></g></g>`;
 }
+/** The score on the fridge door, and two hands about to throw. */
+function fridge(): string {
+  const tally = (x: number, y: number, n: number) => Array.from({ length: n }, (_, i) => `<path d="M${x + i * 11} ${y}v26" stroke="${INK}" stroke-width="4.500" stroke-linecap="round"/>`).join('');
+  return `${ground('#0b6e75')}<rect x="62" y="18" width="196" height="164" rx="6" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="160" cy="20" r="11" fill="${HI}" stroke="${INK}" stroke-width="5"/><path d="M160 38V166M76 78H244" stroke="${INK}" stroke-width="5"/><g font-size="30" font-weight="800" text-anchor="middle" fill="${INK}"><text x="112" y="68">兄</text><text x="208" y="68">妹</text></g>${tally(92, 94, 4)}${tally(92, 132, 3)}${tally(188, 94, 4)}${tally(188, 132, 2)}`;
+}
 const ART: Record<string, () => string> = {
+  gyakuten: fridge,
   omikuji: shrineRope,
   himo: earthCord,
   nengajo: nengaCards,

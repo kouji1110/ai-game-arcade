@@ -1,4 +1,4 @@
-import { GOAL, HASH, LAST, QUIET, TEN, add, clean, cs, fromHash, lineup, metAll, off, pull, say, show, sum, title as rank, toHash, weakest } from './logic.js';
+import { ALL, GOAL, HASH, LAST, LATER, QUIET, add, clean, cs, fromHash, lineup, metAll, off, pull, say, show, sum, title as rank, toHash, weakest } from './logic.js';
 import { PEOPLE, catTruth } from './people.js';
 import { INK, SKIN, build, onSkin, paint, still } from './draw.js';
 import { hush, ready, sfx, sound, speak } from './sound.js';
@@ -68,7 +68,7 @@ function meet() {
   if (n && who() !== 'minna') {
     // あいさつのあいだも、口が動く
     talk(man().intro.replace(/\s/g, '').slice(0, 9), 0.1);
-    if (!['neko', 'densha', 'tokei'].includes(who())) speak(who(), man().intro.replace(/\s/g, '').slice(0, 9));
+    if (!['neko', 'densha', 'tokei', 'jihou'].includes(who())) speak(who(), man().intro.replace(/\s/g, '').slice(0, 9));
     loop();
   }
 }
@@ -277,7 +277,7 @@ function end() {
     : `<h2 id="cardTitle">${rank(total)}</h2><p class="total">6回ぜんぶで<b>${show(total)}</b>秒のずれ</p>`;
   const why = Math.abs(drift) < 20 ? 'じゃまがあっても、数える速さは変わりませんでした。' : `じゃまが入ると、しずかなときより平均${show(drift)}秒<br />${drift < 0 ? 'はやく' : 'おそく'}なりました。`;
   openCard(`${head}<div class="rows">${ids.map((id, i) => `<div class="row${i === worst ? ' is-worst' : ''}">${small(id)}<span>${PEOPLE[id].name}${i === worst ? '<small>いちばん、つられた相手</small>' : versus ? `<small>友だち ${(versus.times[i] / 100).toFixed(2)}</small>` : ''}</span><em><b>${(times[i] / 100).toFixed(2)}</b><small>${say(times[i])}</small></em></div>`).join('')}</div>
-<p class="word-end">${why}${better ? `<br />いままでの${show(was)}秒より、よくなりました。` : ''}${kept.games === 1 && !versus ? '<br />次は、ちがう5人が来ます。' : kept.games > 1 && kept.all === null && metAll(kept) ? '<br />はじめの画面に「10人いっぺんに」が出ました。' : ''}</p>
+<p class="word-end">${why}${better ? `<br />いままでの${show(was)}秒より、よくなりました。` : ''}${kept.games === 1 && !versus ? '<br />次は、ちがう5人が来ます。' : !versus && !LATER.every((id) => kept.met[id]) ? '<br />次は、新しい人が2人来ます。' : kept.games > 1 && kept.all === null && metAll(kept) ? '<br />はじめの画面に「10人いっぺんに」が出ました。' : ''}</p>
 <div class="acts"><button class="btn main" data-do="send">${versus ? 'この結果を送りかえす' : '同じ6回で、友だちに挑む'}</button><button class="btn" data-do="again">もう1回</button><button class="btn" data-do="title">はじめの画面</button></div>`);
   sfx.end();
   void post(total, worst, theirs);
@@ -344,7 +344,7 @@ function send() {
   });
 }
 function list() {
-  openCard(`<h2 id="cardTitle">つられた記録</h2><div class="rows">${TEN.map((id) => {
+  openCard(`<h2 id="cardTitle">つられた記録</h2><div class="rows">${ALL.map((id) => {
     const m = kept.met[id];
     if (!m) return `<div class="row"><svg viewBox="0 0 44 40" style="background:#d9ccb0" aria-hidden="true"></svg><span>まだ会っていない人</span><em></em></div>`;
     const mean = Math.round(m[1] / m[0]);
@@ -367,7 +367,7 @@ function title() {
 function start(against = null) {
   ready();
   versus = against;
-  ids = against ? against.ids : lineup(kept.games);
+  ids = against ? against.ids : lineup(kept.games, Math.random, kept.met);
   times = [];
   n = 0;
   meet();

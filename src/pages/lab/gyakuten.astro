@@ -1,0 +1,194 @@
+---
+import LabPage from '../../components/LabPage.astro';
+---
+
+<LabPage slug="gyakuten">
+  <section class="lab-stage" data-gy>
+    <h2>1年を線にする</h2>
+    <p class="lab-note">右へ行くほど日がたちます。まん中の線から離れるほど勝ち数の差が大きく、丸はリードが入れかわった所です。</p>
+    <canvas class="gy-year" data-gy-year role="img" aria-label="1年の勝ち数の差の線。まん中より上は兄のリード"></canvas>
+    <p class="lab-big"><span>リードの入れかわり</span><b data-gy-turns>まだ</b></p>
+    <p class="lab-say" role="status" data-gy-say>ボタンを押すと365回じゃんけんします。</p>
+    <div class="lab-row">
+      <button type="button" class="btn btn-hi" data-gy-one>1年やってみる</button>
+      <button type="button" class="btn" data-gy-many>1000軒の家でやってみる</button>
+    </div>
+    <div data-result></div>
+    <div class="gy-homes" data-gy-homes hidden>
+      <h2>1000軒の入れかわり</h2>
+      <canvas class="gy-bars" data-gy-bars role="img" aria-label="入れかわりの回数ごとの家の数"></canvas>
+      <p class="lab-note">横は入れかわりの回数。棒は今の1000軒、短い横線は計算した数です。</p>
+      <p class="lab-say" role="status" data-gy-homes-say></p>
+    </div>
+  </section>
+
+  <Fragment slot="why">
+    <p>勝ちと負けはいつも半分ずつです。それでも、いったん差がつくと、そこから追いつくのに何日もかかります。追いついても、追いぬかずに元の側へもどることもあります。</p>
+    <p>だから1年が長くても、入れかわりは思ったほどふえません。計算すると平均は<b data-gy-mean></b>回です。回数ごとに分けると、いちばん多いのは一度も入れかわらない0回で、100軒に<b data-gy-none></b>軒。1回や2回の家もほとんど同じだけあります。</p>
+    <section class="gy-more">
+      <h3>リードしていた日は半分ずつ？</h3>
+      <p>1年のうち何%の日を兄がリードしていたか、家ごとに数えます。いちばん多いのは半分ではなく、両はしです。</p>
+      <canvas class="gy-share" data-gy-share role="img" aria-label="兄がリードしていた日の割合ごとの家の数。両はしが高く、まん中が低い"></canvas>
+      <p class="lab-note">左はしは「ほとんど妹」、右はしは「ほとんど兄」。引き分けで並んだ日は、前の日にリードしていた人の日にします。</p>
+      <p class="gy-told" data-gy-share-say></p>
+      <p><b>1年ずっと勝ち越していても、強いとはかぎりません。</b></p>
+    </section>
+    <section class="gy-more">
+      <h3>兄を少しだけ強くすると？</h3>
+      <p>兄が1回のじゃんけんに勝つ確率を変えて、それでも妹が勝ち越して1年を終える家を数えます。</p>
+      <div class="gy-strength" data-gy-strength>
+        <button type="button" value="0.5" aria-pressed="false">50%</button>
+        <button type="button" value="0.52" aria-pressed="false">52%</button>
+        <button type="button" value="0.55" aria-pressed="false">55%</button>
+        <button type="button" value="0.6" aria-pressed="false">60%</button>
+      </div>
+      <canvas class="gy-dots" data-gy-dots role="img" aria-label="1000軒の点。黒は妹が勝ち越した家"></canvas>
+      <p class="gy-told" role="status" data-gy-strength-say>上の数字を押してください。</p>
+    </section>
+  </Fragment>
+</LabPage>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { DAYS, changeLaw, daysLaw, elderDays, lopsided, between, meanChanges, turnsOf, year, youngerAhead } from '../../lib/lab/gyakuten';
+  import { fresh } from '../../lib/lab/rng';
+  import { choose, done, loop, onLook, pen, reduced } from '../../scripts/lab/kit';
+  import { drawBars, drawHomes, drawYear } from '../../scripts/lab/gyakuten-draw';
+
+  onPage('lab-gyakuten', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-gy]');
+    if (!root) return;
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(`[data-lab] ${s}`)!;
+    const line = q<HTMLCanvasElement>('[data-gy-year]');
+    const bars = q<HTMLCanvasElement>('[data-gy-bars]');
+    const share = q<HTMLCanvasElement>('[data-gy-share]');
+    const dots = q<HTMLCanvasElement>('[data-gy-dots]');
+    const rnd = fresh();
+    const HOMES = 1000;
+    const WIDE = 31;
+    const law = changeLaw();
+    let path: number[] | null = null;
+    let turns: number[] = [];
+    let upto = 0;
+    let time = 0;
+    let rise = 0;
+    /** Of the thousand homes: how many changed so often, and how many had such a share of days. */
+    let often: number[] = [];
+    let shares: number[] = [];
+    let strong: number | null = null;
+
+    const paintYear = () => {
+      if (!line.clientWidth) return;
+      const { c, w, h, t } = pen(line);
+      drawYear(c, w, h, t, path, upto, turns);
+    };
+    const paintBars = () => {
+      if (!bars.clientWidth) return;
+      const { c, w, h, t } = pen(bars);
+      drawBars(c, w, h, t, often, rise, [[0, '0回'], [10, '10回'], [20, '20回'], [30, '30回以上']], law.slice(0, WIDE).map((p, i) => (i === WIDE - 1 ? law.slice(i).reduce((a, b) => a + b, 0) : p) * HOMES));
+    };
+    const paintShare = () => {
+      if (!share.clientWidth || !shares.length) return;
+      const { c, w, h, t } = pen(share);
+      drawBars(c, w, h, t, shares, 1, [[0, '兄0%'], [4.5, '50%'], [9, '兄100%']], undefined, true);
+    };
+    const paintDots = () => {
+      if (!dots.clientWidth) return;
+      const { c, w, h, t } = pen(dots);
+      drawHomes(c, w, h, t, strong === null ? 0 : Math.round(youngerAhead(strong) * HOMES));
+    };
+    const passed = () => turns.filter((d) => d <= upto).length;
+    const count = () => {
+      q('[data-gy-turns]').textContent = path ? `${passed()}回` : 'まだ';
+    };
+    const settle = () => {
+      const elder = elderDays(path!);
+      const last = path![DAYS]!;
+      q('[data-gy-say]').textContent = `${last > 0 ? '兄' : '妹'}の${Math.abs(last)}勝ち越しで1年が終わりました。兄がリードしていたのは${DAYS}日のうち${elder}日です。これは1軒だけの話。ほかの家はどうなるでしょう。`;
+    };
+    const run = loop(signal, (dt) => {
+      time += dt;
+      upto = reduced() ? DAYS : Math.min(DAYS, Math.floor((time / 5) * DAYS));
+      paintYear();
+      count();
+      if (upto < DAYS) return true;
+      settle();
+      return false;
+    });
+    q('[data-gy-one]').addEventListener('click', () => {
+      path = year(rnd);
+      turns = turnsOf(path);
+      time = upto = 0;
+      q('[data-gy-one]').textContent = 'もう1年';
+      q('[data-gy-say]').textContent = 'じゃんけん中です。';
+      count();
+      run.start();
+    }, { signal });
+
+    /** A thousand homes, a year each. */
+    const gather = () => {
+      often = new Array<number>(WIDE).fill(0);
+      shares = new Array<number>(10).fill(0);
+      for (let i = 0; i < HOMES; i++) {
+        const y = year(rnd);
+        often[Math.min(WIDE - 1, turnsOf(y).length)]!++;
+        shares[Math.min(9, Math.floor((elderDays(y) / DAYS) * 10))]!++;
+      }
+    };
+    let told = false;
+    const tellWhy = () => {
+      const days = daysLaw();
+      q('[data-gy-share-say]').textContent = `どちらかが1年の9割より長くリードする家は100軒に約${Math.round(lopsided(days) * 100)}軒。兄の日が45%から55%の「だいたい半分」の家は約${Math.round(between(days, 0.45, 0.55) * 100)}軒しかありません。上の棒は今の1000軒を10%ずつに分けた数です。`;
+      paintShare();
+    };
+    const grow = loop(signal, (dt) => {
+      rise = reduced() ? 1 : Math.min(1, rise + dt / 2);
+      paintBars();
+      if (rise < 1) return true;
+      q('[data-gy-homes-say]').textContent = `0回の家は${often[0]}軒、5回以下の家は${often.slice(0, 6).reduce((a, b) => a + b, 0)}軒でした。`;
+      if (!told) {
+        told = true;
+        done(root);
+      }
+      return false;
+    });
+    q('[data-gy-many]').addEventListener('click', () => {
+      gather();
+      rise = 0;
+      q('[data-gy-homes]').hidden = false;
+      q('[data-gy-homes-say]').textContent = '';
+      q('[data-gy-many]').textContent = 'もう1000軒';
+      tellWhy();
+      grow.start();
+      q('[data-gy-homes]').scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    }, { signal });
+
+    q('[data-gy-mean]').textContent = meanChanges().toFixed(1);
+    q('[data-gy-none]').textContent = String(Math.round(law[0]! * 100));
+    choose(q('[data-gy-strength]'), (value) => {
+      strong = Number(value);
+      const s = youngerAhead(strong) * 100;
+      const pct = Math.round(strong * 100);
+      q('[data-gy-strength-say]').textContent = strong === 0.5
+        ? `兄の勝つ確率が50%なら、妹が勝ち越す家は100軒に${Math.round(s)}軒。ちょうど半分です。`
+        : `兄の勝つ確率が${pct}%でも、妹が勝ち越す家は100軒に${s >= 0.95 ? `約${s < 9.5 ? s.toFixed(1) : Math.round(s)}軒` : `${s.toFixed(3)}軒`}。黒い点が1000軒のうちのその家です。`;
+      paintDots();
+    });
+    // Somebody who comes back with the answer known may open the reason first: a thousand homes come then.
+    q('.lab-why').addEventListener('toggle', () => {
+      if (!shares.length) gather();
+      tellWhy();
+      paintDots();
+    }, { signal });
+    onLook(line, signal, paintYear);
+    onLook(bars, signal, paintBars);
+    onLook(share, signal, paintShare);
+    onLook(dots, signal, paintDots);
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/lab.css';
+  @import '../../styles/lab-why.css';
+  @import '../../styles/lab-gyakuten.css';
+</style>

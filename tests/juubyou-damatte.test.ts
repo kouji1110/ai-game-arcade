@@ -4,7 +4,7 @@ import * as people from '../public/play/juubyou-damatte/people.js';
 
 type Person = { words: [number, string][]; truth: string; mark?: [number, string]; asks?: [number, string, string[]][] };
 const PEOPLE = people.PEOPLE as unknown as Record<string, Person>;
-const { QUIET, TEN, add, clean, cs, fromHash, lineup, pull, sum, title, toHash, weakest } = logic as any;
+const { ALL, LATER, QUIET, TEN, add, clean, cs, fromHash, lineup, pull, sum, title, toHash, weakest } = logic as any;
 
 describe('10秒だけ、だまってて', () => {
   it('lets everybody come in the first two games, and five different ones afterwards', () => {
@@ -13,11 +13,13 @@ describe('10秒だけ、だまってて', () => {
       const ids = lineup(g);
       expect(ids[0]).toBe(QUIET);
       expect(new Set(ids).size).toBe(6);
+      expect(ids).toEqual(expect.arrayContaining(LATER)); // nobody has met them yet
     }
+    expect(new Set(Array.from({ length: 60 }, () => lineup(9, Math.random, { kushami: [1, 0, 0], jihou: [1, 0, 0] }).slice(1)).flat())).toEqual(new Set(ALL));
   });
   it('tells the truth about when they said it', () => {
     const said = (id: string, word: string) => PEOPLE[id]!.words.find(([, w]) => w === word)![0];
-    for (const [id, word] of [['kouchou', '10！'], ['uso', 'いま！'], ['machi', 'おめでとう！']] as const) {
+    for (const [id, word] of [['kouchou', '10！'], ['uso', 'いま！'], ['machi', 'おめでとう！'], ['jihou', 'ポーン']] as const) {
       expect(PEOPLE[id]!.truth).toContain(`${said(id, word).toFixed(2)}秒`);
       expect(PEOPLE[id]!.mark![0]).toBe(said(id, word));
     }
@@ -25,10 +27,12 @@ describe('10秒だけ、だまってて', () => {
     expect(24 * 60 * (1 - 1 / 1.18)).toBeCloseTo(220, 0); // 3時間40分
     expect(PEOPLE.densha!.words.find(([t]) => t === 5)![1]).toBe('3号車');
     expect(PEOPLE.kame!.words.filter(([t]) => t <= 10).at(-1)![1]).toBe('さ');
+    expect(PEOPLE.kushami!.truth).toContain(`${said('kushami', 'はくしょん！').toFixed(2)}秒`);
+    expect(PEOPLE.jihou!.words.slice(0, 6)).toEqual([1, 2, 3, 4, 5, 6].map((s) => [s, 'ピッ']));
     expect(PEOPLE.shitsumon!.asks!.every(([, , c]) => c.includes('7'))).toBe(true);
   });
   it('goes on talking until the end, in order', () => {
-    for (const id of TEN) {
+    for (const id of ALL) {
       const at = PEOPLE[id]!.words.map(([t]) => t);
       expect(at).toEqual([...at].sort((a, b) => a - b));
       expect(at.at(-1)!).toBeGreaterThan(12.9);

@@ -5,6 +5,7 @@
  */
 export const WALLS: Readonly<Record<string, string>> = {
   nengajo: '#ec6a52',
+  gyakuten: '#0b6e75',
   omikuji: '#c83c14',
   himo: '#8fbf5a',
   erebeta: '#23518f',

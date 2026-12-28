@@ -1,0 +1,36 @@
+<!-- まっくらな観覧車が回った: 題の12文字が、12このかご。観覧車は、そのまま11時をさす時計。黒い板をほった版画の手ざわり -->
+<style>body{background:#17171f}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="c" width="1200" height="1600"></canvas>
+<script type="module">
+await Promise.all([document.fonts.load('400 100px "Dela Gothic One"','まっくらな観覧車が回った')]);
+const cv=document.getElementById('c'),c=cv.getContext('2d');c.scale(2,2);
+const BG='#17171f',PA='#efe6d2',G='#4a4854';
+let s=11;const R=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648};
+c.fillStyle=BG;c.fillRect(0,0,600,800);
+const X=300,Y=322,Q=236;
+// 彫り残しの線: 輪のまわりに、まわる向きの短い線
+c.lineCap='round';
+for(let i=0;i<620;i++){const r=300+R()*330,a=R()*6.283,l=(.03+R()*.09);c.strokeStyle=R()<.5?'#262631':'#2d2d3a';c.lineWidth=1.5+R()*2.5;c.beginPath();c.arc(X,Y,r,a,a+l);c.stroke()}
+// 地面と脚
+const cut=(pts,col)=>{c.fillStyle=col;c.beginPath();for(const[x,y]of pts)c.lineTo(x+(R()-.5)*2,y+(R()-.5)*2);c.closePath();c.fill()};
+cut([[X-9,Y],[X+9,Y],[X+150,742],[X+118,742]],G);cut([[X-9,Y],[X+9,Y],[X-118,742],[X-150,742]],G);
+cut([[0,738],[600,730],[600,800],[0,800]],PA);
+for(let i=0;i<70;i++){const x=R()*600,y=742+R()*54;c.strokeStyle=BG;c.lineWidth=1.4+R()*2;c.beginPath();c.moveTo(x,y);c.lineTo(x+14+R()*40,y-1);c.stroke()}
+// 輪とほね
+const ring=(r,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let a=0;a<=6.3;a+=.06)c.lineTo(X+Math.cos(a)*(r+(R()-.5)*1.6),Y+Math.sin(a)*(r+(R()-.5)*1.6));c.closePath();c.stroke()};
+ring(Q,7,G);ring(Q-26,3,G);
+for(let i=0;i<12;i++){const a=i/12*6.283-1.5708;c.strokeStyle=G;c.lineWidth=3;c.beginPath();c.moveTo(X,Y);c.lineTo(X+Math.cos(a)*Q,Y+Math.sin(a)*Q);c.stroke()}
+// 時計の針: 11時
+const hand=(a,l,w)=>{c.save();c.translate(X,Y);c.rotate(a);cut([[-w*.7,22],[w*.7,22],[w,-l*.72],[0,-l],[-w,-l*.72]],PA);c.restore()};
+hand(0,172,9);hand(-Math.PI/6,118,15);
+c.fillStyle=PA;c.beginPath();c.arc(X,Y,21,0,7);c.fill();c.fillStyle=BG;c.beginPath();c.arc(X,Y,8,0,7);c.fill();
+// かご: 1文字ずつ。12時から右まわり
+const COL=['#d8452f','#efe6d2','#5f8f9b','#efe6d2','#d98a4a','#efe6d2'];
+[...'まっくらな観覧車が回った'].forEach((t,i)=>{const a=i/12*6.283-1.5708,x=X+Math.cos(a)*Q,y=Y+Math.sin(a)*Q;
+ const col=COL[i%6];
+ cut([[x-3,y-52],[x+3,y-52],[x+3,y-30],[x-3,y-30]],PA);
+ cut([[x-34,y-42],[x+34,y-42],[x+52,y-14],[x+50,y+32],[x+38,y+48],[x-38,y+48],[x-50,y+32],[x-52,y-14]],BG);
+ cut([[x-30,y-38],[x+30,y-38],[x+47,y-13],[x+45,y+30],[x+35,y+43],[x-35,y+43],[x-45,y+30],[x-47,y-13]],col);
+ c.font='400 72px "Dela Gothic One"';c.textAlign='center';c.textBaseline='middle';c.fillStyle=BG;c.fillText(t,x,y+3)});
+globalThis.done=1;
+</script>

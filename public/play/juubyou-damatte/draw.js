@@ -10,6 +10,7 @@ let clip = 0;
 export const SKIN = {
   shizuka: '#2a3a6b', baa: '#f3a9b5', kouchou: '#e2703a', neko: '#a9a3c9', uso: '#93ab4d', machi: '#1c1b4a',
   minna: '#1d1a24', tokei: '#8d4a2c', kuku: '#ffcb3d', shitsumon: '#6fc0e6', densha: '#c9d2d6', kame: '#3f9468',
+  kushami: '#d793cf', jihou: '#e6dcc3',
 };
 const DARK = new Set(['shizuka', 'machi', 'tokei', 'minna']);
 export const onSkin = (id) => (DARK.has(id) ? CREAM : INK);
@@ -127,6 +128,19 @@ ${mouth({ x: 200, y: 196, w: 150, h: 60, lip: '#dfc27a', thick: 22, smile: -46, 
 ${P('M176 150Q200 206 224 150Z', '#dfc27a')}`,
 };
 
+/* 鼻の穴が主役。くしゃみの前は、鼻が上を向く */
+FACES.kushami = () => `${P('M-700 1000V372Q110 352 122 410Q200 446 278 410Q290 352 1100 372V1000Z', '#b96fb4')}
+${nose(200, 112, 82, 96, '#ef8fae')}${E(168, 112, 21, 27, INK, 'transform="rotate(-16 168 112)"')}${E(232, 112, 21, 27, INK, 'transform="rotate(16 232 112)"')}
+${L('M112 74Q100 100 110 124M288 74Q300 100 290 124', 6, '#a85aa2')}${L('M80 176Q64 214 78 262M320 176Q336 214 322 262', 6)}
+${mouth({ x: 200, y: 232, w: 72, h: 84, lip: '#a3265f', bow: 12, thick: 20, teeth: teeth(200, 206, 60, 16, 6) })}
+<g>${P('M70 312L40 214L84 236L104 180L130 238L176 206L160 282L170 330L108 350Z', '#fffdf4', `stroke="${INK}" stroke-width="7" stroke-linejoin="round"`)}${L('M104 224L110 296M72 254L94 306M150 246L128 302', 4, '#b9b3c4')}
+${P('M-30 1000L34 420Q24 392 34 366Q30 336 52 318Q66 300 92 308Q118 296 136 310Q164 306 172 330Q188 346 180 372Q184 410 150 430L130 1000Z', '#f0b8dc', `stroke="${INK}" stroke-width="8" stroke-linejoin="round"`)}${L('M92 308Q82 330 88 362M136 310Q130 332 134 364M172 330Q166 346 168 368', 6)}${P('M40 372Q36 344 66 346L132 356Q154 362 150 382Q144 400 120 396L62 398Q42 394 40 372Z', '#f0b8dc', `stroke="${INK}" stroke-width="7" stroke-linejoin="round"`)}${L('M128 366Q138 374 132 386', 5)}</g>`;
+/* 古いラジオ。スピーカーが口 */
+FACES.jihou = () => `${R(-700, -400, 1800, 1500, '#e6dcc3')}${R(-30, -400, 460, 800, '#f3ecd8', `stroke="${INK}" stroke-width="9" rx="44"`)}
+${R(24, 16, 352, 70, '#2f5a52', `stroke="${INK}" stroke-width="7" rx="12"`)}${Array.from({ length: 15 }, (_, i) => L(`M${46 + i * 22} 74V${i % 5 === 2 ? 42 : 56}`, 4, '#f3ecd8')).join('')}${L('M222 20V82', 7, '#ff6a45')}
+${mouth({ x: 200, y: 214, w: 138, h: 78, lip: '#b9762f', thick: 24, deep: '#2a1d18', tongue: false, teeth: Array.from({ length: 13 }, (_, i) => L(`M${62 + i * 23} 60V460`, 7, '#8d7a5c')).join('') })}
+${E(20, 352, 30, 30, '#c94a33', `stroke="${INK}" stroke-width="7"`)}${L('M20 352L34 332', 6)}${E(380, 352, 30, 30, '#c94a33', `stroke="${INK}" stroke-width="7"`)}${L('M380 352L362 338', 6)}
+${R(-700, 402, 1800, 700, '#a8693a')}${L('M-700 402H1100', 9)}`;
 /* 10人いっぺんに: 顔を12まいのタイルに。縦の画面は3列、横の画面は6列 */
 FACES.minna = () => {
   const who = ['baa', 'kouchou', 'neko', 'uso', 'shizuka', 'machi', 'tokei', 'kuku', 'shitsumon', 'densha', 'kame', 'shizuka'];

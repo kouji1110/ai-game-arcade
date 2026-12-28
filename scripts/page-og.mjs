@@ -224,7 +224,7 @@ for (const path of paths) {
     const how = await phone.evaluate(() => [...document.querySelectorAll('.case-hero .case-fact')].map((f) => f.textContent.replace(/\s+/g, '')));
     // 人数3人 / 進行役なし / 時間約1時間 → 3人・約1時間
     const [kind, line, say] = path.includes('/uso/')
-      ? ['うそさがし', 'ひとりで・約10分', d.description.split('ひとりで読んで')[0]]
+      ? ['うそさがし', `ひとりで・${/約\d+分/.exec(d.description)?.[0] ?? '約10分'}`, d.description.split('ひとりで読んで')[0]]
       : ['マーダーミステリー', `${how[0].replace('人数', '')}で・${how[2].replace('時間', '')}`, d.hook];
     html = mysteryCard({ kind, how: line, say, pic: jpg(`covers/mysteries/${path.split('/').at(-2)}.jpg`) });
   } else if (path === '/radio/kasa/') html = serialCard(d);

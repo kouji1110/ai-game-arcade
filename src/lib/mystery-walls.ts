@@ -1,5 +1,6 @@
 /** The page of a mystery begins on a wall in the colour its poster has at the edge (mystery-posters/<slug>.html). */
 export const MYSTERY_WALLS: Record<string, string> = {
+  kanransha: '#17171f',
   ebi: '#a8321f',
   jitensha: '#cfe6d6',
   hachiji: '#3a2351',

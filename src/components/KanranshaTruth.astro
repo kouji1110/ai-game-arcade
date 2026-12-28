@@ -1,0 +1,53 @@
+---
+import { machiPath } from '../lib/paths';
+/** What really happened in 「まっくらな観覧車が回った」. Rendered into a sealed payload. */
+const base = import.meta.env.BASE_URL;
+---
+
+<section class="uso-sum" aria-label="ボタンの答え合わせ">
+  <ol>
+    <li><span>かごの中</span><b class="is-word">久保さん</b><small>12分、乗っている</small></li>
+    <li><span>観覧車</span><b class="is-word">12分</b><small>1度も止まらず</small></li>
+    <li><span>ボタン</span><b class="is-word">人の手</b><small>はなすと止まる</small></li>
+  </ol>
+  <div class="uso-bag">
+    <svg viewBox="0 0 216 112" role="img" aria-label="夜の乗り場。赤く光るボタンの上に手が1つ。手は、のぼっていくかごとは、べつの所にある">
+      <rect width="216" height="112" fill="#17171f" />
+      <g fill="none" stroke="#6d6a72" stroke-width="3"><path d="M216 -6A92 92 0 0 0 128 112" /><path d="M216 10A76 76 0 0 0 146 112" stroke-width="1.5" /></g>
+      <g transform="translate(148 30)"><path d="M0-10V0" stroke="#6d6a72" stroke-width="2.5" /><path d="M-15 0H15L12 26H-12Z" fill="#e9e2d2" /><path d="M-10 4H10V14H-10Z" fill="#17171f" /><path d="M-5 14v-4a5 5 0 0 1 10 0v4Z" fill="#c98f62" /></g>
+      <rect y="100" width="216" height="12" fill="#2c2b36" /><path d="M34 100V74H74V100Z" fill="#8d8792" />
+      <circle cx="54" cy="70" r="26" fill="#d8352a" opacity=".28" /><path d="M42 74a12 9 0 0 1 24 0Z" fill="#ff5a44" />
+      <path d="M4 40L30 52Q42 54 54 64Q60 69 55 71Q48 72 40 66L24 66L0 58Z" fill="#dba47c" /><path d="M0 34L16 40L10 66L0 62Z" fill="#53617e" />
+    </svg>
+    <p>このボタンは、手がふれているあいだだけききます。押す人は乗れず、乗る人は押せません。<strong>1人では回せない</strong>観覧車です。</p>
+  </div>
+</section>
+
+<section class="uso-truth">
+  <h2>夜11時のほんとうのこと</h2>
+  <div class="uso-truth-text">
+    <p>押していたのは園長でした。</p>
+    <p>おりてくるお客さんは、よく「きれいでした」と言います。久保さんは31年、「そうでしょう」と答えてきました。</p>
+    <p>見たことは、1度もありませんでした。</p>
+    <p>26日の夕方、久保さんはそのことを園長に話しました。園長は、自分の書いた決まりの板をしばらく見ていました。それから「11時に来てください」とだけ言いました。</p>
+    <p>マイナス3度の夜に、12分。手ぶくろでは、ボタンはききません。</p>
+    <p>おりてきた久保さんに、園長はききました。</p>
+    <p>「どうでした」</p>
+    <p>「園長の頭のてっぺんがよく見えました」</p>
+    <p>園長が手をはなさないか、気になって、気になって、久保さんはずっと下を見ていたのです。海も、町の明かりも、見ていません。</p>
+    <p>「だれもいませんでした」と言ったのは、園長が自分で作った決まりを、園長にやぶらせてしまったからです。</p>
+    <p>「31年で、いちばん長い12分でした」と、久保さんは言いました。園長は、赤くなった右の手を見て「わたしもです」と言いました。</p>
+  </div>
+  <div class="uso-after">
+    <div class="uso-doc is-kansoku">
+      <p class="uso-doc-from">観測小屋の記録・12月27日</p>
+      <div class="uso-sheet"><p class="uso-after-note">23:00 観覧車、回りはじめる。<br />23:12 止まる。<br />23:14 また回りはじめる。<br />23:26 止まる。<br />赤い光、2回とも1つ。</p></div>
+    </div>
+    <div class="uso-doc is-kisoku">
+      <p class="uso-doc-from">乗り場の板・書きなおし</p>
+      <div class="uso-sheet"><p class="uso-after-note">係の人は乗らないこと。<br />ただし、下を見てしまった人はもう1回。</p></div>
+    </div>
+  </div>
+  <p class="uso-end">こわれてはいませんでした。観覧車は大みそかの夜も動きます。ボタンを押すのはハルさんです。鼻は先にかいておくそうです。</p>
+  <p class="uso-town">久保さんが見そこねた景色は、<a href={`${machiPath(base)}kanransha/`}>観覧車に乗る</a>で見られます。</p>
+</section>

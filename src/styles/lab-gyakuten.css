@@ -1,0 +1,65 @@
+/* 毎日じゃんけん、逆転は何回？ (/lab/gyakuten/). */
+.gy-year {
+  height: clamp(240px, 42svh, 400px);
+}
+
+.gy-homes {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.gy-homes[hidden] {
+  display: none;
+}
+
+.gy-bars,
+.gy-share {
+  display: block;
+  width: 100%;
+  height: clamp(200px, 32svh, 300px);
+}
+
+.gy-more {
+  margin-top: 28px;
+}
+
+.gy-more h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-lg);
+}
+
+.gy-told {
+  font-weight: 700;
+}
+
+.gy-strength {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 420px;
+}
+
+/* Yellow while it can still be pressed; the one that is chosen is paper. */
+.gy-strength button {
+  min-height: 48px;
+  border: 3px solid var(--on-hi);
+  border-radius: var(--r-pill);
+  background: var(--hi);
+  color: var(--on-hi);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gy-strength button[aria-pressed='true'] {
+  background: #fff;
+}
+
+.gy-dots {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 40 / 25;
+  margin-top: 12px;
+}
