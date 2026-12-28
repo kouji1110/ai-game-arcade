@@ -99,7 +99,7 @@ describe('うごいてないもん', () => {
 /** The other side: the player is a child, and the one who counts says it as somebody really did. */
 describe('うごいてないもん, 走る側', () => {
   const run = (w: G, go: (g: G) => boolean) => {
-    const g: G = R.start(w.rows, w.me, 1, w.need);
+    const g: G = R.start(w.rows, w.me, 1, w.need, w);
     while (!g.over) R.tick(g, 1 / 60, go(g));
     return g;
   };
@@ -107,12 +107,26 @@ describe('うごいてないもん, 走る側', () => {
 
   it('can be won against everybody by letting go in time, and never by waiting or by never letting go', () => {
     for (const o of R.ONI) {
-      const good = run(o, (g) => g.phase === 'wall' && g.pt < end(g) - g.me.stop - (g.me.sway ? 0.3 : 0) - 0.35);
+      const good = run(o, (g) => R.until(g) > g.me.stop + (g.me.sway ? 0.3 : 0) + 0.35);
       expect(good.over, o.id).toBe('touch');
       expect(run(o, () => true).over, o.id).toBe('caught');
       expect(run(o, () => false).over, o.id).toBe('dusk');
       expect(run(o, (g) => g.phase === 'wall' && g.said < 5).over, o.id).toBe('dusk');
     }
+  });
+  it('has two habits which the gaps alone do not tell', () => {
+    const one = (id: string) => R.ONI.find((o: G) => o.id === id) as G;
+    // ばあちゃん: who counts on the pace heard while standing still is turned on while still running
+    const gran = one('mimi');
+    const trusting = run(gran, (g) => g.phase === 'wall' && g.pt < end(g) - g.me.stop - 0.35);
+    expect(trusting.over).toBe('caught');
+    expect(R.why(trusting)).toContain('足音');
+    // しゃしん屋さん: stopping at the last letter every time is safe and too early
+    const photo = one('shashin');
+    expect(run(photo, (g) => g.phase === 'wall' && g.said < 9).over).toBe('dusk');
+    expect(run(photo, (g) => g.phase === 'wall').over).toBe('dusk');
+    // and the hand, which is up before the turn, is warning enough
+    expect(run(photo, (g) => g.phase !== 'look' && R.raiseOf(g) === 0).over).toBe('touch');
   });
   it('says what really happened when it was lost', () => {
     const tama = R.ONI.find((o: G) => o.me === 'tama');

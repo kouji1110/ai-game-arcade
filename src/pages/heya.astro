@@ -6,6 +6,7 @@ import { jstDay } from '../lib/dates';
 import { showings } from '../lib/eiga';
 import { publishedGames } from '../lib/games';
 import type { Stock } from '../lib/heya';
+import { drawRoom, EMPTY_ROOM, PLANS } from '../lib/heya-scene';
 import { KAME } from '../lib/lab/guess';
 import { EXPERIMENTS } from '../lib/lab/list';
 import { lifeEntries, lifeHues, publishedPeople } from '../lib/lives';
@@ -45,25 +46,41 @@ const week = weekOf(jstDay(new Date()));
 
 <BaseLayout title="あなたの部屋" description="読みかけの小説、遊んだゲーム、読んだ人の一生が、1つの部屋にたまっていきます。どれも押すと続きから。" roomsOn="dark">
   <div class="hy" data-heya>
-    <header class="hy-top">
-      <div class="hy-name">
-        <h1>あなたの部屋</h1>
-        <p data-hy-say>読んだ本や遊んだゲームがここに物になってたまります。</p>
+    <header class="hr" data-hy-room>
+      <div class="hr-in">
+        <div class="hy-name">
+          <h1>あなたの部屋</h1>
+          <p data-hy-say>遊ぶと、物がとどきます。</p>
+        </div>
+        <button class="hy-cord" type="button" data-hy-lamp aria-pressed="false"><i aria-hidden="true"></i><span>電気を消す</span></button>
+        <div class="hr-stage" data-hy-stage data-base={base} set:html={PLANS.map((plan) => drawRoom(plan, EMPTY_ROOM, jstDay(new Date()), 11, (path) => joinBase(base, path))).join('')} />
+        <div class="hr-tell" data-hy-tell role="status" hidden></div>
       </div>
-      <svg class="hy-window" viewBox="0 0 300 200" aria-hidden="true">
-        <rect class="hy-sky" x="8" y="8" width="284" height="172" />
-        <circle class="hy-sun" cx="226" cy="58" r="17" />
-        <path class="hy-hill" d="M8 130q50-42 104-14t92-20t88 24v60H8z" />
-        <g class="hy-roofs">
-          <path d="M20 180v-38l22-16l22 16v38zM74 180v-54h34v54zM118 180v-30l26-18l26 18v30zM182 180v-46h20v-12h8v12h12v46zM232 180v-34l24-16l24 16v34z" />
-        </g>
-        <g class="hy-lit"><path d="M36 150h11v11H36zM82 136h8v8h-8zM95 152h8v8h-8zM138 156h12v10h-12zM192 146h9v9h-9zM250 154h11v11h-11z" /></g>
-        <path class="hy-sash" d="M8 8h284v172H8zM150 8v172M8 92h284" />
-        <rect class="hy-sill" x="0" y="180" width="300" height="14" rx="3" />
-        <g class="hy-bucho" data-hy-bucho><path d="M-15 0v-7h6v7zM5 0v-7h6v7zM14-8q8-9 13-5t-1 8t-12 3z" fill="#7f9a4c" /><path d="M-20-6q2-19 18-19t18 19z" fill="#5b6b34" /><path d="M-10-8l4-10h8l4 10" fill="none" stroke="#7f9a4c" stroke-width="2.5" /><circle cx="23" cy="-11" r="1.6" fill="#14161b" /></g>
-      </svg>
-      <button class="hy-cord" type="button" data-hy-lamp aria-pressed="false"><i aria-hidden="true"></i><span>電気を消す</span></button>
     </header>
+
+    <div class="hr-floor">
+      <section data-hy-now hidden aria-labelledby="hy-now-t">
+        <h2 class="sr-only" id="hy-now-t">続きから</h2>
+        <div data-hy-first></div>
+      </section>
+    <section class="hy-empty" data-hy-empty aria-labelledby="hy-empty-t">
+      <h2 id="hy-empty-t">最初の1つを、開けてみませんか</h2>
+      <p>読むか遊ぶかすると、この部屋に最初の物がとどきます。<span data-hy-hint hidden>そのあと、町の人が「あなたの今年の漢字」を決めに来ます。</span></p>
+      <ul>
+        {
+          week.picks.map((p) => (
+            <li>
+              <a href={joinBase(base, p.path)}>
+                <img {...pic(joinBase(base, p.pic), 110, 190)} alt="" decoding="async" />
+                <strong>{p.title}</strong>
+                <small>{p.door}・{p.time}</small>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    </div>
 
     <section class="hy-kanji hk-friend" id="k" data-hy-friend tabindex="-1" hidden aria-labelledby="hk-friend-t">
       <div class="hk-end">
@@ -105,28 +122,9 @@ const week = weekOf(jstDay(new Date()));
     </section>
 
     <section class="hy-desk" data-hy-desk hidden aria-labelledby="hy-desk-t">
-      <h2 id="hy-desk-t">続きから</h2>
-      <div data-hy-first></div>
+      <h2 id="hy-desk-t">ほかの読みかけ</h2>
       <ul data-hy-rest></ul>
       <button class="btn btn-quiet" type="button" data-hy-more="rest" hidden></button>
-    </section>
-
-    <section class="hy-empty" data-hy-empty aria-labelledby="hy-empty-t">
-      <h2 id="hy-empty-t">まだ何もありません</h2>
-      <p>どれか1つ開くと、最初の物がこの部屋にとどきます。<span data-hy-hint hidden>そのあと、町の人が「あなたの今年の漢字」を決めに来ます。</span></p>
-      <ul>
-        {
-          week.picks.map((p) => (
-            <li>
-              <a href={joinBase(base, p.path)}>
-                <img {...pic(joinBase(base, p.pic), 110, 190)} alt="" decoding="async" />
-                <strong>{p.title}</strong>
-                <small>{p.door}・{p.time}</small>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
     </section>
 
     <section class="hy-days" data-hy-box="days" hidden aria-labelledby="hy-days-t">
@@ -192,5 +190,6 @@ const week = weekOf(jstDay(new Date()));
 
 <style is:global>
   @import '../styles/heya.css';
+  @import '../styles/heya-room.css';
   @import '../styles/kotoshi.css';
 </style>

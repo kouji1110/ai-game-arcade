@@ -357,6 +357,67 @@ button {
   height: 58px;
   width: 58px;
 }
+/* せまい画面: 8人が 1画面に入るように 2列。顔の下に 名前 */
+@media (max-width: 559px) {
+  #card:has(.onis) h2 {
+    margin-bottom: 4px;
+  }
+  #card:has(.onis) .lead {
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  #card .days.onis {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  #card .day.oni:not(.self) {
+    position: relative;
+    display: block;
+    min-height: 0;
+    padding: 4px 6px 7px;
+    text-align: center;
+    word-break: auto-phrase;
+    --ph: 1;
+  }
+  #card .day.oni:not(.self) canvas {
+    width: 52px;
+    height: 46px;
+    object-fit: cover;
+    object-position: center top;
+  }
+  #card .day.oni:not(.self) b {
+    font-size: 15px;
+    word-break: keep-all;
+  }
+  #card .day.oni:not(.self) span {
+    display: block;
+    font-size: 12px;
+  }
+}
+/* 低い画面: 顔は 名前の左 */
+@media (max-width: 559px) and (max-height: 760px) {
+  #card:has(.onis) .lead {
+    display: none;
+  }
+  #card .day.oni:not(.self) {
+    display: flex;
+    gap: 0;
+    padding: 3px 4px 3px 0;
+    text-align: left;
+  }
+  #card .day.oni:not(.self) canvas {
+    align-self: center;
+    width: 40px;
+    height: 40px;
+  }
+  #card .day.oni:not(.self) b {
+    font-size: 14px;
+  }
+  #card .day.oni:not(.self) span {
+    font-size: 11px;
+  }
+}
 @media (min-width: 700px), (max-height: 620px) and (min-width: 560px) {
   #card:has(.onis) {
     width: min(680px, 100%);

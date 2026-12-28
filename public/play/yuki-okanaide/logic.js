@@ -134,3 +134,18 @@ export function shortSighted(p, rnd) {
 
 /** 12月25日が 0 */
 export const dayNo = (day) => Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse('2026-12-25T00:00:00Z')) / 86400000);
+
+/* 今日の町のうち、2027年からの水曜と土曜は、車庫のある町（DEPOT_DAYS を順に使う）。ほかの日は、今までどおり DAYS */
+const weekday = (day) => new Date(`${day}T00:00:00Z`).getUTCDay();
+export const isDepotDay = (day) => day >= '2027-01-01' && (weekday(day) === 3 || weekday(day) === 6);
+/** 車庫のある町の日の、何回めか（0 は 2027年1月2日の土曜） */
+export const depotNo = (day) => {
+  const k = dayNo(day) - dayNo('2027-01-01'); // 1月1日は金曜
+  const rest = k % 7;
+  return Math.floor(k / 7) * 2 + (rest >= 1 ? 1 : 0) + (rest >= 5 ? 1 : 0) - 1;
+};
+export function dailyTown(day, days, depotDays) {
+  if (isDepotDay(day)) return depotDays[depotNo(day) % depotDays.length];
+  const n = dayNo(day);
+  return days[((n % days.length) + days.length) % days.length];
+}

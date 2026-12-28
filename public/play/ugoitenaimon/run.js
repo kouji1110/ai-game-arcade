@@ -2,11 +2,11 @@
  * 「走る側」の画面。押しているあいだ走り、はなすと止まる。決まりは nigeru.js、絵は oni.js。
  */
 import { KIDS, PHRASE, TOUCH } from './logic.js';
-import { FEET, ONI, CHANTS, LINK, STARE, pack, rowOf, start, tick, tidy, unpack, why, won } from './nigeru.js';
+import { FEET, ONI, CHANTS, LINK, STARE, pack, raiseOf, rowOf, start, tick, tidy, unpack, why, won } from './nigeru.js';
 import { CREAM, SUN, field, mate, mine, oni, oniAt, tallOf, viewOf } from './oni.js';
 import { sfx } from './sound.js';
 
-const VOICE = { tokei: 0.72, ana: 1.12, hic: 0.78, enka: 0.62, jii: 0.52, bucho: 0.42 };
+const VOICE = { tokei: 0.72, ana: 1.12, hic: 0.78, enka: 0.62, jii: 0.52, bucho: 0.42, mimi: 1.35, shashin: 0.9 };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** at: game.js の道具（$, app, cv, c, tell, word, card, read, write, slug, calm, lock, layout） */
@@ -41,7 +41,7 @@ export function runner(at) {
 
   function begin(w) {
     who = w;
-    g = start(w.rows, w.me, 1 + (w.i ?? 0) * 7, w.need);
+    g = start(w.rows, w.me, 1 + (w.i ?? 0) * 7, w.need, w);
     acc = over = turn = beat = stride = 0;
     done = hold = false;
     app.dataset.screen = 'play';
@@ -67,6 +67,7 @@ export function runner(at) {
     [...$('chalk').querySelectorAll('i')].forEach((q, i) => {
       q.classList.toggle('on', i < g.said);
       q.classList.toggle('now', i === g.said - 1);
+      if (i === 9) q.textContent = who.holds && g.said === 10 ? 'だ〜' : PHRASE[9];
     });
   }
   /** 押す・はなす */
@@ -88,10 +89,13 @@ export function runner(at) {
     if (n === 'say') {
       beat = 0;
       const gap = rowOf(g)[g.said - 1] ?? 0.3;
-      sfx.say(g.said - 1, VOICE[who.id] ?? 1, who.id === 'enka' && gap > 0.8 ? gap * 0.9 : undefined);
+      const drawn = g.phase === 'turn' && who.holds ? g.lookAt - g.pt : who.id === 'enka' && gap > 0.8 ? gap * 0.9 : undefined;
+      sfx.say(g.said - 1, VOICE[who.id] ?? 1, drawn);
       chalk();
-      if (g.phase === 'turn') sfx.turn();
-    } else if (n === 'look' && !g.over) $('live').textContent = `ふりむいた。止まれた。あと${(g.me.d - TOUCH).toFixed(1)}メートル`;
+      if (g.phase === 'turn' && !who.holds) sfx.turn();
+    }
+    if (n === 'look' && who.holds) sfx.turn();
+    if (n === 'look' && !g.over) $('live').textContent = `ふりむいた。止まれた。あと${(g.me.d - TOUCH).toFixed(1)}メートル`;
     else if (n === 'wall') {
       $('chalk').hidden = false;
       wall();
@@ -130,7 +134,13 @@ export function runner(at) {
   }
   /** となえているあいだの、その人のくせ。つぎの字までの長さが、すこしだけ 体に出る。 */
   function habit() {
-    if (g.phase !== 'wall' || !g.said) return { lean: 0, hop: 0, puff: 1 };
+    const still = { lean: 0, hop: 0, puff: 1 };
+    // しゃしん屋さん: 「はい、」で始めて、「だ」をのばし、手があがったら ふりむく
+    if (who.holds && g.phase === 'turn') return { ...still, sign: raiseOf(g) ? 'チー' : '' };
+    if (who.holds && g.phase === 'wall' && !g.said) return { ...still, sign: 'はい、' };
+    // ばあちゃん: 足音がすると、まず耳が立つ
+    if (who.keen) return { ...still, lean: g.ear * 0.05, sign: g.phase === 'wall' && g.ear > 0.4 ? 'おや？' : '' };
+    if (g.phase !== 'wall' || !g.said) return still;
     const wait = clamp((beat - 0.5) / 1.4);
     const quick = beat < 0.14 && g.said > 1 && rowOf(g)[g.said - 2] < 0.2;
     if (who.id === 'jii') return { lean: wait * 0.32, hop: 0, puff: 1, sign: wait > 0.3 ? 'ぐう……' : '' };
@@ -145,7 +155,9 @@ export function runner(at) {
     const tall = tallOf(who.id);
     // ふりむくと、目が すいよせられて、遠い鬼の顔も 大きく見える
     const zoom = clamp((V.h * 0.24) / (oniAt(V, d).s * tall), 1, 3);
-    const S = { ...V, f: V.f * (1 + (zoom - 1) * turn * turn) };
+    // しゃしん屋さんの 手は、遠くても 見えないといけないので、あがるときにも 近づく
+    const near = Math.max(turn * turn, who.holds ? raiseOf(g) * 0.7 : 0);
+    const S = { ...V, f: V.f * (1 + (zoom - 1) * near) };
     field(c, S, d, dusk);
     const p = oniAt(S, d);
     const size = p.s * tall;
@@ -161,8 +173,16 @@ export function runner(at) {
     c.rotate(h.lean);
     c.scale(size * (at.calm ? 1 : Math.max(0.12, m)) * h.puff, size * (2 - h.puff));
     const stare = g.over ? 1 : clamp((g.pt - (g.lookAt ?? 0)) / 0.25);
-    oni(c, who.id, { front: turn > 0.5, stare, point: g.over === 'caught' ? 0 : null });
+    oni(c, who.id, { front: turn > 0.5, stare, point: g.over === 'caught' ? 0 : null, ear: g.ear, raise: raiseOf(g) });
     c.restore();
+    // シャッターの光。1回だけ、うすく
+    if (who.holds && g.phase === 'look' && !at.calm) {
+      const flash = 0.55 * (1 - (g.pt - g.lookAt) / 0.3);
+      if (flash > 0) {
+        c.fillStyle = `rgba(255,248,225,${flash})`;
+        c.fillRect(0, 0, V.w, V.h);
+      }
+    }
     // 遠い鬼の 体は 小さいので、くせは 字でも
     if (h.sign) at.word(h.sign, p.x + size * 0.3 + 34, p.y - size * 0.8, Math.max(22, size * 0.16), CREAM);
     // いっしょに走る子。つかまった子は、こちらを向いて泣く
@@ -172,7 +192,7 @@ export function runner(at) {
     mine(c, V, k, { step: k.step, tilt: Math.sin(k.step) * 0.04, flap: g.over === 'caught' ? 0.6 : 0, drift: k.v ? -0.18 + Math.sin(k.step) * 0.08 : sway, t: g.t });
     if (!g.over) {
       const left = Math.max(0.1, d - TOUCH).toFixed(1);
-      at.word(`あと${left}m`, V.cx, Math.max(p.y - size * 1.12 - 22, 142), 26, CREAM);
+      at.word(`あと${left}m`, V.cx, Math.max(p.y - size * (who.holds ? 1.55 : 1.12) - 22, 142), 26, CREAM);
       if (g.phase === 'look') {
         // 見られている長さ。目が合っているあいだは、動けない
         const rest = clamp(1 - (g.pt - g.lookAt) / STARE);
@@ -216,7 +236,7 @@ export function runner(at) {
   function cheer() {
     if (who.kind === 'mine') return save.took < g.chant ? `いちばん 早かったのは ${save.took}回め。` : '自分の言い方を、自分が いちばん 知っている。';
     if (who.kind === 'friend') return who.took ? (g.chant < who.took ? `友だちは ${who.took}回め。あなたの ほうが 早い。` : g.chant === who.took ? '友だちと 同じ 回。' : `友だちは ${who.took}回めで タッチしている。`) : '鬼の本人も、まだ 自分から 逃げきっていない。';
-    return who.i === ONI.length - 1 ? '部長「……もう 1回」' : `${who.name}は、まだ かべを さわっている。`;
+    return who.id === 'bucho' ? '部長「……もう 1回」' : `${who.name}は、まだ かべを さわっている。`;
   }
   function act(ok) {
     if (!ok) return begin(who);
@@ -225,20 +245,19 @@ export function runner(at) {
   }
   /** 言った字は点、走っていた所は太い線。どこで はなせばよかったかが、あとから見える。 */
   function strip() {
-    const rows = Array.from({ length: g.chant }, (_, i) => {
-      let x = 0.7;
-      return [x, ...g.rows[i % g.rows.length].map((b) => (x += b))];
-    });
-    const long = Math.max(2.4, ...rows.map((r) => r[9] + 0.3));
+    const rows = Array.from({ length: g.chant }, (_, i) => g.heard[i] ?? []);
+    const holds = rows.map((r, i) => (who.holds && r.length === 10 ? who.holds[i % who.holds.length] : 0));
+    const long = Math.max(2.4, ...rows.map((r, i) => (r.at(-1) ?? 0) + holds[i] + 0.3));
     const X = (t) => (6 + (t / long) * 372).toFixed(1);
     const H = 19;
     const svg = rows
       .map((r, i) => {
         const y = i * H + 10;
-        const end = i + 1 === g.chant && g.over === 'touch' ? g.pt : 99;
         const bars = g.runs.filter((q) => q.chant === i + 1).map((q) => `<path d="M${X(q.from)} ${y}H${X(Math.min(long, q.to))}" stroke="#f0682f" stroke-width="11" stroke-linecap="round"/>`);
-        const dots = r.map((t, j) => (t > end ? '' : `<circle cx="${X(t)}" cy="${y}" r="${j === 9 ? 5 : 3}" fill="${j === 9 ? SUN : CREAM}"/>`));
-        return bars.join('') + dots.join('');
+        const dots = r.map((t, j) => `<circle cx="${X(t)}" cy="${y}" r="${j === 9 && !holds[i] ? 5 : 3}" fill="${j === 9 && !holds[i] ? SUN : CREAM}"/>`);
+        // のばした「だ」は点線。黄色い点が、ふりむいた所
+        const held = holds[i] ? `<path d="M${X(r[9])} ${y}H${X(r[9] + holds[i])}" stroke="${CREAM}" stroke-width="2" stroke-dasharray="3 4"/><circle cx="${X(r[9] + holds[i])}" cy="${y}" r="5" fill="${SUN}"/>` : '';
+        return bars.join('') + dots.join('') + held;
       })
       .join('');
     return `<svg viewBox="0 0 390 ${rows.length * H + 2}" role="img" aria-label="鬼の言い方と、あなたが走っていた所。1段が1回">${svg}</svg><p class="key">1段が 1回ぶん。<i class="run"></i>走った所 <i class="last"></i>ふりむいた所</p>`;

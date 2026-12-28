@@ -146,6 +146,59 @@ const WHO = {
     },
   },
 };
+/* 耳のいい ばあちゃん: 白いおだんご、かっぽうぎ、大きな耳 */
+const bigEar = (c, skin, s, r) => {
+  ball(c, skin, s * (0.12 + r * 0.6), -0.83, r, r * 1.3, s * 0.25);
+  line(c, '#a8623f', r * 0.28, `M${s * (0.12 + r * 0.45)} ${-0.83 - r * 0.6}Q${s * (0.12 + r * 1.3)} ${-0.83 - r * 0.2} ${s * (0.12 + r * 0.55)} ${-0.83 + r * 0.5}`);
+};
+WHO.mimi = {
+  tall: 1.34, skin: '#eab48c', sleeve: '#f7f3ea', legs: '#3d5a78',
+  body(c, front) {
+    path(c, '#3d5a78', 'M-.13-.69Q0-.75.13-.69L.2-.18Q0-.14-.2-.18Z');
+    path(c, '#f7f3ea', 'M-.13-.69Q0-.74.13-.69L.17-.34Q0-.3-.17-.34Z');
+    if (front) line(c, '#c9bfae', 0.014, 'M-.06-.52H.06V-.42H-.06Z');
+    else line(c, '#3d5a78', 0.028, 'M0-.7V-.36M0-.52l-.08.05M0-.52l.08.05');
+  },
+  head(c, front, u, o) {
+    const r = 0.042 + (o.ear ?? 0) * 0.085;
+    ball(c, '#dcd8d2', 0, -1.0, 0.075, 0.065);
+    line(c, '#c2304a', 0.018, 'M-.085-1.02L.085-.975');
+    if (front) for (const s of [-1, 1]) bigEar(c, this.skin, s, 0.055 + u * 0.02);
+    else bigEar(c, this.skin, -1, 0.042);
+    ball(c, front ? this.skin : '#dcd8d2', 0, -0.84, 0.135, 0.13);
+    if (!front) return bigEar(c, this.skin, 1, r);
+    path(c, '#dcd8d2', 'M-.14-.86Q-.13-.99 0-.98Q.13-.99.14-.86Q.07-.95 0-.91Q-.07-.95-.14-.86Z');
+    for (const s of [-1, 1]) {
+      line(c, '#5a3a2c', 0.012, `M${s * 0.055 - 0.038}-.845a.038.034 0 1 0 .076 0a.038.034 0 1 0-.076 0`);
+      ball(c, DARK, s * 0.055, -0.845, 0.01 + u * 0.008);
+    }
+    line(c, '#5a3a2c', 0.01, 'M-.018-.85H.018');
+    ball(c, '#cf8d68', 0, -0.8, 0.022, 0.018);
+    ball(c, DARK, 0, -0.752, 0.024, 0.012 + u * 0.012);
+  },
+};
+/* しゃしん屋さん: ベレー帽、ちょうネクタイ。ふりむくと、顔の前に 大きなレンズ */
+WHO.shashin = {
+  tall: 1.62, skin: '#e8ae85', sleeve: '#e9e4d2', legs: '#3a2a22',
+  body(c, front) {
+    path(c, '#e9e4d2', 'M-.14-.71Q0-.75.14-.71L.15-.34H-.15Z');
+    path(c, '#7a4a28', front ? 'M-.14-.71L-.04-.7L0-.5L.04-.7L.14-.71L.15-.34H-.15Z' : 'M-.13-.7Q0-.66.13-.7L.15-.34H-.15Z');
+    if (!front) line(c, '#2b1a12', 0.022, 'M-.11-.71L.12-.4');
+  },
+  head(c, front, u) {
+    ball(c, front ? this.skin : '#4a2c1c', 0, -0.85, 0.115, 0.13);
+    path(c, '#1d1a26', 'M-.15-.93Q-.14-1.06.03-1.05Q.19-1.04.15-.94Q0-.9-.15-.93Z');
+    ball(c, '#1d1a26', 0.02, -1.065, 0.018, 0.026);
+    if (!front) return;
+    ball(c, DARK, -0.05, -0.87, 0.013);
+    path(c, '#2b2b33', 'M-.03-.91H.19V-.76H-.03Z');
+    ball(c, '#c9ced6', 0.08, -0.835, 0.066 + u * 0.01);
+    ball(c, '#17141f', 0.08, -0.835, 0.048 + u * 0.01);
+    ball(c, '#8fd0e8', 0.063, -0.853, 0.015 + u * 0.006);
+    line(c, '#3a1c1a', 0.018, 'M-.08-.775Q-.04-.755 0-.775');
+    path(c, '#c2304a', 'M0-.7L-.07-.735V-.665ZM0-.7L.07-.735V-.665Z');
+  },
+};
 /** 自分や友だちが鬼のとき。ポスターの子と同じ赤いぼうしに、影の色の上着。 */
 const CHILD = {
   tall: 1.36, skin: '#f3b98c', sleeve: '#4a1f66', legs: '#f1e6d2',
@@ -167,7 +220,7 @@ const CHILD = {
   },
 };
 export const tallOf = (id) => (WHO[id] ?? CHILD).tall;
-/** o: { front, stare（0〜1）, t, point（指さす。-1〜1、なければ null）, hop } */
+/** o: { front, stare（0〜1）, t, point（指さす。-1〜1、なければ null）, hop, ear（0〜1）, raise（0〜1） } */
 export function oni(c, id, o) {
   const L = WHO[id] ?? CHILD;
   c.save();
@@ -183,13 +236,29 @@ export function oni(c, id, o) {
   if (!o.front) {
     // うで: かべに ひじをついて、目をかくす
     L.body(c, false);
-    L.head(c, false, 0);
-    for (const s of [-1, 1]) arm(`M${s * 0.13}-.62L${s * 0.25}-.7L${s * 0.13}-.85`, s * 0.11, -0.87);
+    L.head(c, false, 0, o);
+    const ear = id === 'mimi' ? (o.ear ?? 0) : 0;
+    const up = id === 'shashin' ? (o.raise ?? 0) : 0;
+    for (const s of [-1, 1]) {
+      if (s > 0 && up) continue;
+      // 右手は、足音がすると 耳のうしろへ
+      const k = s > 0 ? ear : 0;
+      const [x, y] = [s * (0.11 + k * 0.2), -0.87 + k * 0.14];
+      arm(`M${s * 0.13}-.62L${s * 0.25}-.7L${x} ${y}`, x, y);
+    }
+    if (up) {
+      // 光る道具を、頭の上へ
+      const [x, y] = [0.13 + up * 0.17, -0.87 - up * 0.3];
+      arm(`M.13-.62L${0.25 + up * 0.06} ${-0.7 - up * 0.1}L${x} ${y}`, x, y);
+      line(c, '#2b2b33', 0.045, `M${x} ${y}v-.13`);
+      path(c, '#2b2b33', `M${x - 0.22} ${y - 0.23}h.44l-.06.12h-.32Z`);
+      ball(c, '#fff6d8', x, y - 0.23, 0.2, 0.02 + up * 0.04);
+    }
   } else {
     if (o.point === null) for (const s of [-1, 1]) arm(`M${s * 0.13}-.62L${s * 0.24}-.5L${s * 0.17}-.38`, s * 0.15, -0.38);
     else arm('M-.13-.62L-.25-.5L-.17-.38', -0.15, -0.38);
     L.body(c, true);
-    L.head(c, true, o.stare);
+    L.head(c, true, o.stare, o);
     if (o.point !== null) {
       // こちらを まっすぐ指すので、手が 大きく見える
       line(c, L.sleeve, 0.1, `M.12-.63L${0.05 + o.point * 0.1}-.5`);

@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { begin, canGo, cleared, clock, effect, go, missed, mulberry, prep, shortSighted, solve, turningPoint } from '../public/play/yuki-okanaide/logic.js';
+import { begin, canGo, cleared, clock, dailyTown, dayNo, depotNo, effect, isDepotDay, go, missed, mulberry, prep, shortSighted, solve, turningPoint } from '../public/play/yuki-okanaide/logic.js';
 import { STAGES } from '../public/play/yuki-okanaide/stages.js';
 import { DAYS } from '../public/play/yuki-okanaide/days.js';
+import { DEPOT_DAYS } from '../public/play/yuki-okanaide/depot-days.js';
 import { YEAR } from '../public/play/yuki-okanaide/year.js';
 import { AFTER, AFTER_YEAR, CRY } from '../public/play/yuki-okanaide/words.js';
 
@@ -51,7 +53,7 @@ describe('雪、うちの前に置かないで: the rules', () => {
 });
 
 describe('雪、うちの前に置かないで: the towns', () => {
-  const all = [...STAGES, ...DAYS, ...YEAR];
+  const all = [...STAGES, ...DAYS, ...YEAR, ...DEPOT_DAYS];
   it('every town can be cleared in time, in as few drives as it says', () => {
     for (const q of all) {
       const p = prep(q);
@@ -89,12 +91,31 @@ describe('雪、うちの前に置かないで: the towns', () => {
     }
   });
   it('after the new year nobody gets round without the depot', () => {
-    for (const q of YEAR) {
+    for (const q of [...YEAR, ...DEPOT_DAYS]) {
       const p = prep(q);
       const without = { ...p, next: p.next.map((ways: { to: number }[]) => ways.filter((w) => w.to !== p.depot)) };
       expect(solve(without)).toBeNull();
     }
     expect(YEAR.filter((q) => (q.e as number[][]).some((e) => e[3]! >= 8)).length).toBe(5);
+  });
+  it('gives a town with a depot on Wednesdays and Saturdays from 2027, a year without a repeat', () => {
+    const dates = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
+    const depot = dates.filter(isDepotDay);
+    expect(depot.slice(0, 4)).toEqual(['2027-01-02', '2027-01-06', '2027-01-09', '2027-01-13']);
+    expect(depot.map(depotNo)).toEqual(depot.map((_, i) => i));
+    expect(DEPOT_DAYS.length).toBeGreaterThanOrEqual(depot.length);
+    expect(new Set(DEPOT_DAYS.map((q) => JSON.stringify(q.e))).size).toBe(DEPOT_DAYS.length);
+    expect(dailyTown('2027-01-02', DAYS, DEPOT_DAYS)).toBe(DEPOT_DAYS[0]);
+    expect(dailyTown('2027-01-03', DAYS, DEPOT_DAYS)).toBe(DAYS[dayNo('2027-01-03') % DAYS.length]);
+  });
+  it('leaves the days that are already out as they were', () => {
+    for (let n = 0; n <= 6; n++) {
+      const day = new Date(Date.UTC(2026, 11, 25 + n)).toISOString().slice(0, 10);
+      expect(dailyTown(day, DAYS, DEPOT_DAYS)).toBe(DAYS[n]);
+    }
+    const sum = (list: unknown) => createHash('sha256').update(JSON.stringify(list)).digest('hex').slice(0, 16);
+    expect(sum(DAYS.slice(0, 90))).toBe('bb4ad703a9fae561');
+    expect(sum(DEPOT_DAYS.slice(0, 120))).toBe('843b9f243e6cf761');
   });
   it('has a line for every morning', () => {
     expect(AFTER).toHaveLength(STAGES.length);

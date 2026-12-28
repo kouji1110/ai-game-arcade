@@ -2,6 +2,8 @@
  * 「雪、うちの前に置かないで」の町を作る: public/play/yuki-okanaide/stages.js（12晩）と days.js（毎日の町）。
  *   node scripts/josetsu-days.mjs           12晩と毎日の町を、はじめから
  *   node scripts/josetsu-days.mjs --year    年明けの8晩（year.js）だけ。車庫に着くたび雪を置く側がかわり、雪がほしい子がいる
+ *   node scripts/josetsu-days.mjs --depot      水曜と土曜の、車庫のある今日の町（depot-days.js）を、はじめから
+ *   node scripts/josetsu-days.mjs --depot-add=N  車庫のある今日の町を、うしろに N こ足す（出たあとの日は変えない）
  *   node scripts/josetsu-days.mjs --add=N   毎日の町を、うしろに N 日ぶん足す（出たあとの日は変えない）
  * 道と家をくじで決め、いちばん短い回り方をほんとうにさがす。目の前だけを見て走る人が、ねらった割合しか間にあわない町だけを残す。
  */
@@ -156,6 +158,14 @@ const WEEK = [
   { w: 4, h: 4, roads: 13, homes: 0.8, hills: 2, slack: 1, luck: [0.005, 0.06] },
 ];
 const days = (from, count) => Array.from({ length: count }, (_, i) => make(WEEK[(from + i + 5) % 7], 4000 + (from + i) * 13));
+/** 車庫のある今日の町: 偶数番めは土曜（大きい）、奇数番めは水曜（小さい）。雪がほしい子は出さない（その日に覚えることは、車庫だけ） */
+const DEPOT = [
+  { w: 3, h: 4, roads: 11, homes: 0.85, hills: 1, slack: 2, luck: [0.01, 0.1], visits: 2 },
+  { w: 3, h: 3, roads: 9, homes: 0.8, slack: 2, luck: [0.05, 0.22], visits: 1 },
+];
+const depotDays = (from, count) => Array.from({ length: count }, (_, i) => makeYear(DEPOT[(from + i) % 2], 9000 + (from + i) * 17));
+const depotAdd = Number(process.argv.find((a) => a.startsWith('--depot-add='))?.slice(12) ?? 0);
+const writeDepot = (list) => write('depot-days.js', 'DEPOT_DAYS', list, '車庫のある今日の町。2027年の水曜と土曜に、順に使う（1月2日が、はじめ）。');
 const add = Number(process.argv.find((a) => a.startsWith('--add='))?.slice(6) ?? 0);
 if (process.argv.includes('--year')) {
   const list = Y.map((o, i) => {
@@ -165,6 +175,13 @@ if (process.argv.includes('--year')) {
     return g;
   });
   write('year.js', 'YEAR', list, '年明けの8晩。');
+} else if (process.argv.includes('--depot')) {
+  const t = Date.now();
+  writeDepot(depotDays(0, 120));
+  console.log('depot', Date.now() - t);
+} else if (depotAdd) {
+  const { DEPOT_DAYS } = await import(`../${DIR}/depot-days.js`);
+  writeDepot([...DEPOT_DAYS, ...depotDays(DEPOT_DAYS.length, depotAdd)]);
 } else if (add) {
   const { DAYS } = await import(`../${DIR}/days.js`);
   write('days.js', 'DAYS', [...DAYS, ...days(DAYS.length, add)], '毎日の町。12月25日が、はじめ。');

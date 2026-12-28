@@ -1,0 +1,247 @@
+/* あなたの部屋, the first screen: the room as one picture (src/lib/heya-scene.ts). The walls and the mats run on to both edges
+   of the screen; the name and the cord hang in it. */
+.hr,
+.hr-floor {
+  flex: 1 1 100%;
+  margin: 0 calc(max(16px, 50vw - 620px) * -1);
+}
+
+.hr {
+  --chalk: #e3ece6;
+  margin-top: -8px;
+  overflow: clip;
+  overflow-clip-margin: 90px;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.hr-in {
+  position: relative;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.hr-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--sans);
+}
+
+.hr-svg.is-tall {
+  display: none;
+}
+
+.hy-name {
+  position: absolute;
+  z-index: 1;
+  top: 34px;
+  left: max(16px, 100% * 100 / 1440);
+  width: 440px;
+  pointer-events: none;
+}
+
+.hy-name h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4.2vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.hy-name p {
+  margin: 8px 0 0;
+  color: #e3ece6;
+}
+
+.hr-big {
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.hr-thing {
+  text-decoration: none;
+  outline: none;
+}
+
+.hr-hit {
+  fill: transparent;
+}
+
+.hy .hr-thing:focus-visible {
+  outline: none;
+}
+
+.hr-thing:focus-visible .hr-hit {
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+
+.hr-chalk {
+  fill: var(--chalk-on, var(--wall));
+  stroke: var(--chalk);
+  stroke-width: 2;
+  stroke-dasharray: 9 7;
+  stroke-opacity: 0.6;
+}
+
+/* What brings it, on a slip of paper laid over its place. */
+.hr-tell {
+  position: absolute;
+  z-index: 2;
+  width: min(280px, 100% - 24px);
+  padding: 16px 18px 18px;
+  border-radius: var(--r-md);
+  background: var(--cream);
+  color: #17211b;
+}
+
+.hr-tell strong {
+  font-size: var(--fs-lg);
+}
+
+.hr-tell p {
+  margin: 4px 0 14px;
+  line-height: 1.6;
+}
+
+.hr-tell .btn {
+  background: #17211b;
+  color: #ffffff;
+}
+
+/* On the mats the chalk is dark. */
+.hr-thing.on-floor {
+  --chalk: #2f4a32;
+  --chalk-on: #c9b670;
+}
+
+.hr-art {
+  transition: transform 0.2s var(--ease);
+}
+
+.hr-sun {
+  fill: #ecdf9f;
+}
+
+.hr-dark,
+.hr-glow {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+.hr-dark {
+  fill: #081412;
+}
+
+.hr-glow {
+  fill: #ff7a3c;
+}
+
+/* The lamp is out: the window is left, and what burns under the quilt. */
+.hy.is-off .hr-dark {
+  opacity: 0.66;
+}
+
+.hy.is-off .hr-glow {
+  opacity: 0.55;
+}
+
+.hr-floor {
+  margin-top: calc(var(--gap-y, 48px) * -1);
+  padding: 22px max(16px, 50vw - 620px) 38px;
+  border-bottom: 14px solid var(--cream);
+  background: #c9b670;
+  color: #17211b;
+  transition: background 0.35s;
+}
+
+.hr-floor h2 {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.hy.is-off .hr-floor {
+  border-color: #5c574c;
+  background: #4a452f;
+  color: #ffffff;
+}
+
+.hr-floor a:focus-visible {
+  outline-color: #17211b;
+}
+
+.hr-floor:not(:has(> section:not([hidden]))) {
+  padding: 0;
+}
+
+/* Nothing has come yet: the mats go on to the wooden floor at the end. */
+.hr-floor:has([data-hy-empty]:not([hidden])) {
+  margin-bottom: -72px;
+  border: 0;
+}
+
+@media (hover: hover) {
+  .hr-thing:not(.is-yet):hover .hr-art {
+    transform: translateY(-4px);
+  }
+
+  .hr-thing.is-yet:hover .hr-chalk {
+    stroke-opacity: 1;
+  }
+}
+
+@media (max-width: 899px) {
+  .hr-floor {
+    --gap-y: 40px;
+  }
+
+  .hr-in {
+    max-width: 540px;
+  }
+
+  .hr-svg.is-tall {
+    display: block;
+  }
+
+  .hr-svg.is-wide {
+    display: none;
+  }
+
+  .hy-name {
+    top: 10px;
+    left: 16px;
+    width: calc(100% - 118px);
+  }
+
+  .hy-name p {
+    margin-top: 4px;
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  .hy-cord {
+    top: 0;
+    width: 92px;
+  }
+
+  .hy-cord i {
+    height: 34px;
+    margin-bottom: 18px;
+  }
+
+  .hy-cord i::after {
+    margin-top: 30px;
+  }
+
+  .hy-cord:active i {
+    height: 42px;
+  }
+
+  .hy-cord:active i::after {
+    margin-top: 38px;
+  }
+}

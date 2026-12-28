@@ -1,9 +1,10 @@
-import { begin, canGo, cleared, clock, dayNo, effect, go, missed, prep, sideOf, solve, turningPoint } from './logic.js';
+import { begin, canGo, cleared, clock, dailyTown, effect, go, missed, prep, sideOf, solve, turningPoint } from './logic.js';
 import { bank, bus, dirOf, homesOf, laid, layout, light, openRoad, person, plow, say, town, treesOf } from './draw.js';
 import { AFTER, AFTER_YEAR, THANKS, CRY, CRY_KID, OWN } from './words.js';
 import { STAGES as WINTER } from './stages.js';
 import { YEAR } from './year.js';
 import { DAYS } from './days.js';
+import { DEPOT_DAYS } from './depot-days.js';
 import { hush, sfx, sound } from './sound.js';
 
 /** 12晩のあとに、年明けの8晩（車庫のある町） */
@@ -34,6 +35,7 @@ const write = (k, v) => {
   }
 };
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
+const townToday = () => dailyTown(today(), DAYS, DEPOT_DAYS);
 const count = (v) => (Number.isInteger(v) && v > 0 ? Math.min(v, 99) : 0);
 /** won: 晩ごとに、いちばん少なかった回数（0 はまだ） */
 const save = (() => {
@@ -490,7 +492,7 @@ function daily() {
 /** 送る絵: 朝の道に、除雪車と、置いてきた雪。どの道をどちら向きに走ったかは、かかない */
 async function tell(head) {
   const day = today();
-  const name = mode.kind === 'daily' ? `今日の町 ${Number(day.slice(5, 7))}/${Number(day.slice(8))}` : nameOf(mode.i);
+  const name = mode.kind === 'daily' ? `今日の町 ${Number(day.slice(5, 7))}/${Number(day.slice(8))}${p.depot >= 0 ? '（車庫のある町）' : ''}` : nameOf(mode.i);
   const n = s.t;
   const how = `${n}回${n <= p.q.best ? '（むだなし）' : ''}・投げ返された雪 ${cross}回`;
   let image;
@@ -531,6 +533,12 @@ function teach() {
   const hand = window.FirstHand;
   if (!geo || phase !== 'drive' || move || folk) return hand?.hide();
   if (lesson > 5) {
+    // 今日の町に車庫がある日は、走りだすまで、何をする所かを出しておく
+    if (mode.kind === 'daily' && p.depot >= 0 && !s.t) {
+      note = { text: '黄色い車庫で、雪を置く側がかわる', x: geo.W / 2, y: geo.H + geo.rw * 0.75 - 6, flat: true, until: Infinity };
+      $('live').textContent = note.text;
+      return;
+    }
     if (s.t || mode.kind !== 'stage' || save.won[mode.i]) return;
     // 新しいものが町に出た晩だけ、そのそばで1行
     const hill = p.edges.find((e) => e.hill);
@@ -615,8 +623,7 @@ addEventListener('keydown', (e) => {
 function start(m) {
   mode = m;
   sfx.wake();
-  const n = dayNo(today());
-  p = prep(m.kind === 'stage' ? STAGES[m.i] : DAYS[((n % DAYS.length) + DAYS.length) % DAYS.length]);
+  p = prep(m.kind === 'stage' ? STAGES[m.i] : townToday());
   s = begin(p);
   past = [];
   path = [];
@@ -630,7 +637,7 @@ function start(m) {
   app.dataset.screen = 'play';
   $('sheet').hidden = $('end').hidden = true;
   $('tools').hidden = false;
-  $('where').textContent = m.kind === 'stage' ? nameOf(m.i) : '今日の町';
+  $('where').textContent = m.kind === 'stage' ? nameOf(m.i) : p.depot >= 0 ? '今日は車庫のある町' : '今日の町';
   hud();
   fit();
   view.focus({ preventScroll: true });
@@ -646,7 +653,7 @@ function title() {
   app.dataset.screen = 'title';
   $('sheet').hidden = true;
   $('goNote').textContent = done() ? (done() < STAGES.length ? nameOf(next()) : 'もう一度') : '';
-  $('dayNote').textContent = save.day?.date === today() && save.day.won ? `${save.day.won}回であけた` : '';
+  $('dayNote').textContent = [townToday().g ? '車庫のある町' : '', save.day?.date === today() && save.day.won ? `${save.day.won}回であけた` : ''].filter(Boolean).join('・');
 }
 function open(html) {
   $('card').innerHTML = html;
@@ -665,7 +672,7 @@ $('goList').onclick = () => {
 };
 $('goHelp').onclick = () =>
   open(
-    '<h2 id="cardTitle">遊び方</h2><ul><li>始発のバスが来る前に、町じゅうの雪の道を走ってあけます。</li><li>除雪車は、雪をいつも進む向きの左へ置きます。左に玄関があると、家の人が雪を道へ投げ返すので、道はあきません。反対向きに走れば、だいじょうぶ。</li><li>くりかえし伸びる雪は、これから雪を置く所。始発に間にあわない道に入ると、「もどす」が黄色くなります。押せば、間にあう所までもどります。赤い矢印はだれかの玄関。通れますが、雪は道へもどされます。</li><li>どの道も、1本走ると2分。あいた道も、何度でも通れます。</li><li>青い山形は坂。雪があるうちは下りにしか通れません。</li><li>時刻のついた道は、その時刻までにあけます。牛乳屋さんが通ります。</li><li>年明けの町には、黄色い車庫があります。着くたびに、雪を置く側が左と右で入れかわります。小さいかまくらの子は、雪を待っています。</li><li>「部長に聞く」と、つぎの道を教えてくれます。</li></ul><button class="btn" data-close>とじる</button>',
+    '<h2 id="cardTitle">遊び方</h2><ul><li>始発のバスが来る前に、町じゅうの雪の道を走ってあけます。</li><li>除雪車は、雪をいつも進む向きの左へ置きます。左に玄関があると、家の人が雪を道へ投げ返すので、道はあきません。反対向きに走れば、だいじょうぶ。</li><li>くりかえし伸びる雪は、これから雪を置く所。始発に間にあわない道に入ると、「もどす」が黄色くなります。押せば、間にあう所までもどります。赤い矢印はだれかの玄関。通れますが、雪は道へもどされます。</li><li>どの道も、1本走ると2分。あいた道も、何度でも通れます。</li><li>青い山形は坂。雪があるうちは下りにしか通れません。</li><li>時刻のついた道は、その時刻までにあけます。牛乳屋さんが通ります。</li><li>年明けの町と、車庫のある今日の町には、黄色い車庫があります。着くたびに、雪を置く側が左と右で入れかわります。小さいかまくらの子は、雪を待っています。</li><li>「部長に聞く」と、つぎの道を教えてくれます。</li></ul><button class="btn" data-close>とじる</button>',
   );
 $('home').onclick = title;
 function mute() {
