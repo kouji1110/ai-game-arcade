@@ -152,6 +152,10 @@ button {
   font-weight: 900;
   white-space: nowrap;
 }
+#count small {
+  margin-right: 3px;
+  font-size: 12px;
+}
 #n {
   margin: 0 5px;
   font-family: var(--dot);

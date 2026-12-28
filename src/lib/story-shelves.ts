@@ -87,6 +87,7 @@ export const SHELVES: readonly StoryShelf[] = [
       { id: 'haha-chigau-hito', hook: '解約した母の番号から、夜中に着信' },
       { id: 'mokutekichi', hook: '中古車のナビに前の人の行き先が百件' },
       { id: 'tokuni-nashi', hook: 'かくしごとの日は、血圧の数字が上がる' },
+      { id: 'tokuni-nashi-2', hook: '夫婦の血圧手帳が毎日1日ぶんふえる' },
       { id: 'saisho-no-hakushu', hook: '演奏会で最初に拍手をする仕事' },
       { id: 'hoshi-hitotsu', hook: '★1をつけた店に行列ができる' },
       { id: 'mikan-ga-hitotsu', hook: '除夜の鐘の最後の一人にみかんがない' },

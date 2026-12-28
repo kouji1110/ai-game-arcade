@@ -32,6 +32,8 @@ export const FAV_KEY = 'aga-favs';
 export const PLAYED_KEY = 'aga-played';
 /** Which of 「変なのを1つだけ」 were opened from the home page, so that none comes twice before all have (src/lib/hen.ts). */
 export const HEN_KEY = 'aga-hen';
+/** 「とくになし、2冊め」: the last day read and the reader's own lines (src/lib/techo.ts). */
+export const TECHO_KEY = 'aga-techo';
 /** The domino somebody chose in 「年が明けるまで倒れるドミノ」 (public/art/domino/). */
 export const DOMINO_KEY = 'aga-domino';
 export const TANPEN_KEY = 'aga-tanpen';

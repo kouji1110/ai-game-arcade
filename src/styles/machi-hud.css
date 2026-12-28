@@ -31,6 +31,21 @@
   border-radius: var(--r-pill);
   background: var(--ink);
   outline: 2px solid #ffffff;
+  transition:
+    translate 0.25s var(--ease),
+    opacity 0.2s;
+}
+
+.hud-bar.is-away {
+  translate: 0 40px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-bar {
+    transition: none;
+  }
 }
 
 .hud button {

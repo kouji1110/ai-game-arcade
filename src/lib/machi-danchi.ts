@@ -104,6 +104,12 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
     art: rect(14, 12, 96, 138, '#f7efdc', 2) + rect(130, 12, 96, 138, '#f7efdc', 2) + line('M46 12v138M78 12v138M162 12v138M194 12v138M14 58h96M14 104h96M130 58h96M130 104h96', '#8f5f38', 2.5) + rect(110, 12, 20, 138, '#5b2f2c')
       + body(52, 150, '#2f7fc4', '#33303a', { arms: 'M66 92l10-16M38 92l-10-16' }) + body(120, 150, '#d8432f', '#4a3428', { arms: 'M134 94l-12 6M106 94l12 6' }) + body(188, 150, '#3f7f6b', '#8f8a99', { arms: 'M202 92l14-12M174 92l-14-12' }),
   },
+  'story:tokuni-nashi-2': {
+    spot: '鏡餅のある部屋', wall: '#8db3a4',
+    art: rect(24, 20, 74, 52, '#ffffff', 3) + line('M34 34h54M34 46h54M34 58h30', '#c9c4b4', 2.5) + rect(96, 116, 88, 34, '#a8693c', 3) + rect(88, 108, 104, 10, '#c98a55', 3)
+      + path('M100 108q-4-24 40-24t40 24Z', '#ffffff') + path('M114 86q-2-20 26-20t26 20Z', '#ffffff') + circ(140, 58, 10, '#e58a2b') + line('M100 108h80M114 86h52', '#d9d5c8', 2)
+      + body(52, 150, '#5d7391', '#d9d9d9') + body(218, 150, '#b7655f', '#ececec'),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

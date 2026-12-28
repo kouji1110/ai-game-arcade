@@ -1,0 +1,98 @@
+---
+/** How the blood-pressure notebooks look: 「とくになし」 (KetsuatsuStory.astro) and its second volume (TechoStory.astro). */
+---
+
+<style is:global>
+  @font-face { font-family: 'Ketsu he'; src: url('/stories/tokuni-nashi/he.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Ketsu she'; src: url('/stories/tokuni-nashi/she.woff2') format('woff2'); font-display: swap; }
+  .ketsu {
+    --kt-ink: #2a2f38;
+    --kt-he: #1d3f8c;
+    --kt-she: #b93522;
+    --kt-paper: #fbfaf2;
+    --kt-rule: #d5dfe6;
+    margin: 0 calc(50% - 50vw);
+    padding: clamp(14px, 4vw, 48px) 8px clamp(48px, 8vw, 96px);
+    overflow: clip;
+    background: #4f6b86;
+    color: var(--kt-ink);
+    font-size: calc(1.125rem * var(--story-scale, 1));
+  }
+  .ketsu :is(p, h2) { margin: 0; }
+  .kt-book { max-width: 760px; margin: 0 auto; padding: clamp(20px, 4vw, 44px) clamp(10px, 4vw, 48px) clamp(28px, 5vw, 56px); border-radius: 6px 18px 18px 6px; background: var(--kt-paper); }
+  .kt-front { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; padding-bottom: 14px; border-bottom: 3px solid var(--kt-ink); }
+  .ketsu .kt-name { font: 800 1.5em/1.3 var(--display); }
+  .ketsu .kt-who { display: flex; gap: 18px; font-size: 0.9em; }
+  .kt-who b { font-weight: 400; font-size: 1.3em; }
+  .kt-he { color: var(--kt-he); font-family: 'Ketsu he', var(--sans); }
+  .kt-she { color: var(--kt-she); font-family: 'Ketsu she', var(--sans); }
+  .kt-month { margin-top: 1.6em; }
+  .kt-month h2 { font: 800 1.35em/1.4 var(--display); }
+  .kt-heads, .kt-day { display: grid; grid-template-columns: minmax(0, 1fr) clamp(76px, 24%, 190px) minmax(0, 1fr); column-gap: clamp(6px, 2vw, 18px); }
+  .ketsu .kt-heads { padding: 4px 0; border-bottom: 1px solid var(--kt-rule); font-size: 1.1em; }
+  .kt-day { position: relative; border-bottom: 1px solid var(--kt-rule); }
+  .kt-side { grid-row: 1; padding: 10px 0 14px; }
+  .kt-side.kt-he { grid-column: 1; }
+  .kt-side.kt-she { grid-column: 3; }
+  .ketsu .kt-num { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 7px; min-height: 1.75em; line-height: 1.75; }
+  .kt-date { min-width: 1.9em; color: var(--kt-ink); font: 700 0.8em/1 var(--sans); white-space: nowrap; }
+  .kt-date i { margin-left: 3px; font-style: normal; font-weight: 500; }
+  .kt-press { white-space: nowrap; }
+  .kt-press b { font-weight: inherit; font-size: 1.3em; line-height: 1; }
+  .kt-press small { font-size: 0.74em; }
+  .ketsu .kt-words { line-height: 1.55; overflow-wrap: anywhere; text-wrap: pretty; }
+  .is-some .kt-num { min-height: 0; }
+  .ketsu .is-some .kt-num:not(:has(.kt-date)) { display: none; }
+  .is-some .kt-words { font-size: 0.9em; }
+  .is-some .kt-side { display: flex; align-items: baseline; gap: 6px; }
+  @media (max-width: 599px) { .ketsu .kt-words { font-size: 0.93em; letter-spacing: -0.02em; } }
+  .kt-strip { grid-row: 1; grid-column: 2; position: relative; background: linear-gradient(90deg, transparent calc(50% - 0.5px), var(--kt-rule) 0 calc(50% + 0.5px), transparent 0); }
+  .kt-strip svg { position: absolute; top: calc(10px + 0.9em); left: 0; width: 100%; height: calc(100% + 1px); overflow: visible; }
+  .kt-strip line { stroke-width: 3; stroke-linecap: round; }
+  .kt-strip .kt-l-he { stroke: var(--kt-he); background: var(--kt-he); }
+  .kt-strip .kt-l-she { stroke: var(--kt-she); background: var(--kt-she); }
+  .kt-dot { position: absolute; top: calc(10px + 0.9em); width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; }
+  .is-live .kt-strip svg { clip-path: inset(-3px -10px 100%); transition: clip-path 0.7s linear; }
+  .is-live .is-seen .kt-strip svg { clip-path: inset(-3px -10px -3px); }
+  .is-live .kt-dot { scale: 0; transition: scale 0.25s; }
+  .is-live .is-seen .kt-dot { scale: 1; }
+  .kt-clinic { max-width: 34em; margin: 18px auto 8px; padding: 14px 16px 12px; border-radius: 4px; background: #d8ebdd; font-size: 0.92em; line-height: 1.8; }
+  .ketsu .kt-stamp { width: fit-content; margin: 6px 0 0 auto; padding: 2px 10px; border: 2px solid #1f6b46; border-radius: 4px; color: #1f6b46; font-weight: 700; font-size: 0.9em; line-height: 1.6; rotate: -3deg; }
+  .kt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* The second notebook (TechoStory.astro): the hour beside the number, and the slips of whoever else writes, laid over the two lines. */
+  @font-face { font-family: 'Techo he'; src: url('/stories/tokuni-nashi-2/he.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Techo she'; src: url('/stories/tokuni-nashi-2/she.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Techo michiko'; src: url('/stories/tokuni-nashi-2/michiko.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Techo riku'; src: url('/stories/tokuni-nashi-2/riku.woff2') format('woff2'); font-display: swap; }
+  .ketsu.is-techo { background: #33594c; }
+  .is-techo .kt-he, .is-techo .kt-call :is(.kt-press, .kt-words) { font-family: 'Techo he', var(--sans); }
+  .is-techo .kt-she { font-family: 'Techo she', var(--sans); }
+  .kt-at { color: #5a626d; font: 500 0.72em/1 var(--sans); white-space: nowrap; }
+  .ketsu .kt-to-today { margin: 14px 0 26px; }
+  .kt-to-today a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: var(--r-pill); background: var(--hi); color: var(--on-hi); font: 700 var(--fs-sm)/1.3 var(--sans); text-decoration: none; }
+  .kt-slip { position: relative; grid-column: 1 / -1; justify-self: center; width: min(100%, 25em); margin: 2px 0 12px; padding: 8px 14px 10px; border-radius: 3px; background: #e6ecef; }
+  .kt-slip .kt-who-else { color: var(--kt-ink); font: 700 0.78em/1 var(--sans); }
+  .kt-michiko { color: #1e6a50; }
+  .kt-michiko :is(.kt-press, .kt-words) { font-family: 'Techo michiko', var(--sans); }
+  .kt-riku { color: #59606b; }
+  .kt-riku :is(.kt-press, .kt-words) { font-family: 'Techo riku', var(--sans); }
+  .kt-riku .kt-words { font-size: 1.12em; }
+  .kt-call { color: var(--kt-he); }
+  .ketsu .kt-slip .kt-num { min-height: 0; }
+  .kt-you { background: #ece9dc; color: var(--kt-ink); }
+  .kt-day .kt-clinic { position: relative; grid-column: 1 / -1; }
+  .ketsu .kt-yet { color: #5a626d; font: 500 0.8em/1.6 var(--sans); }
+  .is-today { scroll-margin-top: calc(var(--head-top, 60px) + 20px); }
+  .is-blank { min-height: 3.4em; }
+  .is-techo .is-blank .kt-date { color: #6a727c; }
+  .kt-write { max-width: 25em; margin: 22px auto 0; font-family: var(--sans); }
+  .kt-write label { display: block; margin-bottom: 8px; font-weight: 700; }
+  .kt-write div { display: flex; gap: 8px; }
+  .kt-write input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 2px solid var(--kt-ink); border-radius: 10px; background: #fff; color: var(--kt-ink); font: inherit; font-size: max(16px, 0.95em); }
+  .kt-write input::placeholder { color: #6a727c; opacity: 1; }
+  .kt-write button { flex: none; min-height: 48px; padding: 0 18px; border: 0; border-radius: var(--r-pill); background: var(--kt-ink); color: #fff; font: 700 var(--fs-sm)/1.3 var(--sans); cursor: pointer; }
+  .ketsu .kt-write p { margin-top: 8px; color: #5a626d; font-size: 0.8em; line-height: 1.6; }
+  .ketsu .kt-when { margin-top: 20px; text-align: center; font: 700 0.92em/1.7 var(--sans); text-wrap: balance; }
+  .ketsu [hidden] { display: none; }
+</style>

@@ -1,4 +1,5 @@
 /** The bar at the foot of 町の地図 (MachiHud.astro) and the two marks at the edge of the window. */
+import { stepAside } from '../../lib/step-aside';
 import { findNames, type MachiName } from '../../lib/machi-search';
 import { OTOSHI_KEY } from '../../lib/storage-keys';
 import { openPlates, placeMark, type Spot } from './marks';
@@ -23,6 +24,7 @@ export function openHud(root: HTMLElement, { signal, calm }: { signal: AbortSign
   const openers = [...hud.querySelectorAll<HTMLButtonElement>('[data-hud-open]')];
   const phone = matchMedia('(max-width: 720px)');
   hud.hidden = false;
+  stepAside(hud.querySelector<HTMLElement>('.hud-bar')!, signal, () => root.classList.contains('is-falling') || openers.some((b) => b.getAttribute('aria-expanded') === 'true'));
 
   /* ---------- one thing open at a time ---------- */
   let open: Panel | null = null;

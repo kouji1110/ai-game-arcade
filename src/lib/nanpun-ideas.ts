@@ -144,6 +144,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'art:yakan-kara', min: 2, feel: 'watch', say: { hitori: '1本の線が、やかんの湯気から雪山と電線をまわって帰ってきます。', kodomo: '線をぽんと押すと、ねこも山も順にゆれます。', futari: '次に線が何をかくか、先に当てたほうの勝ち。' } },
   { ref: 'art:awase-kagami', min: 2, feel: 'watch', say: { hitori: '鏡の奥へ1枚ごとに1年前。いすの人が、泣いている子どもになるまで。', kodomo: '人を押すと、奥の人までじゅんばんに手をふります。', futari: '頭がうすくなりはじめるのは何年か、先に見つけたほうの勝ち。' } },
   { ref: 'art:osaki-ni', min: 3, feel: 'think', say: { hitori: '残業中の56人。だれか1人を帰すと、つられて全員が帰ります。', kodomo: '窓を1つ押すと、みんなの電気がじゅんばんに消えます。', futari: '1人ずつ窓をえらんで、多く帰したほうの勝ち。' } },
+  { ref: 'story:tokuni-nashi-2', min: 3, feel: 'read', laugh: true, say: { hitori: '夫婦の血圧手帳。きょうのぶんは、きょう書かれます。1月31日まで。' } },
   { ref: 'story:tokuni-nashi', min: 5, feel: 'read', laugh: true, say: { hitori: '夫婦で1冊の血圧手帳。かくしごとをすると、数字が上がります。', futari: '1人が夫、1人が妻の字を読みます。1日ずつ、かわりばんこに。' } },
   { ref: 'story:shimarimasen', min: 5, feel: 'read', laugh: true, say: { hitori: '忘年会の一本締めが、何回やってもそろいません。', futari: '1人が読んで、手締めのところだけ2人で本当に打ちます。' } },
   { ref: 'story:haha-chigau-hito', min: 7, feel: 'read', say: { hitori: '解約した母の番号から、夜中の2時半に着信。出ると知らない人です。', futari: '1人が「私」、1人が電話の向こうの人たちを読みます。' } },

@@ -9,7 +9,7 @@ import { RECENT_KEY, SHOW, parseLast } from '../lib/last-seen';
 import { MACHI_KEY, parseBeen } from '../lib/machi-been';
 import { joinBase } from '../lib/paths';
 import { SHIORI_KEY, parseShiori, resumePosition } from '../lib/shiori';
-import { HEARD_KEY, KASA_KEY, KUMA_KEY, NIKKI_KEY, NOTES_KEY, OTOSHI_KEY, RELAY_KEY, SHINBUN_KEY, VOTER_KEY } from '../lib/storage-keys';
+import { HEARD_KEY, KASA_KEY, KUMA_KEY, NIKKI_KEY, NOTES_KEY, OTOSHI_KEY, RELAY_KEY, SHINBUN_KEY, TECHO_KEY, VOTER_KEY } from '../lib/storage-keys';
 import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
 
 interface Data {
@@ -92,6 +92,14 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
   if (bear) jobs.push(Promise.resolve({ ...bear, href: joinBase(import.meta.env.BASE_URL, 'kuma/'), paint: (box) => ((box.innerHTML = BEAR), box.classList.add('is-hi')) }));
   const walk = relayRow(read(here, RELAY_KEY), data.relay);
   if (walk) jobs.push(Promise.resolve({ ...walk, href: `${data.go.relay}#r${data.relay - (walk.fresh - 1)}`, paint: picture(data.walker) }));
+  const techo = read(here, TECHO_KEY);
+  if (techo)
+    jobs.push(
+      import('../lib/techo').then(({ techoRow }) => {
+        const row = techoRow(techo, Date.now());
+        return row && { about: 'techo', kind: 'とくになし、2冊め', line: row.line, more: row.more, href: joinBase(import.meta.env.BASE_URL, `stories/tokuni-nashi-2/#d-${row.day}`), paint: words('血圧') };
+      }),
+    );
   const isles = read(here, 'ichiman-nen:save');
   if (isles && isles.includes('"past"'))
     jobs.push(

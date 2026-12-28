@@ -87,7 +87,7 @@ const TEXT = `
 みかん|みかん|1つ足りない>stories/mikan-ga-hitotsu; 光だけでかく>gallery/kotatsu-no-mikan; いちばん大きいのを取る>lab/mikan; ねこがいるのでとどかない>games/hiza-neko
 みち|道|同じほうによけてしまう>games/sumimasen; 縦に3メートル切る>gallery/jimen-no-danmen|車
 むし|虫|→|アリ・海
-もち|もち|つく人ではなく返す人になる>games/mochi-wo-kaesu
+もち|もち|つく人ではなく返す人になる>games/mochi-wo-kaesu; 5人ぶんか4人ぶんかで数字が上がる>stories/tokuni-nashi-2
 やかん|やかん|湯気が海をこえて帰ってくる>gallery/yakan-kara; 鳴ったら、だれかが出る>games/kotatsu-kara
 ゆき|雪|左に置くと投げ返される>games/yuki-okanaide; 足あとの上下で順番を当てる>games/yuki-no-ashiato; 1粒もなくならない>games/kotei-yukigassen; 空のどこで育ったか>gallery/yuki-no-michi; だるまが1つふえる>mysteries/uso/yukidaruma
 りょうり|料理|→|おでん・そば・もち

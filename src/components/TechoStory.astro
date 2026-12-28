@@ -1,0 +1,34 @@
+---
+import KetsuatsuLook from './KetsuatsuLook.astro';
+/** 「とくになし、2冊め」: the notebook as far as it is written when the site is built; src/scripts/techo.ts goes on from there. */
+import { TECHO_START } from '../lib/techo-days';
+import { jstDay, parseTecho } from '../lib/techo';
+import { techoHtml } from '../lib/techo-html';
+
+const now = Math.max(Date.now(), Date.parse(`${TECHO_START}T12:00:00+09:00`));
+---
+
+<div class="ketsu is-techo" data-techo>
+  <div class="kt-book">
+    <header class="kt-front">
+      <p class="kt-name">血圧手帳　2冊め</p>
+      <p class="kt-who"><span>大谷 <b class="kt-he">昭</b>（74）</span><span><b class="kt-she">ふみ</b>（71）</span></p>
+    </header>
+    <p class="kt-to-today"><a href={`#d-${jstDay(now)}`} data-techo-today>きょうの行へ</a></p>
+    <div data-techo-days set:html={techoHtml(parseTecho(), now)} />
+    <form class="kt-write" data-techo-write hidden>
+      <label for="techo-words">あなたも、きょうのことを1行どうぞ</label>
+      <div><input id="techo-words" name="words" type="text" maxlength="24" autocomplete="off" placeholder="とくになし" /><button type="submit">手帳に書く</button></div>
+      <p>この端末の手帳にだけ残ります。送られません。</p>
+    </form>
+    <p class="kt-when" data-techo-when>この手帳は、1月31日まで毎日書かれます。</p>
+  </div>
+</div>
+
+<KetsuatsuLook />
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { keepTecho } from '../scripts/techo';
+  onPage('techo-story', (signal) => keepTecho(signal));
+</script>
