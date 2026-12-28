@@ -1,21 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { BYE, TRAIN, begin, can, good, rest, run, solve, step, wordOn } from '../public/play/sumimasen/aisatsu.js';
+import { BYE, HOME, TRAIN, begin, can, good, rest, run, solve, step, wordOn } from '../public/play/sumimasen/aisatsu.js';
 
+const ALL = [...BYE, ...HOME];
 const hall = (people: { kind: string; x: number; y: number; side?: number; up?: boolean }[], more = {}) => ({ w: 3, h: 7, goal: 1, me: 1, people, ...more });
 
 describe('あっ、すみません: あいさつして帰る', () => {
   it('knows the shortest way home of every corridor, and greets everybody on it', () => {
-    for (const b of BYE) {
+    for (const b of ALL) {
       const way = solve(begin(b))!;
       expect(way.length, b.name).toBe(b.best);
       const s = run(b, way);
       expect(s.end, b.name).toBe('ok');
       expect(rest(s), b.name).toBe(0);
     }
-    expect(new Set(BYE.map((b) => b.id)).size).toBe(BYE.length);
+    expect(new Set(ALL.map((b) => b.id)).size).toBe(ALL.length);
   });
   it('never brings somebody home who only walks on', () => {
-    for (const b of BYE) {
+    for (const b of ALL) {
       let s = begin(b);
       for (let i = 0; i < 60 && !s.end; i += 1) s = step(s, ['u', 'l', 'r', 's'].find((m) => can(s, m))!);
       expect(s.end, b.name).not.toBe('ok');

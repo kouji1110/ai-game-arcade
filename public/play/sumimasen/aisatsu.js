@@ -26,6 +26,23 @@ export const BYE = [
   { id: 'b11', look: 'chika', name: '地下の通路', w: 4, h: 7, goal: 1, me: 0, best: 12, people: [P('mane', 2, 3, -1), P('hanashi', 3, 3), P('ueki', 1, 4)], tip: '話の長い人は、あなたと同じ列へ寄ってきます。', after: 'うえ木にも言いかけました。' },
   { id: 'b12', look: 'densha', name: '駅のホーム', w: 4, h: 7, goal: 1, me: 1, best: 16, people: [P('yoke', 1, 3, 1), P('sumaho', 1, 6, -1), P('hanashi', 3, 3, -1), P('mane', 2, 3, -1)], tip: '4人います。はじめは、とまってみる。', after: '電車が来ました。これで、もうだれにも会いません。' },
 ];
+/**
+ * 駅から家まで（2本めの帰り道）。決まりは会社からの道と同じ。id は h で、こちらも足すときはうしろに。
+ * after は、たまごを頼まれた帰り道の1つの話。落ちは最後の1本だけ。
+ */
+export const HOME = [
+  { id: 'h1', look: 'chika', name: '駅の改札', w: 4, h: 6, goal: 1, me: 2, best: 9, people: [P('yoke', 2, 5, 1), P('yoke', 2, 3, -1, true)], tip: 'ここから家までも決まりは同じ。向かいあった2人は、同じほうによけあいます。', after: '家の人から連絡。「帰りにたまごを買ってきて」' },
+  { id: 'h2', look: 'chika', name: '駅の階段', w: 4, h: 6, goal: 1, me: 1, best: 10, people: [P('mane', 0, 2, 1), P('sumaho', 1, 3)], tip: 'まねする子は、あなたと同じことをします。スマホの人はよけません。', after: '返事に「{w}」と打ちかけました。' },
+  { id: 'h3', look: 'mise', name: '駅前の広場', w: 4, h: 7, goal: 2, me: 0, best: 14, people: [P('daisha', 1, 5, -1), P('douzo', 0, 2)], tip: '台車は2人ぶんの幅。ゆずる人は、よこに並ぶと歩きだします。', after: 'ティッシュを3個もらいました。全部同じ人からです。' },
+  { id: 'h4', look: 'mise', name: '商店街の入口', w: 3, h: 8, goal: 2, me: 0, best: 16, people: [P('yoke', 2, 3, -1), P('yoke', 2, 1, 1, true), P('yoke', 2, 6, -1)], tip: '3人ともよける人。1人は同じほうへ帰る人です。', after: '八百屋さんに「{w}」と言ったら、大根を持たされました。' },
+  { id: 'h5', look: 'mise', name: 'たまご売り場', w: 4, h: 7, goal: 3, me: 2, best: 15, people: [P('hanashi', 0, 5, -1), P('yoke', 3, 1, -1, true), P('ueki', 3, 2)], tip: '話の長い人は、あなたと同じ列へ寄ってきます。あいさつすれば、話は終わります。', after: 'たまごを買いました。最後の1パックです。うしろの人の目を背中に感じます。' },
+  { id: 'h6', look: 'mise', name: '商店街の出口', w: 4, h: 7, goal: 3, me: 3, best: 15, people: [P('daisha', 1, 5, 1), P('hanashi', 0, 4, 1), P('mane', 1, 4, -1)], tip: '話の長い人も台車も、まねする子もいます。', after: '大根は背中にさしました。たまごを守るためです。' },
+  { id: 'h7', look: 'ie', name: '住宅街の角', w: 4, h: 7, goal: 1, me: 3, best: 18, people: [P('mane', 1, 5, -1), P('douzo', 2, 3, -1), P('yoke', 0, 2, -1, true)], tip: 'まねする子は、だれかがじゃまで動けないと、その場にいます。', after: 'たまごを持つと、歩きかたが上品になります。' },
+  { id: 'h8', look: 'ie', name: 'うちの前の道', w: 4, h: 8, goal: 2, me: 3, best: 19, people: [P('daisha', 0, 3, 1), P('yoke', 2, 6, -1), P('yoke', 1, 1, 1, true), P('ueki', 1, 4)], tip: '台車は、どちらのとなりに来ても会ったことになります。', after: '近所の人に「あら、まだいらしたの」と言われました。' },
+  { id: 'h9', look: 'genkan', name: 'うちの玄関', w: 4, h: 8, goal: 0, me: 1, best: 21, people: [P('mane', 3, 3, 1), P('douzo', 3, 4, -1), P('yoke', 2, 4, 1), P('sumaho', 1, 7), P('yoke', 3, 2, -1, true)], tip: '最後の1本。5人います。', after: 'かぎが回りません。思い出しました。先週引っ越したんでした。新しい家は会社の向かいです。' },
+];
+/** 駅から家までの道が開くのに要る、会社からの道の本数 */
+export const HOME_AFTER = 3;
 /** 最後の電車。見るだけ */
 export const TRAIN = { id: 'densha', look: 'densha', name: '電車の中', w: 4, h: 6, goal: -9, me: 1, people: [P('hanashi', 2, 2), P('mane', 0, 2), P('yoke', 1, 4), P('douzo', 3, 4), P('sumaho', 0, 4), P('daisha', 2, 5), P('yoke', 3, 1), P('yoke', 1, 0), P('sumaho', 2, 0)] };
 

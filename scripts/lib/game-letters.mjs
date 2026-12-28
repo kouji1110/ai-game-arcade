@@ -138,6 +138,8 @@ export const GAME_LETTERS = [
   { slug: 'makura-nage', file: 'kaisei', font: 'kaisei-tokumin', weight: 800, more: said('makura-nage', ['index.html', 'game.js', 'rooms.js', 'draw.js']) + '0123456789、。「」・←→↑↓' },
   { slug: 'kami-no-kaze', file: 'potta', font: 'potta-one', weight: 400, more: said('kami-no-kaze', ['game.js', 'stages.js', 'logic.js', 'scene.js']) + '遊び方風を吹かせる前にもどす早送りお手本見（）：' },
   { slug: 'sumimasen', file: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, from: ['index.html', 'game.js', 'stages.js', 'make.js'] },
+  // the names of the corridors on the ways home and what is said after each (kept apart: the first cut is full)
+  { slug: 'sumimasen', file: 'michi', licence: 'kaku', font: 'zen-kaku-gothic-new', weight: 900, more: written('sumimasen', 'aisatsu.js') },
   { slug: 'shiritori', file: 'crayon', font: 'potta-one', weight: 400, more: ALL_KANA.replace(/[ァ-ヴ]/g, '') + 'ー' + said('shiritori', ['index.html', 'game.js', 'words.js']) + '.／' },
   // The buttons of the first screen (--btn-font in the game's CSS), for games that carry no other cut of their poster's font.
   title('engawa-ohajiki', 'kaisei-tokumin', 800),
@@ -219,6 +221,11 @@ function onPapers() {
 function said(/** @type {string} */ slug, /** @type {string[]} */ files) {
   const text = files.map((f) => readFileSync(join('public/play', slug, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*/g, '$1')).join('');
   return [...new Set(`0123456789/ ${(text.match(/[\u3000-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
+}
+/** the kanji and marks in every `name` and `after` of a file */
+function written(/** @type {string} */ slug, /** @type {string} */ file) {
+  const text = [...readFileSync(join('public/play', slug, file), 'utf8').matchAll(/(?:name|after): '([^']*)'/g)].map((m) => m[1]).join('');
+  return [...new Set(text.match(/[々「」。、？！{}\u4e00-\u9fff]/g))].sort().join('');
 }
 /** 親指で犯人が見えない: kana and marks with the first kanji, then the other kanji. */
 function peeked(half) {

@@ -14,7 +14,7 @@ const can = (x, m) => rule(x).can(x, m);
 const step = (x, m) => rule(x).step(x, m);
 const good = (x) => rule(x).good(x);
 const solve = (x) => rule(x).solve(x);
-const { BYE, TRAIN } = A;
+const { BYE, HOME, TRAIN } = A;
 const WORD = A.wordOn();
 
 const $ = (id) => document.getElementById(id);
@@ -48,7 +48,7 @@ const save = (() => {
     met: Array.isArray(d.met) ? d.met.filter((k) => k in MEET) : [],
     washed: d.washed === true,
     // あいさつして帰る: 廊下ごとの、いちばん少なかった歩数
-    bye: Object.fromEntries(BYE.map((b) => [b.id, Number.isInteger(d.bye?.[b.id]) && d.bye[b.id] >= b.best ? d.bye[b.id] : 0])),
+    bye: Object.fromEntries([...BYE, ...HOME].map((b) => [b.id, Number.isInteger(d.bye?.[b.id]) && d.bye[b.id] >= b.best ? d.bye[b.id] : 0])),
     // じゃまする側: 廊下ごとの、いちばん長かった歩数と、そのときの置き方
     jama: Object.fromEntries(JAMA.flatMap((h) => {
       const put = Array.isArray(d.jama?.[h.id]?.put) ? d.jama[h.id].put : [];
@@ -63,12 +63,15 @@ const done = (n) => save.best[STAGES[n].id] > 0;
 const reached = () => STAGES.filter((_, i) => done(i)).length;
 const isOpen = (n) => n === 0 || done(n) || done(n - 1);
 const shortest = STAGES.map((s) => solve(begin(s)).length);
-const byeDone = () => BYE.filter((b) => save.bye[b.id]).length;
-const byeOpen = (i) => i === 0 || save.bye[BYE[i].id] > 0 || save.bye[BYE[i - 1].id] > 0;
+const byeDone = (list = BYE) => list.filter((b) => save.bye[b.id]).length;
+/** 駅から家までは、会社からの道を何本か帰ると開く */
+const homeOpen = () => byeDone() >= A.HOME_AFTER || byeDone(HOME) > 0;
+const byeOpen = (i, list = BYE) => (i === 0 ? list === BYE || homeOpen() : save.bye[list[i].id] > 0 || save.bye[list[i - 1].id] > 0);
 function keep() {
   write(`${SLUG}:rouka`, save);
   const home = byeDone();
-  const label = [reached() && `廊下 ${reached()}本・最短 ${STAGES.filter((s, i) => save.best[s.id] === shortest[i]).length}本`, home && `あいさつ ${home}/${BYE.length}`].filter(Boolean).join('・');
+  const far = byeDone(HOME);
+  const label = [reached() && `廊下 ${reached()}本・最短 ${STAGES.filter((s, i) => save.best[s.id] === shortest[i]).length}本`, home && `あいさつ ${home}/${BYE.length}`, far && `家まで ${far}/${HOME.length}`].filter(Boolean).join('・');
   if (label) write(`arcade:record:${SLUG}`, { label, updatedAt: Date.now() });
 }
 
@@ -85,7 +88,8 @@ let demo = null;
 let mirror = false;
 let extra = null; // 友だちや自分がつくった廊下。{ stage, own?, friend? }
 let bye = false; // あいさつして帰る
-const here = () => (bye ? BYE[n] : mirror ? MIRROR : (extra?.stage ?? STAGES[n]));
+let road = BYE; // その帰り道。BYE か HOME
+const here = () => (bye ? road[n] : mirror ? MIRROR : (extra?.stage ?? STAGES[n]));
 const lookOf = () => (s.end === 'train' ? TRAIN.look : here().look);
 let nose = 0;
 let first = false;
@@ -127,11 +131,12 @@ function omen(m) {
 /** 前にもうだれもいなくて、ドアの列にいる。あとは歩くだけなので、ひとりでに歩く */
 const clearWay = () => !mirror && !s.end && !(s.met && A.rest(s)) && s.me.x === s.goal && s.left > 0 && !s.people.some((p) => !p.gone && (p.kind === 'ueki' ? p.y > s.me.y && p.x === s.goal : p.y >= s.me.y));
 
-function open(i, { show = false, glass = false, made = null, home = false } = {}) {
+function open(i, { show = false, glass = false, made = null, home = false, list = BYE } = {}) {
   FirstHand.hide();
-  if (i !== n || glass !== mirror || made !== extra || home !== bye) fails = 0;
+  if (i !== n || glass !== mirror || made !== extra || home !== bye || list !== road) fails = 0;
   extra = made;
   bye = home;
+  road = list;
   n = i;
   mirror = glass;
   nose = 0;
@@ -245,7 +250,7 @@ function act(m, shown = false) {
   if (past.length === 3 && !first) $('line').textContent = bye ? here().tip : '';
   if (mirror) $('line').textContent = m === 's' ? 'むこうも、とまりました。' : m === 'u' ? 'むこうも、1歩来ました。' : 'また、同じほうに。';
   else if (first) teach(m);
-  else if (bye && n === 0 && !demo) teachBye(m);
+  else if (bye && road === BYE && n === 0 && !demo) teachBye(m);
   else if (s.met && !A.rest(s) && A.rest(was)) $('line').textContent = '全員に言えました。だれにも会わずに、ドアへ。';
   else if (m === 's' && s.people.some((p) => p.kind === 'yoke' && p.does === 'stop' && p.x === s.me.x && p.y > s.me.y && p.y - s.me.y <= 2)) $('line').textContent = '両どなりがふさがっていて、よけてもらえない。';
   else if (s.people.some((p) => p.kind === 'douzo' && p.does === 'walk' && was.people[p.id].does === 'douzo' && p.y < s.me.y)) $('line').textContent = 'となりに並んだので、ゆずる人が歩きだした。';
@@ -364,11 +369,12 @@ function finish() {
       save.bye[st.id] = b ? Math.min(b, steps) : steps;
       keep();
     }
-    const last = n === BYE.length - 1;
+    const list = road;
+    const last = n === list.length - 1;
     const over = steps - st.best;
     $('line').textContent = st.after.replace('{w}', WORD);
-    $('on').textContent = last ? '電車に乗る' : `つぎへ（${BYE[n + 1].name}）`;
-    $('on').onclick = () => (last ? train() : open(n + 1, { home: true }));
+    $('on').textContent = !last ? `つぎへ（${list[n + 1].name}）` : list === BYE ? '電車に乗る' : '廊下をえらぶ';
+    $('on').onclick = () => (!last ? open(n + 1, { home: true, list }) : list === BYE ? train() : halls());
     $('other').textContent = demo ? '自分でやる' : over > 0 ? `もう一度（${steps}歩。あと${over}歩へらせる）` : `もう一度（${steps}歩。いちばん短い道）`;
     $('other').onclick = () => redo();
     $('model').hidden = true;
@@ -408,7 +414,7 @@ function finish() {
   $('live').textContent = `${ok ? '着きました。' : ''}${$('line').textContent}`;
   layout();
   if (demo) return;
-  if (bye) return post(`あいさつして帰る（${n + 1}つめ・${st.name}）\n${ok ? `${steps}歩で、全員に「${WORD}」を言えました。` : $('line').textContent}`);
+  if (bye) return post(`あいさつして帰る（${road === HOME ? '駅から家まで ' : ''}${n + 1}つめ・${st.name}）\n${ok ? `${steps}歩で、全員に「${WORD}」を言えました。` : $('line').textContent}`);
   post(extra ? `あっ、すみません（${extra.friend ? '友だちの廊下' : '自分の廊下'}）\n${ok ? `${steps}歩でドアに着きました。` : `${$('line').textContent.split('。')[0]}。`}` : ok ? `あっ、すみません（${n + 1}本目・${st.name}）\n${steps}歩でドアに着きました。\n中は: ${st.after}` : `あっ、すみません（${n + 1}本目・${st.name}）\n${$('line').textContent.split('。')[0]}。`);
 }
 /** 電車の中。見るだけ */
@@ -421,10 +427,10 @@ function train() {
   $('left').hidden = true;
   $('line').textContent = '電車の中。';
   $('panel').dataset.end = 'ok';
-  $('on').textContent = '廊下をえらぶ';
-  $('on').onclick = halls;
-  $('other').textContent = 'はじめの画面へ';
-  $('other').onclick = title;
+  $('on').textContent = '駅から家まで歩く';
+  $('on').onclick = () => open(0, { home: true, list: HOME });
+  $('other').textContent = '廊下をえらぶ';
+  $('other').onclick = halls;
   $('after').inert = true;
   layout();
   setTimeout(() => {
@@ -485,7 +491,7 @@ function back(i) {
 /* ---- だれかのつくった廊下 ---- */
 /** いまの廊下を、はじめから */
 function redo(show = false) {
-  open(n, { glass: mirror, made: extra, show, home: bye });
+  open(n, { glass: mirror, made: extra, show, home: bye, list: road });
 }
 function arrived(steps) {
   const least = extra.stage.steps - 2;
@@ -527,7 +533,10 @@ function title() {
   const all = reached() === STAGES.length;
   $('goNote').textContent = reached() ? (all ? `${STAGES.length}本ぜんぶ歩いた` : `${next() + 1}本目・${STAGES[next()].name}から`) : '';
   jama.stop();
-  $('goBye').textContent = byeDone() === BYE.length ? 'あいさつして帰る' : byeDone() ? `あいさつして帰る ${byeDone()}/${BYE.length}` : 'あいさつして帰る';
+  const count = (name, list) => (byeDone(list) && byeDone(list) < list.length ? `${name} ${byeDone(list)}/${list.length}` : name);
+  $('goBye').textContent = count('あいさつして帰る', BYE);
+  $('goHome').textContent = count('駅から家まで', HOME);
+  $('goHome').hidden = !homeOpen();
   $('goJama').hidden = !reached() && !jama.total();
   if (came) {
     $('go').querySelector('b').textContent = '友だちの廊下を歩く';
@@ -545,11 +554,13 @@ function sheet(html) {
   $('shut').focus({ preventScroll: true });
 }
 function halls() {
-  const homes = `<h3>あいさつして帰る</h3><div class="halls">${BYE.map((b, i) => `<button data-b="${i}" class="${save.bye[b.id] ? 'done' : ''}" ${byeOpen(i) ? '' : 'disabled'}>${i + 1}　${byeOpen(i) ? b.name : '？'}<small>${save.bye[b.id] ? `${save.bye[b.id]}歩${save.bye[b.id] === b.best ? '（最短）' : ''}` : byeOpen(i) ? 'まだ' : ''}</small></button>`).join('')}</div>`;
+  const block = (title, list, key) => `<h3>${title}</h3><div class="halls">${list.map((b, i) => `<button data-${key}="${i}" class="${save.bye[b.id] ? 'done' : ''}" ${byeOpen(i, list) ? '' : 'disabled'}>${i + 1}　${byeOpen(i, list) ? b.name : '？'}<small>${save.bye[b.id] ? `${save.bye[b.id]}歩${save.bye[b.id] === b.best ? '（最短）' : ''}` : byeOpen(i, list) ? 'まだ' : ''}</small></button>`).join('')}</div>`;
+  const homes = block('あいさつして帰る', BYE, 'b') + (homeOpen() ? block('駅から家まで', HOME, 'h') : '');
   const toilets = `<h3>トイレをさがす</h3><div class="halls">${STAGES.map((st, i) => `<button data-i="${i}" class="${done(i) ? 'done' : ''}" ${isOpen(i) ? '' : 'disabled'}>${i + 1}　${isOpen(i) ? st.name : '？'}<small>${done(i) ? `${save.best[st.id]}歩${save.best[st.id] === shortest[i] ? '（最短）' : ''}` : isOpen(i) ? 'まだ' : ''}</small></button>`).join('')}</div>`;
   sheet(`<h2 id="cardTitle">廊下をえらぶ</h2>${bye ? homes + toilets : toilets + homes}`);
   for (const b of $('card').querySelectorAll('[data-i]')) b.onclick = () => open(Number(b.dataset.i));
   for (const b of $('card').querySelectorAll('[data-b]')) b.onclick = () => open(Number(b.dataset.b), { home: true });
+  for (const b of $('card').querySelectorAll('[data-h]')) b.onclick = () => open(Number(b.dataset.h), { home: true, list: HOME });
 }
 const toggle = () => {
   sound.on = !sound.on;
@@ -575,6 +586,10 @@ $('go').onclick = () => {
 $('goBye').onclick = () => {
   const i = BYE.findIndex((b) => !save.bye[b.id]);
   open(Math.max(0, i), { home: true });
+};
+$('goHome').onclick = () => {
+  const i = HOME.findIndex((b) => !save.bye[b.id]);
+  open(Math.max(0, i), { home: true, list: HOME });
 };
 $('goList').onclick = halls;
 $('goHelp').onclick = () => sheet(HELP);

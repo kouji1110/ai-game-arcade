@@ -5,6 +5,14 @@
   font-weight: 900;
   font-display: swap;
 }
+/* 帰り道の名前とひとことの漢字（上の切りぬきに入らないぶん） */
+@font-face {
+  font-family: 'Hyoshiki';
+  src: url('michi.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+  unicode-range: U+4E00-9FFF;
+}
 :root {
   --blue: #0b4fae;
   --red: #e2233b;

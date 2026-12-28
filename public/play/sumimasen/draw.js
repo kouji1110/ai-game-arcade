@@ -245,10 +245,38 @@ const LOOKS = {
   fune: ['#dbe9f2', '#3b78a8', '#173a5c'],
   densha: ['#d5e4c3', '#94bd7a', '#2c6b3f'],
   mizu: ['#cdeff5', '#a8dfea', '#1c7f9c'],
+  // 駅を出たあと。4つめと5つめは床の色（道）
+  mise: ['#ffe0c2', '#e59a62', '#b3261e', '#f3ecdf', '#e6dac2'],
+  ie: ['#31406e', '#8d99b8', '#1d2746', '#e6e7e4', '#d3d6d6'],
+  genkan: ['#31406e', '#a9713d', '#3b2416', '#e6e7e4', '#d3d6d6'],
 };
+/** 奥の壁: 商店街はひさし、住宅街は屋根とあかりのついた窓 */
+function street(c, w, side, wall, look, trim) {
+  for (let x = -Math.ceil(side / CW) * CW; x < w + side; x += CW) {
+    if (look === 'mise') {
+      for (let i = 0; i < 5; i += 1) {
+        c.fillStyle = i % 2 ? '#fff' : trim;
+        c.fillRect(x + i * 16, wall - 58, 16, 18);
+        c.beginPath();
+        c.arc(x + i * 16 + 8, wall - 40, 8, 0, Math.PI);
+        c.fill();
+      }
+    } else {
+      c.fillStyle = trim;
+      c.beginPath();
+      c.moveTo(x + 2, wall - 40);
+      c.lineTo(x + CW / 2, wall - 68);
+      c.lineTo(x + CW - 2, wall - 40);
+      c.fill();
+      c.fillRect(x + 8, wall - 42, CW - 16, 32);
+      c.fillStyle = '#ffd873';
+      c.fillRect(x + 30, wall - 36, 20, 16);
+    }
+  }
+}
 /** 廊下ぜんぶ。side は左右の壁の幅 */
 function hall(c, s, side, open, look = 'kaisha', exit = false) {
-  const [paint1, door, trim] = LOOKS[look];
+  const [paint1, door, trim, floor = PAPER, check = '#e4e7ea'] = LOOKS[look];
   const { w, h } = size(s);
   const wall = 1.05 * CH;
   c.fillStyle = paint1;
@@ -279,9 +307,9 @@ function hall(c, s, side, open, look = 'kaisha', exit = false) {
         c.arc(x + 25, y + 60, 4, 0, 7);
         c.fill();
       }
-  c.fillStyle = PAPER;
+  c.fillStyle = floor;
   c.fillRect(0, wall, w, h + 400);
-  c.fillStyle = '#e4e7ea';
+  c.fillStyle = check;
   for (let y = 0; y <= s.h; y += 1)
     for (let x = 0; x < s.w; x += 1)
       if ((x + y) % 2) {
@@ -305,6 +333,7 @@ function hall(c, s, side, open, look = 'kaisha', exit = false) {
         c.fill();
       }
   }
+  if (look === 'mise' || look === 'ie' || look === 'genkan') street(c, w, side, wall, look, trim);
   if (s.goal >= 0) {
     const gx = (s.goal + 0.5) * CW;
     c.fillStyle = '#fff';
