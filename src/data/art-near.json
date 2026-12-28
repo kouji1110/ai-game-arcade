@@ -19,6 +19,7 @@
   "nakunatta-kuni": {"seed": 1226, "x": 0.48, "y": 0.77, "side": 0.62, "more": [{"seed": 88, "x": 0.5, "y": 0.315, "side": 0.74, "still": true, "open": 8}, {"seed": 301, "x": 0.5, "y": 0.315, "side": 0.74, "still": true, "open": 10}, {"seed": 1, "x": 0.5, "y": 0.32, "side": 0.66, "still": true, "open": 12}]},
   "neko-no-ue": {"seed": 1226, "x": 0.68, "y": 0.68, "side": 0.62, "more": [{"seed": 900, "x": 0.24, "y": 0.68, "side": 0.46}, {"seed": 7, "x": 0.55, "y": 0.45, "side": 0.5, "still": true}, {"seed": 42, "x": 0.72, "y": 0.85, "side": 0.5}]},
   "oki-no-asa": {"seed": 12, "x": 0.5, "y": 0.45, "side": 0.45},
+  "osaki-ni": {"seed": 4, "x": 0.45, "y": 0.43, "side": 0.5, "still": true},
   "rousoku": {"seed": 1226, "x": 0.5, "y": 0.5, "side": 0.7},
   "shiranai-teiryujo": {"seed": 1226, "x": 0.42, "y": 0.45, "side": 0.7, "more": [{"seed": 905, "x": 0.76, "y": 0.435, "side": 0.46, "still": true, "at": "2026-12-24T16:35:00"}, {"seed": 12, "x": 0.4, "y": 0.48, "side": 0.5, "still": true, "at": "2026-12-24T16:35:00"}, {"seed": 301, "x": 0.36, "y": 0.535, "side": 0.28, "still": true, "at": "2026-12-24T16:35:00"}]},
   "suna-no-niwa": {"seed": 1226, "x": 0.62, "y": 0.6, "side": 0.5},

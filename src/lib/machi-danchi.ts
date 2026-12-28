@@ -94,6 +94,16 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
     art: rect(26, 18, 62, 56, '#150b2c', 3) + path('M62 26a20 20 0 1 0 14 34a24 24 0 0 1-14-34Z', '#ffb98a') + path('M130 122L150 40h50l22 82Z', '#4a3a80') + rect(24, 122, 192, 28, '#8d78c4', 4) + rect(24, 122, 192, 9, '#b7a6e2', 4)
       + rect(38, 108, 44, 16, '#f7ecd0', 6) + circ(66, 102, 12, SKIN) + path('M52 104q-2-17 14-17 12 0 13 9-8-3-15 1-3 6-12 7Z', '#33303a') + path('M80 122q4-22 40-20 34 2 40 20Z', '#d9688a') + rect(164, 92, 22, 32, '#fff6d8', 3) + rect(167, 96, 16, 23, '#7a3f5c', 1),
   },
+  'art:osaki-ni': {
+    spot: '1人だけ、まだ帰れない部屋', wall: '#26324a',
+    art: [0, 1, 2, 3].map((i) => rect(18 + i * 54, 14, 42, 36, i === 2 ? '#f6d68a' : '#3a4a68', 2)).join('') + circ(147, 32, 7, SKIN) + path('M136 50q0-10 11-11t11 11Z', '#6b3d4a')
+      + path('M96 58h48l26 92H66Z', '#f6d68a55') + body(112, 150, '#2f4a78', '#33303a', { arms: 'M126 94l18 12M100 94l-12 14' }) + rect(60, 122, 150, 28, '#7a4a33', 3) + rect(60, 122, 150, 6, '#95603f', 3) + rect(150, 88, 42, 30, '#141b2c', 3) + rect(167, 116, 8, 8, '#141b2c') + rect(68, 104, 26, 18, '#8a5230', 3) + line('M75 104q6-10 12 0', '#4a2f22', 3),
+  },
+  'story:shimarimasen': {
+    spot: '手がそろうまで、だれも帰れない座敷', wall: '#d8b26a',
+    art: rect(14, 12, 96, 138, '#f7efdc', 2) + rect(130, 12, 96, 138, '#f7efdc', 2) + line('M46 12v138M78 12v138M162 12v138M194 12v138M14 58h96M14 104h96M130 58h96M130 104h96', '#8f5f38', 2.5) + rect(110, 12, 20, 138, '#5b2f2c')
+      + body(52, 150, '#2f7fc4', '#33303a', { arms: 'M66 92l10-16M38 92l-10-16' }) + body(120, 150, '#d8432f', '#4a3428', { arms: 'M134 94l-12 6M106 94l12 6' }) + body(188, 150, '#3f7f6b', '#8f8a99', { arms: 'M202 92l14-12M174 92l-14-12' }),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

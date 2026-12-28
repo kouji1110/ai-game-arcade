@@ -1,0 +1,24 @@
+<!-- 締まりません: 締まらないファスナー。かみ合わない歯は、打つ間のずれた、みんなの手 -->
+<style>
+body{background:#2f7fc4}svg{position:absolute;inset:0}
+b{position:absolute;font:400 108px/1.12 "Dela Gothic One","Kaisei Tokumin";color:#fff3d6;left:0;width:600px;text-align:center;letter-spacing:.02em}
+</style>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900"></svg>
+<b style="top:52px">締まり<br>ません</b>
+<script>
+const s=document.getElementById('s'),SK=['#f3c39c','#dc9f76','#f7d2b0','#c98660','#eab08a'],CU=['#e4572e','#f2b134','#f7efe0','#2b3a67','#c23b4e','#8fd0c0'];
+let k=11;const r=()=>(k=(k*16807)%2147483647)/2147483647;
+// 布のふち: 上へいくほど、開いている
+const X=y=>300-(y>770?0:Math.pow((770-y)/520,1.25)*178);
+const line=f=>{let d='';for(let y=-20;y<=920;y+=10)d+=(d?'L':'M')+f(y)+' '+y;return d};
+let h=`<path d="${line(y=>X(y))}L${600-X(920)} 920" fill="none"/>`;
+let gap='M';for(let y=-20;y<=790;y+=10)gap+=X(y)+' '+y+'L';for(let y=790;y>=-20;y-=10)gap+=(600-X(y))+' '+y+(y>-20?'L':'');
+h+=`<path d="${gap}z" fill="#12263f"/>`;
+for(const m of [0,1])h+=`<g ${m?'transform="matrix(-1 0 0 1 600 0)"':''}><path d="${line(y=>X(y)-13)}" fill="none" stroke="#1f5f98" stroke-width="30"/><path d="${line(y=>X(y)-46)}" fill="none" stroke="#f2b134" stroke-width="4" stroke-dasharray="15 11"/></g>`;
+// 手ひとつ。右をむいて開いている
+const hand=(x,y,a,c,q,z)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${z})"><rect x="-47" y="-19" width="30" height="38" rx="5" fill="${q}"/><rect x="-20" y="-16" width="33" height="32" rx="12" fill="${c}"/>${[-12,-4.2,3.6,11.4].map((t,i)=>`<rect x="4" y="${t-3.6}" width="${[27,32,31,24][i]}" height="7.4" rx="3.7" fill="${c}"/>`).join('')}<rect x="-9" y="-30" width="9.500" height="24" rx="4.700" transform="rotate(28 -4 -10)" fill="${c}"/><path d="M6-8.100H28M6-.300H31M6 7.500H26" stroke="rgba(90,40,20,.38)" stroke-width="1.400"/></g>`;
+for(const m of [0,1]){let g='';for(let i=0;i<14;i++){const y=318+i*39+(m?20:0),yy=Math.min(y,880),t=yy>770?0:-(770-yy)/520*17;g+=hand(X(yy)-(yy>765?14:6),yy,t+(r()-.5)*7,SK[Math.floor(r()*5)],CU[(i*2+m*3)%6],1)}h+=`<g ${m?'transform="matrix(-1 0 0 1 600 0)"':''}>${g}</g>`}
+// つまみ。とちゅうで止まっている
+h+=`<g transform="translate(300 742)"><path d="M-48-46Q0-14 48-46L36 34Q0 50-36 34z" fill="#f2b134"/><path d="M-48-46Q0-14 48-46L45-26Q0 4-45-26z" fill="#ffd57a"/><rect x="-13" y="-8" width="26" height="30" rx="7" fill="#2f7fc4"/><path d="M0 4C-26 40-25 84-24 100a24 24 0 0 0 48 0C25 84 26 40 0 4z" fill="#ffd57a" stroke="#c98a1c" stroke-width="4"/><circle cy="100" r="10" fill="#2f7fc4"/></g>`;
+s.innerHTML=h;
+</script>

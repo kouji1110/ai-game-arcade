@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>お先に失礼します</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; outline: none; cursor: pointer; }
+  canvas:focus-visible { outline: 4px solid #ffd52e; outline-offset: -4px; }
+  #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" tabindex="0" aria-label="夜の会社。56の窓に1人ずつ残っている。1人に声をかけると、つられてまわりの人も帰る"></canvas>
+<p id="say" aria-live="polite"></p>
+<script src="logic.js"></script>
+<script src="draw.js"></script>
+<script>
+(() => {
+  'use strict';
+  const O = globalThis.OSAKI, A = globalThis.OSAKI_ART, W = 900, H = 1200, S = 1.5, FONT = '"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif';
+  const q = new URLSearchParams(location.search), n = Number(q.get('seed')), still = q.has('still');
+  const SEED = Number.isInteger(n) && n >= 1 && n <= 9999 ? n : 1 + Math.floor(Math.random() * 9999);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = document.getElementById('c'), say = document.getElementById('say'), ctx = canvas.getContext('2d'); canvas.width = W * S; canvas.height = H * S;
+  const { need, best } = O.building(SEED), folk = A.peopleOf(SEED), { cellOf, WW, WH, CW, CH, X0, Y0 } = A;
+  const BW = O.COLS * CW, BB = Y0 + O.ROWS * CH, ROAD = 1112, DOOR = 450, STALL = 730;
+  const WORDS = ['お先に失礼します', 'あ、じゃあわたしも', 'お先です', 'え、もういいんですか', 'つづきは来年', 'おつかれさまでした', 'では、わたしも', '待ってました', 'みんな帰るなら', '電車あるうちに', 'いま帰るところでした', '実は、することがなくて', 'お先に失礼します'];
+
+  // 声をかけた人（calls）と、帰る時刻（at）
+  let clock = 0, calls = [], at = new Map(), waves = [], over = null, walked = new Map(), focus = -1, hover = -1, asked = -9;
+  const gone = () => new Set(at.keys());
+  const guests = () => [...at.keys()].filter((i) => i % 6 === SEED % 6).slice(0, 6);
+  const busy = () => at.size && clock < Math.max(...at.values()) + 20;
+
+  function call(i) {
+    if (at.has(i) || over) return;
+    const list = O.spread(need, gone(), i); calls.push(i); asked = clock; let t = Math.max(clock, ...waves.slice(-1).map((w) => w.t + 0.35));
+    list.forEach((w, k) => { const r = O.rng(SEED + k); w.forEach((j) => at.set(j, t + r() * 0.3)); waves.push({ t, who: w[Math.floor(w.length / 2)], word: k ? WORDS[1 + ((SEED + k * 5 + i) % (WORDS.length - 1))] : WORDS[0] }); t += Math.max(0.34, 0.95 * 0.9 ** k); });
+    const left = O.N - at.size; say.textContent = `${list.flat().length}人が帰りました。のこり${left}人。`;
+    if (!left) { over = { t: t + 1.3 }; say.textContent = `${calls.length}人に声をかけて、56人が帰りました。いちばん少ないと${best.n}人です。`; }
+  }
+  function again() { calls = []; at = new Map(); waves = []; over = null; walked = new Map(); bare = undefined; say.textContent = 'また56人が残っています。'; }
+
+  // 動かない所は、1回だけかく
+  const layer = (w, h, f) => { const c = document.createElement('canvas'); c.width = w * S; c.height = h * S; const g = c.getContext('2d'); g.scale(S, S); f(g); return c; };
+  const text = (g, s, x, y, size, color, align = 'left', weight = 800) => { g.font = `${weight} ${size}px ${FONT}`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); return g.measureText(s).width; };
+  const back = layer(W, H, (g) => {
+    const r = O.rng(SEED * 13 + 1); g.fillStyle = '#1b3350'; g.fillRect(0, 0, W, H);
+    // 遠くの町。もう暗い窓のほうが多い
+    for (let x = -20, k = 0; x < W; k++) { const w = 60 + r() * 90, h = 180 + r() * 420; g.fillStyle = ['#223f60', '#264668', '#1f3a59'][k % 3]; g.fillRect(x, 1050 - h, w, h); g.fillStyle = '#e9c46a'; for (let i = 0; i < 9; i++) if (r() < 0.35) g.fillRect(x + 10 + r() * (w - 26), 1062 - h + r() * (h - 60), 7, 9); x += w + 4; }
+    // ビル
+    g.fillStyle = '#142238'; g.fillRect(X0 - 30, Y0 - 24, BW + 60, 1064 - Y0 + 24); g.fillStyle = '#7d4a43'; g.fillRect(X0 - 20, Y0 - 14, BW + 40, 1064 - Y0 + 14); g.fillStyle = '#93594e'; g.fillRect(X0 - 28, Y0 - 24, BW + 56, 14);
+    g.fillStyle = 'rgba(40,16,24,.16)'; for (let y = 0; y < O.ROWS; y++) g.fillRect(X0 - 20, Y0 + y * CH + 91, BW + 40, 5);
+    g.fillStyle = '#eef3f4'; g.beginPath(); g.moveTo(X0 - 32, Y0 - 22); for (let x = X0 - 32; x <= X0 + BW + 32; x += 52) g.quadraticCurveTo(x + 26, Y0 - 38 - r() * 9, x + 52, Y0 - 22); g.fill();
+    // 1階
+    g.fillStyle = '#5c343a'; g.fillRect(X0 - 20, BB, BW + 40, 1064 - BB);
+    g.fillStyle = '#f7dfa4'; g.fillRect(DOOR - 56, BB + 12, 112, 1064 - BB - 12); g.fillStyle = '#c99b5c'; g.fillRect(DOOR - 2, BB + 12, 4, 1064 - BB - 12); g.fillStyle = '#eef3f4'; g.beginPath(); g.roundRect(DOOR - 78, BB + 3, 156, 11, 5); g.fill();
+    g.fillStyle = '#dfe8ee'; g.fillRect(0, 1060, W, 140); g.fillStyle = '#c3d2de'; g.beginPath(); g.moveTo(0, 1132); g.quadraticCurveTo(450, 1116, W, 1134); g.lineTo(W, 1200); g.lineTo(0, 1200); g.fill();
+    g.fillStyle = '#f2e3b4'; g.beginPath(); g.moveTo(DOOR - 56, 1062); g.lineTo(DOOR + 56, 1062); g.lineTo(DOOR + 100, 1124); g.lineTo(DOOR - 100, 1124); g.fill();
+  });
+  let bare; // もどってきた人の部屋（コートは着ている）
+  const lit = folk.map((p, i) => layer(WW, WH, (g) => A.room(g, p, need[i])));
+  const flakes = Array.from({ length: 90 }, (_, i) => { const r = O.rng(i + 5); return { x: r() * W, y: r() * H, v: 26 + r() * 40, s: 1.4 + r() * 2.6, p: r() * 7 }; });
+
+  // 全員が帰ったあと、屋台の1人が忘れ物を取りにもどる
+  const forgot = (t) => (over && t > over.t + 3 && t < over.t + 17 ? { who: guests()[1], up: t > over.t + 7 && t < over.t + 12, t: t - over.t - 7 } : null);
+
+  function pane(i, t) {
+    const { x, y } = cellOf(i), p = folk[i], since = at.has(i) ? t - at.get(i) : -1, leave = Math.min(1, Math.max(0, since / 1.1));
+    ctx.save(); ctx.translate(x, y); ctx.beginPath(); ctx.rect(0, 0, WW, WH); ctx.clip();
+    const f = forgot(t);
+    if (f && f.up && f.who === i) { bare ??= layer(WW, WH, (g) => A.room(g, p, 1)); ctx.drawImage(bare, 0, 0, WW, WH); A.worker(ctx, p, 1, t, Math.sin(t * 3), Math.max(0, (f.t - 3.7) / 1.3)); }
+    else if (since > 1.1) { ctx.fillStyle = '#26324a'; ctx.fillRect(0, 0, WW, WH); ctx.fillStyle = '#31405c'; ctx.beginPath(); ctx.moveTo(58, 0); ctx.lineTo(80, 0); ctx.lineTo(38, WH); ctx.lineTo(16, WH); ctx.fill(); }
+    else {
+      ctx.drawImage(lit[i], 0, 0, WW, WH);
+      const last = O.around[i].filter((j) => at.has(j) && at.get(j) < t).sort((a, b) => at.get(b) - at.get(a))[0], look = last === undefined ? Math.sign(Math.sin(t * 0.23 + p.t)) * (Math.sin(t * 0.61 + p.t * 2) > 0.5 ? 0.8 : 0) : Math.sign((last % O.COLS) - (i % O.COLS));
+      A.worker(ctx, p, need[i], t, look, leave);
+      if (!leave) A.dots(ctx, need[i], O.around[i].filter((j) => at.has(j) && at.get(j) < t).length);
+    }
+    ctx.restore(); ctx.strokeStyle = '#4a2a30'; ctx.lineWidth = 3; ctx.strokeRect(x, y, WW, WH); ctx.fillStyle = '#eef3f4'; ctx.beginPath(); ctx.roundRect(x - 4, y + WH, WW + 8, 5, 2.5); ctx.fill();
+    if (i === focus && !over) { ctx.strokeStyle = '#ffd52e'; ctx.lineWidth = 6; ctx.strokeRect(x - 3, y - 3, WW + 6, WH + 6); }
+  }
+  // 声をかけた人（マウスなら、指している人）のまわり8つの窓を、黄色くかこむ
+  function ring(t) {
+    const who = calls.length && t < asked + 1.3 ? calls.at(-1) : over ? -1 : hover >= 0 ? hover : focus; if (who < 0 || (at.has(who) && t >= asked + 1.3)) return;
+    ctx.strokeStyle = '#ffd52e'; ctx.lineWidth = 5; for (const j of O.around[who]) if (!at.has(j) || at.get(j) > t) { const { x, y } = cellOf(j); ctx.strokeRect(x - 2, y - 2, WW + 4, WH + 4); }
+  }
+  function stall(t) {
+    ctx.save(); ctx.translate(STALL, 1106); ctx.scale(0.82, 0.82); ctx.fillStyle = '#f2e3b4'; ctx.beginPath(); ctx.ellipse(20, 8, 150, 20, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#6a4030'; ctx.fillRect(-84, -118, 6, 118); ctx.fillRect(118, -118, 6, 118); ctx.fillStyle = '#f4d38a'; ctx.fillRect(-78, -84, 196, 50); ctx.fillStyle = '#8f5638'; ctx.fillRect(-88, -38, 216, 34); ctx.fillStyle = '#b0714a'; ctx.fillRect(-92, -42, 224, 7);
+    ctx.fillStyle = '#f0c19c'; ctx.beginPath(); ctx.arc(-46, -62, 10, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-57, -75, 22, 7); ctx.fillStyle = '#3f5a48'; ctx.fillRect(-60, -52, 28, 12); ctx.fillStyle = '#1d2233'; ctx.fillRect(-51, -63, 3, 3); ctx.fillRect(-44, -63, 3, 3);
+    ctx.fillStyle = '#77808e'; ctx.fillRect(12, -54, 74, 12); for (let k = 0; k < 3; k++) { const u = (t * 0.3 + k / 3) % 1; ctx.fillStyle = `rgba(255,255,255,${0.5 * (1 - u)})`; ctx.beginPath(); ctx.arc(26 + k * 22 + Math.sin(u * 5 + k) * 5, -58 - u * 24, 5 + u * 8, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#b5383a'; ctx.beginPath(); ctx.moveTo(-104, -108); ctx.lineTo(-86, -140); ctx.lineTo(126, -140); ctx.lineTo(144, -108); ctx.fill(); ctx.fillStyle = '#eef3f4'; ctx.beginPath(); ctx.roundRect(-90, -146, 220, 9, 4); ctx.fill();
+    [...'おでん'].forEach((c, k) => { ctx.fillStyle = '#f7ecd2'; ctx.fillRect(-62 + k * 56, -109, 50, 30); text(ctx, c, -37 + k * 56, -93, 24, '#a02d30', 'center'); });
+    const seats = guests(), f = forgot(t); seats.forEach((i, k) => { const s = walked.get(i); if (s && s.there && !(f && f.who === i)) { ctx.save(); ctx.translate(-72 + k * 37, 2); A.guest(ctx, folk[i], t); ctx.restore(); } }); ctx.restore();
+  }
+  function walkers(t) {
+    const seats = guests(), list = [...at].sort((a, b) => a[1] - b[1]); let door = 0;
+    for (const [i, when] of list) {
+      door = Math.max(door + 0.16, when + 1.7); const s = t - door; if (s < 0) continue;
+      const seat = seats.indexOf(i), dir = seat >= 0 ? 1 : folk[i].way, v = 92 + (i % 5) * 9, x = DOOR + dir * v * s, end = seat >= 0 ? STALL - 59 + seat * 30 : Infinity, y = ROAD + 18 + (i % 4) * 15 - Math.max(0, 1 - s) * 40;
+      if (seat >= 0 && x >= end) { walked.set(i, { there: true }); continue; } if (x < -40 || x > W + 40) continue;
+      ctx.save(); ctx.translate(x, y); A.walker(ctx, folk[i], s * v * 0.095, dir, false); ctx.restore();
+    }
+  }
+  const LINES = [['まだ、だれも帰れません。', '1人の窓を押して、声をかけてください。']];
+  const pill = { x: 640, y: 116, w: 204, h: 66 };
+  function sky(t) {
+    const passed = [...at.values()].filter((v) => v <= t).length, done = over && t > over.t;
+    if (!calls.length) { text(ctx, LINES[0][0], 56, 58, 42, '#fff6df'); text(ctx, LINES[0][1], 56, 108, 31, '#ffd52e'); text(ctx, 'まわり8つの窓で点の数だけ帰ると、つられて帰ります。', 56, 150, 27, '#cfdcec', 'left', 700); return; }
+    const w = text(ctx, `声をかけた ${calls.length}人`, 56, 58, 34, '#fff6df');
+    text(ctx, `→　帰った ${passed}人`, 56 + w + 22, 58, 34, '#ffd52e');
+    const left = O.N - passed;
+    if (done) {
+      text(ctx, calls.length <= best.n ? `${calls.length}人で全員。これより少なくはできません。` : `このビルは、${best.n}人だけで全員帰せます。`, 56, 106, 29, '#fff6df'); text(ctx, `帰ったはずの${guests().length}人が、屋台にいます。`, 56, 150, 27, '#cfdcec', 'left', 700);
+    } else text(ctx, left && !(waves.at(-1).t > t - 1.6) ? `のこり${left}人。もう1人に声をかけますか。` : 'つられて、つられて。', 56, 106, 29, '#fff6df');
+    ctx.fillStyle = done ? '#ffd52e' : '#33557a'; ctx.beginPath(); ctx.roundRect(pill.x, pill.y, pill.w, pill.h, 33); ctx.fill(); text(ctx, 'はじめから', pill.x + pill.w / 2, pill.y + pill.h / 2 + 1, 29, done ? '#1d2233' : '#fff6df', 'center');
+  }
+  function bubble(t) {
+    const f = forgot(t), w = waves.filter((v) => v.t <= t && t < v.t + 1.25).slice(-2); if (f && f.up && f.t > 0.4 && f.t < 3.6) w.push({ who: f.who, word: 'スマホ、忘れた', t: t - f.t + 0.4 }); ctx.font = `800 30px ${FONT}`;
+    for (const { who, word, t: from } of w) {
+      const c = cellOf(who), wide = ctx.measureText(word).width + 44, x = Math.min(W - wide - 14, Math.max(14, c.x + WW / 2 - wide / 2)), up = Math.min(1, (t - from) / 0.14), y = c.y - 34 - up * 12;
+      ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.roundRect(x, y - 27, wide, 54, 27); ctx.fill(); ctx.beginPath(); ctx.moveTo(c.x + WW / 2 - 12, y + 24); ctx.lineTo(c.x + WW / 2 + 12, y + 24); ctx.lineTo(c.x + WW / 2, y + 42); ctx.fill(); text(ctx, word, x + wide / 2, y + 1, 30, '#1d2233', 'center');
+    }
+  }
+  function draw() {
+    const t = clock; ctx.setTransform(S, 0, 0, S, 0, 0); ctx.drawImage(back, 0, 0, W, H); ctx.lineJoin = 'round';
+    for (let i = 0; i < O.N; i++) pane(i, t);
+    ring(t); stall(t); walkers(t);
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; for (const f of flakes) { const y = (f.y + t * f.v) % (H + 20) - 10, x = (f.x + Math.sin(t * 0.6 + f.p) * 18 + W) % W; if (y > Y0 && y < BB && x > X0 && x < X0 + BW && f.s > 2.4) continue; ctx.beginPath(); ctx.arc(x, y, f.s, 0, 7); ctx.fill(); }
+    sky(t); bubble(t);
+  }
+  let last = performance.now(), drawn = 0;
+  function frame(ms) {
+    requestAnimationFrame(frame); const dt = Math.min(0.06, (ms - last) / 1000); last = ms; if (document.hidden) return; clock += dt;
+    if (busy() ? ms - drawn > (calm ? 200 : 15) : ms - drawn > (calm ? 1000 : 70)) { drawn = ms; draw(); }
+  }
+  canvas.addEventListener('click', (e) => {
+    const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H), x = (e.clientX - b.left - (b.width - W * k) / 2) / k, y = (e.clientY - b.top - (b.height - H * k) / 2) / k; focus = -1;
+    if (calls.length && x > pill.x - 20 && y < pill.y + pill.h + 14 && y > pill.y - 20) return again();
+    const c = Math.floor((x - X0) / CW), r = Math.floor((y - Y0) / CH); if (c >= 0 && c < O.COLS && r >= 0 && r < O.ROWS) call(r * O.COLS + c);
+  });
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const b = canvas.getBoundingClientRect(), k = Math.min(b.width / W, b.height / H), c = Math.floor(((e.clientX - b.left - (b.width - W * k) / 2) / k - X0) / CW), r = Math.floor(((e.clientY - b.top - (b.height - H * k) / 2) / k - Y0) / CH); hover = c >= 0 && c < O.COLS && r >= 0 && r < O.ROWS ? r * O.COLS + c : -1; });
+  canvas.addEventListener('pointerleave', () => { hover = -1; });
+  canvas.addEventListener('keydown', (e) => {
+    const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: O.COLS, ArrowUp: -O.COLS }[e.key];
+    if (d) { focus = focus < 0 ? 0 : (focus + d + O.N) % O.N; say.textContent = at.has(focus) ? 'もう帰りました。' : `${Math.floor(focus / O.COLS) + 1}段めの左から${(focus % O.COLS) + 1}人め。まわりが${need[focus]}人帰ると帰る人。いま${O.around[focus].filter((j) => at.has(j)).length}人。`; }
+    else if ((e.key === 'Enter' || e.key === ' ') && focus >= 0 && !over) call(focus); else if (e.key === 'Home' || ((e.key === 'Enter' || e.key === ' ') && over)) again(); else return; e.preventDefault(); draw();
+  });
+  // 絵として切りとるとき: ?call=<窓>&at=<秒>
+  if (q.has('call')) { for (const c of q.get('call').split(',')) call(c === 'best' ? best.ways[0][0] : Number(c)); }
+  if (q.has('at')) { const goal = Number(q.get('at')) || 0; for (clock = 0; clock < goal; clock += 0.1) walkers(clock); }
+  draw(); if (!still) requestAnimationFrame(frame);
+  globalThis.osaki = { need, best, call, again, state: () => ({ calls: calls.length, gone: at.size, over: Boolean(over) }) };
+})();
+</script>
+</body>
+</html>
