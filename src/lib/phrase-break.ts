@@ -11,6 +11,8 @@ const DIGIT = /[0-9０-９%％]$/;
 /** Never at the head of a line. */
 const CLOSES = /^[、。，．！？!?」』）〉》】・…〜ー～:：,.)\]]+$/;
 const OPENS = /[「『（〈《【([]$/;
+/** Never at the head of a line either. */
+const SMALL = /^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ々]/;
 /** Words in kana that only go on with what stands before them. */
 const TAIL = new Set(
   ('は が を に で と も の へ や か ね よ わ ぞ な ば て た だ ん う し せ さ れ る い く け き み り っ ず ぬ ' +
@@ -33,6 +35,8 @@ export function joinPhrases(words: readonly string[]): string[] {
       (CLOSES.test(word) ||
         /^\s+$/.test(word) ||
         OPENS.test(before) ||
+        // One letter of kana at the head is the beginning of a word (「も｜どりました」), not a particle.
+        (out.length === 1 && /^[ぁ-ゖ]$/.test(before) && KANA.test(word)) ||
         /^[おご約第]$/.test(last) ||
         (DIGIT.test(last) && !OPENS.test(word)) ||
         // A word in kana: an ending, or the rest of a verb whose head is in kanji.
@@ -52,6 +56,35 @@ export function phrasesOf(text: string): string[] {
   return joinPhrases([...segmenter.segment(text)].map((s) => s.segment));
 }
 
+/**
+ * A phrase longer than the line (`room` letters) would be cut by the browser wherever the line is full, and leave one
+ * letter alone on the next. Cut it at a word nearest the middle instead; words that cannot be cut stay whole.
+ */
+export function fitPhrase(part: string, room: number): string[] {
+  if (part.length <= room || room < 3) return [part];
+  segmenter ??= new Intl.Segmenter('ja', { granularity: 'word' });
+  let at = 0;
+  let best = 0;
+  for (const { segment } of segmenter.segment(part)) {
+    const fits = at >= 2 && part.length - at >= 2 && !CLOSES.test(segment) && !OPENS.test(part.slice(0, at)) && !SMALL.test(segment);
+    if (fits && (!best || Math.abs(at - part.length / 2) < Math.abs(best - part.length / 2))) best = at;
+    at += segment.length;
+  }
+  return best ? [...fitPhrase(part.slice(0, best), room), ...fitPhrase(part.slice(best), room)] : [part];
+}
+
+/** How many letters stand in one line of the column this text is in; 99 while it is not shown. */
+function roomOf(box: Element, css: CSSStyleDeclaration): number {
+  if (css.writingMode !== 'horizontal-tb') return 99;
+  let e: Element | null = box;
+  while (e && /^(inline|contents)$/.test(getComputedStyle(e).display)) e = e.parentElement;
+  if (!e?.clientWidth) return 99;
+  const k = getComputedStyle(e);
+  // A box as wide as its words says nothing of the column: ask the one around it.
+  const wide = k.display.startsWith('inline') && e.parentElement?.clientWidth ? e.parentElement.clientWidth : e.clientWidth;
+  return Math.floor((wide - parseFloat(k.paddingLeft) - parseFloat(k.paddingRight)) / (parseFloat(css.fontSize) + (parseFloat(css.letterSpacing) || 0)));
+}
+
 const JAPANESE = /[ぁ-ゖァ-ヴ一-龥]/;
 /** Splits what is on the page now and what comes later, until `signal`. */
 export function breakPhrases(root: HTMLElement, signal: AbortSignal): void {
@@ -63,7 +96,8 @@ export function breakPhrases(root: HTMLElement, signal: AbortSignal): void {
     const css = getComputedStyle(box);
     // A `<wbr>` turns the line even where nothing may (nowrap).
     if (css.getPropertyValue('--ph').trim() !== '1' || css.whiteSpace.includes('nowrap') || css.getPropertyValue('text-wrap-mode') === 'nowrap') return;
-    const parts = phrasesOf(node.data);
+    const room = roomOf(box, css);
+    const parts = phrasesOf(node.data).flatMap((part) => fitPhrase(part, room));
     done.set(node, node.data);
     box.style.wordBreak = 'keep-all';
     box.style.overflowWrap = 'anywhere';

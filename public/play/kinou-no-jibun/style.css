@@ -1457,3 +1457,21 @@ h2:focus {
   outline-offset: 0;
   box-shadow: 0 0 0 6px #fff;
 }
+/* iPhone SE や、ブラウザの帯が出ているスマホ: 予定表の1行が低いので、カードの名前と数を横にならべる */
+@media (max-aspect-ratio: 1/1) and (max-height: 580px) {
+  .cell .card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding-inline: 2px;
+  }
+  .cell .card b {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .cell .card i {
+    font-size: 13px;
+  }
+}

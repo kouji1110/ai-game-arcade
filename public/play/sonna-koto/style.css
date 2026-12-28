@@ -277,6 +277,12 @@ p, h1, h2, h3, ol { margin: 0; padding: 0; list-style: none; }
   #app[data-many] #teller { display: none; }
   .many .hito { --pic: 50px; }
 }
+@media (max-height: 580px) and (max-aspect-ratio: 1/1) {
+  #goal { min-height: 112px; }
+  .few .hito { --pic: 52px; }
+  .hito { --pic: 46px; }
+  #teller { height: 24px; }
+}
 @media (min-aspect-ratio: 1/1) {
   #play { display: none; grid-template: auto minmax(0, 1fr) / minmax(0, 1.18fr) minmax(280px, 0.82fr); gap: 8px 24px; padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)); }
   #app[data-screen='play'] #play { display: grid; }

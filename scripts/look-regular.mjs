@@ -15,6 +15,9 @@
 //   small    less than 44px high under a finger (up to 1100 wide; links inside a sentence are left out)
 //   empty    a long stretch of the page with nothing in it
 //   twice    the row of rooms and a way back, one above the other
+//   (In the cloud the letters of lines that run down lie on top of each other where no font of our own is used: its stand-in font has broken
+//   vertical metrics. Not a mistake of the page; measured on 2026-12-29 with another font.)
+//   close    a title that lies against the button above it
 //   missing  something a regular has to see is not there (MUST below): 「おかえりなさい」 was gone for a day and nobody saw it
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

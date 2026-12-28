@@ -27,7 +27,7 @@
 .rj-rows:not(.is-one) .rj-row[aria-pressed='true'] .rj-press b::before { content: '✎ '; }
 .rj-row.is-late { opacity: .35; }
 
-.rj-desk { display: grid; gap: 18px; padding-top: 18px; }
+.rj-desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 18px; }
 .rj-ask { margin: 0 0 8px; font-weight: 700; font-size: var(--fs-md); }
 .rj-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .rj-fields label { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }

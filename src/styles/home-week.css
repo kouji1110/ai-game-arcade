@@ -30,9 +30,6 @@
   margin: 0;
   font-weight: 700;
 }
-.wk .nw {
-  display: inline-block;
-}
 .wk ol {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);

@@ -239,6 +239,14 @@
     margin-top: 56px;
   }
 
+  /* A long one turns instead of running out of the screen (with large letters it did, on 13 pages). */
+  .sec-more {
+    max-width: 100%;
+    padding-block: 6px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+
   .sec-head h2 {
     font-size: var(--fs-xl);
   }
@@ -252,16 +260,25 @@
 
 /* A phrase that must not break in the middle (「あなたが生／まれた」のような折れを防ぐ). */
 .nw {
+  /* Longer than its column it turns once more, near the middle: with nowrap it ran out of the screen, without balance one letter stood alone. */
   display: inline-block;
-  white-space: nowrap;
+  max-width: 100%;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  --ph: 1;
 }
 
 /* One phrase of a spoken line, put in by script (src/lib/film/caption.ts: the films and the radio). */
 .film-phrase {
   display: inline-block;
+  max-width: 100%;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  --ph: 1;
 }
 
-/* 2行になるときは、言葉の切れ目で折り返す（「お気に入りを消｜す」にしない） */
+/* 2行になるときは、言葉の切れ目で折り返す（「お気に入りを消｜す」にしない）。道具のページの、.btn でないボタンも */
+:where(button),
 .btn,
 .plain button,
 .note-box summary {
@@ -326,8 +343,15 @@ ruby rt {
   margin-top: 16px;
 }
 
+/* Pages that set the margins of their title themselves had it lying against the pill. */
+.back:has(+ h1) {
+  margin-bottom: 14px;
+}
+
 .back a {
   display: inline-flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   min-height: 44px;
   padding: 0 16px;

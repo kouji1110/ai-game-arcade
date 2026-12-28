@@ -12,6 +12,7 @@
   /* 行のはじめに来てはいけないもの */
   const CLOSES = /^[、。，．！？!?」』）〉》】・…〜ー～:：,.)\]]+$/;
   const OPENS = /[「『（〈《【([]$/;
+  const SMALL = /^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ々]/;
   /* かなだけで、前の語につづくもの */
   const TAIL = new Set(
     ('は が を に で と も の へ や か ね よ わ ぞ な ば て た だ ん う し せ さ れ る い く け き み り っ ず ぬ ' +
@@ -33,6 +34,8 @@
         (CLOSES.test(word) ||
           /^\s+$/.test(word) ||
           OPENS.test(before) ||
+          /* はじめの1字のかなは、助詞ではなく語のはじまり（「も｜どりました」） */
+          (out.length === 1 && /^[ぁ-ゖ]$/.test(before) && KANA.test(word)) ||
           /^[おご約第]$/.test(last) ||
           (DIGIT.test(last) && !OPENS.test(word)) ||
           (KANA.test(word) && !CLOSES.test(last) && (TAIL.has(word) || !PARTICLE.has(last))) ||
@@ -50,6 +53,30 @@
     return joinPhrases(Array.from(segmenter.segment(text), (s) => s.segment));
   }
 
+  /* 1行（room 字）より長い文節は、そのままだと行がいっぱいの所で切れて1字だけ残る。まんなかに近い語の切れ目で分ける */
+  function fitPhrase(part, room) {
+    if (part.length <= room || room < 3) return [part];
+    segmenter = segmenter || new Intl.Segmenter('ja', { granularity: 'word' });
+    let at = 0;
+    let best = 0;
+    for (const { segment } of segmenter.segment(part)) {
+      const fits = at >= 2 && part.length - at >= 2 && !CLOSES.test(segment) && !OPENS.test(part.slice(0, at)) && !SMALL.test(segment);
+      if (fits && (!best || Math.abs(at - part.length / 2) < Math.abs(best - part.length / 2))) best = at;
+      at += segment.length;
+    }
+    return best ? [...fitPhrase(part.slice(0, best), room), ...fitPhrase(part.slice(best), room)] : [part];
+  }
+  /* その文の入っている列に、1行で何字入るか。見えていないあいだは99 */
+  function roomOf(box, css) {
+    if (css.writingMode !== 'horizontal-tb') return 99;
+    let e = box;
+    while (e && /^(inline|contents)$/.test(getComputedStyle(e).display)) e = e.parentElement;
+    if (!e || !e.clientWidth) return 99;
+    const k = getComputedStyle(e);
+    const wide = k.display.startsWith('inline') && e.parentElement && e.parentElement.clientWidth ? e.parentElement.clientWidth : e.clientWidth;
+    return Math.floor((wide - parseFloat(k.paddingLeft) - parseFloat(k.paddingRight)) / (parseFloat(css.fontSize) + (parseFloat(css.letterSpacing) || 0)));
+  }
+
   const JAPANESE = /[ぁ-ゖァ-ヴ一-龥]/;
   function breakPhrases(root) {
     const done = new WeakMap();
@@ -60,7 +87,8 @@
       const css = getComputedStyle(box);
       /* `<wbr>` は、折ってはいけない所（nowrap）でも折ってしまう */
       if (css.getPropertyValue('--ph').trim() !== '1' || css.whiteSpace.includes('nowrap') || css.getPropertyValue('text-wrap-mode') === 'nowrap') return;
-      const parts = phrasesOf(node.data);
+      const room = roomOf(box, css);
+      const parts = phrasesOf(node.data).flatMap((part) => fitPhrase(part, room));
       done.set(node, node.data);
       box.style.wordBreak = 'keep-all';
       box.style.overflowWrap = 'anywhere';
@@ -96,7 +124,7 @@
     }).observe(root, { childList: true, characterData: true, subtree: true });
   }
 
-  globalThis.gamePhrase = { joinPhrases, phrasesOf };
+  globalThis.gamePhrase = { joinPhrases, phrasesOf, fitPhrase };
   if (typeof document === 'undefined' || !('Segmenter' in Intl) || CSS.supports('word-break', 'auto-phrase')) return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => breakPhrases(document.body));
   else breakPhrases(document.body);

@@ -119,6 +119,7 @@
   bottom: 24px;
   left: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   width: min(100% - 28px, 460px);
   margin-inline: auto;
@@ -165,6 +166,7 @@
 }
 .hi-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .hi-tabs button {

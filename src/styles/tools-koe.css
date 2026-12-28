@@ -38,7 +38,7 @@
 .kj-paper { padding: 8px 16px 0; }
 .kj-paper-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .kj-paper-top p { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); font-weight: 700; }
-.kj-paper-top b { padding: 2px 10px; border-radius: var(--r-pill); background: var(--ink); color: #fff; font-size: var(--fs-xs); }
+.kj-paper-top b { flex: none; padding: 2px 10px; border-radius: var(--r-pill); background: var(--ink); color: #fff; font-size: var(--fs-xs); }
 .kj-paper-top button { min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--r-pill); background: none; color: inherit; font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
 .kj-lines { height: calc(4 * 1.75em); margin-top: 8px; overflow: hidden; font-size: var(--fs-lg); font-weight: 700; line-height: 1.75; }
 .kj-lines > div { white-space: pre-wrap; overflow-wrap: anywhere; transition: transform 0.35s; }

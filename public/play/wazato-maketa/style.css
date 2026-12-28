@@ -719,6 +719,29 @@ button:focus-visible {
   }
 }
 /* 横むきのスマホ: 左に相手、右に台 */
+/* さらに低い画面: 相手の顔と札が、題にかからないように、下の盤をつめる */
+@media (min-height: 500px) and (max-height: 580px) {
+  #board {
+    padding-top: 6px;
+  }
+  #table {
+    min-height: 80px;
+  }
+  #mine {
+    --w: min(52px, calc((100vw - 14px) / var(--n)));
+  }
+  .laid .big {
+    width: 44px;
+    height: 58px;
+  }
+  .laid .big b {
+    font-size: 24px;
+  }
+  .bubble {
+    padding: 4px 12px 6px;
+    font-size: 15px;
+  }
+}
 @media (max-height: 499px) {
   #app[data-screen='play'] #play {
     display: grid;

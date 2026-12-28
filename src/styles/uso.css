@@ -401,6 +401,28 @@ body:has(.uso-bar:not([hidden])) .radio-mini {
   }
 }
 
+/* On a phone the words of the records stand in a row of their own; beside them ヒント fell to a third line. */
+@media (max-width: 640px) {
+  .uso-picked {
+    flex: 1 1 0;
+    text-align: left;
+  }
+
+  .uso-tabs {
+    flex: 1 0 100%;
+    order: 1;
+    justify-content: space-between;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .uso-tabs a {
+    flex: 1 0 auto;
+    padding-inline: 4px;
+  }
+}
+
 /* The answer */
 .uso-open {
   margin-top: 56px;

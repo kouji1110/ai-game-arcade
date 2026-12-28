@@ -234,7 +234,13 @@ main:has(.mk) {
   bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
-  white-space: nowrap;
+  max-width: calc(100% - 12px);
+}
+@media (max-width: 400px) {
+  .mk-start {
+    width: calc(100% - 12px);
+    padding-inline: 8px;
+  }
 }
 .mk-start:active {
   transform: translateX(-50%) scale(0.97);

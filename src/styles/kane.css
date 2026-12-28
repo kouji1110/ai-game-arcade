@@ -301,6 +301,12 @@
   --ph: 1;
 }
 
+.kn-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .kn-links .btn {
   height: auto;
   padding-block: 10px;

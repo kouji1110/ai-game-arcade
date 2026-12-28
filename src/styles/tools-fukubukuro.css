@@ -3,7 +3,7 @@
 .fk [hidden] { display: none !important; }
 .fk-hall, .fk-shelf { margin-inline: calc(50% - 50vw); padding: 14px 20px 32px; background: var(--fk-wall); }
 .fk .back a { color: var(--ink-on); }
-.fk-head h1, .fk-head h2 { margin: 4px 0 6px; font-family: var(--display); font-weight: 800; font-size: var(--fs-2xl); line-height: 1.2; text-wrap: balance; }
+.fk-head h1, .fk-head h2 { margin: 14px 0 6px; font-family: var(--display); font-weight: 800; font-size: var(--fs-2xl); line-height: 1.2; text-wrap: balance; }
 .fk-head h2:focus, .fk-shelf h2:focus { outline: none; }
 .fk-head p { margin: 0; text-wrap: pretty; }
 .fk-bag { position: relative; width: min(46vw, 220px); margin: 8px auto 12px; }

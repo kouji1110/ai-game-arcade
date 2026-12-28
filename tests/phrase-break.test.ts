@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { phrasesOf } from '../src/lib/phrase-break';
+import { fitPhrase, phrasesOf } from '../src/lib/phrase-break';
 
 const cut = (t: string) => phrasesOf(t).join('|');
 
@@ -9,12 +9,24 @@ describe('phrasesOf', () => {
     expect(cut('解約ボタンはどこですか')).toBe('解約ボタンは|どこですか');
     expect(cut('右の長ぐつ、見つかる')).toBe('右の|長ぐつ、|見つかる');
     expect(cut('本音を、たてにかくす手紙')).toBe('本音を、|たてに|かくす|手紙');
+    expect(cut('もどりました')).toBe('もどりました');
     expect(cut('ひなたに、ねこを1匹ずつ置くパズル')).toBe('ひなたに、|ねこを|1匹ずつ|置く|パズル');
   });
 
   it('keeps numbers with what they count, and brackets with what they hold', () => {
     expect(cut('今日は済み・12日続けています')).toBe('今日は|済み・|12日続けています');
     expect(cut('あしたの1問は「降水確率」')).toBe('あしたの|1問は|「降水確率」');
+  });
+
+  it('cuts a phrase longer than its line near the middle, and never leaves one letter alone', () => {
+    expect(fitPhrase('つぶっているあいだだけ', 9).join('|')).toBe('つぶっている|あいだだけ');
+    expect(fitPhrase('短い文節', 9)).toEqual(['短い文節']);
+    for (const [part, room] of [['いちばんいいのを『これです』と', 13], ['かたむいている？', 7], ['おいしかったです', 7]] as const) {
+      const cut = fitPhrase(part, room);
+      expect(cut.join('')).toBe(part);
+      expect(cut.length, part).toBeGreaterThan(1);
+      for (const c of cut) expect(c.length, cut.join('|')).toBeGreaterThan(1);
+    }
   });
 
   it('loses no letter and never begins a piece with a closing mark', () => {

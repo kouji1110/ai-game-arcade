@@ -92,6 +92,7 @@
   font-size: var(--fs-xs);
   color: var(--muted);
   overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 .share-preview[hidden] {

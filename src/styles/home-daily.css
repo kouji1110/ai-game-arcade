@@ -56,9 +56,6 @@
   word-break: auto-phrase;
   --ph: 1;
 }
-.hd-text .nw {
-  display: inline-block;
-}
 .hd-note {
   font-weight: 700;
   line-height: 1.5;

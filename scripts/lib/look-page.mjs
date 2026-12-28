@@ -181,6 +181,13 @@ export const look = () => {
     if (r.bottom > low.b) low = { el, b: r.bottom };
   }
 
+  // ---- a title that lies against the button above it
+  for (const el of main.querySelectorAll('.back')) {
+    const pill = el.querySelector('a')?.getBoundingClientRect();
+    const title = main.querySelector('h1')?.getBoundingClientRect();
+    if (pill?.height && title?.height && title.top >= pill.bottom - 6 && title.top - pill.bottom < 6 && title.left < pill.right) say('close', el, `題まで ${Math.round(title.top - pill.bottom)}px`);
+  }
+
   // ---- the way in and out
   if (document.querySelectorAll('.doors a[aria-current]').length > 1) say('door', document.querySelector('.doors'), '印が2つ以上');
   const back = [...document.querySelectorAll('main .back')].find((el) => shown(el) && el.getBoundingClientRect().top < 400);

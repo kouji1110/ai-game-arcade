@@ -293,7 +293,7 @@ body:has(.mu) .live {
 }
 
 .mu .zk-code {
-  width: max-content;
+  width: fit-content;
   margin: 0 0 4px;
   padding: 1px 10px;
   border-radius: var(--r-pill);

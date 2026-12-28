@@ -179,7 +179,7 @@ button {
   display: grid;
   place-items: center;
   text-align: center;
-  font-size: 16px;
+  font-size: min(16px, 4.1vw);
   line-height: 1.15;
   color: var(--say, #fff);
   z-index: 2;

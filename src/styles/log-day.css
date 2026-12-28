@@ -544,6 +544,11 @@
     right: 0;
   }
 
+  /* Under a line of words instead of a lamp there is no room beside it. */
+  .dy-hour.is-short:has(.dy-lamp.is-none) .dy-more {
+    position: static;
+  }
+
   .dy-hour.is-short.is-late .dy-more {
     right: auto;
     left: 0;
