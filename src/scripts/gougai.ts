@@ -18,6 +18,26 @@ export function gougaiPage(signal: AbortSignal): void {
   let takeDown: (() => void) | undefined;
   const answer = { what: '', place: 0, seen: 0, mood: 0 };
 
+  /** The picture of the paper shown now. Drawn ahead: a phone opens its share sheet only right after a tap. */
+  let picture: Promise<File | undefined> | undefined;
+  let soon = 0;
+  const draw = () =>
+    (picture ??= import('./gougai-picture')
+      .then(({ gougaiSheet }) => {
+        const at = now.at + (later ? HOUR : 0);
+        const photo = later ? laterPhoto(now.place, now.seen, at) : gougaiPhoto(now.place, now.seen, at);
+        const d = stamp(at);
+        return gougaiSheet({ no: later ? '続報' : '号外', date: `${d.month}月${d.date}日（${d.week}）`, front, photo }, root.querySelector<SVGElement>('.nip-mast svg')!);
+      })
+      .then((blob) => blob && new File([blob], 'tonari-gougai.png', { type: 'image/png' }))
+      .catch(() => undefined));
+  const redraw = () => {
+    picture = undefined;
+    clearTimeout(soon);
+    // After the paper has stopped turning.
+    soon = window.setTimeout(() => $('shot').hidden || draw(), 1400);
+  };
+
   const paragraph = (tag: string, s: string) => {
     const el = document.createElement(tag);
     put(el, s);
@@ -44,6 +64,8 @@ export function gougaiPage(signal: AbortSignal): void {
     takeDown = hangPhoto($('pic'), next ? laterPhoto(g.place, g.seen, g.at + HOUR) : gougaiPhoto(g.place, g.seen, g.at));
     $('page').classList.add('is-out');
     layOut();
+    $('sent').textContent = '';
+    redraw();
   }
 
   function layOut() {
@@ -78,6 +100,7 @@ export function gougaiPage(signal: AbortSignal): void {
     $('sample').hidden = kind !== 'sample';
     $('own').hidden = kind !== 'sent';
     $('send').hidden = $('again').hidden = kind !== 'mine';
+    $('shot').hidden = kind === 'sample';
     $('sent').textContent = '';
   }
 
@@ -143,6 +166,25 @@ export function gougaiPage(signal: AbortSignal): void {
     }
   }, { signal });
 
+  $('shot').addEventListener('click', async () => {
+    const paper = now;
+    const made = await draw();
+    if (signal.aborted || paper !== now) return;
+    if (!made) return void ($('sent').textContent = '画像を作れませんでした。');
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [made] })) {
+      try {
+        return void (await navigator.share({ files: [made], text: `【号外】${now.what}（となり町日報）\n${location.origin}${location.pathname}${toHash(now)}` }));
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return;
+      }
+    }
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(made), download: made.name });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $('sent').textContent = '画像を保存しました。';
+  }, { signal });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw, { signal });
+
   const open = (there = false) => {
     const got = fromHash(location.hash);
     if (!got) {
@@ -174,6 +216,7 @@ export function gougaiPage(signal: AbortSignal): void {
     resized.disconnect();
     letters.disconnect();
     takeDown?.();
+    clearTimeout(soon);
   });
   open(true);
 }

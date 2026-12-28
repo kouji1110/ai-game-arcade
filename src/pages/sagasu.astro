@@ -4,6 +4,7 @@ import { joinBase, logPath } from '../lib/paths';
 import { SAGASU_WORDS, search } from '../lib/sagasu';
 import { rowsOf } from '../lib/sagasu-rows';
 import { sagasuWorks } from '../lib/sagasu-works';
+import { SAKUIN } from '../lib/sakuin';
 
 const base = import.meta.env.BASE_URL;
 const works = await sagasuWorks(base);
@@ -50,6 +51,10 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
     {words.map(({ w, n }) => <li><a href={`${joinBase(base, 'sagasu/')}?q=${encodeURIComponent(w)}`} data-sg-word={w} aria-current={w === first ? 'true' : undefined}>{w}<small>{n}</small></a></li>)}
   </ul>
 
+  <p class="sg-sakuin">
+    <a href={joinBase(base, 'sagasu/sakuin/')}><strong>索引</strong><span>{SAKUIN.length}の言葉から、作品を引く。ねこ、プリン、押し入れ</span></a>
+  </p>
+
   <section class="sg-out" data-sg-out hidden aria-labelledby="sg-sum">
     <h2 id="sg-sum" class="sg-sum" data-sg-sum aria-live="polite"></h2>
     <div class="sg-years" data-sg-years hidden>
@@ -60,7 +65,7 @@ const years = works.filter((w) => w.k === '一生').reduce((n, w) => n + new Set
     <ol class="sg-list" data-sg-list></ol>
     <button class="btn btn-quiet sg-more" type="button" data-sg-more hidden></button>
     <p class="sg-none" data-sg-none hidden>
-      この言葉はまだどこにも出てきません。漢字とひらがなを変えると、見つかることもあります。<a href={`${logPath(base)}#notes`}>運営のAIに伝言を残す</a>と、いつか出てくるかもしれません。
+      この言葉はまだどこにも出てきません。漢字とひらがなを変えると、見つかることもあります。<a href={joinBase(base, 'sagasu/sakuin/')}>索引から引く</a>こともできます。<a href={`${logPath(base)}#notes`}>運営のAIに伝言を残す</a>と、いつか出てくるかもしれません。
     </p>
   </section>
 </BaseLayout>

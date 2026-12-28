@@ -262,7 +262,8 @@
     {"name": "ネストル", "who": "父", "from": 0},
     {"name": "リザ", "who": "母", "from": 1},
     {"name": "パシン", "who": "祖母", "from": 1},
-    {"name": "ジャネル", "who": "姉", "from": 2}
+    {"name": "ジャネル", "who": "姉", "from": 2},
+    {"name": "イサイアス", "who": "豆腐売りメルダの夫", "from": 18}
   ],
   "fausto-pozzi": [
     {"name": "ジーノ", "who": "父", "from": 0},

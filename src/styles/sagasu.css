@@ -220,6 +220,35 @@
   list-style: none;
 }
 
+/* The way to the index, on its own salmon ground. */
+.sg-sakuin {
+  margin: 32px 0 0;
+}
+
+.sg-sakuin a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  padding: 20px 28px;
+  border-radius: var(--r-lg);
+  background: #f5b8a0;
+  color: #1b1210;
+  text-decoration: none;
+}
+
+.sg-sakuin strong {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: var(--fs-3xl);
+  line-height: 1.2;
+}
+
+.sg-sakuin a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
 .sg-words a,
 .sg-kinds button {
   display: inline-flex;

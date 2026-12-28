@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { joinBase } from '../../lib/paths';
+import { sagasuWorks } from '../../lib/sagasu-works';
+import { SAKUIN, sakuinRows } from '../../lib/sakuin';
+
+/** The index of the site, as at the back of a book. A computer shows the whole of it in columns, a phone one row of the kana table at a time. */
+const base = import.meta.env.BASE_URL;
+const KIND: Record<string, string> = { games: 'ゲーム', stories: '小説', gallery: '絵', tools: 'ツール', damashie: 'だまし絵', zukan: '図鑑', lab: '実験室', mysteries: '謎とき', lives: '一生', shinbun: '新聞', kane: 'みんなで', nikki: 'ふたりで' };
+const kindOf = (at: string) => KIND[at.split('/')[0]!] ?? '';
+const hrefOf = (at: string) => {
+  const [path, age] = at.split('#');
+  return joinBase(base, `${path}/`) + (age ? `#${age}` : '');
+};
+const real = new Map((await sagasuWorks(base)).map((w) => [w.h, w.t]));
+const titleOf = (at: string) => {
+  const title = real.get(hrefOf(at).replace(/#.*/, ''));
+  if (!title) throw new Error(`索引: ${at} はサイトにありません`);
+  return title;
+};
+const rows = sakuinRows();
+const idOf = (word: string) => `w-${SAKUIN.findIndex((w) => w.word === word)}`;
+---
+
+<BaseLayout title="索引" description="「ねこ」を引くと、ひざで寝ているので立てない、背中に町がある、ひなたに1匹ずつ寝かせる。このサイトにあるものを、本の終わりの索引のように引けます。" roomsOn="light">
+  <div class="ix" data-sakuin>
+    <header class="ix-head">
+      <h1>索引</h1>
+      <p>ねこから引いても、<br />プリンから引いても。</p>
+      <div class="ix-tabs" role="group" aria-label="行をえらぶ">
+        {rows.map((r, i) => <button type="button" data-ix-tab={r.row} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${r.row}行`}>{r.row}</button>)}
+      </div>
+    </header>
+    <div class="ix-cols">
+      {
+        rows.map((r) => (
+          <section data-ix-row={r.row} aria-labelledby={`ix-${r.row}`}>
+            <h2 id={`ix-${r.row}`}>{r.row}</h2>
+            <dl>
+              {r.words.map((w) => (
+                <div class="ix-word" id={idOf(w.word)} tabindex="-1">
+                  <dt>{w.word}</dt>
+                  {w.items.map((i) => (
+                    <dd><a href={hrefOf(i.at)} aria-label={`${w.word}：${i.do}。${kindOf(i.at)}「${titleOf(i.at)}」`} data-title={titleOf(i.at)} data-astro-reload={i.at.startsWith('stories/') || undefined}><span>{i.do}</span><i aria-hidden="true" /><small>{kindOf(i.at)}</small></a></dd>
+                  ))}
+                  {w.see.length > 0 && (
+                    <dd class="ix-see">{w.see.map((s) => <a href={`#${idOf(s)}`} data-ix-see>{s}</a>)}<span>{w.items.length ? 'も見よ' : 'を見よ'}</span></dd>
+                  )}
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))
+      }
+    </div>
+    <p class="ix-back"><a class="btn" href={joinBase(base, 'sagasu/')}>ここにない言葉をさがす</a></p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { RECENT_KEY, parseLast } from '../../lib/last-seen';
+  import { onPage } from '../../lib/page-life';
+
+  onPage('sakuin', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-sakuin]');
+    if (!root) return;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-ix-tab]')];
+    /** On a phone one row of the table is open; a computer shows all of them whatever is chosen. */
+    const open = (row: string) => {
+      for (const t of tabs) t.setAttribute('aria-pressed', String(t.dataset.ixTab === row));
+      for (const s of root.querySelectorAll<HTMLElement>('[data-ix-row]')) s.toggleAttribute('data-shut', s.dataset.ixRow !== row);
+    };
+    const goTo = (id: string) => {
+      const word = document.getElementById(id);
+      const row = word?.closest<HTMLElement>('[data-ix-row]')?.dataset.ixRow;
+      if (!word || !row) return false;
+      open(row);
+      word.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      word.focus({ preventScroll: true });
+      root.querySelector('[data-found]')?.removeAttribute('data-found');
+      word.setAttribute('data-found', '');
+      return true;
+    };
+    // What was opened before stands with its title, so that it can be found a second time.
+    let raw: string | null = null;
+    try { raw = localStorage.getItem(RECENT_KEY); } catch { /* a browser that keeps nothing */ }
+    const opened = new Set(parseLast(raw).map((x) => x.href));
+    for (const a of root.querySelectorAll<HTMLAnchorElement>('a[data-title]')) {
+      if (!opened.has(a.getAttribute('href') ?? '')) continue;
+      const title = document.createElement('b');
+      title.textContent = `「${a.dataset.title}」`;
+      a.querySelector('span')?.append(title);
+    }
+    for (const t of tabs) t.addEventListener('click', () => open(t.dataset.ixTab ?? ''), { signal });
+    root.addEventListener('click', (e) => {
+      const see = (e.target as Element).closest<HTMLAnchorElement>('[data-ix-see]');
+      if (see && goTo(see.hash.slice(1))) e.preventDefault();
+    }, { signal });
+    if (!location.hash.startsWith('#w-') || !goTo(location.hash.slice(1))) open(tabs[0]?.dataset.ixTab ?? '');
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/sakuin.css';
+</style>
