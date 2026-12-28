@@ -76,7 +76,9 @@ function person(who, { h = 58, torso = 54, wide = 17, arms = [], legs, face = 'c
     + (apron ? ink(`M${-wide + 6} ${-h + 16}v-34h${2 * wide - 12}v34Z`, CREAM, 2.6) : '')
     + (who === FATHER ? line(`M${-wide + 7 + lean / 2} ${top + 14}L${-wide + 6} ${-h}M${lean / 2} ${top + 12}L0 ${-h}M${wide - 7 + lean / 2} ${top + 14}L${wide - 6} ${-h}`, 2, '#eaf3fa') : '');
   const as = arms.map((a) => limb(a, who.shirt, 9) + hand(a.at(-1), who.skin)).join('');
-  const hd = at(lean, top - 3, who.head(face), tilt);
+  // どなる顔: 太いまゆと、大きくあいた口
+  const angry = face === 'angry';
+  const hd = at(lean, top - 3, who.head(angry ? 'shock' : face) + (angry ? line('M-17 -27l11 6M17 -27l-11 6', 4.6) : ''), tilt);
   return ls + t + (front ? hd + as : as + hd) + extra;
 }
 
@@ -91,6 +93,9 @@ export const PEOPLE = {
     // 首に冷たい水: 片手は首へ、片手は上へ
     if (p === 'hya') return person(FATHER, { arms: [[[-15, -100], [-36, -112], [-44, -134]], [[17, -100], [34, -98], [13, -110]]], face: 'shock', lean: -6, tilt: -10, front: true, extra: flat('M11 -124q7 9 0 13q-7 -4 0 -13Z', '#6fb3d6') + line('M11 -124q7 9 0 13q-7 -4 0 -13Z', 2.4) + line('M30 -112l12 -4M30 -102l13 3', 3) });
     if (p === 'white') return person(FATHER, { arms: [[[-15, -100], [-24, -76], [-14, -60]], [[15, -100], [28, -84], [22, -112]]], front: true, extra: flat('M-9 -113q9 -6 20 0q2 9 -10 9t-10 -9Z', WHITE) + line('M12 -112l16 -5', 4, TEAL) });
+    if (p === 'shut') return person(FATHER, { arms: [[[-15, -100], [-24, -78], [-20, -56]], [[15, -100], [24, -78], [20, -56]]], face: 'sour', tilt: 4, extra: line('M-34 -120q-8 -6 -4 -14M36 -120q8 -6 4 -14', 3, RED) });
+    if (p === 'hya2') return person(FATHER, { arms: [[[-15, -100], [-36, -104], [-44, -128]], [[15, -100], [36, -104], [44, -128]]], face: 'shock' });
+    if (p === 'fuku') return person(FATHER, { arms: [[[-15, -100], [-30, -124], [-38, -168]], [[15, -100], [28, -84], [20, -62]]], face: 'happy' });
     // 体重計の上: 息を止めて、おなかをへこませる。はだし
     const bare = (l, r) => [l, r].map(([x, y]) => ink(oval(x, y, 10, 5), FATHER.skin, 2.8)).join('');
     if (p === 'socks') return person(FATHER, { arms: [[[-15, -100], [-24, -78], [-20, -56]], [[15, -100], [24, -78], [20, -56]]], extra: [-11, 11].map((x) => ink(oval(x, 0, 10, 6), WHITE, 2.8) + line(`M${x - 5} -2h10`, 2.4, RED)).join('') });
@@ -100,6 +105,7 @@ export const PEOPLE = {
   },
   haha(p) {
     const o = { h: 48, torso: 50, wide: 18, apron: true };
+    if (p === 'oko' || p === 'oko2') return person(MOTHER, { ...o, arms: [[[-16, -88], [-37, -72], [-20, -56]], [[16, -88], [37, -72], [20, -56]]], face: 'angry' });
     if (p === 'zaru') return person(MOTHER, { ...o, arms: [[[-16, -88], [-30, -68], [-18, -62]], [[16, -88], [30, -68], [18, -62]]], face: 'happy' });
     if (p === 'kona' || p === 'pour') {
       const white = flat(oval(0, -113, 17, 16), WHITE) + line('M-11 -116q4 4 8 0M3 -116q4 4 8 0', 3) + (p === 'pour' ? line('M-6 -105q6 5 12 0', 3) : ink(oval(0, -104, 3.5, 4), RED, 2.4)) + [[-22, -138, 4], [20, -142, 5], [26, -120, 3], [-27, -110, 3], [-10, -92, 4], [12, -80, 3]].map(([x, y, r]) => flat(oval(x, y, r), WHITE)).join('');
@@ -126,6 +132,8 @@ export const PEOPLE = {
     if (p === 'wipe') return person(GRANNY, { ...s, arms: [[[-17, -46], [-24, -30], [-6, -28]], [[17, -46], [24, -30], [6, -30]]], face: 'pray', extra: ink(oval(-9, -28, 6), WHITE, 2.8) + ink(oval(5, -28, 6), WHITE, 2.8) });
     if (p === 'pray') return person(GRANNY, { ...s, lean: -7, tilt: -14, arms: [[[17, -46], [6, -28], [-18, -38]], [[-17, -46], [-24, -28], [-20, -42]]], face: 'pray', front: true, extra: line('M-34 -72l-8 -5M-36 -62h-10M-34 -52l-8 5', 3, YEL) });
     if (p === 'eat') return person(GRANNY, { ...s, arms: [[[-17, -46], [-28, -36], [-12, -58]], [[17, -46], [24, -30], [16, -14]]], face: 'eat', front: true, extra: ink('M-10 -60q-16 -14 -31 -3q-12 12 -3 27l9 -4q-4 -11 4 -15q8 -3 15 5Z', RED, 2.8) + line('M-23 -67l-1 10M-35 -66l5 10M-45 -55l9 4M-13 -62q-2 -14 -12 -18M-10 -62q4 -12 -2 -20', 2.2) + ink('M-44 -36l-7 8l13 1l4 -11Z', RED, 2.4) });
+    // 湯のみから、くつした
+    if (p === 'eat2') return person(GRANNY, { ...s, arms: [[[-17, -46], [-24, -30], [-6, -30]], [[17, -46], [24, -30], [6, -30]]], face: 'happy', front: true, extra: ink('M-12 -46h24v18q0 8 -8 8h-8q-8 0 -8 -8Z', TEAL) });
     if (p === 'hige') return person(GRANNY, { h: 30, torso: 44, wide: 19, arms: [[[-17, -64], [-30, -46], [-14, -36]], [[17, -64], [34, -56], [17, -68]]], face: 'calm', tilt: -8, front: true, extra: at(12, -70, ink(box(-7, -8, 14, 26, 6), '#4b4a5c', 2.6) + ink(box(-9, -14, 18, 8, 3), '#cfe5e2', 2.4), -28) + line('M-2 -68l-10 2M0 -60l-8 6M24 -82l8 -6', 2.6) });
     if (p === 'done') return person(GRANNY, { ...s, lean: -3, tilt: -10, face: 'pray', arms: [[[-17, -46], [-22, -30], [-3, -36]], [[17, -46], [22, -30], [3, -36]]], front: false });
     return person(GRANNY, { ...s, arms: [[[-17, -46], [-24, -28], [-10, -16]], [[17, -46], [24, -28], [10, -16]]] });
@@ -142,6 +150,7 @@ export const PEOPLE = {
   },
   imo(p) {
     const o = { h: 34, torso: 36, wide: 14 };
+    if (p === 'oko') return person(SISTER, { ...o, arms: [[[-12, -58], [-27, -47], [-15, -36]], [[12, -58], [27, -47], [15, -36]]], face: 'angry' });
     if (p === 'wish') return person(SISTER, { ...o, arms: [[[-12, -58], [-18, -40], [-3, -52]], [[12, -58], [18, -40], [3, -52]]], face: 'wish', tilt: 6 });
     return person(SISTER, { ...o, arms: [[[-12, -58], [-20, -44], [-14, -34]], [[12, -58], [24, -62], [26, -80]]], face: 'happy' });
   },
@@ -220,7 +229,7 @@ export const THINGS = {
     if (p === 'over') return ink('M-30 -2q-6 -36 12 -52q18 -14 36 1q18 16 12 51q-8 5 -14 -2q-6 7 -15 1q-9 6 -16 0q-8 6 -15 1Z', '#3d5fa8') + at(0, -26, ink(oval(0, 0, 13), CREAM, 2.8) + line('M-6 -4q6 5 12 0M-6 3q6 5 12 0', 3.2), 12) + line('M-20 -56l-10 -8M22 -56l10 -7', 3);
     return ink('M-54 0h108v52h-24v-46M-54 0v52h24v-46', '#3d5fa8') + ink('M-28 0h27v52h-27ZM1 0h27v52h-27Z', '#3d5fa8') + ink(oval(0, 25, 13), CREAM, 2.8) + line('M-60 0h120', 6, WOOD);
   },
-  nabe: () => line('M-22 6q4 -6 0 -9M0 6q4 -6 0 -9M20 6q4 -6 0 -9', 3, RED) + ink('M-30 -28h60v18q-1 10 -14 10h-32q-13 0 -14 -10Z', '#a7a9b8') + ink('M-32 -28q4 -12 32 -12t32 12Z', '#c9cbd6') + ink(oval(0, -43, 5), N) + line('M-34 -20h-8M34 -20h8', 5),
+  nabe: (p) => (p === 'boil' ? flat('M-40 -26q-10 -14 6 -16q6 -12 18 -6q14 -10 26 0q14 -6 18 6q18 2 10 16q6 16 -2 26q-8 4 -8 -12h-56q0 18 -8 12q-10 -10 -4 -26Z', WHITE) + line('M-40 -26q-10 -14 6 -16q6 -12 18 -6q14 -10 26 0q14 -6 18 6q18 2 10 16', 2.8) + ink('M-30 -26h60v16q-1 10 -14 10h-32q-13 0 -14 -10Z', '#a7a9b8') + at(4, -20, ink('M-32 -28q4 -12 32 -12t32 12Z', '#c9cbd6') + ink(oval(0, -43, 5), N), 10) + line('M-26 10q5 -9 0 -14M-9 10q5 -9 0 -14M9 10q5 -9 0 -14M26 10q5 -9 0 -14', 5, RED) : line('M-22 6q4 -6 0 -9M0 6q4 -6 0 -9M20 6q4 -6 0 -9', 3, RED) + ink('M-30 -28h60v18q-1 10 -14 10h-32q-13 0 -14 -10Z', '#a7a9b8') + ink('M-32 -28q4 -12 32 -12t32 12Z', '#c9cbd6') + ink(oval(0, -43, 5), N) + line('M-34 -20h-8M34 -20h8', 5)),
   fuusen(p) {
     if (p === 'pop') return ink('M-14 -4l10 -14l6 9l12 -9l-2 15l9 8l-13 1l-4 12l-7 -10l-13 3Z', RED, 2.8) + line('M-24 -20l-7 -7M22 -24l6 -9M28 4l10 3M-26 10l-9 5M0 -28v-10', 3) + line('M0 6q-8 18 2 32t-4 26', 2);
     return line('M0 0q8 26 -4 46t4 40', 2) + ink('M0 0q-24 -14 -22 -34q3 -20 22 -20t22 20q2 20 -22 34Z', RED) + line('M-12 -40q2 -7 8 -8', 3, WHITE);
@@ -228,15 +237,18 @@ export const THINGS = {
   inu(p) {
     const f = (k) => ink('M-16 -10q-2 -20 17 -20q19 0 18 18q12 2 11 10q-3 7 -15 6h-14q-15 0 -17 -14Z', CREAM) + ink('M-12 -28q-14 0 -13 24q8 4 12 -4Z', WOOD, 2.8) + flat(oval(29, -4, 4, 3.4), N) + (k === 'shock' ? ink(oval(7, -13, 4.5), WHITE, 2.4) + flat(oval(8, -13, 1.6), N) : k === 'sleep' ? line('M3 -12q4 4 8 0', 2.8) : flat(oval(7, -13, 2.4), N)) + line('M12 3q7 3 12 -1', 2.4);
     if (p === 'sleep') return ink('M-46 0q-6 -20 12 -24h44q12 4 12 24Z', CREAM) + flat('M-34 -23q14 -3 24 0q2 12 -10 13t-14 -13Z', WOOD) + at(20, -6, f('sleep')) + line('M-46 -6q-12 -2 -10 -14', 5);
+    // プレゼントの箱をかぶって
+    if (p === 'hako') return limb([[-20, -10], [-22, 0]], CREAM, 7) + limb([[14, -10], [12, 0]], CREAM, 7) + line('M-30 -16q-16 -2 -16 -16', 6) + at(-4, -6, THINGS.present('')) + at(24, -16, f('calm'));
     if (p === 'hide') return ink('M-46 0q-6 -30 18 -40h34q18 4 16 40Z', '#f6d7d2') + at(12, -10, f('shock')) + ink('M-50 2q-6 -42 22 -50q28 -8 38 14q-22 0 -26 20q-2 12 -10 16Z', '#f6d7d2') + line('M-36 -34l4 30M-20 -44l-2 36', 2.4, RED) + line('M-56 -20l-7 -3M-56 -10h-8M56 -26l6 -5M58 -16h8', 3);
     if (p === 'run') return line('M-44 -34q-14 -4 -12 -16', 6) + limb([[-34, -18], [-50, -4]], CREAM, 7) + limb([[24, -18], [42, -6]], CREAM, 7) + ink('M-46 -14q-6 -22 10 -24h54q14 6 10 24Z', CREAM) + flat('M-30 -37q14 -3 24 0q2 12 -10 13t-14 -13Z', WOOD) + at(30, -32, f('shock'));
     return line('M-34 -34q-12 -6 -8 -18', 6) + limb([[-26, -18], [-26, -3]], CREAM, 7) + limb([[14, -18], [14, -3]], CREAM, 7) + ink('M-38 -14q-4 -22 10 -24h42q14 6 10 24Z', CREAM) + flat('M-24 -37q14 -3 24 0q2 12 -10 13t-14 -13Z', WOOD) + at(22, -34, f('calm'));
   },
   cloth: (p) => (p === 'gone' ? '' : ink('M-92 0h184l8 44q-12 -6 -22 0t-24 0t-24 0t-24 0t-24 0t-24 0t-24 0t-26 0q-8 -5 -14 0Z', '#f6d7d2') + line('M-70 6l-4 32M-36 6l-2 32M0 6v32M36 6l2 32M70 6l4 32', 2.4, RED)),
-  cake: (p) => ink('M-34 -4q0 -28 4 -28h60q4 0 4 28Z', WHITE) + flat('M-33 -16h67v6h-67Z', PINK) + ink('M-34 -30q34 -9 68 0q2 9 -7 9t-9 5t-9 -5t-9 4t-9 -4t-9 6t-8 -7q-9 0 -8 -8Z', PINK, 2.8) + ink(box(-42, -4, 84, 6, 3), '#cfe5e2', 2.8) + [-22, 22].map((x) => line(`M${x} -33v-15`, 4, TEAL) + (p === 'up' ? '' : flat(oval(x, -52, 3, 5), YEL))).join('') + (p === 'up' ? line('M-48 -44l-10 -8M50 -44l10 -8M-6 -50v-10', 3) : ''),
+  // near = 目の前（同じ絵を大きく）
+  cake: (p) => (p === 'near' ? `<g transform="scale(1.75)">${THINGS.cake('')}${at(0, -38, strawberry)}</g>` : ink('M-34 -4q0 -28 4 -28h60q4 0 4 28Z', WHITE) + flat('M-33 -16h67v6h-67Z', PINK) + ink('M-34 -30q34 -9 68 0q2 9 -7 9t-9 5t-9 -5t-9 4t-9 -4t-9 6t-8 -7q-9 0 -8 -8Z', PINK, 2.8) + ink(box(-42, -4, 84, 6, 3), '#cfe5e2', 2.8) + [-22, 22].map((x) => line(`M${x} -33v-15`, 4, TEAL) + (p === 'up' ? '' : flat(oval(x, -52, 3, 5), YEL))).join('') + (p === 'up' ? line('M-48 -44l-10 -8M50 -44l10 -8M-6 -50v-10', 3) : '')),
   ichigo: (p) => (p === 'gone' ? '' : p === 'in' ? at(0, 0, strawberry, 40) : strawberry),
   yunomi: (p) => ink('M-12 -26h24v18q0 8 -8 8h-8q-8 0 -8 -8Z', TEAL) + flat(oval(0, -25, 10, 3), p === 'red' ? RED : p === 'empty' ? CREAM : '#b9c46a') + line('M-12 -14h24', 2, CREAM),
-  present: () => ink(box(-26, -34, 52, 34, 2), TEAL) + flat('M-5 -34h10v34h-10Z', YEL) + ink('M0 -34q-18 2 -16 -10q10 -7 16 10q6 -17 16 -10q2 12 -16 10Z', YEL, 2.8),
+  present: (p) => (p === 'gone' ? '' : ink(box(-26, -34, 52, 34, 2), TEAL) + flat('M-5 -34h10v34h-10Z', YEL) + ink('M0 -34q-18 2 -16 -10q10 -7 16 10q6 -17 16 -10q2 12 -16 10Z', YEL, 2.8)),
   mado(p) {
     const sky = ink(box(-44, -110, 88, 110, 2), '#a9d3e2');
     if (p === 'open') return sky + line('M-30 -84q20 -8 40 0t26 -6M-34 -60q24 -8 50 0M-30 -34q20 -8 44 0t24 -6', 3, WHITE) + ink('M-44 -114h10l-4 116h-10ZM34 -114h12l4 116h-12Z', CREAM) + ink('M-44 -112h20q10 34 34 48q14 8 26 6q-16 22 -42 12q-26 -12 -38 -8Z', YEL, 2.8) + line('M-34 -110q6 36 34 58', 2) + ink('M44 -112h-14q0 22 10 36q10 12 26 14q-4 14 -22 8Z', YEL, 2.8) + line('M-50 -112H50', 5, WOOD);
@@ -264,6 +276,7 @@ export const THINGS = {
   },
   menbou: () => ink(box(-42, -6, 84, 12, 6), '#e0ad74') + ink(box(-54, -3, 12, 6, 2), WOOD, 2.6) + ink(box(42, -3, 12, 6, 2), WOOD, 2.6),
   kona(p) {
+    if (p === 'dango') return ink('M-34 0q-10 -26 12 -40q24 -14 46 0q20 16 10 40Z', '#b59c76') + line('M-20 -30q8 -8 18 -8M-26 -12q4 8 14 8M14 -20q10 2 12 12', 2.8) + flat('M-30 -40q-3 12 0 16q5 -3 0 -16Z', '#6fb3d6') + flat('M32 -46q-3 12 0 16q5 -3 0 -16Z', '#6fb3d6');
     const label = `<text y="-12" text-anchor="middle" font-size="17" fill="${N}">粉</text>`;
     if (p === 'burst') return flat('M-44 40q22 -16 46 -6t40 6q-30 8 -86 0Z', WHITE) + [[-28, -54, 17], [4, -66, 21], [32, -48, 15], [-40, -30, 10], [38, -20, 9]].map(([x, y, r]) => ink(oval(x, y, r), WHITE, 2.6)).join('') + ink('M-27 0q-3 -22 4 -40l11 11l8 -16l9 17l10 -12l10 -2q6 22 2 42Z', '#dcc193') + label + line('M-56 -62l-9 -6M50 -66l9 -8M0 -96v-9', 3);
     return ink('M-27 0q-5 -30 8 -48h38q13 18 8 48Z', '#dcc193') + line('M-19 -48q4 -10 9 -2q5 -9 10 0q5 -9 10 0q5 -8 9 2', 3) + label;
@@ -294,6 +307,22 @@ export const THINGS = {
   kotatsu: () => line('M-52 -44V0M52 -44V0', 11) + line('M-52 -44V0M52 -44V0', 5, WOOD) + flat('M-40 -43h80l12 40h-104Z', RED, 0.32) + ink(box(-66, -52, 132, 9, 3), WOOD) + ink(box(-14, -43, 28, 8, 2), RED, 2.6),
   juubako: (p) => ink(box(-26, -18, 52, 18, 2), '#8e2f3a') + ink(box(-26, -36, 52, 18, 2), '#8e2f3a') + flat(oval(0, -18, 5), YEL) + (p === 'open' ? ink('M-24 -36q6 -9 14 -2q5 -9 13 0q8 -10 20 2Z', YEL, 2.6) + at(48, -2, ink('M-20 -3h40v6h-40Z', '#8e2f3a', 2.6), 68) : ink(box(-29, -43, 58, 8, 2), '#8e2f3a')),
   jiku: () => ink(box(-20, 0, 40, 104, 1), CREAM) + line('M-24 0h48M-24 104h48', 6, WOOD) + `<text text-anchor="middle" font-size="21" fill="${N}"><tspan x="0" y="25">一</tspan><tspan x="0" y="48">日</tspan><tspan x="0" y="71">一</tspan><tspan x="0" y="94">善</tspan></text>`,
+  // あなたの手: 下から、そでごと出てくる。(0, 0) が手のひら
+  te(p) {
+    const arm = line('M0 30L22 420', 46) + line('M0 30L22 420', 39, FATHER.skin) + line('M7 130L22 420', 62) + line('M7 130L22 420', 55, WHITE) + line('M-20 128l54 -4M-17 144l54 -4', 5, RED);
+    // 両手で、耳をふさぐ
+    if (p === 'mimi' || p === 'mimi2') {
+      const side = line('M0 14Q26 60 18 420', 34) + line('M0 14Q26 60 18 420', 27, FATHER.skin) + line('M20 120L18 420', 46) + line('M20 120L18 420', 39, WHITE) + ink('M-10 -14q14 -8 18 6q8 24 -4 34q-16 2 -18 -14q-2 -18 4 -26Z', FATHER.skin) + line('M-7 -4l8 2M-9 6l9 1', 2.4);
+      const w = p === 'mimi' ? 32 : 23;
+      return at(w, 0, side) + `<g transform="translate(${-w} 0) scale(-1 1)">${side}</g>`;
+    }
+    const finger = (d, w = 12) => line(d, w + 6) + line(d, w, FATHER.skin);
+    const palm = ink('M-23 8q0 -14 23 -14t23 14q2 28 -21 32q-24 -4 -25 -32Z', FATHER.skin);
+    if (p === 'catch') return arm + finger('M-22 12q-16 -2 -18 -16') + finger('M22 12q16 -2 18 -16') + ink('M-32 4q32 14 64 0q2 28 -30 36q-34 -6 -34 -36Z', FATHER.skin) + line('M-14 20q14 6 28 0', 2.4);
+    if (p === 'pinch') return arm + palm + finger('M-14 8q-14 -14 -4 -30') + finger('M12 8q14 -14 4 -30') + line('M-6 14q6 4 12 0', 2.4);
+    if (p === 'point') return arm + palm + finger('M-4 6V-34') + line('M8 4q8 2 8 12M-16 12q4 6 12 4', 2.6);
+    return arm + palm + finger('M-16 8q-8 -10 -4 -20', 10) + finger('M-4 4q-4 -14 0 -22', 10) + finger('M8 4q0 -14 4 -21', 10) + finger('M20 12q10 -4 8 -16', 10);
+  },
   rec: (p) => (p === 'on' ? flat(box(-34, -15, 68, 30, 8), '#17161c', 0.82) + flat(oval(-19, 0, 7), RED) + `<text x="-6" y="6" font-size="16" fill="#fff">REC</text>` : flat(box(-34, -15, 68, 30, 8), '#17161c', 0.4)),
 };
 

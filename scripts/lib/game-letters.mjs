@@ -323,6 +323,7 @@ function umbrellaTalk() {
 function tapeLabels() {
   const dir = 'public/play/moto-wa';
   const said = readFileSync(`${dir}/rooms.js`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').match(/(?:name|who|blame|moto): '[^']*'|names: \{[^}]*\}/g).join('');
+  const hands = readFileSync(`${dir}/hands.js`, 'utf8').match(/(?:do|end|say): '[^']*'/g).join('');
   const rest = ['game.js', 'index.html'].map((f) => readFileSync(`${dir}/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')).join('');
-  return [...new Set(`0123456789./、。！？「」・もとはといえば${((said + rest).match(/[\u3041-\u30ff\u4e00-\u9fff々！？]/g) ?? []).join('')}`)].sort().join('');
+  return [...new Set(`0123456789./…、。！？「」・もとはといえば${((said + hands + rest).match(/[\u3041-\u30ff\u4e00-\u9fff々！？]/g) ?? []).join('')}`)].sort().join('');
 }

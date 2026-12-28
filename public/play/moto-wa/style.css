@@ -52,6 +52,14 @@ button:focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow
 @keyframes roll { from { translate: 0 60px; } to { translate: 12px -90px; } }
 #off { position: absolute; inset: 0; background: #0b0b10; }
 
+/* 終わりの名前。録画のラベルのように、部屋の上のまん中に（下には人がいる） */
+#fin { position: absolute; top: 12px; left: 50%; translate: -50% 0; width: max-content; max-width: calc(100% - 124px); text-align: center; padding: 7px 14px 8px; background: var(--paper); color: #17161c; border: 3px solid var(--ink); font: 400 25px/1.2 var(--label); rotate: -1.5deg; animation: fin 0.28s ease-out; }
+#fin small { display: block; font-size: 14px; }
+#fin.is-calm { background: #f4bf3c; font-size: 31px; padding: 10px 18px 12px; }
+@keyframes fin { from { translate: -50% -30px; opacity: 0; } }
+#stage.is-loud #room { animation: yell 0.4s; }
+@keyframes yell { 20% { translate: -7px 3px; } 45% { translate: 7px -3px; } 70% { translate: -4px 2px; } }
+
 #bar { position: absolute; inset: env(safe-area-inset-top, 0) 0 auto; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px; pointer-events: none; }
 #bar > * { pointer-events: auto; }
 #where { font: 400 15px/1.4 var(--label); color: #a9a4b5; }
@@ -69,10 +77,15 @@ button:focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow
 .btn { flex: 1 1 110px; min-height: 52px; padding: 6px 14px; border-radius: 12px; background: var(--key); font: 400 19px/1.25 var(--label); }
 .btn.main { background: var(--hot); color: #17161c; flex: 1.5 1 130px; }
 .btn:disabled { background: #2a2a33; color: #8f8b99; cursor: default; }
+.hands { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hands .btn { background: var(--hot); color: #17161c; font-size: 16px; padding: 6px 8px; min-height: 58px; }
+.hands .btn.is-seen { background: var(--key); color: var(--paper); }
+.hands small { display: block; font-size: 13px; color: #c9c4cf; }
+.btn.main small { display: block; font-size: 13px; }
+.btn.step { flex: 0 0 52px; padding: 0; font-family: sans-serif; }
+.btn[data-do='rest'] { flex-basis: 70px; font: 400 15px/1.2 var(--label); }
 #count { flex: none; display: grid; align-content: center; min-width: 74px; padding: 0 10px; border-radius: 12px; background: #0d0d12; text-align: center; font: 400 13px/1.3 var(--label); }
 #count b { font-size: 21px; font-weight: 400; }
-#count i { display: inline-block; width: 9px; height: 9px; margin: 3px 2px 0; border-radius: 50%; background: #45434f; }
-#count i.is-out { background: var(--hot); }
 
 #over { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 16px; background: rgba(13, 13, 18, 0.72); }
 #card { width: min(440px, 100%); padding: 22px 20px 20px; border-radius: 16px; background: var(--paper); color: #17161c; }
@@ -98,6 +111,7 @@ button:focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow
 @media (max-height: 660px) and (max-aspect-ratio: 1/1) {
   #deck { padding-top: 6px; gap: 4px; }
   #where { display: none; }
+  .hands { gap: 6px; } .hands .btn { min-height: 48px; font-size: 15px; padding: 3px 6px; line-height: 1.15; }
   #say { font-size: 15px; } #say.is-big { font-size: 21px; } #sub { font-size: 12.5px; }
 }
 @media (max-height: 540px) {
@@ -124,5 +138,5 @@ button:focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow
   #say { font-size: 20px; } #sub { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #stage.is-back #tape i { animation: none; } #stage.is-back #room { transform: none; } .thing.is-no { animation: none; }
+  #stage.is-back #tape i { animation: none; } #stage.is-back #room { transform: none; } .thing.is-no, #stage.is-loud #room, #fin { animation: none; }
 }

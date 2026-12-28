@@ -1,10 +1,8 @@
 /* もとはといえば: 決まり。部屋の姿は、起きた出来事の数 n だけで決まる */
+import { HANDS } from './hands.js';
 import { ROOMS_DATA } from './rooms.js';
 
 export const ROOMS = ROOMS_DATA;
-/** 3回からまると、テープは終わりからやり直し */
-export const JAM = 3;
-
 /** はじめから n 個の出来事が起きたあとの、部屋の全部の物 */
 export function stateAt(room, n) {
   const s = Object.fromEntries(Object.entries(room.first).map(([k, v]) => [k, { r: 0, p: '', flip: false, ...v }]));
@@ -33,28 +31,54 @@ export function tryBack(room, thing, n) {
   const why = room.events[i].along?.[thing];
   return why ? { how: 'wait', at: i, why } : { how: 'ok', at: i };
 }
-/** 指さした物が、起きたことの何番めか（1 = もと）。関係なければ 0 */
-export function rankOf(room, thing) {
-  return room.events.findIndex((e) => Object.keys(e.set)[0] === thing || thing in e.set) + 1;
-}
 /** 動いているとちゅう。t は 0（起きる前）から 1（起きたあと） */
 export function between(a, b, t, arc = 0) {
   const e = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
   const m = (p, q) => p + (q - p) * e;
   return { x: m(a.x, b.x), y: m(a.y, b.y) - arc * 4 * e * (1 - e), r: m(a.r, b.r), p: t > 0.35 ? b.p : a.p, flip: t > 0.35 ? b.flip : a.flip };
 }
+/** 手を出せる所。at の小さい順 */
+export const stopsOf = (room) => HANDS[room.id].stops;
+export const hintOf = (room) => HANDS[room.id].hint ?? '';
+/** さわっても話の変わらない物の、ひとこと */
+export const idleOf = (room, thing) => HANDS[room.id].idle?.[thing] ?? '';
+/** だれもどならない終わりを、もう見たか */
+export const calm = (room, log) => (log[room.id]?.ends ?? []).some((i) => !stopsOf(room)[i].loud);
+/** n 個起きたときに物にさわると: 'ok' 話が変わる（i 番めの手）、'early' まだ早い、'late' もうおそい、'none' その物では変わらない */
+export function reach(room, thing, n) {
+  const mine = stopsOf(room).map((s, i) => ({ i, at: s.at, mine: s.touch.includes(thing) })).filter((s) => s.mine);
+  const hit = mine.find((s) => s.at === n);
+  if (hit) return { how: 'ok', i: hit.i };
+  if (!mine.length) return { how: 'none' };
+  return { how: mine.some((s) => s.at > n) ? 'early' : 'late' };
+}
+/** i 番めの所で手を出した部屋。前半は同じ、そのあとは別の話。手（te）は、画面の下で待っている */
+export function handRoom(room, i) {
+  const s = stopsOf(room)[i];
+  return {
+    ...room,
+    first: { ...room.first, ...HANDS[room.id].more, te: { x: s.x, y: 640, p: s.hand } },
+    names: { ...room.names, mizu: '水', te: 'あなたの手' },
+    top: [...(room.top ?? []), 'te', ...(s.held ?? [])],
+    events: [...room.events.slice(0, s.at), ...s.events],
+  };
+}
+export const ENDS = ROOMS.reduce((a, r) => a + stopsOf(r).length, 0);
+export const countEnds = (log) => ROOMS.reduce((a, r) => a + (log[r.id]?.ends?.length ?? 0), 0);
 /** 覚えていたものから、ありえるものだけを残す */
 export function clean(raw) {
   const out = {};
   for (const r of ROOMS) {
     const v = raw && typeof raw === 'object' ? raw[r.id] : null;
-    if (v && Number.isInteger(v.miss) && v.miss >= 0) out[r.id] = { miss: Math.min(v.miss, 99), hit: v.hit === true };
+    if (v && Number.isInteger(v.miss) && v.miss >= 0) out[r.id] = { miss: Math.min(v.miss, 99), ends: Array.isArray(v.ends) ? [...new Set(v.ends)].filter((i) => Number.isInteger(i) && i >= 0 && i < stopsOf(r).length) : [] };
   }
   return out;
 }
-/** 次に開く部屋。あとから間に足した部屋があっても、まだの部屋の先頭へ（全部すんでいれば、さいご） */
+/** 次に開く部屋。あとから間に足した部屋があっても、まだの部屋の先頭へ。全部すんでいれば、静かな終わりをまだ見ていない部屋（それもなければ、さいご） */
 export function nextRoom(log) {
   const i = ROOMS.findIndex((r) => !log[r.id]);
-  return i < 0 ? ROOMS.length - 1 : i;
+  if (i >= 0) return i;
+  const j = ROOMS.findIndex((r) => !calm(r, log));
+  return j < 0 ? ROOMS.length - 1 : j;
 }
 export const countDone = (log) => ROOMS.filter((r) => log[r.id]).length;

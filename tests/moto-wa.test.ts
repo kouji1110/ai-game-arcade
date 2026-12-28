@@ -10,8 +10,11 @@ const L = logic as unknown as {
   stateAt: (r: Room, n: number) => Record<string, { x: number; y: number; r: number; p: string }>;
   tryBack: (r: Room, k: string, n: number) => { how: string; at: number; why?: string };
   clueOf: (r: Room, k: string, n: number) => string;
-  rankOf: (r: Room, k: string) => number;
-  clean: (raw: unknown) => Record<string, { miss: number; hit: boolean }>;
+  clean: (raw: unknown) => Record<string, { miss: number; ends: number[] }>;
+  stopsOf: (r: Room) => { at: number; touch: string[]; do: string; say: string; end: string; note: string; loud?: boolean; events: { set: Record<string, object>; play: string; snd: string }[] }[];
+  handRoom: (r: Room, i: number) => Room;
+  idleOf: (r: Room, k: string) => string;
+  reach: (r: Room, k: string, n: number) => { how: string; i?: number };
 };
 const D = draw as unknown as { PEOPLE: Record<string, (p: string) => string>; THINGS: Record<string, (p: string) => string>; ROOMS: Record<string, () => string> };
 const paint: Record<string, (p: string) => string> = { ...D.PEOPLE, ...D.THINGS };
@@ -36,13 +39,7 @@ describe('もとはといえば', () => {
         if (b.how === 'wait') expect(b.why, `${k} ${n}`).toMatch(/\S/);
       }
     }
-    for (const k of Object.keys(r.still)) expect(L.rankOf(r, k) === 0 || r.events.every((e) => k in e.set === false) === false).toBe(true);
     if (!r.you) for (const e of r.events) expect(e.back).toMatch(/\S/);
-  });
-  it('never tells what it came from in the words around the room', () => {
-    expect(L.rankOf(L.ROOMS[0]!, 'chichi')).toBe(1);
-    expect(L.rankOf(L.ROOMS[0]!, 'neko')).toBe(2);
-    expect(L.rankOf(L.ROOMS[0]!, 'mikan')).toBe(0);
   });
   it.each([['toshikoshi', 7], ['senmen', 8]] as const)('has one order and one only in %s, however one presses', (id, least) => {
     const r = L.ROOMS.find((x) => x.id === id)!;
@@ -61,15 +58,39 @@ describe('もとはといえば', () => {
     expect([...orders]).toEqual([r.events.map((_, i) => i).reverse().join(',')]);
   });
   it('leads somebody who had finished the five old rooms to the new one', () => {
-    const old = Object.fromEntries(['mugicha', 'noren', 'cake', 'osouji', 'video'].map((id) => [id, { miss: 0, hit: false }]));
+    const old = Object.fromEntries(['mugicha', 'noren', 'cake', 'osouji', 'video'].map((id) => [id, { miss: 0 }]));
     expect(L.ROOMS[L.nextRoom(old)]!.id).toBe('toshikoshi');
-    expect(L.ROOMS[L.nextRoom({ ...old, toshikoshi: { miss: 0, hit: false } })]!.id).toBe('senmen');
+    expect(L.ROOMS[L.nextRoom({ ...old, toshikoshi: { miss: 0 } })]!.id).toBe('senmen');
     expect(L.ROOMS[5]!.id).toBe('senmen');
     expect(L.ROOMS.at(-1)!.id).toBe('video');
     expect(L.nextRoom({})).toBe(0);
   });
+  it.each(L.ROOMS.map((r) => [r.name, r] as const))('%s: a hand put out changes the end, and one end at least is a quiet one', (_, r) => {
+    const stops = L.stopsOf(r);
+    expect(stops.map((s) => s.at)).toEqual([...new Set(stops.map((s) => s.at))].sort((a, b) => a - b));
+    expect(stops.some((s) => !s.loud)).toBe(true);
+    // The first thing one thinks of, stopping where it began, is not the answer (only the last room is kind to every hand).
+    expect(!!stops[0]!.loud).toBe(!r.you);
+    // What can be pressed and changes nothing at any time has a line of its own.
+    for (const k of Object.keys(r.first)) if (L.reach(r, k, 0).how !== 'none') expect(L.idleOf(r, k), k).toBe('');
+    stops.forEach((s, i) => {
+      expect(s.at).toBeLessThan(r.events.length);
+      // Somebody can press the thing at that moment, and is told when it is the wrong one.
+      const now = L.stateAt(r, s.at);
+      for (const k of s.touch) expect(L.reach(r, k, s.at), k).toEqual({ how: 'ok', i });
+      expect(s.touch.some((k) => paint[k]!(now[k]!.p)), s.do).toBe(true);
+      const a = L.handRoom(r, i);
+      for (let n = 0; n <= a.events.length; n++) for (const [k, v] of Object.entries(L.stateAt(a, n))) expect(paint[k]!(v.p), `${s.do} ${k}`).not.toMatch(/undefined|NaN/);
+      for (const e of s.events) for (const k of Object.keys(e.set)) expect(Object.keys(a.first), s.do).toContain(k);
+    });
+  });
+  it('sends whoever has solved everything to a room whose quiet end is not found', () => {
+    const all = Object.fromEntries(L.ROOMS.map((r) => [r.id, { miss: 0, ends: L.stopsOf(r).map((_, i) => i) }]));
+    expect(L.nextRoom(all)).toBe(L.ROOMS.length - 1);
+    expect(L.ROOMS[L.nextRoom({ ...all, cake: { miss: 0, ends: [0] } })]!.id).toBe('cake');
+  });
   it('keeps only what can be true in a record', () => {
-    expect(L.clean({ mugicha: { miss: 2, hit: true }, nobody: { miss: 0 }, noren: { miss: -1 } })).toEqual({ mugicha: { miss: 2, hit: true } });
+    expect(L.clean({ mugicha: { miss: 2 }, nobody: { miss: 0 }, noren: { miss: -1 }, cake: { miss: 0, ends: [2, 2, 9, 'x'] } })).toEqual({ mugicha: { miss: 2, ends: [] }, cake: { miss: 0, ends: [2] } });
     expect(L.clean('x')).toEqual({});
   });
 });

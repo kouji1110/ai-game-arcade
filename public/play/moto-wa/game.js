@@ -1,4 +1,4 @@
-import { JAM, ROOMS, between, clean, clueOf, countDone, nextRoom, rankOf, stateAt, tryBack } from './logic.js';
+import { ENDS, ROOMS, between, calm, clean, clueOf, countDone, countEnds, handRoom, hintOf, idleOf, nextRoom, reach, stateAt, stopsOf, tryBack } from './logic.js';
 import { PEOPLE, ROOMS as WALLS, THINGS } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -25,15 +25,14 @@ const save = (key, v) => {
 let log = clean(load(LOG));
 let at = 0; // 部屋
 let n = 0; // いま、起きたあとの出来事の数
-let phase = 'title'; // point 指さす / back もどす / moto もとが分かった / film 通して見る / end
+let phase = 'title'; // back もどす / moto もとが分かった / film 通して見る / end / hand 手を出せる / fin 別の終わり
 let on = ''; // 選んでいる物
-let guess = '';
-let miss = 0; // この部屋でからまった合計
-let knots = 0; // 3 になると、終わりからやり直し
+let miss = 0; // この部屋で、順番をまちがえた回数
 let busy = false;
 let hurry = false; // 通して見るのをとばす
 let run = 0; // 動いている場面の番号。部屋を出たら変わる
-const room = () => ROOMS[at];
+let alt = null; // 手を出したあとの、別の話
+const room = () => alt ?? ROOMS[at];
 
 /* ---- 部屋の絵 ---- */
 let shown = {};
@@ -71,12 +70,15 @@ function build() {
   drawAll();
 }
 function choose(k) {
-  if (busy || !(phase === 'point' || phase === 'back')) return;
+  if (busy || !(phase === 'back' || phase === 'hand')) return;
+  // えらんである物をもう1回押すと、もどす
+  if (phase === 'back' && k && k === on) return void back();
   if (on && shown[on]) shown[on].el.classList.remove('is-on');
   on = k;
   if (k) {
     shown[k].el.classList.add('is-on');
-    tell(clueOf(room(), k, n));
+    if (phase === 'hand') showing();
+    else tell(clueOf(room(), k, n));
   }
   keys();
 }
@@ -98,37 +100,54 @@ function tell(a, b = '', big = false) {
 }
 function keys() {
   const name = on ? room().names[on] : '';
-  const count = `<div id="count"><span>あと<b>${n}</b>つ</span><span aria-label="からまった回数 ${knots}">${Array.from({ length: JAM }, (_, i) => `<i class="${i < knots ? 'is-out' : ''}"></i>`).join('')}</span></div>`;
-  if (phase === 'point') $('keys').innerHTML = `<button class="btn main" data-do="point" ${on ? '' : 'disabled'}>${on ? `もとは、${name}！` : 'きっかけは、どれ？'}</button>`;
-  else if (phase === 'back') $('keys').innerHTML = `${count}<button class="btn main" data-do="back" ${on ? '' : 'disabled'}>${on ? `◀◀ ${name}をもどす` : '最後に起きたのは？'}</button>`;
-  else if (phase === 'moto') $('keys').innerHTML = '<button class="btn main" data-do="film">はじめから、通して見る</button>';
-  else if (phase === 'end') $('keys').innerHTML = `<button class="btn" data-do="film">もう一度見る</button><button class="btn main" data-do="next">${after() < ROOMS.length ? '次の部屋' : 'ほかの部屋'}</button>`;
+  const count = `<div id="count"><span>あと<b>${n}</b>つ</span></div>`;
+  if (phase === 'back') $('keys').innerHTML = `${count}<button class="btn main" data-do="back" ${on ? '' : 'disabled'}>${on ? `◀◀ ${name}をもどす` : '最後に起きたのは？'}</button><button class="btn step ask" data-do="rest">ぜんぶ</button>`;
+  else if (phase === 'moto') $('keys').innerHTML = '<button class="btn" data-do="film">通して見る</button><button class="btn main" data-do="hands">1回だけ、手を出す</button>';
+  else if (phase === 'end' || phase === 'fin') {
+    // 静かな終わりを見るまでは「手を出す」が主役。見たら「次の部屋」
+    const done = calm(ROOMS[at], log);
+    const seen = log[ROOMS[at].id]?.ends.length ?? 0;
+    const again = seen ? '別の手を出す' : '1回だけ、手を出す';
+    $('keys').innerHTML = `<button class="btn ${done ? '' : 'main'}" data-do="hands">${again}</button><button class="btn ${done ? 'main' : ''}" data-do="next">${after() < ROOMS.length ? '次の部屋' : 'ほかの部屋'}</button>`;
+  } else if (phase === 'hand' && $('keys').dataset.list) {
+    const seen = log[room().id]?.ends ?? [];
+    $('keys').innerHTML = `<div class="hands">${stopsOf(room()).map((s, i) => `<button class="btn ${seen.includes(i) ? 'is-seen' : ''}" data-hand="${i}">${s.do}${seen.includes(i) ? `<small>${s.end}</small>` : ''}</button>`).join('')}</div>`;
+  } else if (phase === 'hand') {
+    // 話の変わる手なら、何をするのかを押す前に言う
+    const can = on ? reach(room(), on, n) : { how: 'none' };
+    $('keys').innerHTML = `<button class="btn step" data-do="earlier" aria-label="1つ前へ" ${n ? '' : 'disabled'}>◀</button><button class="btn step" data-do="later" aria-label="1つ先へ" ${n < room().events.length - 1 ? '' : 'disabled'}>▶</button><button class="btn main" data-do="touch" ${on ? '' : 'disabled'}>${on ? (can.how === 'ok' ? stopsOf(room())[can.i].do : `手をのばす<small>${name}</small>`) : 'いつ、どれに？'}</button><button class="btn step ask" data-do="list" aria-label="手の一覧を見る">？</button>`;
+  }
   else $('keys').innerHTML = '';
 }
 function start(i) {
   run++;
   at = i;
+  tidy();
   n = room().events.length;
-  [on, guess, miss, knots, busy, phase] = ['', '', 0, 0, false, 'point'];
+  [on, miss, busy, phase] = ['', 0, false, 'back'];
   app.dataset.screen = 'play';
   $('off').hidden = true;
   $('stage').classList.remove('is-back');
   $('where').textContent = `${at + 1}. ${room().name}`;
   build();
-  tell(`${room().who}「${room().blame}」`, 'まず予想です。いちばん最初のきっかけは、どれ？ 部屋の物を押すと、手がかりが読めます。', true);
+  tell(`${room().who}「${room().blame}」`, '最後に起きたことから、1つずつもどします。部屋の物を押すと手がかり。もう1回押すと、もどします。', true);
   keys();
 }
-function point() {
-  guess = on;
-  sfx.put();
-  phase = 'back';
-  const name = room().names[guess];
-  choose('');
-  on = '';
-  tell(`予想は、${name}。では、ビデオで確かめます。`, `こんどは逆に、最後に起きたことから1つずつもどします。順番のまちがいは、${JAM}回まで。`);
-  keys();
+/** 別の話の跡を消す */
+function tidy() {
+  alt = null;
+  $('fin').hidden = true;
+  $('off').hidden = true;
+  $('stage').classList.remove('is-loud', 'is-back');
 }
-
+/** もう解いた部屋は、手を出す所から。はじめから巻きもどすこともできる */
+function enter(i) {
+  start(i);
+  if (!log[room().id]) return;
+  phase = 'end';
+  tell(`もとはといえば、${room().moto}。`, seenLine(), true);
+  $('keys').innerHTML = '<button class="btn" data-do="redo">巻きもどす</button><button class="btn main" data-do="hands">1回だけ、手を出す</button>';
+}
 /* ---- 動かす ---- */
 /** 出来事 i を、進める（dir 1）か、もどす（dir -1） */
 function move(i, dir, speed = 1) {
@@ -184,41 +203,42 @@ async function back() {
     return keys();
   }
   miss++;
-  knots++;
   sfx.no();
   shown[k].el.classList.remove('is-no');
   void shown[k].el.getBoundingClientRect();
   shown[k].el.classList.add('is-no');
-  if (knots >= JAM) return jam();
-  tell(how === 'same' ? `${r.names[k]}は、何も変わっていない。もどす所がない。` : `まだ。${why}`, 'テープが、少しからまりました。');
+  tell(how === 'same' ? `${r.names[k]}は、何も変わっていない。もどす所がない。` : `まだ。${why}`, 'もっと後に起きたことが、まだ残っています。');
   keys();
 }
-/** 3回からまった。終わりまで進めて、やり直し */
-async function jam() {
+/** 考えずに、さいごまで巻きもどす */
+async function rest() {
+  if (busy || phase !== 'back') return;
   busy = true;
-  sfx.jam();
-  tell('テープが、からまりました。', `順番のまちがいが、${JAM}回。`, true);
-  $('keys').innerHTML = '';
-  await wait(1300);
-  while (n < room().events.length) await move(n, 1, 2.4);
-  knots = 0;
+  choose0();
+  $('keys').innerHTML = '<button class="btn" data-do="on">つぎへ</button>';
+  while (n) {
+    const { back: said } = room().events[n - 1];
+    await move(n - 1, -1);
+    if (!n) break;
+    tell(said);
+    await read();
+  }
   busy = false;
-  choose('');
-  tell('はじめから、やり直しです。', '部屋は、散らかったあとにもどりました。最後に起きたのは、どれ？');
-  keys();
+  found(true);
 }
-const verdict = () => {
-  const k = rankOf(room(), guess);
-  const name = room().names[guess];
-  if (k === 1) return `予想は、${name}。大当たりです。`;
-  return k ? `予想は、${name}。それは、${k}番めに起きたことでした。` : `予想は、${name}。何もしていませんでした。`;
-};
-function found() {
+function found(lazy = false) {
   phase = 'moto';
   sfx.yes();
   if (room().you) $('off').hidden = false;
-  tell(`もとはといえば、${room().moto}。`, verdict(), true);
+  const id = room().id;
+  const old = log[id];
+  log[id] = { ends: old?.ends ?? [], miss: Math.min(miss, old?.miss ?? 99) };
+  save(LOG, log);
+  save('arcade:record:moto-wa', { label: `もとが分かった部屋 ${countDone(log)}/${ROOMS.length}`, updatedAt: Date.now() });
+  tell(`もとはといえば、${room().moto}。`, room().after + (lazy ? '' : miss ? `（順番のまちがい ${miss}回）` : '（まちがえずに、もどしました）'), true);
   keys();
+  title();
+  send();
 }
 async function film() {
   if (busy) return;
@@ -240,25 +260,120 @@ async function film() {
   drawAll();
   busy = false;
   phase = 'end';
-  tell(room().after, miss ? `${verdict()} 順番のまちがいは${miss}回。` : `${verdict()} 順番は、1回もまちがえませんでした。`);
-  const id = room().id;
-  const old = log[id];
-  log[id] = { miss: Math.min(miss, old?.miss ?? 99), hit: !!old?.hit || rankOf(room(), guess) === 1 };
-  save(LOG, log);
-  save('arcade:record:moto-wa', { label: `もとが分かった部屋 ${countDone(log)}/${ROOMS.length}`, updatedAt: Date.now() });
+  tell(room().after, miss ? `順番のまちがいは${miss}回。` : '順番は、1回もまちがえませんでした。');
   keys();
+}
+
+/* ---- 1回だけ、手を出す ---- */
+let last = 0; // さっき手を出した時
+let go = null; // 読み終わるのを待たずに進む
+const seenLine = () => `見た終わり ${log[ROOMS[at].id]?.ends.length ?? 0}/${stopsOf(ROOMS[at]).length}`;
+/** 「つぎへ」を押すまで待つ。時間では進めない（進めると、終わりの名前を見ないまま次の部屋を押してしまう） */
+const read = () => {
+  const mine = run;
+  return new Promise((ok) => {
+    go = () => {
+      go = null;
+      if (mine === run) ok();
+    };
+  });
+};
+/** 時間を前後に動かして、いつ・どれに手を出すかをえらぶ。「？」で、出せる手の一覧 */
+function hands() {
+  if (busy) return;
+  // さっき手を出した時から
+  const from0 = alt ? last : 0;
+  run++;
+  tidy();
+  n = from0;
+  on = '';
+  phase = 'hand';
+  delete $('keys').dataset.list;
+  build();
+  const seen = log[room().id]?.ends.length ?? 0;
+  tell(seen ? `見た終わり ${seen}/${stopsOf(room()).length}` : '手を出せるのは、1回だけ。', `だれも、どならない終わりをさがします。${hintOf(room())}▶で時間を進めて、部屋の物を押してください。`, true);
+  keys();
+}
+const showing = () => {
+  const r = room();
+  tell(n ? r.events[n - 1].play : 'まだ、何も起きていない。', `${n + 1}/${r.events.length}　このあと「${r.events[n].play}」`);
+};
+async function shift(dir) {
+  if (busy || phase !== 'hand') return;
+  busy = true;
+  choose0();
+  await move(dir > 0 ? n : n - 1, dir, 1.4);
+  busy = false;
+  showing();
+  keys();
+}
+function choose0() {
+  if (on) shown[on].el.classList.remove('is-on');
+  on = '';
+}
+function touch() {
+  if (busy || phase !== 'hand' || !on) return;
+  const { how, i } = reach(room(), on, n);
+  const name = room().names[on];
+  if (how === 'ok') return void take(i);
+  sfx.no();
+  const why = { early: 'まだ、早い。もう少しあとなら、できることがある。', late: 'もう、おそい。もっと前なら、できることがあった。', none: idleOf(room(), on) || 'これにさわっても、話は変わらない。' };
+  choose0();
+  tell(`${name}に、手をのばした。`, why[how]);
+  keys();
+}
+function list4() {
+  choose0();
+  $('keys').dataset.list = '1';
+  tell('出せる手は、この4つ。', `だれも、どならない終わりは、どれ？ ${hintOf(room())}`);
+  keys();
+}
+async function take(stop) {
+  if (busy || phase !== 'hand') return;
+  const base = ROOMS[at];
+  const s = stopsOf(base)[stop];
+  busy = true;
+  phase = 'film';
+  alt = handRoom(base, stop);
+  last = s.at;
+  // 手を出す、その時から（一覧からえらんだら、1つ前から）
+  n = $('keys').dataset.list ? Math.max(0, s.at - 1) : s.at;
+  on = '';
+  delete $('keys').dataset.list;
+  build();
+  $('keys').innerHTML = '<button class="btn" data-do="on">つぎへ</button>';
+  while (n < alt.events.length) {
+    const e = alt.events[n];
+    tell(e.play);
+    await move(n, 1, n >= s.at ? 1 : 1.5);
+    await read();
+  }
+  busy = false;
+  phase = 'fin';
+  const old = log[base.id] ?? { miss: 99, ends: [] };
+  log[base.id] = { ...old, ends: [...new Set([...old.ends, stop])] };
+  save(LOG, log);
+  $('stage').classList.toggle('is-loud', !!s.loud);
+  sfx[s.loud ? 'jam' : 'yes']();
+  $('fin').innerHTML = `<small>${s.loud ? '' : 'だれも、どならなかった！　'}終わり ${log[base.id].ends.length}/${stopsOf(base).length}</small>${s.end}`;
+  $('fin').classList.toggle('is-calm', !s.loud);
+  $('fin').hidden = false;
+  tell(s.say, s.note, true);
   title();
-  send();
+  send(s);
+  // 「つぎへ」を続けて押した指が、次の部屋を開けないように
+  $('keys').innerHTML = '';
+  await wait(900);
+  keys();
 }
 
 /* ---- 送る ---- */
-async function send() {
+async function send(end = null) {
   const r = room();
-  const k = rankOf(r, guess);
-  const how = k === 1 ? '1回で、もとを当てました。' : k ? `もとは、その${k - 1}つ前にありました。` : 'でも、何もしていませんでした。';
-  const msg = { type: 'arcade:result', slug: 'moto-wa', text: `「${r.name}」\nわたしの予想は、${r.names[guess]}。${how}\nあなたなら、だれのせいにする？` };
+  const msg = { type: 'arcade:result', slug: 'moto-wa', text: `「${r.name}」\n${r.who}「${r.blame}」\nちがいます。もとは、その${r.events.length - 1}つ前にありました。だれのせいだと思う？` };
+  if (end) msg.text = `「${r.name}」で、1回だけ手を出しました。\n${end.do}。すると、\n${end.say}\nあなたなら、どこで手を出す？`;
   try {
-    msg.image = await photo(r);
+    msg.image = await photo(r, end?.say);
   } catch {
     /* 絵が作れなくても、文は送れる */
   }
@@ -274,7 +389,7 @@ const picture = (r, count) => {
   return WALLS[r.bg]() + [...ks, ...(r.top ?? [])].map((k) => `<g transform="translate(${s[k].x} ${s[k].y}) rotate(${s[k].r}) scale(${s[k].flip ? -1 : 1} 1)">${DRAW[k](s[k].p)}</g>`).join('') + (s.lamp?.p === 'off' ? '<path d="M-400 0H800V480H-400Z" fill="#1b2150" opacity=".42"/>' : '');
 };
 /** 1280×800。散らかった部屋と、だれかの一言。もとは書かない */
-async function photo(r) {
+async function photo(r, words = `${r.who}「${r.blame}」`) {
   const img = new Image();
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="672" viewBox="-257 0 914 480" font-family="serif" font-weight="700">${picture(r, r.events.length)}</svg>`)}`;
   await img.decode();
@@ -285,9 +400,9 @@ async function photo(r) {
   g.drawImage(img, 0, 0, 1280, 672);
   g.fillStyle = '#fbf1dc';
   g.textBaseline = 'middle';
-  await document.fonts.load('60px Label', r.blame);
+  await document.fonts.load('60px Label', words);
   g.font = '56px Label, sans-serif';
-  g.fillText(`${r.who}「${r.blame}」`, 44, 738, 1190);
+  g.fillText(words, 44, 738, 1190);
   return c.toDataURL('image/jpeg', 0.86);
 }
 
@@ -308,23 +423,24 @@ function list() {
   const rows = ROOMS.map((r, i) => {
     const v = log[r.id];
     const can = v || i <= openTo();
-    const note = v ? `${v.miss ? `順番のまちがい ${v.miss}回` : 'まちがいなし'}${v.hit ? '・予想も当たり' : ''}` : can ? 'まだ' : '前の部屋のあとで';
+    const note = v ? `${v.miss ? `順番のまちがい ${v.miss}回` : 'まちがいなし'}・終わり ${v.ends.length}/${stopsOf(r).length}${calm(r, log) ? '（静かな終わりも）' : ''}` : can ? 'まだ' : '前の部屋のあとで';
     return `<button data-room="${i}" ${can ? '' : 'disabled'}><svg viewBox="0 150 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${can ? picture(r, r.events.length) : '<path d="M0 0H400V480H0Z" fill="#23264f"/>'}</svg><span><b>${can ? r.name : 'まだ見えない部屋'}</b>${note}</span></button>`;
   });
   card(`<h2 id="cardTitle">部屋をえらぶ</h2><div class="rooms">${rows.join('')}</div><div class="row"><button class="btn" data-do="shut">とじる</button></div>`);
 }
 function help() {
-  card(`<h2 id="cardTitle">遊び方</h2><p>部屋は、もう散らかったあとです。まず、いちばん最初のきっかけを予想します。外れても、だいじょうぶ。</p><p>それから、最後に起きたことから順に「もどす」。クロスの上にケーキがあったなら、ケーキが先で、クロスはあと。押すと読める手がかりが、順番を教えてくれます。</p><p>順番をまちがえると、テープがからまります。${JAM}回で、終わりからやり直し。</p><p>ぜんぶもどすと、もとが分かります。</p><div class="row"><button class="btn main" data-do="shut">わかった</button></div>`);
+  card(`<h2 id="cardTitle">遊び方</h2><p>部屋は、もう散らかったあとです。最後に起きたことから順に「もどす」。クロスの上にケーキがあったなら、ケーキが先で、クロスはあと。押すと読める手がかりが、順番を教えてくれます。</p><p>ぜんぶもどすと、もとが分かります。そのあと、時間を前後に動かして、1回だけ手を出せます。いつ、どれに手を出すかで、終わりが変わります。</p><div class="row"><button class="btn main" data-do="shut">わかった</button></div>`);
 }
 const skip = () => {
   hurry = true;
   $('keys').innerHTML = '';
 };
-const DO = { point, back, film, skip, shut, next: () => (after() < ROOMS.length ? start(after()) : list()) };
+const DO = { back, rest, touch, list: list4, earlier: () => shift(-1), later: () => shift(1), film, skip, shut, hands, on: () => go?.(), redo: () => start(at), next: () => (after() < ROOMS.length ? enter(after()) : list()) };
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (b?.dataset.do) return DO[b.dataset.do]();
-  if (b?.dataset.room) return shut(), start(Number(b.dataset.room));
+  if (b?.dataset.hand) return take(Number(b.dataset.hand));
+  if (b?.dataset.room) return shut(), enter(Number(b.dataset.room));
   if (e.target === $('over')) return shut();
   const g = e.target.closest?.('.thing');
   if (g) choose(g.dataset.k);
@@ -340,7 +456,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (app.dataset.screen !== 'play') return;
-  const free = phase === 'point' || phase === 'back';
+  const free = phase === 'back' || phase === 'hand';
   if (e.key.startsWith('Arrow')) {
     e.preventDefault();
     if (!free || busy) return;
@@ -360,13 +476,14 @@ addEventListener('keydown', (e) => {
 /* ---- はじめの画面 ---- */
 function title() {
   const d = countDone(log);
-  $('goNote').textContent = d ? (d < ROOMS.length ? `つづき ${openTo() + 1}つめの部屋` : 'さいごの部屋をもう一度') : '1つめは、こぼれた麦茶';
+  $('goNote').textContent = d ? (d < ROOMS.length ? `つづき ${openTo() + 1}つめの部屋` : `見た終わり ${countEnds(log)}/${ENDS}`) : '1つめは、こぼれた麦茶';
   $('goList').hidden = !d;
   $('listNote').textContent = `${d}/${ROOMS.length}`;
 }
 function home() {
   run++;
   busy = false;
+  tidy();
   phase = 'title';
   app.dataset.screen = 'title';
   title();
@@ -385,7 +502,7 @@ function showSound() {
 if (load(SOUND) === false) hush(true);
 showSound();
 title();
-$('go').onclick = () => start(openTo());
+$('go').onclick = () => enter(openTo());
 $('goList').onclick = list;
 $('goHelp').onclick = help;
 $('home').onclick = home;
