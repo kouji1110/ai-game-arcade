@@ -15,6 +15,8 @@ const animal = [
 ];
 
 export const MOMENTS = {
+  // The first street, with a comma set where it does not help: socks over the boots.
+  uchidokoro: { moves: [['start'], ['wait', 500], ['press', '通りへ出る'], ['wait', 600], ['css', '.gap[data-at="5"]'], ['wait', 300], ['press', '歩かせる'], ['wait', 200], ['press', '歩かせる'], ['wait', 2200]] },
   'ichiman-nen': { moves: [['start'], ['wait', 1500], ...animal, ['wait', 600]] },
   'rakugaki-aruku': { moves: [['start'], ['wait', 1500], ...animal, ['wait', 600]] },
   // In the rain, with the umbrella over the other one.

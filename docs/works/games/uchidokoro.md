@@ -6,3 +6,13 @@
 - A card not found yet is the thing of the reading as a flat shadow (`ICONS`): look at it in one colour. A pair of geta was a car, an old telephone a bow tie, a tied sack a cat.
 - People: every head has the shape of a 「、」. Ink and four colours, nothing else. The last notice takes three commas (`all`), and everything that came out of a misplaced one arrives.
 - Letters: after new words `node scripts/game-letters.mjs uchidokoro`, then `python3 scripts/game-letters-fill.py uchidokoro/fude uchidokoro/fude-kanji`. Only the brush words are in the font; small words are in the device's own.
+
+### The streets (第607回, `toori.js` = rules and words, `tooridraw.js` = pictures)
+
+- Two or three notices stand along a street, and すなおさん does what each one says, in order, carrying along whatever happened at the one before. The player sets the commas first and lets him walk. Four testers in a row called this a different and better game than finding readings (9 against 6 and 7): that is why the first street is stop 2 of 22 and the five come among the first notices (`AFTER` in `game.js`). Do not put notices in front of them again.
+- `run(keys, say)` is the whole street: every combination, also with unread notices (null), has to end in one of `ends`, every end has its picture in `PLACE`, and few combinations win (tested). A street is good when **the obvious reading never helps**, one notice changes what the next one means, and an end that fails is as funny as the one that wins. The line of an end says why it failed: that is the only clue most people read.
+- The wish carries the hint (「何年でも待ちます」, 「バケツは、燃えました」). It stays on the screen all the time.
+- A comma has to be possible in kana: 「偽、千円」 out of 「にせんえん」 was written and thrown out (one せ short). Every reading that can really be read needs a way of its own: a tester set 「水には、居るな」 and was told it could not be read.
+- A comma where nothing can be read is not "no comma": the line says 「この点では」.
+- Walking again begins at the first notice that was changed. 「歩かせる」/「打ちなおす」 always stands at the right end, 「次へ」 left of it: when they changed places, a thumb went to the next street by mistake.
+- The street's kanji are a third cut, `fude-toori.woff2`, fetched when the first street opens.

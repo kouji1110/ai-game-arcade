@@ -63,7 +63,7 @@ export const SIGNS = [
     ways: [
       { at: [3], right: true, read: '母は、歯が痛い', say: '予約は3時です。', scene: 'haga', hint: 'ほっぺたを、おさえている', icon: 'ha' },
       { at: [2], read: '母、ハハが痛い', say: '笑いすぎて、おなかが痛いそうです。', scene: 'warau', hint: '笑いすぎた人', icon: 'warai' },
-      { at: [4], read: 'ハハハハ、蛾、居たい', say: 'この電気が気に入ったようです。', scene: 'gaItai', hint: '笑い声のうしろに、小さいのがいる', icon: 'ga' },
+      { at: [4], read: 'ハハハハ、蛾居たい', say: 'この電気が気に入ったようです。', scene: 'gaItai', hint: '笑い声のうしろに、小さいのがいる', icon: 'ga' },
     ],
     near: { 1: '歯。……そのあとは、笑っているようにしか聞こえません。', 5: '「ははははが」。にぎやかなことは、伝わりました。' },
   },

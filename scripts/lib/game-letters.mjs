@@ -123,8 +123,9 @@ export const GAME_LETTERS = [
   { slug: 'tape-no-hashi', file: 'hashi', font: 'dela-gothic-one', weight: 400, more: said('tape-no-hashi', ['index.html', 'game.js', 'scene.js']) + '.:+cm' + tapeUsers() },
   { slug: 'aiaigasa', file: 'kasa', font: 'kaisei-opti', weight: 700, more: said('aiaigasa', ['index.html', 'game.js']) + umbrellaTalk() + '0123456789%。、？！…「」' },
   { slug: 'moto-wa', file: 'label', font: 'yusei-magic', weight: 400, more: tapeLabels() },
-  { slug: 'uchidokoro', file: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[一-龥]/g, '') },
+  { slug: 'uchidokoro', file: 'fude', font: 'yuji-boku', weight: 400, more: (signsWithoutCommas() + streetsOfSigns()).replace(/[一-龥]/g, '') },
   { slug: 'uchidokoro', file: 'fude-kanji', licence: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[^一-龥]/g, '') },
+  { slug: 'uchidokoro', file: 'fude-toori', licence: 'fude', font: 'yuji-boku', weight: 400, more: [...streetsOfSigns().replace(/[^一-龥]/g, '')].filter((c) => !signsWithoutCommas().includes(c)).join('') },
   { slug: 'juubyou-damatte', file: 'koe', font: 'shippori-mincho-b1', weight: 800, more: loudOnes() },
   { slug: 'juubyou-damatte', file: 'suuji', licence: 'koe', font: 'shippori-mincho-b1', part: 'latin', weight: 800, more: '0123456789.' },
   { slug: 'sanpun-hakarenai', file: 'yoru', font: 'new-tegomin', weight: 400, more: kitchenLoud() },
@@ -309,6 +310,14 @@ function signsWithoutCommas() {
   const signs = [...readFileSync(`${dir}/signs.js`, 'utf8').matchAll(/(?:kana|read): '([^']+)'/g)].map((m) => m[1]).join('');
   const drawn = readFileSync(`${dir}/draw.js`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').match(/[ぁ-んァ-ヶー一-龥？！…×]/g)?.join('') ?? '';
   return `${signs}${drawn}点を打つ貼り紙をえらぶ遊び方「、」を1つ打つだけ。場所がちがうと、カバが来る。は、これで足りましたそのつもり打ちどころが悪い0123456789/！？…×「」、。`;
+}
+/** 打ちどころが悪い: the words of its streets. Their kanji are a file of their own, fetched when the first street opens. */
+function streetsOfSigns() {
+  const dir = 'public/play/uchidokoro';
+  const toori = readFileSync(`${dir}/toori.js`, 'utf8');
+  const streets = [...toori.matchAll(/(?:kana|read|name): '([^']+)'/g), ...[...toori.matchAll(/ends: \{([^}]*)\}/g)].flatMap((m) => [...m[1].matchAll(/: '([^']+)'/g)])].map((m) => m[1]).join('');
+  const walked = readFileSync(`${dir}/tooridraw.js`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').match(/[ぁ-んァ-ヶー一-龥？！…]/g)?.join('') ?? '';
+  return `${streets}${walked}たのみどおり新しい結末貼り紙と通り`;
 }
 /** テープのはしが、見つからない: who used the tape before, and what one is called at the end. */
 function tapeUsers() {
