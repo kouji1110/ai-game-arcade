@@ -5,6 +5,7 @@
 // - 所ごとに、受けとるお金（take）と、おつりに使うお金（back。null ならおつりは出ない）がちがう。
 // - おつりは、back のお金だけで、いちばん少ない枚数で返ってくる。1回に出せるのは PIECES 枚まで。
 // - swap の所（両替機）は、1枚を入れると決まったお金になる。やらずに通ってもよい。
+// - 1月7日からは、回る順番も自分で決める（free）。last の所だけは、ほかが全部すんでから。
 (function (root) {
   'use strict';
   const L = root.OtsuriLogic;
@@ -105,5 +106,32 @@
     return { best: L.coinCount(end.w), path, ends: level.size };
   }
 
-  root.OtsuriSaki = { PIECES, change, pay, ways, stuck, solve, takes, backs };
+  /** 順番が自由な日に、いま行ける所の番号（done[k] = すんだ） */
+  const goable = (stops, done) => {
+    const rest = stops.map((_, k) => k).filter((k) => !done[k]);
+    return rest.filter((k) => !stops[k].last || rest.length === 1);
+  };
+
+  /**
+   * 順番が自由な日: いまの財布とすんだ所から、終わりまで行ける道を1つ [{ at, out }…]。なければ null。
+   * 見つけたらすぐ返す（いちばん少ない小銭は、日のほうに best で書いてある）。
+   */
+  function solveFree(stops, wallet, done) {
+    const seen = new Set();
+    return (function go(w, d) {
+      const can = goable(stops, d);
+      if (!can.length) return [];
+      const key = d.map(Number).join('') + ':' + w.join();
+      if (seen.has(key)) return null;
+      seen.add(key);
+      for (const k of can)
+        for (const r of ways(stops[k], w)) {
+          const rest = go(r.after, d.map((x, i) => x || i === k));
+          if (rest) return [{ at: k, out: r.out || new Array(N).fill(0) }, ...rest];
+        }
+      return null;
+    })(wallet, done || stops.map(() => false));
+  }
+
+  root.OtsuriSaki = { PIECES, change, pay, ways, stuck, solve, solveFree, goable, takes, backs };
 })(typeof window !== 'undefined' ? window : globalThis);

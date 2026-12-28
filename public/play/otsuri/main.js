@@ -116,11 +116,12 @@
     $('fromSeg').innerHTML = opts
       .map((lv) => '<button type="button" data-lv="' + lv + '" aria-pressed="' + (lv === shown) + '" aria-label="レベル' + lv + (pace === 'keep' ? '' : 'から') + '">' + lv + '</button>')
       .join('');
+    const SAKI_DAYS = 15; // saki-days.js の日数（tests/otsuri-saki.test.ts が見る）
     const saki = (Store.load('saki', null) || {}).best;
     const past = Array.isArray(saki) ? saki.filter((n) => typeof n === 'number').length : 0;
-    $('saki-status').textContent = past ? past + '/10日' : '先を読んで払う';
+    $('saki-status').textContent = past ? past + '/' + SAKI_DAYS + '日' : '先を読んで払う';
     // 年末年始は、まだ終わっていない人に「年を越す」を。終わった人と、松の内のあとは、今日の5問を
-    const now = past < 10 && today <= '2027-01-15' ? 'b-saki' : rec ? 'b-endless' : 'b-daily';
+    const now = past < SAKI_DAYS && today <= '2027-01-15' ? 'b-saki' : rec ? 'b-endless' : 'b-daily';
     for (const id of ['b-saki', 'b-daily', 'b-endless']) $(id).classList.toggle('main', id === now);
     renderSound();
   }

@@ -1,15 +1,21 @@
+import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { good, orders } from '../scripts/otsuri-saki-free.mjs';
 
 type Pay = { ok: boolean; reason?: string; after: number[]; change: number[]; out?: number[]; sum: number };
 type Stop = { name: string; price: number; take?: number[]; back?: number[] | null; swap?: number[] };
-type Day = { date: string; wallet: number[]; stops: Stop[] };
+type Day = { date: string; free?: boolean; best?: number; wallet: number[]; stops: Stop[] };
 let L: any;
 let S: { PIECES: number; pay(p: Stop, w: number[], o: number[]): Pay; ways(p: Stop, w: number[]): Pay[]; solve(s: Stop[], w: number[], at?: number): { best: number; path: number[][] } | null; stuck(p: Stop, w: number[]): boolean };
+let all: Day[];
 let days: Day[];
+let free: Day[];
 
 beforeAll(async () => {
   for (const f of ['logic', 'saki', 'saki-days']) await import(`../public/play/otsuri/${f}.js`);
-  ({ OtsuriLogic: L, OtsuriSaki: S, OtsuriDays: days } = globalThis as any);
+  ({ OtsuriLogic: L, OtsuriSaki: S, OtsuriDays: all } = globalThis as any);
+  days = all.filter((d) => !d.free);
+  free = all.filter((d) => d.free);
 });
 
 /** Goes through a day with one habit; how many places were passed. */
@@ -51,6 +57,28 @@ describe('財布ひとつで年を越す', () => {
   it('the changing machine is needed on its day', () => {
     const d = days.find((x) => x.stops.some((p) => p.swap))!;
     expect(S.solve(d.stops.filter((p) => !p.swap), d.wallet)).toBeNull();
+  });
+  it('where the order is free, the memo from top to bottom never gets home, and few orders do', () => {
+    expect(free.length).toBeGreaterThanOrEqual(5);
+    for (const d of free) {
+      const ok = good(d.stops, d.wallet) as { order: number[]; best: number }[];
+      expect(ok.length, d.date).toBeGreaterThan(0);
+      expect(ok.length / orders(d.stops).length, d.date).toBeLessThanOrEqual(0.34);
+      expect(ok.some((o) => o.order.every((k, i) => k === i)), d.date).toBe(false);
+      expect(Math.min(...ok.map((o) => o.best)), d.date).toBe(d.best);
+      let w = d.wallet;
+      const path = (S as any).solveFree(d.stops, w) as { at: number; out: number[] }[];
+      expect(path.map((x) => x.at).sort()).toEqual(d.stops.map((_, k) => k));
+      for (const x of path) {
+        const paid = S.pay(d.stops[x.at]!, w, x.out);
+        expect(paid.ok, `${d.date} ${d.stops[x.at]!.name}`).toBe(true);
+        w = paid.after;
+      }
+    }
+  });
+  it('the count of days on the title is the count there is', () => {
+    expect(readFileSync('public/play/otsuri/main.js', 'utf8')).toContain(`SAKI_DAYS = ${all.length};`);
+    expect(readFileSync('public/play/otsuri/store.js', 'utf8')).toContain(`'/${all.length}日'`);
   });
   it('refuses what a place does not take', () => {
     const one = (i: number, n = 1) => L.DENOMS.map((_: number, k: number) => (k === i ? n : 0));

@@ -1,4 +1,4 @@
-// 財布ひとつで年を越す: 画面。決まりは saki.js、10日ぶんのメモは saki-days.js。
+// 財布ひとつで年を越す: 画面。決まりは saki.js、15日ぶんのメモは saki-days.js。
 (function (root) {
   'use strict';
   const L = root.OtsuriLogic;
@@ -20,13 +20,16 @@
   const save = () => Store.save('saki', { best: rec.best, stuck: rec.stuck });
 
   const piles = [];
-  const st = { day: 0, at: 0, wallet: [], past: [], order: [], phase: 'pick', backs: 0, hint: 0, token: 0 };
+  const st = { day: 0, at: 0, cur: 0, done: [], wallet: [], past: [], order: [], phase: 'pick', backs: 0, hint: 0, token: 0 };
   let toastTimer = 0;
 
   const day = () => DAYS[st.day];
   /** 12月31日 → 1231。送ったリンクに入っているので、変えない */
   const dayCode = (d) => d.date.match(/\d+/g).map((n) => n.padStart(2, '0')).join('');
-  const here = () => day().stops[st.at];
+  // 順番が自由な日（free）は、cur が -1 なら、まだ行く所をえらんでいない
+  const here = () => day().stops[st.cur];
+  const canGo = () => S.goable(day().stops, st.done.map(Boolean));
+  const FREE = DAYS.findIndex((d) => d.free);
   const out = () => {
     const o = new Array(N).fill(0);
     st.order.forEach((i) => o[i]++);
@@ -75,13 +78,26 @@
     $('m-title').textContent = d.title;
     $('m-list').replaceChildren(
       ...d.stops.map((p, k) => {
-        const li = V.el('li', k < st.at ? 'past' : k === st.at ? (halted ? 'now stop' : 'now') : '');
-        if (k === st.at) li.setAttribute('aria-current', 'step');
-        li.append(V.el('b', '', p.name), tagOf(p), V.el('span', '', p.price ? yen(p.price) + '円' : ''));
+        const li = V.el('li', st.done[k] ? 'past' : k === st.cur ? (halted ? 'now stop' : 'now') : '');
+        if (k === st.cur && !st.done[k]) li.setAttribute('aria-current', 'step');
+        // 自由な日の、まだの所は、行がそのままボタン。すんだ所には、何番めに行ったか
+        const open = d.free && !st.done[k];
+        const row = open ? V.el('button', 'go') : li;
+        if (open) {
+          row.type = 'button';
+          row.addEventListener('click', () => goTo(k));
+          li.append(row);
+        }
+        if (d.free && st.done[k]) row.append(V.el('i', '', st.done[k]));
+        const tag = tagOf(p);
+        if (p.last) tag.textContent = 'おつりなし・さいごに';
+        row.append(V.el('b', '', p.name), tag, V.el('span', '', p.price ? yen(p.price) + '円' : ''));
         return li;
       })
     );
-    $('m-note').replaceChildren(...(st.at < d.stops.length ? [V.el('b', '', here().item), document.createTextNode('　' + here().note)] : [d.done]));
+    $('m-list').classList.toggle('free', !!d.free);
+    const note = st.at >= d.stops.length ? [d.done] : st.cur < 0 ? [V.el('b', '', st.at ? 'つぎは、どこへ？' : 'どこから回ってもいい日'), document.createTextNode('　行く所を押す。用事をぜんぶすませて、小銭を少なくして帰る。')] : [V.el('b', '', here().item), document.createTextNode('　' + here().note)];
+    $('m-note').replaceChildren(...note);
   }
 
   // ---- 財布とトレー ----
@@ -106,6 +122,10 @@
     const line = $('readline');
     line.textContent = '';
     line.className = 'readline';
+    // 場所はとっておく（消すと、財布の高さがかわって押しまちがえる）
+    $('b-pay').style.visibility = $('b-clear').style.visibility = st.cur < 0 || st.closed ? 'hidden' : '';
+    $('app').classList.toggle('many', !!day().free && day().stops.length > 3);
+    if (st.cur < 0 || st.closed) return;
     const r = S.pay(p, st.wallet, out());
     const sum = L.total(out());
     const b = V.el('b', '', yen(sum) + '円');
@@ -144,6 +164,12 @@
     const t = $('tray');
     t.textContent = '';
     for (let k = 0; k < S.PIECES; k++) t.appendChild(k < st.order.length ? slot(k) : V.el('span', 'slot empty'));
+    if (st.cur < 0 || st.closed) {
+      // えらぶ前と、いまの財布では払えない所。トレーの場所に、そう書く
+      const box = V.el('p', 'trayword', st.closed || (st.at ? '' : 'メモの行を押して、行く所をえらぶ'));
+      t.replaceChildren(box);
+      return;
+    }
     if (!st.order.length && st.day === 0 && st.at === 0 && !solved(0)) {
       const tip = V.el('span', 'tip');
       tip.appendChild(V.el('span', '', '財布のお金を押して、ここにのせる'));
@@ -152,20 +178,25 @@
   }
   function add(i) {
     if (st.phase !== 'pick') return;
+    if (st.cur < 0) return nope($('m-list'), '先に、行く所をメモからえらんでください');
+    if (st.closed) return nope($('traybox'), st.closed);
     const p = here();
+    if (p.only && st.order.length >= p.only[1]) return nope($('traybox'), 'ちょうど' + p.only[1] + '枚、のっています');
     if (left()[i] <= 0) return nope(piles[i], V.name(i) + 'は、もうありません');
     if (!S.takes(p).includes(i)) return nope(piles[i], p.name + 'では、' + V.name(i) + 'は使えません');
     if (p.swap && st.order.length) return nope($('traybox'), '入れるのは1枚だけです');
     if (st.order.length >= S.PIECES) return nope($('traybox'), '1回に出せるのは' + S.PIECES + '枚までです');
     const from = V.front(piles[i]).getBoundingClientRect();
-    st.order.push(i);
+    // 「100円玉をちょうど3枚」の所は、1回押せば3枚のる
+    const n = p.only ? p.only[1] - st.order.length : 1;
+    for (let k = 0; k < n; k++) st.order.push(i);
     hush();
     Snd.put(D[i]);
     renderWallet();
     renderTray();
     renderRead();
-    V.fly(i, from, $('tray').querySelectorAll('.slot')[st.order.length - 1].firstChild, { duration: 200 });
-    say(V.name(i) + 'をのせた。' + $('readline').textContent);
+    for (let k = st.order.length - n; k < st.order.length; k++) V.fly(i, from, $('tray').querySelectorAll('.slot')[k].firstChild, { duration: 200 });
+    say(V.name(i) + (n > 1 ? 'を' + n + '枚' : 'を') + 'のせた。' + $('readline').textContent);
   }
   function remove(idx) {
     if (st.phase !== 'pick') return;
@@ -188,7 +219,8 @@
 
   // ---- 払う ----
   async function pay() {
-    if (st.phase !== 'pick') return;
+    if (st.phase !== 'pick' || st.cur < 0) return;
+    if (st.closed) return nope($('b-pay'), st.closed);
     const p = here();
     const r = S.pay(p, st.wallet, out());
     if (!r.ok) return nope($('b-pay'), r.reason === 'none' ? '財布のお金をトレーにのせてください' : whyNot(p, r));
@@ -197,7 +229,7 @@
     hush();
     if (!r.skipped) {
       Snd.pay();
-      const to = $('m-list').children[st.at].getBoundingClientRect();
+      const to = $('m-list').children[st.cur].getBoundingClientRect();
       await Promise.all([...$('tray').querySelectorAll('.slot .pc')].map((n, k) => V.flyAway(n, to, { delay: k * 25 })));
       if (token !== st.token) return;
       const shown = left();
@@ -225,10 +257,30 @@
       await Promise.all(flights);
       if (token !== st.token) return;
     }
-    st.past.push(st.wallet);
+    st.past.push({ wallet: st.wallet, done: st.done.slice(), cur: st.cur });
     st.wallet = r.after;
     st.at++;
+    st.done[st.cur] = st.at;
     arrive();
+  }
+
+  /** 自由な日に、行く所をえらぶ。払うまでは何度でもえらびなおせる */
+  function goTo(k) {
+    if (st.phase !== 'pick' || k === st.cur) return;
+    const p = day().stops[k];
+    hush();
+    if (!canGo().includes(k)) return nope($('m-list').children[k], p.name + 'は、ほかが全部すんでから');
+    st.cur = k;
+    st.order = [];
+    st.hint = 0;
+    st.closed = S.stuck(p, st.wallet) ? 'いまの財布では、ここは払えない' : '';
+    Snd.back();
+    renderMemo();
+    renderWallet();
+    renderTray();
+    renderRead();
+    $('m-list').children[k].firstChild.focus({ preventScroll: true });
+    say(p.name + '。' + p.item + (p.price ? '。' + yen(p.price) + '円' : '') + '。' + p.note + (st.closed ? '。' + st.closed : ''));
   }
 
   /** 次の所に着く。払えるお金がなければ、そこで止まる */
@@ -239,9 +291,14 @@
     $('traybox').hidden = false;
     $('actions').hidden = false;
     $('after').hidden = true;
-    if (st.at >= day().stops.length) return home();
+    st.closed = '';
+    const d = day();
+    // 残りが1つなら、えらばせない
+    const rest = d.free ? canGo() : [st.at];
+    st.cur = d.free && rest.length > 1 ? -1 : (rest[0] ?? st.at);
+    if (st.at >= d.stops.length) return home();
     const p = here();
-    const halted = S.stuck(p, st.wallet);
+    const halted = d.free ? rest.every((k) => S.stuck(d.stops[k], st.wallet)) : S.stuck(p, st.wallet);
     st.phase = halted ? 'halt' : 'pick';
     renderMemo(halted);
     renderWallet();
@@ -249,6 +306,7 @@
     renderTray();
     renderRead();
     $('b-back').hidden = st.at === 0;
+    if (!p) return say($('m-note').textContent);
     say(p.name + '。' + p.item + (p.price ? '。' + yen(p.price) + '円' : '') + '。' + p.note);
   }
   function panel(head, lines, a, b) {
@@ -265,6 +323,13 @@
     say(head + '。' + lines.join(''));
   }
   function halt(p) {
+    if (!p) {
+      const names = canGo().map((k) => day().stops[k].name);
+      names.forEach((n) => (rec.stuck[n] = (rec.stuck[n] || 0) + 1));
+      save();
+      Snd.miss();
+      return panel('どこへ行っても払えない', ['残りは、' + names.join('と') + '。回る順番か、払い方をかえると？'], ['朝から', () => start(st.day)], ['1つ前へ', back]);
+    }
     rec.stuck[p.name] = (rec.stuck[p.name] || 0) + 1;
     save();
     Snd.miss();
@@ -277,7 +342,9 @@
     if (st.phase === 'busy' || !st.past.length) return;
     st.token++;
     st.backs++;
-    st.wallet = st.past.pop();
+    const was = st.past.pop();
+    st.wallet = was.wallet;
+    st.done = was.done;
     st.at--;
     Snd.back();
     arrive();
@@ -288,7 +355,7 @@
     st.phase = 'done';
     const d = day();
     const n = L.coinCount(st.wallet);
-    const best = S.solve(d.stops, d.wallet).best;
+    const best = d.free ? d.best : S.solve(d.stops, d.wallet).best;
     const old = rec.best[st.day];
     if (old === undefined || old === null || n < old) rec.best[st.day] = n;
     save();
@@ -306,18 +373,33 @@
     );
     Store.publishRecord();
     const how = st.backs ? st.backs + '回もどって、' : '1回ももどらずに、';
-    const text = ['おつりぴったり「財布ひとつで年を越す」', d.date + '「' + d.title + '」', how + '小銭' + n + '枚で帰ってきた' + (top ? '（いちばん少ない）' : ''), '朝の財布は同じです。あなたは帰ってこられますか？'].join('\n');
+    const text = ['おつりぴったり「財布ひとつで年を越す」', d.date + '「' + d.title + '」', how + '小銭' + n + '枚で帰ってきた' + (top ? '（いちばん少ない）' : ''), d.free ? '朝の財布は同じです。あなたなら、どこから回りますか？' : '朝の財布は同じです。あなたは帰ってこられますか？'].join('\n');
     Store.postResult(text, { memo: { date: d.date, stops: d.stops.map((p) => p.name), n } }, '#saifu-hitotsu-de=' + dayCode(d));
+  }
+
+  function hintFree(dones) {
+    const { stops } = day();
+    if (st.cur >= 0 && !st.closed)
+      for (const w of S.ways(stops[st.cur], st.wallet)) {
+        const rest = S.solveFree(stops, w.after, dones.map((x, i) => x || i === st.cur));
+        if (rest) return { path: [{ at: st.cur, out: w.out || new Array(N).fill(0) }, ...rest] };
+      }
+    const path = S.solveFree(stops, st.wallet, dones);
+    return path && { path };
   }
 
   // ---- ヒント: まず、まだ行けるか。次に、ここでの払い方を1つ ----
   function hint() {
     if (st.phase !== 'pick') return;
-    const r = S.solve(day().stops, st.wallet, st.at);
-    if (!r) return toast('この財布だと、先で止まります。1つ前へもどって', 4200);
+    const free = day().free;
+    // 自由な日は、えらんだ所があれば、そこへ行く道を先にさがす
+    const dones = st.done.map(Boolean);
+    const r = free ? hintFree(dones) : S.solve(day().stops, st.wallet, st.at);
+    if (!r) return toast(st.at ? 'この財布だと、先で止まります。1つ前へもどって' : 'この払い方では、先で止まります', 4200);
+    if (free && st.hint && r.path[0].at !== st.cur) return toast('いま行くなら、' + day().stops[r.path[0].at].name, 4200);
     st.hint++;
     if (st.hint === 1) return toast('まだ終わりまで行けます。もう一度押すと、払い方', 4200);
-    const names = r.path[0].map((c, i) => (c ? V.name(i) + (c > 1 ? c + '枚' : '') : '')).filter(Boolean);
+    const names = (free ? r.path[0].out : r.path[0]).map((c, i) => (c ? V.name(i) + (c > 1 ? c + '枚' : '') : '')).filter(Boolean);
     toast(names.length ? names.join('と') : 'ここは使わない', 6000);
   }
 
@@ -332,8 +414,12 @@
   function pickDay() {
     const box = V.el('div', 'dayset');
     DAYS.forEach((d, k) => {
-      // 次にやる日の、1つ先まで開けておく（1日で止まっても、終わりにならない）
-      const open = k <= rec.best.length + 1;
+      // 次にやる日の、1つ先まで開けておく（1日で止まっても、終わりにならない）。順番が自由になる1月7日からは、いつでも
+      const from = k < FREE ? 0 : FREE;
+      if (k === FREE) box.append(V.el('p', 'chapter', 'ここからは、回る順番も自分で決める'));
+      let last = from - 1;
+      for (let j = from; j < (k < FREE ? FREE : DAYS.length); j++) if (solved(j)) last = j;
+      const open = k <= last + 2;
       const b = V.el('button', 'btn');
       b.type = 'button';
       b.append(V.el('span', '', d.date), V.el('span', '', solved(k) ? '小銭' + rec.best[k] + '枚' : open ? '' : 'まだ'));
@@ -361,6 +447,7 @@
   function start(k) {
     st.day = k;
     st.at = 0;
+    st.done = DAYS[k].stops.map(() => 0);
     st.wallet = DAYS[k].wallet.slice();
     st.past = [];
     st.backs = 0;
@@ -397,7 +484,7 @@
   $('b-sound').addEventListener('click', sound);
   $('b-quit').addEventListener('click', quit);
   $('sheet-ok').addEventListener('click', closeSheet);
-  // Tab で山をえらび、Space・Enter でのせる。P 払う、Backspace 1つ戻す
+  // Tab で山をえらび、Space・Enter でのせる。P 払う、Backspace 1つ戻す。自由な日の行く所は 1〜5
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') return $('sheet').hidden ? quit() : closeSheet();
@@ -418,7 +505,9 @@
       pay();
     } else if (e.key === 'p' || e.key === 'P') pay();
     else if (e.key === 'h' || e.key === 'H') hint();
-    else if (e.key === 'm' || e.key === 'M') sound();
+    else if (day().free && /^[1-9]$/.test(e.key) && e.key <= day().stops.length) {
+      if (!st.done[e.key - 1]) goTo(e.key - 1);
+    } else if (e.key === 'm' || e.key === 'M') sound();
     else if ((e.key === ' ' || e.key === 'Enter') && document.activeElement === document.body) {
       e.preventDefault();
       if (!$('after').hidden) $('b-right').click();

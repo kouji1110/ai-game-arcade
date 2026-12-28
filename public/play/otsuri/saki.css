@@ -87,6 +87,70 @@
 .memo li.stop {
   background: #a81f10;
 }
+/* 回る順番も自分で決める日: まだの行は、押せるボタン */
+.memo .free li {
+  padding: 0;
+  margin: 0 0 0.5rem;
+  border: 0;
+  border-radius: 0.8rem;
+}
+.memo .free li:not(.past) {
+  background: #ecd9ba;
+  min-height: max(4rem, 44px);
+}
+.memo .free li.now {
+  background: var(--ink);
+}
+.memo .free li.stop {
+  background: #a81f10;
+}
+.memo .free li.past {
+  min-height: 2.6rem;
+  margin-bottom: 0.2rem;
+  padding: 0 1rem;
+}
+.memo .go {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.memo .go:focus-visible {
+  outline: 0.3rem solid #a81f10;
+  outline-offset: 0.1rem;
+}
+.memo .go > b {
+  font-weight: 700;
+}
+.memo .go > span:last-child {
+  margin-left: auto;
+  font-family: var(--moji);
+  font-size: 1.6rem;
+}
+.memo li > i {
+  font-style: normal;
+  font-family: var(--moji);
+  min-width: 1.6rem;
+}
+.trayword {
+  margin: auto;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+}
+.dayset .chapter {
+  grid-column: 1 / -1;
+  margin: 0.8rem 0 0;
+}
 .memo .note {
   margin: 0.7rem 0 0;
   min-height: 4.2rem;
@@ -124,7 +188,7 @@
 }
 .readline .cset {
   flex: none;
-  gap: 0.2rem;
+  gap: 0.6rem;
 }
 .readline .cset .coin {
   --s: 2.5rem;
@@ -135,7 +199,7 @@
 }
 .readline .cset .xn {
   line-height: 1;
-  margin: 0 0.6rem 0 0.3rem;
+  margin: 0 0.2rem 0 -0.4rem;
   font-size: 1.5rem;
 }
 .readline.bad .ret {
@@ -259,5 +323,55 @@
     grid-row: 3 / 5;
     min-height: 0;
     max-height: none;
+  }
+}
+/* 行く所が4つか5つの日は、たての画面で、トレーと財布を少しつめる */
+@media (max-aspect-ratio: 11/10) {
+  .many .saki {
+    gap: 0.6rem;
+  }
+  .many .memo {
+    padding-top: 0.7rem;
+    padding-bottom: 1.6rem;
+  }
+  .many .memo .free li {
+    margin-bottom: 0.3rem;
+  }
+  .many .mid {
+    flex-basis: 12.8rem;
+    min-height: 12.8rem;
+  }
+  .many .slot {
+    width: 4.4rem;
+    height: 4.4rem;
+  }
+  .many .saki .wallet {
+    --stack-h: 4.8rem;
+    --bstack-h: 3.2rem;
+    flex-basis: 16.8rem;
+    min-height: 16.8rem;
+  }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 700px) {
+  .many .memo .note {
+    font-size: 1.45rem;
+    line-height: 1.35;
+    margin-top: 0.3rem;
+    min-height: 3.9rem;
+  }
+}
+/* 横にしたスマホと、いちばん低い画面: 行く所を2列に */
+@media (min-aspect-ratio: 11/10) and (max-height: 480px), (max-aspect-ratio: 11/10) and (max-height: 600px) {
+  .memo .free {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+  }
+  .memo .free li,
+  .memo .free li.past {
+    margin: 0;
+  }
+  .memo .free .tag {
+    display: none;
   }
 }
