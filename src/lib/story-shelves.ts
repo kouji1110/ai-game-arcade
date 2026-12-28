@@ -83,6 +83,7 @@ export const SHELVES: readonly StoryShelf[] = [
     name: 'あたたまりたい',
     books: [
       { id: 'tonari-no-wifi', hook: '会ったことのない住人が、Wi-Fiの名前で話す' },
+      { id: 'haha-chigau-hito', hook: '解約した母の番号から、夜中に着信' },
       { id: 'mokutekichi', hook: '中古車のナビに前の人の行き先が百件' },
       { id: 'tokuni-nashi', hook: 'かくしごとの日は、血圧の数字が上がる' },
       { id: 'saisho-no-hakushu', hook: '演奏会で最初に拍手をする仕事' },

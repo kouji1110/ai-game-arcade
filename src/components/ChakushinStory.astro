@@ -1,0 +1,98 @@
+---
+/** 「母（ちがう人）」: every call is a screen in the colour of the sky at its hour, with the name the telephone shows. */
+import { parseChakushin } from '../lib/chakushin';
+
+const { body } = Astro.props as { body: string };
+const calls = parseChakushin(body);
+/** 母 / （ちがう人）: the bracket is smaller and may stand on a line of its own. */
+const cut = (name: string) => /^(.*?)(（.*）)?$/.exec(name)!.slice(1) as [string, string | undefined];
+---
+
+<div class="chaku" data-chaku>
+  {calls.map((c) => {
+    const [who, note] = cut(c.name);
+    return (
+      <section class:list={['ck', `is-${c.sky}`, { 'is-missed': c.missed, 'is-open': c.open }]}>
+        <div class="ck-in">
+          <h2 class="ck-name"><span>{who}</span>{note && <span class="ck-note">{note}</span>}</h2>
+          <p class="ck-when"><span>{c.day}</span><b>{c.time}</b><span class="ck-what">{c.what}</span></p>
+          {c.paras.length > 0 && <div class="ck-words">{c.paras.map((p) => <p class:list={{ 'is-said': p.startsWith('「') }}>{p}</p>)}</div>}
+          {c.open && <p class="ck-clock" aria-hidden="true">通話中 <span data-ck-clock>0:00</span></p>}
+          {c.change && (
+            <p class="ck-edit" data-ck-edit>
+              <span class="ck-label">連絡先の名前を変更</span>
+              <span class="ck-field">{c.change.stays}{c.change.goes && <del>{c.change.goes}</del>}{c.change.comes && <ins>{[...c.change.comes].map((l, i) => <i style={`--i:${i}`}>{l}</i>)}</ins>}</span>
+            </p>
+          )}
+        </div>
+      </section>
+    );
+  })}
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  onPage('chakushin-story', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-chaku]');
+    if (!root) return;
+    // A name is written anew when one gets there.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.add('is-live');
+      const seen = new IntersectionObserver((all) => {
+        for (const e of all) if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('is-seen'); seen.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -25% 0px' });
+      for (const edit of root.querySelectorAll('[data-ck-edit]')) seen.observe(edit);
+      signal.addEventListener('abort', () => seen.disconnect());
+    }
+    // The last call goes on as long as one looks at it.
+    const clock = root.querySelector<HTMLElement>('[data-ck-clock]');
+    if (!clock) return;
+    let seconds = 41;
+    let timer = 0;
+    const show = () => { clock.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; };
+    show();
+    const near = new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e?.isIntersecting) timer = window.setInterval(() => { seconds += 1; show(); }, 1000);
+    });
+    near.observe(clock);
+    signal.addEventListener('abort', () => { clearInterval(timer); near.disconnect(); });
+  });
+</script>
+
+<style is:global>
+  .chaku { margin: 0 calc(50% - 50vw); overflow: clip; font-size: calc(1.125rem * var(--story-scale, 1)); }
+  .chaku :is(p, h2) { margin: 0; }
+  .ck { --ck-bg: #15132e; --ck-text: #f3f1fa; --ck-weak: #b9b4d6; --ck-field: #2b2850; background: var(--ck-bg); color: var(--ck-text); }
+  .ck.is-day { --ck-bg: #bfe0ea; --ck-text: #15262d; --ck-weak: #38535d; --ck-field: #e4f3f7; }
+  .ck.is-dusk { --ck-bg: #7a3f5c; --ck-text: #fff4f1; --ck-weak: #f0cdd2; --ck-field: #96566f; }
+  .ck.is-night { --ck-bg: #30305f; --ck-field: #474881; --ck-weak: #c9c7e6; }
+  .ck-in { max-width: 720px; margin: 0 auto; padding: clamp(56px, 11vw, 104px) clamp(20px, 5vw, 32px) clamp(56px, 10vw, 96px); }
+  .ck + .ck.is-missed .ck-in, .ck.is-missed .ck-in { padding-block: 22px; }
+  .ck.is-missed + .ck.is-missed { border-top: 1px solid var(--ck-field); }
+  .chaku .ck-name { font: 800 clamp(2.75rem, 13vw, 6rem)/1.12 var(--display); letter-spacing: -0.02em; }
+  .ck-name span { display: inline-block; }
+  .chaku .ck-note { font-size: 0.56em; letter-spacing: -0.04em; }
+  .chaku .is-missed .ck-name { font-size: var(--fs-xl); }
+  .chaku .is-missed .ck-note { font-size: 1em; }
+  .chaku .ck-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-top: 10px; color: var(--ck-weak); font: 500 0.94em/1.6 var(--sans); }
+  .ck-when b { color: var(--ck-text); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .is-missed .ck-what { color: var(--ck-text); font-weight: 700; }
+  .chaku .ck-words { margin-top: clamp(28px, 6vw, 48px); font-family: var(--mincho); font-size: 1.06em; line-height: 2; }
+  .ck-words p + p { margin-top: 0.85em; }
+  .ck-words p:not(.is-said) { text-indent: 1em; }
+  .chaku .ck-edit { margin-top: clamp(36px, 7vw, 56px); padding: 14px 18px 16px; border-radius: var(--r-md); background: var(--ck-field); }
+  .ck-label { display: block; color: var(--ck-weak); font: 500 0.83em/1.5 var(--sans); }
+  .ck-field { display: block; margin-top: 4px; font: 700 1.3em/1.55 var(--sans); }
+  .ck-field::after { content: ''; display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: -0.16em; background: currentColor; }
+  .ck-field del { margin-right: 0.3em; opacity: 0.72; text-decoration-thickness: 2px; }
+  .ck-field :is(del, ins) { display: inline-block; }
+  .ck-field ins { text-decoration: none; }
+  .ck-field i { font-style: normal; }
+  .is-live .ck-field del { background: linear-gradient(currentColor, currentColor) 0 55% / 0 2px no-repeat; text-decoration: none; transition: background-size 0.5s linear, opacity 0.5s; opacity: 1; }
+  .is-live .is-seen .ck-field del { background-size: 100% 2px; opacity: 0.72; }
+  .is-live .ck-field i { opacity: 0; }
+  .is-live .is-seen .ck-field i { opacity: 1; transition: opacity 0s calc(0.7s + var(--i) * 0.11s); }
+  .is-open .ck-in { padding-bottom: clamp(96px, 30vh, 280px); }
+  .chaku .ck-clock { margin-top: clamp(72px, 24vh, 220px); color: var(--ck-weak); font: 500 0.94em/1.6 var(--sans); font-variant-numeric: tabular-nums; }
+</style>

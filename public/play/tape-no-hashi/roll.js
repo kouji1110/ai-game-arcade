@@ -52,6 +52,22 @@ export function unfold(r) {
   for (let k = r.fold[0]; k < r.fold[1]; k++) r.lift[k] = 1;
   return true;
 }
+/**
+ * 光らせる所: いちばん取りのこされたはし。ただし細い糸（6列まで）で、両どなりが2周より深いみぞのものは、
+ * どこまで引いても何にもつながらないので、数えない。
+ */
+export function goal(r) {
+  let best = Infinity;
+  for (let k = 0; k < K; k++) {
+    let end = k;
+    while (end + 1 < K && Math.abs(r.e[end + 1] - r.e[k]) <= 0.5) end++;
+    const walled = (n) => n < 0 || n >= K || r.e[n] - r.e[k] > TURN * 2;
+    const thread = end - k < 6 && walled(k - 1) && walled(end + 1);
+    if (!thread) best = Math.min(best, r.e[k]);
+    k = end;
+  }
+  return Number.isFinite(best) ? best : Math.min(...r.e);
+}
 /** 起きている列のうち、c にいちばん近いひとつながり。なければ null */
 export function tipNear(r, c) {
   let best = null;

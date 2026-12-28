@@ -66,6 +66,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'furigana-wa-boku', ground: '#b9d532', lines: ['「持参」は、持ってくることです。お餅は関係ありません。', 'ふりがながあると、人は漢字よりふりがなを信じます。'] },
   { id: 'tokuni-nashi', ground: '#4f6b86', lines: ['桜が ちりました。それも「とくになし」だそうです。', '急須が 見あたりません。'] },
   { id: 'watashimashita-yo', ground: '#40332d', lines: ['「すみません、合宿のお金って、もうもらってましたっけ」', '渡しましたよ、とおれは言った。'] },
+  { id: 'haha-chigau-hito', ground: '#2b1b52', lines: ['急ぎのときは二回続けて鳴らして、と私は頼んだ。', '分かった、と母は言って、次の日に一回だけ鳴らした。'] },
 ];
 
 /**

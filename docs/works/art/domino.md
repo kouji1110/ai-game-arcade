@@ -7,3 +7,4 @@
 - For pictures: `?still&at=2026-12-28T00:22:50` (`&seed=` a room). New Year's midnight: `?at=2026-12-31T23:59:50`. Look at a new room by day and by night: white floors burn out at noon.
 - `rooms.js` HERO things stand where `heroOf` in `line.js` says; the camera leans to them. A new kind of room must keep its thing clear of the line (the pocket of its shape).
 - It is left open for days: 20 pictures a second when nobody touches it, 10 after two minutes, 「絵を止める」 for none (the numbers go on), at most 1.5 times the pixels of the page.
+- 暮れの部屋（年越しそば `soba`、こたつがめ `kotatsu`）は `line.js` の `SKINS` に部屋の番号で書く（29〜31日に12ずつ）。`KINDS` は足さず、列はもとの部屋のままで色と置き物だけが変わる。そばはうずまきの部屋、こたつは横に行ったり来たりの部屋にしか置けない。もう倒れた番号は足さない。

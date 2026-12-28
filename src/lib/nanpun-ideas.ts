@@ -144,6 +144,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'art:yakan-kara', min: 2, feel: 'watch', say: { hitori: '1本の線が、やかんの湯気から雪山と電線をまわって帰ってきます。', kodomo: '線をぽんと押すと、ねこも山も順にゆれます。', futari: '次に線が何をかくか、先に当てたほうの勝ち。' } },
   { ref: 'art:awase-kagami', min: 2, feel: 'watch', say: { hitori: '鏡の奥へ1枚ごとに1年前。いすの人が、泣いている子どもになるまで。', kodomo: '人を押すと、奥の人までじゅんばんに手をふります。', futari: '頭がうすくなりはじめるのは何年か、先に見つけたほうの勝ち。' } },
   { ref: 'story:tokuni-nashi', min: 5, feel: 'read', laugh: true, say: { hitori: '夫婦で1冊の血圧手帳。かくしごとをすると、数字が上がります。', futari: '1人が夫、1人が妻の字を読みます。1日ずつ、かわりばんこに。' } },
+  { ref: 'story:haha-chigau-hito', min: 7, feel: 'read', say: { hitori: '解約した母の番号から、夜中の2時半に着信。出ると知らない人です。', futari: '1人が「私」、1人が電話の向こうの人たちを読みます。' } },
   { ref: 'story:watashimashita-yo', min: 7, feel: 'read', say: { hitori: '保護者会の八千円が足りません。いやな気持ちになる話です。', futari: '読み終わったら、自分ならどこで言えたかを言いあいます。' } },
   { ref: 'story:furigana-wa-boku', min: 5, feel: 'read', laugh: true, say: { hitori: '学校のおたよりが9通。漢字とふりがなで、言っていることがちがいます。', futari: '1人が漢字のとおりに、1人がふりがなのとおりに読みあげます。' } },
   { ref: 'story:shogatsu-ni-itte', min: 7, feel: 'read', laugh: true, say: { hitori: '1年に1手だけの将棋の記録。盤のほうも、よく見て。', futari: '将棋を知っている人と知らない人で。ルールは知らなくても読めます。' } },

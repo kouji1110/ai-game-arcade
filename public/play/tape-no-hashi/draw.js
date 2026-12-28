@@ -1,4 +1,4 @@
-import { K, TURN, gap, mod, usable } from './roll.js';
+import { K, TURN, gap, goal, mod, usable } from './roll.js';
 /* テープの絵。筒は横向き。p（cm）が上へ行くほど大きく、y = cy - R sin θ */
 export const RCM = TURN / (2 * Math.PI);
 export const SHINE_AT = 0.4; // 光のあたる所（θ）
@@ -143,8 +143,9 @@ export function draw(ctx, g, s, dpr) {
   }
   // はし。段になった所は、たての線でつなぐ
   const T = s.strip;
-  // 「はしを光らせる」で光るのは、いちばん取りのこされた本物のはしだけ
-  const lit = (k) => (roll.e[k] - low < 0.6 ? s.glow : 0);
+  // 「はしを光らせる」で光るのは、goal のはしだけ
+  const far = s.glow ? goal(roll) : 0;
+  const lit = (k) => (s.glow && Math.abs(roll.e[k] - far) < 0.6 ? s.glow : 0);
   for (let k = 0; k < K; k++) {
     const mid = k + 0.5;
     const th = angleOf(roll.e[k], rot);

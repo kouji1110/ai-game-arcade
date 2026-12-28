@@ -1,5 +1,5 @@
 import { JOBS, GUEST, rollFor, titleOf } from './rolls.js';
-import { K, KEY, TURN, copy, cutOff, foldEnd, fromHash, grab, lengthOf, mod, pull, rub, scratch, tipNear, toCode, unfold, usable } from './roll.js';
+import { K, KEY, TURN, copy, cutOff, foldEnd, fromHash, goal, grab, lengthOf, mod, pull, rub, scratch, tipNear, toCode, unfold, usable } from './roll.js';
 import { SHINE_AT, angleAt, colAt, draw, layout, xOf, yOf } from './draw.js';
 import { scene } from './scene.js';
 import { hush, sfx, sound } from './sound.js';
@@ -27,6 +27,9 @@ const HINT = 10; // はしを光らせると足される秒
 const WAIT = 8; // 2本めからは、これだけさがしてから光らせられる
 const FOLD = 3; // はしを折る手間
 const one = (n) => (Math.round(n * 10) / 10).toFixed(1);
+/** あとから足した用事の番号。前に8本を終えた人には、ここだけも出す */
+const ADDED = JOBS.flatMap((j, i) => (j.added ? [i] : []));
+const FIRST_COUNT = JOBS.length - ADDED.length;
 
 let job = JOBS[0];
 let at = 0; // 何本め。-1 = とどいたテープ、-2 = わたす前
@@ -59,7 +62,7 @@ function guide() {
   if (strip) {
     const w = strip.b - strip.a;
     if (w >= K * 0.8) tip(usable(strip) > job.need + 3 ? 'もう足りてる。あまりは捨てることになる。' : usable(strip) >= job.need ? 'いい長さ。切ろう。' : 'まっすぐ下へそのまま。');
-    else if (roll.e.some((e, k) => e < strip.s - 2 && (k < strip.a - 1 || k > strip.b + 1))) tip('ほかにもっと取りのこされた所がある。切って、そっちからでも。');
+    else if (roll.e.some((e, k) => e >= goal(roll) && e < strip.s - 2 && (k < strip.a - 1 || k > strip.b + 1))) tip('ほかにもっと取りのこされた所がある。切って、そっちからでも。');
     else if (roll.e.some((e, k) => e > strip.s && (k < strip.a || k > strip.b))) tip('いまは細い。でも、となりに追いつけば、つながるかも。');
     else tip('細くなってきた。広げたいほうへ少しだけ寄せながら。');
   } else if (roll.fold) tip('はしが折ってある！ 持って下へ引く。');
@@ -144,7 +147,7 @@ function newRun(hands = 0) {
   run = { sec: 0, waste: 0, first: null, folded: 0, hands };
 }
 function keep() {
-  if (at >= 0) save('tochuu', { at: at + 1, sec: run.sec, waste: run.waste, folded: run.folded, first: run.first && toCode(run.first, 1) });
+  if (at >= 0 && !run.extra) save('tochuu', { at: at + 1, sec: run.sec, waste: run.waste, folded: run.folded, first: run.first && toCode(run.first, 1) });
 }
 
 /* ---- 切る、折る ---- */
@@ -202,7 +205,7 @@ function choose(folded) {
   if (at === 0) run.first = copy(roll);
   clock();
   dirty = true;
-  if (at === -1 || at === JOBS.length - 1) return finish();
+  if (at === -1 || at === JOBS.length - 1 || (run.extra && at === ADDED.at(-1))) return finish();
   keep();
   phase = 'done';
   keys();
@@ -222,26 +225,30 @@ const shut = () => (($('over').hidden = true), from?.focus?.({ preventScroll: tr
 function finish() {
   phase = 'done';
   keys();
-  const solo = at >= 0;
+  const solo = at >= 0 && !run.extra;
   const t = Math.round(run.sec * 10) / 10;
   const hash = KEY + toCode(roll, run.hands + 1);
   if (solo) {
     save('tochuu', null);
     const best = load('saikou');
-    if (!best || t < best.sec) {
-      save('saikou', { sec: t });
+    // 本数のちがう記録とは、くらべない
+    if (!best || best.n !== JOBS.length || t < best.sec) {
+      save('saikou', { sec: t, n: JOBS.length });
       try {
-        localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `テープ8本 ${one(t)}秒`, updatedAt: Date.now() }));
+        localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `テープ${JOBS.length}本 ${one(t)}秒`, updatedAt: Date.now() }));
       } catch {
         /* 覚えられなくても遊べる */
       }
     }
     const kind = run.first?.fold ? '1本めのはしを折っておいたのは、あなたです。さいごのあなたが助かりました。' : '1本めのはしを折らなかったのは、あなたです。さいごに困ったのも、あなたです。';
-    card(`<h2 id="cardTitle">${titleOf(t)}</h2><dl><dt>8本ぶんの時間</dt><dd>${one(t)}秒</dd><dt>丸めて捨てたテープ</dt><dd>${Math.round(run.waste)}cm</dd><dt>はしを折ってあげた</dt><dd>${run.folded}回</dd></dl><p>${kind}</p><div class="row"><button class="btn main" data-do="give">このテープを次の人にわたす</button><button class="btn" data-do="again">もう一度</button><button class="btn" data-do="home">おわる</button></div>`);
+    card(`<h2 id="cardTitle">${titleOf(t)}</h2><dl><dt>${JOBS.length}本ぶんの時間</dt><dd>${one(t)}秒</dd><dt>丸めて捨てたテープ</dt><dd>${Math.round(run.waste)}cm</dd><dt>はしを折ってあげた</dt><dd>${run.folded}回</dd></dl><p>${kind}</p><div class="row"><button class="btn main" data-do="give">このテープを次の人にわたす</button><button class="btn" data-do="again">もう一度</button><button class="btn" data-do="home">おわる</button></div>`);
+  } else if (run.extra) {
+    save('fueta', true);
+    card(`<h2 id="cardTitle">ふえた${ADDED.length}本、${one(t)}秒</h2><p>丸めて捨てたテープは${Math.round(run.waste)}cm。はしを折ってあげたのは${run.folded}回です。</p><div class="row"><button class="btn main" data-do="give">このテープを次の人にわたす</button><button class="btn" data-do="again">テープ${JOBS.length}本で遊ぶ</button><button class="btn" data-do="home">おわる</button></div>`);
   } else {
-    card(`<h2 id="cardTitle">${one(t)}秒で、見つけました</h2><p>${run.hadFold ? '前の人は、はしを折っておいてくれました。' : '前の人は、はしを折っておいてくれませんでした。'}あなたは、${roll.fold ? '折りました。' : '折りませんでした。'}</p><p>このテープは、ここまで${run.hands + 1}人の手をまわっています。</p><div class="row"><button class="btn main" data-do="give">次の人にわたす</button><button class="btn" data-do="again">テープ8本で遊ぶ</button><button class="btn" data-do="home">おわる</button></div>`);
+    card(`<h2 id="cardTitle">${one(t)}秒で、見つけました</h2><p>${run.hadFold ? '前の人は、はしを折っておいてくれました。' : '前の人は、はしを折っておいてくれませんでした。'}あなたは、${roll.fold ? '折りました。' : '折りませんでした。'}</p><p>このテープは、ここまで${run.hands + 1}人の手をまわっています。</p><div class="row"><button class="btn main" data-do="give">次の人にわたす</button><button class="btn" data-do="again">テープ${JOBS.length}本で遊ぶ</button><button class="btn" data-do="home">おわる</button></div>`);
   }
-  const text = solo ? `テープのはしを8本ぶん、${one(t)}秒で見つけました。捨てたテープは${Math.round(run.waste)}cm。\nわたしが使ったあとのテープをつけておきます。はしは、どこかにあります。` : `とどいたテープのはしを${one(t)}秒で見つけました。\nわたしが使ったあとのテープをつけておきます。はしは、どこかにあります。`;
+  const text = solo || run.extra ? `テープのはしを${solo ? JOBS.length : ADDED.length}本ぶん、${one(t)}秒で見つけました。捨てたテープは${Math.round(run.waste)}cm。\nわたしが使ったあとのテープをつけておきます。はしは、どこかにあります。` : `とどいたテープのはしを${one(t)}秒で見つけました。\nわたしが使ったあとのテープをつけておきます。はしは、どこかにあります。`;
   const msg = { type: 'arcade:result', slug: SLUG, text, hash };
   try {
     msg.image = photo();
@@ -535,7 +542,7 @@ function hint() {
   glow = 1;
   spin = 0;
   // いちばん長くのびている所を、光の下へ
-  rot = Math.min(...roll.e) - SHINE_AT * g.px0;
+  rot = goal(roll) - SHINE_AT * g.px0;
   tip('ここです。光っている線の上を横にこする。');
 }
 function help() {
@@ -544,6 +551,12 @@ function help() {
 function solo() {
   newRun();
   next(0);
+}
+/** 前に8本を終えた人の、ふえたぶんだけ */
+function extra() {
+  newRun();
+  run.extra = true;
+  next(ADDED[0]);
 }
 function resume() {
   const v = load('tochuu');
@@ -577,17 +590,20 @@ function title() {
     $('go').onclick = openGift;
     other.hidden = false;
     other.firstElementChild.textContent = 'はしを探す';
-    other.lastElementChild.textContent = 'テープ8本';
+    other.lastElementChild.textContent = `テープ${JOBS.length}本`;
     other.onclick = solo;
     return;
   }
   $('go').firstElementChild.textContent = more ? 'つづきから' : 'はしを探す';
-  $('goNote').textContent = more ? `${v.at + 1}本め` : best ? `いちばん ${one(best.sec)}秒` : 'テープ8本';
+  // n のない記録は、8本だったころのもの
+  const same = best && (best.n ?? FIRST_COUNT) === JOBS.length;
+  const added = !more && best && !same && !load('fueta');
+  $('goNote').textContent = more ? `${v.at + 1}本め` : same ? `いちばん ${one(best.sec)}秒` : `テープ${JOBS.length}本`;
   $('go').onclick = more ? resume : solo;
-  other.hidden = !more;
-  other.firstElementChild.textContent = 'はじめから';
-  other.lastElementChild.textContent = '';
-  other.onclick = solo;
+  other.hidden = !more && !added;
+  other.firstElementChild.textContent = added ? `ふえた${ADDED.length}本` : 'はじめから';
+  other.lastElementChild.textContent = added ? 'そこだけ遊ぶ' : '';
+  other.onclick = added ? extra : solo;
 }
 function home() {
   phase = 'title';

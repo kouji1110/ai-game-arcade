@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as logic from '../public/play/tape-no-hashi/roll.js';
 import * as jobs from '../public/play/tape-no-hashi/rolls.js';
 
-const { K, KEY, copy, cutOff, foldEnd, fromHash, grab, lengthOf, make, pull, rub, scratch, tipNear, toCode, unfold, usable } = logic as any;
+const { K, KEY, copy, cutOff, foldEnd, fromHash, goal, grab, lengthOf, make, pull, rub, scratch, tipNear, toCode, unfold, usable } = logic as any;
 const { JOBS, rollFor, titleOf } = jobs as any;
 /** Lifts whatever lies at this length and pulls it straight down without hurry. */
 function use(r: any, at: number, need: number, near = 0) {
@@ -20,12 +20,12 @@ describe('テープのはしが、見つからない', () => {
       const r = rollFor(j);
       let u = 0;
       for (let tries = 0; tries < 6 && u < j.need; tries++) {
-        const low = Math.min(...r.e);
+        const low = goal(r);
         const ks = r.e.flatMap((e: number, k: number) => (Math.abs(e - low) <= 0.5 ? [k] : []));
         for (let i = 0; i < 2; i++) rub(r, low, ks[0], ks.at(-1));
         const t = grab(tipNear(r, ks[0]));
         // Let go when the strip has overtaken a strand left behind somewhere else.
-        while (usable(t) < j.need && !t.gone && !r.e.some((e: number, k: number) => (k < t.a - 1 || k > t.b + 1) && e < t.s - 5.2)) pull(r, t, 0.2, 0, 10);
+        while (usable(t) < j.need && !t.gone && !r.e.some((e: number, k: number) => (k < t.a - 1 || k > t.b + 1) && e >= low && e < t.s - 5.2)) pull(r, t, 0.2, 0, 10);
         u = usable(t);
         r.lift.fill(0);
       }
@@ -36,6 +36,31 @@ describe('テープのはしが、見つからない', () => {
     const j = JOBS.find((v: any) => v.id === 'hon');
     expect(use(rollFor(j), 6, j.need).u).toBeGreaterThanOrEqual(j.need);
     expect(use(rollFor(j), 14, j.need, 30).u).toBe(0);
+  });
+  it('has one line that is two ends a whole turn apart', () => {
+    const j = JOBS.find((v: any) => v.id === 'otoshidama');
+    const r = rollFor(j);
+    // One sweep lifts both halves: they look like the same line.
+    rub(r, 5, 0, K);
+    rub(r, 5, 0, K);
+    expect(tipNear(r, 30)).toMatchObject({ a: 20, b: K });
+    expect(tipNear(r, 5)).toMatchObject({ a: 0, b: 20 });
+    expect(use(rollFor(j), 29, j.need, 5).u).toBe(0);
+    expect(use(rollFor(j), 5, j.need, 30).u).toBeGreaterThanOrEqual(j.need);
+    // After the wrong half has been pulled, the light still shows the other one.
+    const r2 = rollFor(j);
+    use(r2, 29, j.need, 5);
+    expect(goal(r2)).toBe(5);
+  });
+  it('has a longest thread that leads nowhere, and does not light it', () => {
+    const j = JOBS.find((v: any) => v.id === 'shime');
+    const dead = use(rollFor(j), 4, j.need, 38);
+    expect(dead.u).toBe(0);
+    expect(lengthOf(dead.t)).toBeGreaterThan(45);
+    expect(goal(rollFor(j))).toBe(9);
+    expect(use(rollFor(j), 9, j.need, 26).u).toBeGreaterThanOrEqual(j.need);
+    // In the eight older rolls the light shows the longest strand, as before.
+    for (const v of JOBS.filter((v: any) => !v.added)) expect(goal(rollFor(v)), v.id).toBe(Math.min(...rollFor(v).e));
   });
   it('tears when it is pulled in a hurry or askew, not when it is pulled well', () => {
     const go = (steer: number, speed: number) => {
@@ -87,7 +112,8 @@ describe('テープのはしが、見つからない', () => {
   });
   it('ends with the roll you used first, and has a name for every time', () => {
     expect(JOBS.at(-1).mine).toBe(true);
-    expect(JOBS).toHaveLength(8);
+    expect(JOBS).toHaveLength(10);
+    expect(JOBS.flatMap((j: any, i: number) => (j.added ? [i] : []))).toEqual([7, 8]);
     expect(new Set([60, 120, 200, 400, 999].map(titleOf)).size).toBe(5);
   });
 });

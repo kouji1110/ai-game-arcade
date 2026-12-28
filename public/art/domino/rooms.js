@@ -16,6 +16,9 @@
     daidokoro: { floor: ['#c3cac4', '#7fa39f', 3], tiles: [['#2e7d6b', '#f2c14e'], ['#e4efe4', '#e8743b']], band: 2 },
     mikan: { floor: ['#6f86a8', '#8ea4c2', 7], tiles: [['#f6eeda', '#f0882a'], ['#f6eeda', '#4e8a45']], band: 9 },
     oke: { floor: ['#9fc6cf', '#f2f7f6', 3], tiles: [['#f7f3e6', '#d9688a'], ['#f7f3e6', '#7a4fa0']], band: 7 },
+    // ここから2つは、暮れの部屋（line.js の SKINS）
+    soba: { floor: ['#2f4670', '#4a6496', 7], tiles: [['#fbf6e8', '#c8322b'], ['#fbf6e8', '#23406e']], band: 6 },
+    kotatsu: { floor: ['#bfa766', '#3b4a6a', 1], tiles: [['#f6eeda', '#e5682c'], ['#f6eeda', '#4e8a45']], band: 5 },
     tokei: { floor: ['#d9d2c2', '#d9d2c2', 5], tiles: [['#e9e2d0', '#23406e']], band: 1 },
     kane: { floor: ['#8f8a86', '#5d5a5c', 6], tiles: [['#f4ead2', '#c5342b']], band: 1 },
   };
@@ -51,6 +54,50 @@
   const pine = (b, x, z, s) => { b.put('tube', [x, 0, z], [0.3 * s, 0.7 * s, 0.3 * s], '#6b4a35'); [[1.9, 0.5, 1.5], [1.5, 1.25, 1.3], [1.05, 1.95, 1.2]].forEach(([w, y, h]) => { b.put('cone', [x, y * s, z], [w * s, h * s, w * s], '#2f6350'); b.put('cone', [x, (y + h * 0.42) * s, z], [w * 0.62 * s, h * 0.6 * s, w * 0.62 * s], '#f5f8fa'); }); };
   const daruma = (b, x, z, s, sway, eyes = 1) => { b.put('daruma', [x, 0, z], [1.5 * s, 1.6 * s, 1.4 * s], '#cf3a2c', { tip: sway }); const q = (dx, y, dz) => [x + sway * y * s + dx * s, y * s, z + dz * s]; b.put('ball', q(0, 1.12, 0.36), [0.92 * s, 0.6 * s, 0.5 * s], '#f3e3c4'); for (const e of [-1, 1]) { b.put('ball', q(e * 0.2, 1.16, 0.58), 0.24 * s, '#ffffff'); if (e < 0 || eyes > 1) b.put('ball', q(e * 0.2, 1.16, 0.68), 0.12 * s, '#1f1a18'); b.put('ball', q(e * 0.24, 1.36, 0.52), [0.32 * s, 0.09 * s, 0.12 * s], '#1f1a18', { tip: e * 0.3 }); } b.put('ball', q(0, 0.98, 0.6), [0.26 * s, 0.08 * s, 0.1 * s], '#1f1a18'); b.put('ball', q(0, 0.5, 0.52), [0.5 * s, 0.4 * s, 0.4 * s], '#e7c45a', { tip: sway }); };
 
+  // 年越しそば: うずまきのまん中（半径 2.9）に大きなどんぶり。大きなはしが、そばを持ち上げてはおろす
+  const NOODLE = '#cdb39a';
+  const ebi = (b, x, y, z, turn) => { const c = Math.cos(turn), q = Math.sin(turn); b.put('ball', [x, y, z], [2.3, 0.62, 0.72], '#eea531', { turn }); for (let i = 0; i < 9; i++) { const f = -0.8 + i * 0.2, r = i % 2 ? 0.24 : -0.24; b.put('ball', [x + c * f - q * r, y + 0.12, z + q * f + c * r], [0.36, 0.34, 0.34], i % 3 ? '#f4bd4a' : '#e0901f'); } for (const r of [-0.34, 0.34]) b.put('cone', [x + c * 1.05, y + 0.02, z + q * 1.05], [0.34, 0.85, 0.16], '#e0402a', { turn: turn + r, tip: 1.3 }); };
+  function soba(b, x, z) {
+    b.put('tube', [x, 0, z], [3.2, 0.18, 3.2], '#1f1a18');
+    b.put('bowl', [x, 0.16, z], [5.2, 1.6, 5.2], '#b5332a');
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; b.put('ball', [x + Math.cos(a) * 2.33, 1.2, z + Math.sin(a) * 2.33], 0.34, '#fbf1dc'); }
+    b.put('tube', [x, 1.1, z], [4.45, 0.32, 4.45], '#6a3414');
+    for (let i = 0; i < 34; i++) { const a = i * 2.4, q = (i % 6) * 0.2, d = 1 + (i % 4) * 0.42; b.put('ring', [x + Math.cos(a) * q, 1.42 + (i % 4) * 0.022, z + Math.sin(a) * q], [d, 0.6, d * 0.62], i % 3 ? NOODLE : '#b59a84', { turn: a * 1.7 }); }
+    // えびの天ぷら2本、かまぼこ、ねぎ
+    ebi(b, x - 0.75, 1.72, z - 0.75, 0.25); ebi(b, x - 0.95, 1.66, z + 0.05, -0.05);
+    for (const [u, v] of [[0.75, 1.05], [-0.35, 1.4]]) { b.put('dome', [x + u, 1.45, z + v], [1.15, 0.68, 0.34], '#fdfaf1', { turn: 0.3 }); b.put('dome', [x + u, 1.62, z + v], [0.92, 0.56, 0.36], '#ea5573', { turn: 0.3 }); }
+    for (const [u, v] of [[-1.55, 0.8], [-1.2, 1.15], [1.75, 0.35], [1.6, -0.25], [-1.85, 0.2], [0.2, 0.55]]) b.put('ring', [x + u, 1.62, z + v], [0.36, 1.7, 0.36], '#64a836');
+  }
+  function sip(b, x, z, t) {
+    const up = 0.5 - 0.5 * Math.cos(t * 1.1), y = 2.3 + up * 1.5, hx = x + 0.9, hz = z - 0.15;
+    for (let i = 0; i < 7; i++) { const u = (i - 3) * 0.085; b.put('tube', [hx + u, 1.45, hz + (i % 2) * 0.11], [0.09, y - 1.45, 0.09], NOODLE, { tip: Math.sin(t * 2.3 + i) * 0.03 }); b.put('ball', [hx + u * 0.8, y, hz + (i % 2) * 0.08], 0.16, NOODLE); }
+    for (const q of [-1, 1]) b.put('tube', [hx - 0.35, y - 0.12, hz + q * 0.17], [0.2, 3.3, 0.2], '#3a2418', { tip: 0.72, turn: q * 0.09 });
+    steam(b, x - 0.5, 1.9, z - 0.2, t, 4); steam(b, x + 1.4, 1.7, z + 0.5, t + 1.9, 3);
+  }
+  // こたつがめ: こうらがこたつのカメ。上にみかんと寝ているねこをのせて、ゆっくり歩く
+  function kotatsugame(b, x, z, turn, t) {
+    const c = Math.cos(turn), q = Math.sin(turn), p = (f, h, r) => [x + c * f - q * r, h, z + q * f + c * r];
+    const skin = '#8fae5e', lift = Math.abs(Math.sin(t * 2.2)) * 0.06;
+    for (const [i, [f, r]] of [[1.9, 1.9], [1.9, -1.9], [-1.9, 1.9], [-1.9, -1.9]].entries()) { const s = Math.sin(t * 2.2 + (i === 0 || i === 3 ? 0 : Math.PI)); b.put('ball', p(f + s * 0.25, 0.3 + Math.max(0, s) * 0.12, r), [1.25, 0.7, 1.05], skin, { turn }); }
+    b.put('box', p(0, 0.34 + lift, 0), [4.5, 0.8, 3.9], '#b83b3b', { turn, pat: 10 });
+    for (const f of [-1.5, -0.5, 0.5, 1.5]) b.put('box', p(f, 0.35 + lift, 0), [0.34, 0.81, 3.94], '#efe3c6', { turn });
+    b.put('box', p(0, 1.12 + lift, 0), [3.9, 0.14, 3.3], '#b83b3b', { turn, pat: 10 });
+    b.put('box', p(0, 1.26 + lift, 0), [3.7, 0.24, 3.1], '#8a4a2c', { turn, pat: 10 });
+    const nod = Math.sin(t * 1.1) * 0.08;
+    b.put('ball', p(2.55, 0.72, 0), [1.2, 0.8, 0.85], skin, { turn });
+    b.put('ball', p(3.15, 1.12 + nod, 0), [1.75, 1.55, 1.5], '#b9c77e', { turn });
+    for (const r of [-0.42, 0.42]) { b.put('ball', p(3.75, 1.45 + nod, r), 0.42, '#ffffff', { turn }); b.put('ball', p(3.94, 1.45 + nod, r), 0.22, '#1e1c18', { turn }); }
+    b.put('ball', p(3.99, 0.93 + nod, 0), [0.1, 0.09, 0.62], '#4a5a2c', { turn });
+    b.put('cone', p(-2.2, 0.62, 0), [0.55, 0.8, 0.55], skin, { turn, tip: Math.PI / 2 });
+    const top = 1.5 + lift, m = p(0.85, top, 0.45);
+    b.put('tub', m, [1.7, 0.42, 1.7], '#c79255');
+    for (const [u, v, h] of [[-0.35, -0.2, 0], [0.35, -0.2, 0], [0, 0.35, 0], [0, 0, 0.42]]) mikan(b, m[0] + u, top + 0.26 + h, m[2] + v, 0.66);
+    const n = p(-0.75, 0, -0.35), lay = new globalThis.TSUMIKI.Bag();
+    cat(lay, 0, 0, 0.62, '#f5f0e6', '#e8a45c', t, false);
+    for (const k in lay.data) { const v = lay.data[k]; for (let i = 0; i < v.length; i += 20) { v[i + 7] += top; v[i + 3] += n[0]; v[i + 11] += n[2]; } b.data[k].push(...v); }
+  }
+  const kadomatsu = (b, x, z) => { b.put('tube', [x, 0, z], [1.9, 1.2, 1.9], '#b58a55'); b.put('ring', [x, 0.6, z], [2, 1.6, 2], '#c8322b'); for (const [u, v, h] of [[-0.4, 0, 3], [0.35, -0.2, 3.7], [0.15, 0.4, 2.4]]) { b.put('tube', [x + u, 1.1, z + v], [0.52, h - 1.1, 0.52], '#4f8a45'); b.put('tube', [x + u, h, z + v], [0.54, 0.12, 0.54], '#e4efb8'); } for (const u of [-0.85, 0.85]) b.put('cone', [x + u, 1.1, z + 0.4], [0.9, 1.1, 0.9], '#2f6350'); };
+
   /** 動かない物。r = 部屋、R = 部屋ごとの決まったさいころ */
   const STILL = {
     neko(b, r, R) { b.put('tube', [14.2, 0, 4.9], [5.6, 0.34, 4.7], R() < 0.5 ? '#8f3a55' : '#3d6a7d'); b.put('tube', [14.2, 0.02, 4.9], [5.2, 0.4, 4.3], '#e6d3b3'); },
@@ -65,6 +112,8 @@
     daidokoro(b) { b.put('tube', [24.2, 0, -0.3], [3.4, 0.22, 3.4], '#3a3d40'); b.put('kettle', [24.2, 0.22, -0.3], [2.9, 2.2, 2.9], '#d9a521'); b.put('hook', [24.2, 2.1, -0.3], [2.3, 1.5, 2.3], '#2f2a28', { roll: Math.PI / 2, tip: 0 }); b.put('tube', [25.3, 1.2, 0.2], [0.42, 1.3, 0.42], '#d9a521', { tip: 0.95, turn: 0.3 }); b.put('cup', [21, 0, 2.4], [1.15, 1.1, 1.15], '#e9efe9'); b.put('cup', [27.4, 0, 2.6], [1.15, 1.1, 1.15], '#c9583f'); for (let i = 0; i < 6; i++) { b.put('tube', [21.4 + i * 0.36, 0.17, -3.1 + (i % 2) * 0.14], [0.3, 3, 0.3], '#f3f5e6', { tip: Math.PI / 2 }); b.put('tube', [24.3 + i * 0.3, 0.17, -3.1 + (i % 2) * 0.14], [0.26, 3.4, 0.26], '#4f8a45', { tip: Math.PI / 2, turn: (i - 3) * 0.06 }); } },
     mikan(b) { pile(b, 16, 0, 0, 1.12, 4); for (let i = 0; i < 6; i++) { b.put('box', [3 + i * 5.4, 0, -12.8], [3.6, 1.9, 2.4], i % 2 ? '#c89a62' : '#d3a872', EDGE); b.put('box', [3 + i * 5.4, 0.5, -11.58], [1.7, 0.8, 0.03], '#ee8322'); } },
     oke(b) { b.put('tub', [14.2, 0, 4.7], [6.4, 1.5, 6.4], '#c79255'); b.put('tube', [14.2, 0.5, 4.7], [5.72, 0.62, 5.72], '#4fa7b8'); for (const y of [0.3, 1.1]) b.put('ring', [14.2, y, 4.7], [6.05 + y * 0.35, 1, 6.05 + y * 0.35], '#7d5a2c'); for (let i = 0; i < 6; i++) { b.put('tub', [2.4 + i * 5.2, 0, -12.6], [2.2, 1.1, 2.2], '#f0c84b'); if (i % 2) b.put('tub', [2.4 + i * 5.2, 1.1, -12.6], [2.2, 1.1, 2.2], '#f0c84b'); } },
+    soba(b) { soba(b, 16, 0); for (let i = 0; i < 7; i++) { const x = 2.5 + i * 4.5; b.put('bowl', [x, 0, -12.6], [2.4, 1.1, 2.4], i % 2 ? '#232a48' : '#8f3a2a'); b.put('tube', [x, 0.7, -12.6], [1.95, 0.16, 1.95], '#7a3f1c'); b.put('ring', [x, 0.88, -12.6], [1.2, 0.8, 1.2], NOODLE); } },
+    kotatsu(b) { for (let i = 0; i < 6; i++) kadomatsu(b, 3 + i * 5.4, -12.8); },
     tokei() {},
 kane(b) { const x = 25, z = -5.8; for (const [u, v] of [[-2.4, -1.5], [2.4, -1.5], [-2.4, 1.5], [2.4, 1.5]]) b.put('tube', [x + u, 0, z + v], [0.44, 5.7, 0.44], '#a8472f'); for (const v of [-1.5, 1.5]) b.put('box', [x, 5.5, z + v], [6.2, 0.42, 0.42], '#a8472f', EDGE); b.put('box', [x, 5.9, z], [0.5, 0.42, 4.2], '#a8472f', EDGE); },
   };
@@ -76,6 +125,8 @@ kane(b) { const x = 25, z = -5.8; for (const [u, v] of [[-2.4, -1.5], [2.4, -1.5
     daruma(b, r, at, t) { r.list.forEach((d, i) => { if (i % 45 !== 22) return; const s = d.z > 0 ? 1 : -1, z = s * 11.4, hit = (at - i) / 3, sway = hit > 0 ? Math.sin(hit * 5) * 0.38 * Math.exp(-hit * 0.35) : 0; daruma(b, d.x, z, 1.05, sway, hit > 0 ? 2 : 1); }); void t; },
     daidokoro(b, r, at, t) { steam(b, 26.05, 2.1, 0.45, t, 7); },
     oke(b, r, at, t) { const y = 1.12 + Math.sin(t * 1.4) * 0.05, a = t * 0.12, x = 14.2 + Math.cos(a) * 1.4, z = 4.7 + Math.sin(a) * 1.3, turn = a + Math.PI / 2, c = Math.cos(turn), s = Math.sin(turn); b.put('ball', [x, y + 0.28, z], [1.5, 0.86, 1.05], '#f4cf3f', { turn }); b.put('ball', [x + c * 0.5, y + 0.9, z + s * 0.5], 0.78, '#f4cf3f'); b.put('ball', [x + c * 0.92, y + 0.84, z + s * 0.92], [0.42, 0.16, 0.34], '#e8743b', { turn }); for (const q of [-1, 1]) b.put('ball', [x + c * 0.76 - s * q * 0.22, y + 1.04, z + s * 0.76 + c * q * 0.22], 0.12, '#20201c'); b.put('cone', [x - c * 0.62, y + 0.35, z - s * 0.62], [0.44, 0.55, 0.5], '#f4cf3f', { turn, tip: -0.8 }); },
+    soba(b, r, at, t) { sip(b, 16, 0, t); },
+    kotatsu(b, r, at, t) { const a = t * 0.11; kotatsugame(b, 24.2 + Math.cos(a) * 0.8, -1.2 * r.flip + Math.sin(a) * 0.3, 0.75 + Math.sin(a) * 0.5, t); },
     mochi() {}, chabudai() {}, hon() {}, yuki() {}, mikan() {}, tokei() {},
     /** 大みそかの0時に鐘が鳴る。over = 0時からの秒 */
 kane(b, r, at, t, R, over) {
@@ -88,14 +139,17 @@ kane(b, r, at, t, R, over) {
   /** 列の下に積む本。steps は line.js が決めた高さ */
   function piles(b, r, R) { for (const [i, n, y] of r.steps) { const m = r.list[Math.min(359, i + Math.floor((n - 1) / 2))], e = r.list[Math.min(359, i + Math.ceil((n - 1) / 2))], x = (m.x + e.x) / 2, z = (m.z + e.z) / 2, k = Math.round(y / 0.34); for (let j = 0; j < k; j++) book(b, x, j * 0.34, z, n * r.step * 0.99, 0.34, 1.5 + ((i + j * 3) % 4) * 0.07, m.a + (j < k - 1 ? (R() - 0.5) * 0.1 : 0), BOOKS[Math.floor(R() * 8)]); } }
 
+  /** 部屋の見た目の名前。暮れの部屋は、列はそのままで見た目だけがちがう */
+  const idOf = (r) => D.skinOf(r.k) ?? r.kind;
+
   const tones = new Map();
   /** 部屋の i 枚めの色 [前, うしろ] */
   function tone(r, i) {
-    const d = r.list[i], key = d.cell === null || d.cell === undefined ? `${r.kind}${i}` : '';
+    const d = r.list[i], id = idOf(r), key = d.cell === null || d.cell === undefined ? `${id}${i}` : '';
     if (r.list[i].cell) { const p = r.k === D.ROOMS - 1 ? BOARDS[3] : BOARDS[Math.floor(r.k / 5) % BOARDS.length]; return [p[0], d.cell === '#' ? p[2] : d.cell === '2' ? p[3] : p[1]]; }
     if (r.kind === 'tokei') { const p = BOARDS[Math.floor(r.k / 5) % BOARDS.length]; return [p[0], p[3]]; }
-    if (!tones.has(key)) { const l = LOOK[r.kind]; tones.set(key, l.tiles[Math.floor(i / l.band) % l.tiles.length]); }
+    if (!tones.has(key)) { const l = LOOK[id]; tones.set(key, l.tiles[Math.floor(i / l.band) % l.tiles.length]); }
     return tones.get(key);
   }
-  globalThis.HEYA = { LOOK, STILL, MOVE, piles, tone, kamebu };
+  globalThis.HEYA = { LOOK, STILL, MOVE, idOf, piles, tone, kamebu };
 })();

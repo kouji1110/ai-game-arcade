@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 interface Domino { x: number; z: number; y: number; cell: string | null }
 interface Season { year: number; from: number; end: number; next: number; falling: boolean; head: number; stood: number }
-interface Line { N: number; ROOM: number; ROOMS: number; WIDE: number; FW: number; PICS: Record<string, string[]>; season(now: number): Season; timeOf(i: number, s: Season): number; kindOf(k: number): { id: string }; room(k: number, year: number): { kind: string; step: number; list: Domino[] }; board(k: number, year: number): string[]; lean(sec: number, step: number): number }
+interface Line { N: number; ROOM: number; ROOMS: number; WIDE: number; FW: number; PICS: Record<string, string[]>; season(now: number): Season; timeOf(i: number, s: Season): number; kindOf(k: number): { id: string }; room(k: number, year: number): { kind: string; step: number; list: Domino[] }; SKINS: Record<string, number[]>; skinOf(k: number): string | null; board(k: number, year: number): string[]; lean(sec: number, step: number): number }
 const box: { DOMINO?: Line } = {};
 new Function('globalThis', readFileSync('public/art/domino/line.js', 'utf8'))(box);
 const D = box.DOMINO!, at = (s: string) => Date.parse(`${s}+09:00`) / 1000;
@@ -50,5 +50,28 @@ describe('年が明けるまで倒れるドミノ', () => {
     expect(Object.values(D.PICS)).toContain(D.board(119, 2027));
     for (const p of Object.values(D.PICS)) expect(wide(p)).toBe(true);
     expect(D.board(D.ROOMS - 1, 2027)).not.toEqual(D.board(D.ROOMS - 1, 2028));
+  });
+  it('dresses only chosen rooms from 29 December anew, without moving a domino', () => {
+    // 番号を送った人・1枚を選んだ人のため。値は、暮れの部屋を足す前の列から取った
+    const sig = (k: number) => {
+      const text = D.room(k, 2027).list.map((d) => [d.x, d.z, (d as Domino & { a: number }).a, d.y].map((v) => Math.round(v * 100)).join()).join(';');
+      let h = 2166136261;
+      for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+      return [D.kindOf(k).id, h];
+    };
+    const before: [number, string, number][] = [
+      [0, 'kisha', 4116583373], [1, 'torii', 4066618989], [100, 'daidokoro', 22688232], [233, 'mochi', 3671553398], [377, 'oke', 3965602458], [450, 'chabudai', 618138841],
+      [955, 'mikan', 3671553398], [1022, 'daidokoro', 22688232], [1080, 'mochi', 1228990144], [1140, 'kisha', 4116583373], [2732, 'mochi', 1228990144], [2793, 'daidokoro', 4116583373],
+    ];
+    for (const [k, kind, h] of before) expect(sig(k), `room ${k}`).toEqual([kind, h]);
+    const from = { soba: ['mochi', 'mikan'], kotatsu: ['kisha', 'daidokoro'] } as const;
+    for (const [skin, kinds] of Object.entries(from)) {
+      expect(D.SKINS[skin]!.length).toBe(12);
+      for (const k of D.SKINS[skin]!) expect(kinds, `${skin} ${k}`).toContain(D.kindOf(k).id);
+    }
+    const all = Object.values(D.SKINS).flat();
+    expect(Math.min(...all)).toBeGreaterThanOrEqual(720); // 29 December 0:00
+    expect(Math.max(...all)).toBeLessThan(D.ROOMS - 30); // the last hour stays as it was
+    for (let k = 0; k < 720; k++) expect(D.skinOf(k)).toBeNull();
   });
 });

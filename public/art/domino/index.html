@@ -71,9 +71,9 @@
   const room = (k) => D.room(k, S.year);
   function staticOf(k) {
     if (statics.has(k)) return statics.get(k);
-    const r = room(k), b = new T.Bag(), l = H.LOOK[r.kind].floor, R = D.rnd(k + 900);
+    const r = room(k), b = new T.Bag(), l = H.LOOK[H.idOf(r)].floor, R = D.rnd(k + 900);
     b.put('box', [16, -0.5, -20], [32, 0.5, 70], l[0], { c2: l[1], pat: l[2] }); if (k) b.put('box', [0, 0, -20], [0.22, 0.05, 70], '#4a3425');
-    H.STILL[r.kind]?.(b, r, R); H.piles(b, r, R);
+    H.STILL[H.idOf(r)]?.(b, r, R); H.piles(b, r, R);
     if (statics.size > 12) statics.delete(statics.keys().next().value);
     statics.set(k, b); return b;
   }
@@ -93,7 +93,7 @@
     const bags = []; moved.clear();
     for (const k of [base - 1, base, base + 1]) {
       if (k < 0 || k >= D.ROOMS) continue; const dx = (k - base) * D.WIDE, r = room(k), at = here() - k * D.ROOM; bags.push(shifted(staticOf(k), dx, k));
-      const tmp = new T.Bag(); H.MOVE[r.kind]?.(tmp, r, at, t, D.rnd(k + 77), S.falling ? clock() - S.end : clock() - S.end); bags.push(shifted(tmp, 0, ''));
+      const tmp = new T.Bag(); H.MOVE[H.idOf(r)]?.(tmp, r, at, t, D.rnd(k + 77), S.falling ? clock() - S.end : clock() - S.end); bags.push(shifted(tmp, 0, ''));
       if (dx) { for (const m in tmp.data) for (let i = 3; i < tmp.data[m].length; i += 20) tmp.data[m][i] += dx; }
       const breathe = r.kind === 'futon' ? 1 + Math.sin(t * 1.1) * 0.025 : 1;
       r.list.forEach((d, i) => {

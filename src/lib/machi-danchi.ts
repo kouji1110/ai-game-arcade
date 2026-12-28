@@ -89,6 +89,11 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
     art: path('M58 76L240 6V140H58Z', '#f0c46a') + rect(168, 62, 52, 88, '#7c4a33', 3) + line('M194 70v72M186 106v8M202 106v8', '#4d2c22', 3) + rect(172, 44, 20, 18, '#fffaf0', 2) + line('M182 44q-2-14 8-20M182 44q-4-12-12-14', '#4f7f3a', 3.5)
       + [[226, 136], [232, 118], [228, 98]].map(([x, y]) => oval(x!, y!, 9, 7, '#8f8a99')).join('') + rect(220, 62, 20, 78, '#2c2545aa') + body(44, 150, '#2f7a78', '#4d2c22', { arms: 'M58 96l12 14' }) + circ(53, 75, 3, INK) + rect(74, 132, 40, 18, '#c9935a', 2) + [14, 26].map((x) => oval(x, 146, 10, 6, '#8f8a99')).join(''),
   },
+  'story:haha-chigau-hito': {
+    spot: '夜中の2時半に電話が光る部屋', wall: '#2b1b52',
+    art: rect(26, 18, 62, 56, '#150b2c', 3) + path('M62 26a20 20 0 1 0 14 34a24 24 0 0 1-14-34Z', '#ffb98a') + path('M130 122L150 40h50l22 82Z', '#4a3a80') + rect(24, 122, 192, 28, '#8d78c4', 4) + rect(24, 122, 192, 9, '#b7a6e2', 4)
+      + rect(38, 108, 44, 16, '#f7ecd0', 6) + circ(66, 102, 12, SKIN) + path('M52 104q-2-17 14-17 12 0 13 9-8-3-15 1-3 6-12 7Z', '#33303a') + path('M80 122q4-22 40-20 34 2 40 20Z', '#d9688a') + rect(164, 92, 22, 32, '#fff6d8', 3) + rect(167, 96, 16, 23, '#7a3f5c', 1),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

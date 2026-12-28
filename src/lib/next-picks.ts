@@ -179,6 +179,7 @@ export const CURATED: Record<Ref, Ref[]> = {
   'art:domino': ['art:yakan-kara', 'game:genba-no-mori', 'art:machi-1440'],
   'art:yakan-kara': ['game:kairanban', 'art:koori-no-shita', 'story:teiin-9mei'],
   'art:awase-kagami': ['game:ato-go-miri', 'art:mizutamari', 'story:shogatsu-ni-itte'],
+  'story:haha-chigau-hito': ['story:tabakoya-no-kado', 'game:nagadenwa', 'story:tokuni-nashi'],
   'story:tokuni-nashi': ['story:koko-wa-watashi', 'story:tate-wa-otto', 'game:tabeta-no-wa'],
   'story:watashimashita-yo': ['story:oishikatta-desu', 'tool:warikan', 'game:muzai-no-houga'],
   'story:furigana-wa-boku': ['story:tate-wa-otto', 'story:jimaku-wa-jidou', 'game:tateyomi'],

@@ -91,6 +91,8 @@ export const storySchema = z.object({
   furigana: z.boolean().default(false),
   /** A story in a blood-pressure notebook two people share (`src/lib/ketsuatsu.ts`). */
   ketsuatsu: z.boolean().default(false),
+  /** A story on the screen of a telephone, one call a part (`src/lib/chakushin.ts`). */
+  chakushin: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

@@ -135,6 +135,13 @@
     return KINDS[orderOf(Math.floor(n / 12))[n % 12]];
   };
 
+  // 年の暮れの部屋。列（形・何枚め・立つ所）はもとの部屋のまま、色と置き物だけを入れかえる。番号で決めて、ほかの部屋は変えない
+  const SKINS = {
+    soba: [955, 1080, 1207, 1292, 1682, 1800, 1921, 2011, 2398, 2521, 2642, 2732], // もとは mochi か mikan（うずまき）
+    kotatsu: [1022, 1140, 1258, 1385, 1738, 1867, 1981, 2100, 2463, 2580, 2702, 2793], // もとは kisha か daidokoro（横に行ったり来たり）
+  };
+  const skinOf = (k) => Object.keys(SKINS).find((id) => SKINS[id].includes(k)) ?? null;
+
   const STEP = 0.55, FX = (WIDE - (FW - 1) * STEP) / 2, FZ = -3.2, FZS = 0.6, INTO = 22, SET = FW * FH;
   const cache = new Map();
   /** 部屋 k の360枚: x, z, 向き（ラジアン）、高さ。x は部屋の左の端から */
@@ -186,5 +193,5 @@ function hill(x, z) { const u = (x - 17) / 10.5, v = z / 4.6, q = 1 - u * u - v 
     const u = sec / 0.62; if (u < 1) return rest * Math.pow(u, 2.2);
     const v = sec - 0.62; return rest - 0.1 * Math.exp(-v * 9) * Math.abs(Math.sin(v * 17));
   }
-  globalThis.DOMINO = { DAY, RATE, ROOM, ROOMS, N, WIDE, GAP, THICK, BROAD, FW, FH, FX, FZ, STEP, INTO, SET, PICS, season, timeOf, rnd, board, kindOf, room, hill, lean, heroOf, bestOf };
+  globalThis.DOMINO = { DAY, RATE, ROOM, ROOMS, N, WIDE, GAP, THICK, BROAD, FW, FH, FX, FZ, STEP, INTO, SET, PICS, SKINS, skinOf, season, timeOf, rnd, board, kindOf, room, hill, lean, heroOf, bestOf };
 })();
