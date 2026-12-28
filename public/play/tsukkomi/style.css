@@ -49,6 +49,12 @@ button:focus-visible, #card :focus-visible { outline: 3px solid #14181a; outline
 #box.is-used .sh { transform-box: fill-box; transform-origin: center; animation: shard 0.8s cubic-bezier(0.2, 0.6, 0.7, 1) forwards; }
 @keyframes shard { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
 #box.is-used #boxWord { opacity: 0.8; }
+/* 小声: からになった箱の中に、小さく出る */
+#soft { position: absolute; z-index: 1; inset: 8px 8px 46px; display: grid; place-items: center; padding: 4px 8px; border-radius: 4px; background: #5d1009; text-align: center; font: 700 clamp(16px, 2.2vh, 24px)/1.4 var(--plain); color: var(--cream); animation: soft 0.35s; }
+#soft[hidden] { display: none; }
+@keyframes soft { from { opacity: 0; } }
+#say.can { cursor: pointer; }
+#say.can #line::before { content: ''; position: absolute; right: 12px; bottom: 10px; border: solid transparent; border-width: 6px 0 6px 9px; border-left-color: #a81c0e; }
 #swing { position: absolute; z-index: 5; width: min(46vw, 34vh); left: 26%; bottom: 7%; overflow: visible; pointer-events: none; transform-origin: 50% 84%; animation: swing 0.85s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
 @keyframes swing { 0% { transform: rotate(48deg) translate(10%, 0); } 16% { transform: rotate(-52deg); } 24% { transform: rotate(-44deg); } 62% { transform: rotate(-44deg); opacity: 1; } 100% { transform: rotate(-20deg) translate(20%, 40%); opacity: 0; } }
 
@@ -103,7 +109,7 @@ button:focus-visible, #card :focus-visible { outline: 3px solid #14181a; outline
 #menu { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 #menu button { width: 100%; height: clamp(150px, 27dvh, 220px); background: var(--cream); border-top: 7px solid var(--ink); border-radius: 0 0 3px 3px; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; padding: 8px 2px 7px; }
 #menu b { writing-mode: vertical-rl; font: 400 21px/1.15 var(--label); letter-spacing: 0.02em; align-self: center; white-space: nowrap; }
-#menu small { font: 700 13px/1.2 var(--plain); }
+#menu small { text-align: center; font: 700 13px/1.2 var(--plain); }
 #menu button.full { background: var(--red); color: #fff; }
 #menu button:disabled { background: #8fae9b; color: #3d4c44; cursor: default; }
 /* 台本 */
@@ -123,7 +129,7 @@ button:focus-visible, #card :focus-visible { outline: 3px solid #14181a; outline
   #line { min-height: 0; padding: 14px 26px; font-size: clamp(18px, 4.6vh, 38px); }
   #line::after { left: -17px; top: 34%; border-width: 4px 18px 16px 0; border-color: transparent var(--cream) transparent transparent; }
   #box { margin: 22px 16px 16px 6px; }
-  #end { grid-column: 1 / 4; grid-row: 2; }
+  #end { grid-column: 1 / 4; grid-row: 2; align-self: end; min-height: 100%; }
   #swing { width: 26vh; left: 12%; bottom: 4%; }
   #end { justify-content: center; } #end > * { max-width: 880px; }
   #end .foot { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; } #end .foot .two { display: contents; }

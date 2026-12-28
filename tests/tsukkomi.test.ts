@@ -4,7 +4,7 @@ import { ORDER, TURTLE_AT, hall } from '../public/play/tsukkomi/draw.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const { HALL, NETA, NEVER, PRE, TOTAL, beatAt, best, found, fromCode, hit, letter, line, open, toCode } = logic as Any;
+const { HALL, NETA, NEVER, PRE, TOTAL, beatAt, best, ending, endsOf, found, fromCode, hit, letter, line, noses, open, softly, toCode } = logic as Any;
 
 describe('つっこみは1回だけ', () => {
   it('gives every line of every act its own word, answer and laughs, and one best place', () => {
@@ -23,13 +23,20 @@ describe('つっこみは1回だけ', () => {
         words.add(x.id + t);
       });
     }
-    expect(words.size).toBe(TOTAL);
+    expect(words.size).toBe(NETA.reduce((n: number, x: Any) => n + x.beats.length, 0));
   });
   it('does not always put the best place at the same point of an act', () => {
     const where = NETA.map((x: Any) => x.beats.findIndex((b: Any) => b[3] === best(x)) / (x.beats.length - 1));
     expect(Math.min(...where)).toBeLessThan(0.4);
     expect(Math.max(...where)).toBe(1);
     expect(new Set(where).size).toBeGreaterThanOrEqual(5);
+  });
+  it('lets the whole hall look before, or after, the best place: the noses never say which line it is', () => {
+    for (const x of NETA) {
+      const full = x.beats.map((_: Any, i: number) => i + 1).filter((b: number) => noses(x, b) === HALL);
+      expect(full.length, x.id).toBeGreaterThanOrEqual(3);
+      expect(full.some((b: number) => hit(x, b).n === best(x)), x.id).toBe(true);
+    }
   });
   it('belongs to the line before until the odd word has been said', () => {
     const x = NETA[0];
@@ -39,6 +46,22 @@ describe('つっこみは1回だけ', () => {
     expect(beatAt(x, 1, at)).toBe(1);
     expect(beatAt(x, 1, at + 1)).toBe(2);
     expect(hit(x, PRE).n).toBeLessThan(10);
+  });
+  it('ends in a way of its own wherever the one press was, and never without an ending', () => {
+    const all = new Set<string>();
+    for (const x of NETA) {
+      expect(x.ends[0][0], x.id).toBe(0);
+      expect(x.ends.length, x.id).toBeGreaterThanOrEqual(3);
+      const seen = new Set([NEVER, PRE, ...x.beats.map((_: Any, i: number) => i + 1)].map((b) => ending(x, b)));
+      expect(seen.size, x.id).toBe(endsOf(x));
+      for (const t of seen) {
+        expect([...(t as string)].length, t as string).toBeLessThanOrEqual(80);
+        all.add(t as string);
+      }
+    }
+    expect(all.size).toBe(TOTAL);
+    expect(softly('テレビはいい！ 床！')).toBe('テレビはいい……床……');
+    expect(softly('犬！！')).toBe('犬……');
   });
   it('carries only the act and the line to a friend', () => {
     NETA.forEach((x: Any, k: number) => {
@@ -55,10 +78,10 @@ describe('つっこみは1回だけ', () => {
   });
   it('opens the next act when one has been heard', () => {
     expect(NETA.map((_: Any, k: number) => open({}, k)).filter(Boolean)).toHaveLength(1);
-    const log = { [NETA[0].id]: [NEVER, 0, 3] };
+    const log = { [NETA[0].id]: [NEVER, 0, 5] };
     expect(open(log, 1)).toBe(true);
     expect(open(log, 2)).toBe(false);
-    expect(found(log)).toBe(1);
+    expect(found(log)).toBe(3);
   });
   it('seats forty in every shape of the hall, the tortoise among them', () => {
     for (const [w, h] of [[390, 420], [360, 300], [1100, 400], [700, 600]]) {
