@@ -59,7 +59,7 @@ export function kumaRow(mine: Readonly<Record<string, ThingId>>, today: string, 
 export function kanjiRow(year: number | undefined, opened: number, told: readonly string[]): Row | undefined {
   const key = `kanji:${year}`;
   if (!year || opened < 6 || told.includes(key)) return undefined;
-  return { about: 'kanji', kind: `あなたの${year}年の漢字`, line: '町の人が3文字持って待っています', more: '決めるのはカメの部長', told: key };
+  return { about: 'kanji', kind: `あなたの${year}年の漢字`, line: '候補の3文字がとどいています', more: 'カメの部長が1つ選びます', told: key };
 }
 
 /** On the last day of the year, for somebody who worked out a time with 「0時ちょうどに、サビ」: a thing to do, so it stays. */

@@ -31,7 +31,7 @@ import HomeBest from '../components/HomeBest.astro';
 import HomeYou from '../components/HomeYou.astro';
 import Nannin from '../components/Nannin.astro';
 import NanpunLink from '../components/NanpunLink.astro';
-import { publishedUso } from '../data/uso';
+import { publishedCases } from '../data/uso';
 import HomeRead from '../components/HomeRead.astro';
 import { artworkPath, gamePath, gamesPath, logPath, toolPath, toolsPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
@@ -102,7 +102,7 @@ const recent = newestWorks(
     })),
     ...allMysteries.map((m) => ({ kind: 'マーダーミステリー', title: m.data.title, href: mysteryPath(base, m.id), at: m.data.publishedAt })),
     ...allArtworks.map((a) => ({ kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), at: a.data.publishedAt })),
-    ...publishedUso().map((u) => ({ kind: 'うそさがし', title: u.title, href: usoPath(base, u.slug), at: jstDayStart(u.publishedAt) })),
+    ...publishedCases().map((u) => ({ kind: 'うそさがし', title: u.title, href: usoPath(base, u.slug), at: jstDayStart(u.publishedAt) })),
     { kind: 'ラジオ', title: 'となり町ラジオ', href: radioPath(base), at: new Date('2026-12-22T15:30:00+09:00') },
     { kind: '毎日の読みもの', title: 'あしたの人と、交換日記', href: joinBase(base, 'nikki/'), at: new Date('2026-12-23T13:05:00+09:00') },
     { kind: 'これからのこと', title: '番組表', href: bangumiPath(base), at: new Date('2026-12-23T12:20:00+09:00') },

@@ -25,7 +25,7 @@ export const PAPERS: Paper[] = [
   { id: 'hashi', tab: '橋', title: '橋のカメラ', from: '市が付けたもの。時計は消防と同じ', kind: 'rows', rows: [['15:53', '子どもが落ちる'], ['15:55', '男の人が川に入る'], ['15:59', '子どもを岸に上げる。遠くて顔は見えない']] },
   { id: 'kyaku', tab: 'お客', title: 'えさを買ったお客の話', from: 'きのう、電話で', kind: 'words', text: '3月12日ですよ。えさを包んでもらっていたら、橋のほうで大きな声がして、戸田さんは「なんだろうね」と言いました。それから、ゆっくりおつりを数えてくれました。' },
   { id: 'haitatsu', tab: '配達', title: '配達の紙', from: '木下（22歳）の3月12日', kind: 'rows', rows: [['15:50', '橋のたもとの家　配達ずみ'], ['16:31', 'つぎの家　28分おくれ'], ['メモ', '着がえに時間がかかったため']] },
-  { id: 'techo', tab: '手帳', title: 'おばあさんの手帳', from: '3年前に亡くなった、子どもの祖母', kind: 'words', text: '男の人が川から上げてくれた。ぬれた帽子で顔は見えず。わたしは膝がわるいので、先に店へ行ってもらう。店に着くと、戸田さんがゆいの横にいた。何度もお礼を言う。「いいえ」と言われる。' },
+  { id: 'techo', tab: '手帳', title: 'おばあさんの手帳', from: '3年前に亡くなった、子どもの祖母', kind: 'words', text: '男の人が川から上げてくれた。ぬれた帽子で顔は見えず。わたしは膝がわるいので、先に店へ行ってもらう。店に着くと、戸田さんが孫のゆいの横にいた。何度もお礼を言う。「いいえ」と言われる。' },
   { id: 'shoubou', tab: '通報', title: '119番の記録', from: '消防署　16時10分に受ける', kind: 'words', text: '「釣具店の戸田です。子どもが川に落ちたらしいです。息はしています」「川の、どのあたりですか」「ちょっと待って。……いま聞きました。橋の下だそうです」' },
 ];
 export const HOMES: Home[] = [
@@ -35,18 +35,18 @@ export const HOMES: Home[] = [
   { id: 'ashi', ask: '足が速そうですね', say: '町内で3位です。川までなら2分ですよ。', carve: '足は 町内三位' },
   { id: 'mono', ask: 'ものを大事にしますね', say: 'はくものは、長ぐつ1足だけです。30年、ほかの靴は持ったことがありません。', carve: '長ぐつ一足で 三十年', real: true },
   { id: 'boushi', ask: '帽子、新品みたいですね', say: 'これ、20年めです。1回もぬらしたことがないんです。雨の日は、置いて出ます。', carve: '帽子は ぬらさず', real: true },
-  { id: 'hitori', ask: '1人で助けたなんて、すごい', say: 'でしょう。橋のまわりには、おばあさんのほかに、だれもいませんでした。人っ子1人です。', carve: 'たった一人で' },
+  { id: 'hitori', ask: '1人で助けたなんて、すごい', say: 'でしょう。橋のまわりには、おばあさんのほかに、だれもいませんでした。私だけです。', carve: 'たった一人で' },
   { id: 'tsuri', ask: '釣り、うまいんでしょう', say: '冬の川でも、腰までつかりますからね。ぬれるのには、なれてます。', carve: '釣りの腕も たしか' },
   { id: 'ochitsuki', ask: 'いつも落ちついてますね', say: 'あわてたことが、1回もないんです。人に電話するときも、自分の目で見たことしか言いません。', carve: '何があっても あわてず' },
 ];
 
 export const KNOCKS: Knock[] = [
-  { say: 'dete', paper: 'hikae', door: 'kichin', gap: '1分もくるわない時計で、15時57分。男の人が川に入った2分あとに、戸田さんは店でえさを売っている。', fall: '……すぐ、というのは、言いすぎました。', flee: 'ああ、レジの時計がね、進んでたんです。', carve: '店の時計は 進んでいたが', wider: ['reji', '言ったでしょう。そのレジは、かってに進むんです。'] },
-  { say: 'dete', paper: 'kyaku', door: 'miokuri', gap: '何があっても角まで見送る人は、声がしたからといって走り出せない。', fall: '……見送りましたよ。あのお客も、角まで。', flee: 'そのおつりを渡して、それから走ったんです。', carve: 'おつりを渡してから 走り', wider: ['ashi', 'おつりを渡して、それから走ったんです。2分あれば着きますから。'] },
-  { say: 'kutsu', paper: 'shashin', door: 'mono', gap: '1足しかない長ぐつが、流されずに足もとにある。', fall: '……よく写ってますね、長ぐつ。', flee: '流されたから、店でべつのにはきかえたんです。', carve: '靴をなくしても 笑い' },
+  { say: 'dete', paper: 'hikae', door: 'kichin', gap: '1分もくるわない時計で、15時57分。男の人が川に入った2分あとに、戸田さんは店でえさを売っている。', fall: '……すぐ、というのは、言いすぎました。', flee: 'ああ、レジの時計がね、進んでたんです。', carve: '店の時計は 進んでいた', wider: ['reji', '言ったでしょう。そのレジは、かってに進むんです。'] },
+  { say: 'dete', paper: 'kyaku', door: 'miokuri', gap: '何があっても角まで見送る人は、声がしたからといって走り出せない。', fall: '……見送りましたよ。あのお客も、角まで。', flee: 'そのおつりを渡して、それから走ったんです。', carve: 'おつりを渡してから 走った', wider: ['ashi', 'おつりを渡して、それから走ったんです。2分あれば着きますから。'] },
+  { say: 'kutsu', paper: 'shashin', door: 'mono', gap: '1足しかない長ぐつが、流されずに足もとにある。', fall: '……よく写ってますね、長ぐつ。', flee: '流されたから、店でべつのにはきかえたんです。', carve: '靴をなくしても 笑った' },
   { say: 'hoka', paper: 'haitatsu', door: 'hitori', gap: 'だれもいなかったはずの橋のたもとに、着がえるほどぬれた人がいた。', fall: '……配達の人は、数えてませんでした。', flee: 'ああ、いましたね。見てただけですよ。川のそばは、はねるんです。', carve: '見ている人の 前で' },
   { say: 'hoka', paper: 'techo', door: 'boushi', gap: '川から上げた人の帽子は、ぬれていた。戸田さんの帽子は、1回もぬれていない。', fall: '……帽子の話は、しなければよかったですね。', flee: 'その帽子の男の人が、私です。', carve: '帽子の男とは この人', wider: ['tsuri', 'その帽子の男の人が、私です。ぬれるのには、なれてますから。'] },
-  { say: 'ageta', paper: 'shoubou', door: 'ochitsuki', gap: '見たことしか言わない人が、「落ちたらしい」と言い、場所を人に聞いている。見ていなかったからだ。', fall: 'あなた、釣りはしますか。しない人ほど、川のことを細かく聞くんですよ。……きょうは店を閉めます。', flee: 'あわてていて、頭がまっ白だったんです。だれだって、そうなるでしょう。', carve: '頭がまっ白でも 助け' },
+  { say: 'ageta', paper: 'shoubou', door: 'ochitsuki', gap: '見たことしか言わない人が、「落ちたらしい」と言い、場所を人に聞いている。見ていなかったからだ。', fall: 'あなた、釣りはしますか。しない人ほど、川のことを細かく聞くんですよ。……きょうは店を閉めます。', flee: 'あわてていて、頭がまっ白だったんです。だれだって、そうなるでしょう。', carve: '頭がまっ白でも 助けた' },
 ];
 /** All three must fall before he brings up the call himself. (With two, the third story went away unasked and three papers were never used, 第620回.) */
 export const NEEDED = 3;
@@ -85,7 +85,9 @@ export const saysOf = (s: State): SayId[] => (calledUp(s) ? ['ageta'] : START.sa
 export const papersOf = (s: State): PaperId[] => (calledUp(s) ? ['shoubou', ...START.papers] : START.papers);
 export const roomOf = (s: State): number => ROOM - s.cut.filter((c) => c !== 'call').length;
 
-const doors = (s: State, k: Knock): number => (s.fled.includes(k.paper) ? Infinity : s.homes.includes(k.door) ? 0 : 1);
+const doors = (s: State, k: Knock): number => (s.homes.includes(k.door) ? 0 : 1);
+/** He ran away from this paper and the way is still open: it would only be the same excuse again. */
+export const spentPaper = (s: State, paper: PaperId): boolean => s.fled.includes(paper) && !s.homes.includes(KNOCKS.find((k) => k.paper === paper)!.door);
 /** The cheapest pairs that still bring him down, or nothing when the stone would be full before that. */
 export function wayOf(s: State): Knock[] | null {
   const best = (id: SayId) => KNOCKS.filter((k) => k.say === id).sort((a, b) => doors(s, a) - doors(s, b))[0]!;
@@ -102,7 +104,7 @@ export function praise(s: State, id: HomeId): Shown {
   return { how: 'praise', say: h.after && s.homes.includes(h.after[0]) ? h.after[1] : h.say, face: 'proud', note: `石に「${h.carve}」と彫りました。`, state: settle({ ...s, homes: [...s.homes, id], cut: [...s.cut, id] }) };
 }
 export function show(s: State, say: SayId, paper: PaperId): Shown {
-  if (s.end || !saysOf(s).includes(say) || !papersOf(s).includes(paper) || s.fled.includes(paper)) throw new Error(`not on the counter: ${say} ${paper}`);
+  if (s.end || !saysOf(s).includes(say) || !papersOf(s).includes(paper) || spentPaper(s, paper)) throw new Error(`not on the counter: ${say} ${paper}`);
   const k = KNOCKS.find((x) => x.say === say && x.paper === paper);
   if (!k) return { how: 'plain', say: DODGES[`${say} ${paper}`] ?? PLAIN[paper], face: 'proud', note: '', state: s };
   if (s.homes.includes(k.door)) {
@@ -111,7 +113,7 @@ export function show(s: State, say: SayId, paper: PaperId): Shown {
     return { how: 'fall', say: k.fall, face: 'away', note: [k.gap, call && LAST].filter(Boolean).join(' '), state: call ? settle({ ...state, cut: [...s.cut, 'call'] }) : state };
   }
   const flee = k.wider && s.homes.includes(k.wider[0]) ? k.wider[1] : k.flee;
-  return { how: 'flee', say: flee, face: 'thin', note: `逃げられました。この紙はもう使えません。石に「${k.carve}」と彫りました。`, state: settle({ ...s, fled: [...s.fled, paper], cut: [...s.cut, paper] }) };
+  return { how: 'flee', say: flee, face: 'thin', note: `逃げられました。石に「${k.carve}」と彫りました。この紙は、うまくほめたあとなら、もう一度使えます。`, state: settle({ ...s, fled: [...s.fled, paper], cut: [...s.cut, paper] }) };
 }
 export const saidOf = (s: State, id: HomeId): string => {
   const h = HOMES.find((x) => x.id === id)!;

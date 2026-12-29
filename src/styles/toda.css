@@ -69,7 +69,11 @@
 @keyframes td-carve { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 .td-day { margin: 0; padding: 3px 18px; background: var(--ink); color: var(--on-ink); font-size: var(--fs-sm); text-align: center; }
 
+/* As tall as the window at least: with little in it the foot of the site came up under the button. */
 .td-desk { padding: 8px 16px 0; }
+.td-desk:not(.is-over) { display: flex; flex-direction: column; min-height: calc(100svh - var(--head-top, 57px)); }
+.td-desk > section { padding-bottom: 14px; }
+.td-desk .td-bar { margin-top: auto; }
 .td h1 { margin: 0; font: 700 var(--fs-sm)/1.5 var(--sans); }
 .td-voice { margin: 4px 0 0; min-height: 3em; font: 600 var(--fs-lg)/1.5 var(--mincho); }
 .td-voice::before { content: '「'; }
@@ -116,7 +120,8 @@
 .td dd { margin: 0; }
 .td .g0 { fill: #1b1b1b; } .td .g1 { fill: #cfccc4; stroke: #a9a69e; } .td .g2 { fill: #8d8a83; } .td .g3 { fill: #a9a69e; } .td .g4 { fill: #45433f; } .td .g5 { fill: #ece9e1; }
 .td .g-sign { fill: #ece9e1; font: 700 15px var(--sans); }
-.td .g-boot { fill: #fff; font: 700 11px var(--sans); }
+.td .boot { fill: #f7f5ef; stroke: #1b1b1b; stroke-width: 1.5; }
+.td .g-boot { fill: #1b1b1b; font: 700 11px var(--sans); }
 .td-bar { position: sticky; bottom: 0; display: flex; gap: 8px; margin: 14px -16px 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--ink); }
 .td-bar .btn-hi { flex: 1; min-width: 0; }
 /* The black of a pressed button is lost on the black strip. */
@@ -139,15 +144,16 @@
   .td { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .td-scene { grid-row: 1 / span 2; position: sticky; top: 0; display: flex; flex-direction: column; height: calc(100svh - var(--head-top, 57px)); align-self: start; }
   .td-shop { flex: 1; height: auto; }
-  .td-voice { font-size: var(--fs-xl); }
+  .td-voice { font-size: var(--fs-xl); min-height: 0; }
+  .td-tabs[data-td-papers] { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .td-paper svg { max-width: 270px; }
   .td-stone { right: 5%; bottom: 7%; width: 36%; height: 62%; padding-top: 34px; gap: 0; letter-spacing: 0.08em; }
   /* However many lines he has cut, they stay on the stone. */
   .td-stone p, .td-stone p:first-child { font-size: clamp(12px, calc((18vw - 12px) / var(--n, 1) / 1.45), var(--fs-xl)); }
   .td-desk, .td-end { padding: 24px clamp(24px, 4vw, 64px) 0; }
-  /* The button stays at the foot of the window, whatever paper lies open. */
-  .td-desk:not(.is-over) { display: flex; flex-direction: column; min-height: calc(100svh - var(--head-top, 57px)); }
-  .td-desk .td-bar { margin-top: auto; }
   .td-end { grid-column: 2; padding-bottom: 60px; }
   .td-bar { margin-inline: calc(-1 * clamp(24px, 4vw, 64px)); padding-inline: clamp(24px, 4vw, 64px); }
 }
 @media (prefers-reduced-motion: reduce) { .td-stone p.is-cut { animation: none; } .td-stone, .td-stone p::after { transition: none; } }
+.td-after { padding: 24px 0 0; }
+.td-after > p { margin: 0 0 8px; color: var(--muted); font-size: var(--fs-sm); }

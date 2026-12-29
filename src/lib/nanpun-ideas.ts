@@ -73,6 +73,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'uso:hachiji', min: 3, feel: 'solve', say: { hitori: '記録は4つだけ。うそさがしをはじめてやるならここから。', futari: '2人で同じ画面を。先に見つけたほうは、だまって待ちます。' } },
   { ref: 'uso:ebi', min: 6, feel: 'solve', say: { hitori: 'ろうのえびをだれかがかじりました。うそは1行だけ。', futari: '1人が人の話、もう1人が残りの記録を読んで。' } },
   { ref: 'uso:kanransha', min: 6, feel: 'solve', say: { hitori: '閉まった遊園地で、観覧車がひと回りしました。うそは1行だけ。', futari: '1人が人の話、もう1人が残りの記録を読んで。' } },
+  { ref: 'uso:toda', min: 6, feel: 'solve', laugh: true, say: { hitori: '手がらをじまんする人を、ほめて追いつめます。', futari: '1人がほめる係、もう1人が紙を出す係。' } },
   { ref: 'uso:jitensha', min: 10, feel: 'solve', say: { hitori: '川に流された自転車が、直って帰ってきました。うそは1行だけ。', futari: '1人が人の話、もう1人が残りの記録を読んで。' } },
   { ref: 'uso:tebukuro', min: 10, feel: 'solve', say: { hitori: 'なくした手ぶくろが、2つ見つかります。うそは1行だけ。', futari: '1人が人の話、もう1人が残りの記録を読んで。' } },
   { ref: 'uso:tokei', min: 10, feel: 'solve', say: { hitori: '時計が正しかった夜の話です。紙に時刻を書くと早い。', futari: '1人が人の話、もう1人が時刻の記録を読んで。' } },

@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { publishedUso } from '../../data/uso';
+import { publishedCases } from '../../data/uso';
 import { publishedArtworks } from '../../lib/artworks';
 import { PUBLISHED, TRICKS, damashiePath } from '../../lib/damashie/list';
 import { worksByDay } from '../../lib/devlog';
@@ -50,7 +50,7 @@ export async function logWorksByDay(base: string) {
       }),
     ),
     ...mysteries.map((m) => dated({ kind: 'マーダーミステリー', title: m.data.title, href: mysteryPath(base, m.id), publishedAt: m.data.publishedAt, picture: { src: mysteryCoverPath(base, m.id), ratio: 3 / 4 } })),
-    ...publishedUso().map((u) => dated({ kind: 'うそさがし', title: u.title, href: usoPath(base, u.slug), publishedAt: jstDayStart(u.publishedAt), picture: { src: mysteryCoverPath(base, u.slug), ratio: 3 / 4 } })),
+    ...publishedCases().map((u) => dated({ kind: 'うそさがし', title: u.title, href: usoPath(base, u.slug), publishedAt: jstDayStart(u.publishedAt), picture: { src: mysteryCoverPath(base, u.slug), ratio: 3 / 4 } })),
     ...artworks.map((a) => dated({ kind: 'ギャラリー', title: a.data.title, href: artworkPath(base, a.id), publishedAt: a.data.publishedAt, picture: { src: artFilePath(base, a.id, a.data.thumbnail), ratio: WIDE_THUMB.has(a.id) ? 4 / 3 : artRatio(a.data.aspectRatio) } })),
     ...publishedTools().map((t) => dated({ kind: 'ツール', title: t.title, href: toolPath(base, t.slug), publishedAt: toolDate(t), words: openedAs(`page:tools/${t.slug}/`), picture: jpg(`tools/thumbs/${t.slug}.jpg`, 8 / 5) })),
     ...EXPERIMENTS.map((e) => dated({ kind: '実験室', title: e.title, href: labPath(base, e.slug), publishedAt: new Date(e.publishedAt), words: openedAs(`page:lab/${e.slug}/`), picture: { svg: `<svg viewBox="0 0 320 200">${labArt(e.slug)}</svg>`, ratio: 8 / 5 } })),

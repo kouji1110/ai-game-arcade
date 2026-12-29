@@ -4,7 +4,7 @@ import { IDEAS } from '../src/lib/nanpun-ideas';
 import { LIVE_REF, WHO, clockAt, hourMost, makePlan, minutesFor, parseRunning, planCode, planEnd, planFromCode, slackOf, swapSlot, whereIn, type Running } from '../src/lib/nanpun';
 import { countChars, readingMinutes } from '../src/lib/stories';
 import { FILMS } from '../src/lib/film';
-import { USO_CASES } from '../src/data/uso';
+import { publishedCases } from '../src/data/uso';
 import { publishedTools } from '../src/lib/tools';
 
 const feel = (ref: string) => IDEAS.find((i) => i.ref === ref)?.feel;
@@ -23,7 +23,7 @@ describe('いま、何分ありますか', () => {
         if (/^pictures:/m.test(text)) expect(min, ref).toBeLessThanOrEqual(5);
         else if (!text.includes('<ol class="cap"') && !text.includes('class="ssid"') && !text.includes('\nshrink:') && !text.includes('\nstairs:') && !text.includes('\ncross:') && !text.includes('\ntecho:')) expect(Math.abs(readingMinutes(countChars(text)) - min), ref).toBeLessThanOrEqual(1);
       } else if (kind === 'film') expect(slug === 'hayaokuri' || slug in FILMS, ref).toBe(true);
-      else if (kind === 'uso') expect(USO_CASES.some((c) => c.slug === slug && !c.draft), ref).toBe(true);
+      else if (kind === 'uso') expect(publishedCases().some((c) => c.slug === slug), ref).toBe(true);
       else if (kind === 'tool') expect(publishedTools().some((t) => t.slug === slug), ref).toBe(true);
       else if (kind === 'mystery') expect(existsSync(`src/content/mysteries/${slug}.md`), ref).toBe(true);
       else expect(existsSync(`src/pages/${slug}.astro`) || existsSync(`src/pages/${slug}/index.astro`), ref).toBe(true);

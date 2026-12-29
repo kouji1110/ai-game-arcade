@@ -24,6 +24,7 @@ const all = [
   ...names('src/content/lives', '.md').map((s) => `/lives/${s}/`),
   ...names('src/pages/tools', '.astro').map((s) => `/tools/${s}/`),
   ...names('src/data/uso', '.ts').map((s) => `/mysteries/uso/${s}/`),
+  '/mysteries/toda/',
   ...names('src/content/mysteries', '.md').map((s) => `/mysteries/${s}/`),
   '/lab/',
   '/zukan/',
@@ -217,7 +218,8 @@ for (const path of paths) {
     };
   });
   let html;
-  if (/^\/mysteries\/[^/]+\/$/.test(path)) d.hook = /^hook: (.+)$/m.exec(readFileSync(join(root, 'src/content', `${path.slice(1, -1)}.md`), 'utf8'))[1];
+  const alone = path.includes('/uso/') || path === '/mysteries/toda/';
+  if (/^\/mysteries\/[^/]+\/$/.test(path) && !alone) d.hook = /^hook: (.+)$/m.exec(readFileSync(join(root, 'src/content', `${path.slice(1, -1)}.md`), 'utf8'))[1];
   const life = d.description.match(/^(\d{4})年、(.+?生まれ)。(.*)$/s);
   if (path.startsWith('/lives/') && life) html = personCard({ name: d.title, pic: `data:image/jpeg;base64,${readFileSync(join(root, 'public', `${path.replace(/^\/|\/$/g, '')}.jpg`)).toString('base64')}`, hue: d.hue || 60, where: `${life[1]}年、${life[2]}`, say: life[3] });
   else if (path === '/mysteries/') {
@@ -226,8 +228,8 @@ for (const path of paths) {
   } else if (path.startsWith('/mysteries/')) {
     const how = await phone.evaluate(() => [...document.querySelectorAll('.case-hero .case-fact')].map((f) => f.textContent.replace(/\s+/g, '')));
     // 人数3人 / 進行役なし / 時間約1時間 → 3人・約1時間
-    const [kind, line, say] = path.includes('/uso/')
-      ? ['うそさがし', `ひとりで・${/約\d+分/.exec(d.description)?.[0] ?? '約10分'}`, d.description.split('ひとりで読んで')[0]]
+    const [kind, line, say] = alone
+      ? ['うそさがし', `ひとりで・${/約\d+分/.exec(d.description)?.[0] ?? '約6分'}`, d.description.split('ひとりで読んで')[0]]
       : ['マーダーミステリー', `${how[0].replace('人数', '')}で・${how[2].replace('時間', '')}`, d.hook];
     html = mysteryCard({ kind, how: line, say, pic: jpg(`covers/mysteries/${path.split('/').at(-2)}.jpg`) });
   } else if (path === '/radio/kasa/') html = serialCard(d);

@@ -1,6 +1,6 @@
 import { crossText } from './cross';
 import { getCollection } from 'astro:content';
-import { publishedUso } from '../data/uso';
+import { publishedCases } from '../data/uso';
 import { TRICKS, damashiePath } from './damashie/list';
 import { SEA, seaPath } from './zukan/umi';
 import { MICRO, microPath } from './zukan/mikuro';
@@ -122,7 +122,7 @@ export async function sagasuWorks(base: string): Promise<SagasuWork[]> {
     ...ITEMS.map((i): SagasuWork => ({ k: '図鑑', t: `${i.yomi}（${i.name}）`, h: zukanPath(base, i.slug), l: [i.pitch, ...i.body, i.care].map(line) })),
     // The question only, never the answer.
     ...EXPERIMENTS.map((e): SagasuWork => ({ k: '実験室', t: e.title, h: labPath(base, e.slug), l: [e.known, e.summary, ...(e.ask ? [...e.ask.steps, e.ask.q] : [])].map(line) })),
-    ...publishedUso().map((u): SagasuWork => ({ k: 'ミステリー', t: u.title, h: usoPath(base, u.slug), p: small(mysteryCoverPath(base, u.slug)), l: [u.summary, ...u.intro].map(line) })),
+    ...publishedCases().map((u): SagasuWork => ({ k: 'ミステリー', t: u.title, h: usoPath(base, u.slug), p: small(mysteryCoverPath(base, u.slug)), l: [u.summary, ...u.intro].map(line) })),
     ...CORNERS.map(([t, y, path, about]): SagasuWork => ({ k: 'ページ', t, y, h: joinBase(base, path), l: [line(about)] })),
     ...publishedMysteries(await getCollection('mysteries')).map((m): SagasuWork => ({
       k: 'ミステリー', t: m.data.title, h: mysteryPath(base, m.id), p: small(mysteryCoverPath(base, m.id)), l: [line(m.data.description)],

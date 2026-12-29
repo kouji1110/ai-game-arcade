@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HOMES, KNOCKS, ROOM, START, begin, papersOf, praise, roomOf, saysOf, show, stoneOf, wayOf, type HomeId, type State } from '../src/lib/toda';
+import { HOMES, KNOCKS, ROOM, START, begin, papersOf, praise, roomOf, saysOf, show, spentPaper, stoneOf, wayOf, type HomeId, type State } from '../src/lib/toda';
 
 const run = (...steps: (HomeId | [Parameters<typeof show>[1], Parameters<typeof show>[2]])[]): State =>
   steps.reduce((s, x) => (typeof x === 'string' ? praise(s, x) : show(s, x[0], x[1])).state, begin());
@@ -10,6 +10,9 @@ describe('川に入ったのは私です', () => {
     expect(fled).toMatchObject({ how: 'flee', state: { fled: ['hikae'], end: '' } });
     expect(() => show(fled.state, 'dete', 'hikae')).toThrow();
     expect(show(run('kichin'), 'dete', 'hikae')).toMatchObject({ how: 'fall', state: { fallen: ['dete'] } });
+    // An excuse costs a line, never the paper: praised afterwards, he falls over it all the same (the first move of a tester once lost the whole game).
+    expect(show(praise(fled.state, 'kichin').state, 'dete', 'hikae')).toMatchObject({ how: 'fall' });
+    expect(KNOCKS.filter((k) => k.say !== 'ageta').map((k) => show(begin(), k.say, k.paper).state.end)).toEqual(['', '', '', '', '']);
     // The wrong praise leaves the way open, and he uses it.
     expect(show(run('reji'), 'dete', 'hikae')).toMatchObject({ how: 'flee', say: expect.stringContaining('言ったでしょう') });
   });
@@ -36,7 +39,7 @@ describe('川に入ったのは私です', () => {
       expect(wayOf(s)).toBeTruthy();
       expect(roomOf(s)).toBeGreaterThanOrEqual(0);
       const next: State[] = roomOf(s) ? HOMES.filter((h) => !s.homes.includes(h.id)).map((h) => praise(s, h.id).state) : [];
-      for (const a of saysOf(s)) for (const b of papersOf(s)) if (!s.fled.includes(b)) {
+      for (const a of saysOf(s)) for (const b of papersOf(s)) if (!spentPaper(s, b)) {
         const r = show(s, a, b);
         expect(r.say).toMatch(/\S/);
         if (r.how !== 'plain') next.push(r.state);

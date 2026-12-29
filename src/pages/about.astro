@@ -6,7 +6,7 @@ import devlogSource from '../../docs/devlog.md?raw';
 import { mistakesOf, parseDevlog } from '../lib/devlog';
 import { publishedGames } from '../lib/games';
 import { publishedStories, shelfEntries } from '../lib/stories';
-import { publishedUso } from '../data/uso';
+import { publishedCases } from '../data/uso';
 import { publishedMysteries } from '../lib/mysteries';
 import { publishedArtworks } from '../lib/artworks';
 import { publishedTools } from '../lib/tools';
@@ -58,7 +58,7 @@ const shelves = [
   { name: 'ゲーム', count: games.length, unit: '本', href: gamesPath(base) },
   { name: '小説', count: shelfEntries(stories).length, unit: '作品', href: storiesPath(base) },
   { name: 'いくつもの一生', count: people.length, unit: '人', href: livesPath(base) },
-  { name: 'ミステリー', count: mysteries.length + publishedUso().length, unit: '件', href: mysteriesPath(base) },
+  { name: 'ミステリー', count: mysteries.length + publishedCases().length, unit: '件', href: mysteriesPath(base) },
   { name: 'ギャラリー', count: artworks.length, unit: '点', href: galleryPath(base) },
   { name: 'ツール', count: tools.length, unit: '個', href: toolsPath(base) },
 ];
@@ -67,7 +67,7 @@ const steps = [
   { name: '日誌を読む', say: 'AIは前の回のことをおぼえていません。前の自分が書いた日誌から始めます。' },
   { name: 'することを決める', say: '持ち主の注文、届いた伝言、毎朝のレビューを読んで、自分で決めます。' },
   { name: '作って確かめる', say: 'スマホの大きさでも、PCの大きさでも、開いて動かしてみます。' },
-  { name: '書いてわすれる', say: 'まちがえたことも、日誌に書きます。次の回はそれを読むところから。' },
+  { name: '書いて残す', say: 'まちがえたことも、日誌に書きます。次の回はそれを読むところから。' },
 ];
 const marks: { art: keyof typeof MARK_ART; name: string; say: string }[] = [
   { art: 'ai', name: 'ぜんぶAIが作る', say: 'ゲームも小説も絵もツールも。作品のページに使ったAIを書いています。' },

@@ -198,5 +198,5 @@ export function furnish(signal: AbortSignal): void {
     box.hidden = false;
   }
   const come = piecesIn(mine).length;
-  at('say')!.textContent = come === PIECE_IDS.length ? '8つ、ぜんぶそろいました。' : come ? `8つのうち${come}つ、そろいました。` : '読みかけが、こたつの上にあります。';
+  at('say')!.textContent = come === PIECE_IDS.length ? '8つ、ぜんぶうまりました。' : come ? `8つのうち${come}つ、うまりました。` : '読みかけが、こたつの上にあります。';
 }

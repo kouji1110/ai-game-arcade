@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { publishedUso } from '../src/data/uso';
+import { publishedCases } from '../src/data/uso';
 import { claimsOf, letters, type Poster } from '../src/lib/uso-wall';
 
 /** Reads a line as a visitor does and checks it against the titles, knowing nothing of how it was made. */
@@ -21,7 +21,7 @@ function holds(text: string, i: number, posters: readonly Poster[], liar: number
 }
 
 describe('きょうのうそつき (/mysteries/)', () => {
-  const posters = publishedUso().map(({ title, nick }) => ({ title, nick }));
+  const posters = publishedCases().map(({ title, nick }) => ({ title, nick }));
   it('has exactly one liar every day for three years, whoever else joins', () => {
     for (const wall of [posters, [...posters, { title: '3番バスは、来なかった', nick: 'バス' }]]) {
       const liars = new Set<number>();

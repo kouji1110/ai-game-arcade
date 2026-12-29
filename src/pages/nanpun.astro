@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BookCover from '../components/BookCover.astro';
 import MysteryCover from '../components/MysteryCover.astro';
-import { publishedUso } from '../data/uso';
+import { publishedCases } from '../data/uso';
 import { FILMS } from '../lib/film';
 import { publishedArtworks } from '../lib/artworks';
 import { publishedGames } from '../lib/games';
@@ -24,7 +24,7 @@ const stories = new Map(publishedStories(await getCollection('stories')).map((s)
 const arts = new Map(publishedArtworks(await getCollection('artworks')).map((a) => [a.id, a]));
 const mysteries = new Map(publishedMysteries(await getCollection('mysteries')).map((m) => [m.id, m]));
 const tools = new Map(publishedTools().map((t) => [t.slug, t]));
-const uso = new Map(publishedUso().map((u) => [u.slug, u]));
+const uso = new Map(publishedCases().map((u) => [u.slug, u]));
 // Cut from the pages themselves by scripts/nanpun-thumbs.mjs.
 const card = (name: string) => joinBase(base, `nanpun/${name}.jpg`);
 const PAGES: Record<string, { title: string; kind: string; at?: string }> = {

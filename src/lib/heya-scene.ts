@@ -1,7 +1,7 @@
 /**
- * あなたの部屋, the first screen: the room itself, drawn as one picture out of what this browser holds. Eight things come into
- * it one by one; the place of one that has not come yet is a chalk line on the wall with its name. Two rooms, one for a
- * computer and one for a phone, and each thing is drawn into the box the room gives it. Rules: docs/works/heya.md.
+ * あなたの部屋, the first screen: the room itself, drawn as one picture out of what this browser holds. Eight things stand
+ * in it; one that nothing has come into yet stands there empty (bare boards, pale marks where posters hung) under a slip with its name.
+ * Two rooms, one for a computer and one for a phone, and each thing is drawn into the box the room gives it. Rules: docs/works/heya.md.
  */
 import type { Room, Thing } from './heya';
 
@@ -9,16 +9,16 @@ export type Piece = 'posters' | 'days' | 'frames' | 'lab' | 'shots' | 'shelf' | 
 interface Box { x: number; y: number; w: number; h: number }
 export interface Plan { id: 'wide' | 'tall'; w: number; h: number; floor: number; font: number; window: Box; kotatsu: Box; mochi: Box; at: Record<Piece, Box> }
 
-/** What each thing is called, what brings it (`how` on the wall of a computer, `more` when its place is pressed), where that begins, and the part of the page that shows it from near. */
+/** What each thing is called, what fills it (`how` for whoever listens to the page, `more` when it is pressed), where that begins, and the part of the page that shows it from near. */
 export const PIECES: Record<Piece, { name: string; how: string; more: string; go: string; from: string; to: string }> = {
   posters: { name: 'ポスター', how: 'ゲームを1つ遊ぶ', more: 'ゲームを1つ遊ぶと、そのポスターがここにはられます。', go: 'ゲームをえらぶ', from: 'games/', to: 'hy-wall-t' },
-  days: { name: 'カレンダー', how: '毎日の問題を解く', more: '毎日の問題を1つ解くと、とどきます。解いた日に丸がつきます。', go: '毎日の問題へ', from: 'games/#daily', to: 'hy-days-t' },
+  days: { name: 'カレンダー', how: '毎日の問題を解く', more: '毎日の問題を1つ解くと、解いた日に丸がつきます。', go: '毎日の問題へ', from: 'games/#daily', to: 'hy-days-t' },
   frames: { name: '人の写真', how: 'だれかの一生を読む', more: '「いくつもの一生」でだれか1人を読みはじめると、その人の写真がかかります。', go: '人をえらぶ', from: 'lives/', to: 'hy-frames-t' },
-  lab: { name: '黒板', how: '実験を勘で答える', more: '実験室の問いに勘で答えて、実験で確かめると、とどきます。カメの部長と点をくらべます。', go: '実験室へ', from: 'lab/', to: 'hy-board-t' },
+  lab: { name: '黒板', how: '実験を勘で答える', more: '実験室の問いに勘で答えて、実験で確かめると、点が入ります。カメの部長と勝負です。', go: '実験室へ', from: 'lab/', to: 'hy-board-t' },
   shots: { name: 'ゲームの写真', how: '写真の出るゲームを遊ぶ', more: '終わりに1枚の絵が出るゲームを遊ぶと、その絵がここにとまります。', go: 'どんな写真か見る', from: 'games/album/', to: 'hy-shots-t' },
-  shelf: { name: '本棚', how: '小説を1つ読み終える', more: '小説を1つ、終わりまで読むと、その本が入ってとどきます。', go: '小説をえらぶ', from: 'stories/', to: 'hy-shelf-t' },
-  tools: { name: '道具箱', how: 'ツールを1つ使う', more: 'ツールに何か書きこむと、その道具が入ってとどきます。', go: 'ツールをえらぶ', from: 'tools/', to: 'hy-tools-t' },
-  solved: { name: '解いた事件', how: 'うそを1つ見つける', more: '「うそさがし」で、記録の中のうそを1つ見つけると、とどきます。', go: '事件をえらぶ', from: 'mysteries/', to: 'hy-solved-t' },
+  shelf: { name: '本棚', how: '小説を1つ読み終える', more: '小説を1つ、終わりまで読むと、その本がここにならびます。', go: '小説をえらぶ', from: 'stories/', to: 'hy-shelf-t' },
+  tools: { name: '道具箱', how: 'ツールを1つ使う', more: 'ツールに何か書きこむと、その道具がここに入ります。', go: 'ツールをえらぶ', from: 'tools/', to: 'hy-tools-t' },
+  solved: { name: '解いた事件', how: 'うそを1つ見つける', more: '「うそさがし」で、記録の中のうそを1つ見つけると、その事件がここに入ります。', go: '事件をえらぶ', from: 'mysteries/', to: 'hy-solved-t' },
 };
 export const PIECE_IDS = Object.keys(PIECES) as Piece[];
 
@@ -48,7 +48,13 @@ const DRAW: Record<Piece, (b: Box, room: Room, plan: Plan, day: string) => strin
   posters({ w, h }, room, plan) {
     const many = plan.id === 'wide' ? 4 : 3;
     const pw = Math.min((w - (many - 1) * w * 0.035) / many, h * 0.75);
-    return room.posters.slice(0, many).map((p, i) => {
+    // The wall is paler where somebody's posters once hung, and one strip of tape is left.
+    const marks = Array.from({ length: many }, (_, i) => {
+      if (i < room.posters.length) return '';
+      const x = i * (pw + w * 0.035);
+      return `${rect(x, 0, pw, pw / 0.75, '#ffffff', 'opacity=".13"')}${i === many - 1 ? turned(-9, x + pw / 2, 0, rect(x + pw * 0.33, -pw * 0.06, pw * 0.34, pw * 0.13, '#fff6e3', 'opacity=".9"')) : ''}`;
+    }).join('');
+    return marks + room.posters.slice(0, many).map((p, i) => {
       const x = i * (pw + w * 0.035);
       return turned([-1.4, 1.2, -0.6, 1.7][i]!, x + pw / 2, h / 2, `${image(p, x, 0, pw, pw / 0.75)}${rect(x + pw * 0.33, -pw * 0.06, pw * 0.34, pw * 0.13, '#fff6e3', 'opacity=".9"')}`);
     }).join('');
@@ -68,6 +74,11 @@ const DRAW: Record<Piece, (b: Box, room: Room, plan: Plan, day: string) => strin
   frames({ w, h }, room) {
     // One large, two small beside it.
     const places = [box(0, 0, w * 0.58, h), box(w * 0.66, 0, w * 0.34, h * 0.46), box(w * 0.66, h * 0.54, w * 0.34, h * 0.46)];
+    if (!room.frames.length)
+      return places.map((p) => {
+        const e = Math.max(3, p.w * 0.07);
+        return `${rect(p.x, p.y, p.w, p.h, '#c08a4e')}${rect(p.x + e, p.y + e, p.w - 2 * e, p.h - 2 * e, '#efe3cb')}${rect(p.x + 2.4 * e, p.y + 2.4 * e, p.w - 4.8 * e, p.h - 4.8 * e, '#d8c7a6')}`;
+      }).join('');
     return room.frames.slice(0, 3).map((f, i) => {
       const p = places[i]!;
       const e = Math.max(3, p.w * 0.07);
@@ -77,7 +88,7 @@ const DRAW: Record<Piece, (b: Box, room: Room, plan: Plan, day: string) => strin
   lab({ w, h }, room) {
     const s = Math.min(h * 0.2, w * 0.125);
     const row = (y: number, who: string, score: number) => `<text x="${n(w * 0.12)}" y="${n(y)}" font-size="${n(s * 0.8)}" fill="#ffffff">${who}</text><text class="hr-big" x="${n(w * 0.88)}" y="${n(y)}" font-size="${n(s * 1.5)}" fill="#ffffff" text-anchor="end">${score}</text>`;
-    return `${rect(0, 0, w, h, '#c08a4e')}${rect(w * 0.045, w * 0.045, w * 0.91, h - w * 0.09, '#1d2a28')}${row(h * 0.44, 'あなた', room.lab?.right ?? 0)}${row(h * 0.78, 'カメの部長', room.lab?.kame ?? 0)}${rect(w * 0.12, h * 0.55, w * 0.76, 1.5, '#5d6f6a')}`;
+    return `${rect(0, 0, w, h, '#c08a4e')}${rect(w * 0.045, w * 0.045, w * 0.91, h - w * 0.09, '#1d2a28')}${room.lab ? `${row(h * 0.44, 'あなた', room.lab.right)}${row(h * 0.78, 'カメの部長', room.lab.kame)}${rect(w * 0.12, h * 0.55, w * 0.76, 1.5, '#5d6f6a')}` : `<path d="M${n(w * 0.12)} ${n(h * 0.3)}q${n(w * 0.3)} ${n(-h * 0.14)} ${n(w * 0.62)} ${n(h * 0.02)}" fill="none" stroke="#33453f" stroke-width="${n(h * 0.1)}" stroke-linecap="round"/>${rect(w * 0.7, h * 0.9, w * 0.12, h * 0.035, '#ffffff')}`}`;
   },
   shots({ w, h }, room) {
     const pw = w * 0.4;
@@ -86,7 +97,7 @@ const DRAW: Record<Piece, (b: Box, room: Room, plan: Plan, day: string) => strin
     return `${rect(0, 0, w, h, '#8d5f31')}${rect(w * 0.04, w * 0.04, w * 0.92, h - w * 0.08, '#c99b66')}${room.shots.slice(0, 3).map((_, i) => {
       const [x, y, deg] = where[i]!;
       return turned(deg, x * w + pw / 2, y * h, `${rect(x * w, y * h, pw, ph, '#ffffff')}<image data-shot="${i}" x="${n(x * w + pw * 0.06)}" y="${n(y * h + pw * 0.06)}" width="${n(pw * 0.88)}" height="${n(ph - pw * 0.24)}" preserveAspectRatio="xMidYMid slice"/><circle cx="${n(x * w + pw / 2)}" cy="${n(y * h + 1)}" r="${n(w * 0.022)}" fill="#c8412f"/>`);
-    }).join('')}`;
+    }).join('')}${room.shots.length ? '' : where.map(([x, y]) => `<circle cx="${n(x * w + pw / 2)}" cy="${n(y * h + h * 0.06)}" r="${n(w * 0.022)}" fill="#c8412f"/>`).join('')}`;
   },
   shelf({ w, h }, room) {
     const side = w * 0.045;
@@ -120,11 +131,11 @@ const DRAW: Record<Piece, (b: Box, room: Room, plan: Plan, day: string) => strin
   },
   tools({ w, h }, room) {
     const two = room.tools.slice(0, 2).map((t, i) => turned([-7, 6][i]!, w * (0.32 + i * 0.36), h * 0.6, image(t, w * (0.12 + i * 0.38), h * 0.04, w * 0.38, h * 0.5))).join('');
-    return `<path d="M${n(w * 0.3)} ${n(h * 0.5)}V${n(h * 0.02)}H${n(w * 0.7)}V${n(h * 0.5)}" fill="none" stroke="#16382f" stroke-width="${n(w * 0.05)}"/>${two}<path d="M0 ${n(h * 0.42)}H${n(w)}L${n(w * 0.96)} ${n(h)}H${n(w * 0.04)}z" fill="#d1603a"/>${rect(0, h * 0.42, w, h * 0.12, '#a84425')}${rect(w * 0.42, h * 0.49, w * 0.16, h * 0.16, '#fff6e3')}`;
+    return `<path d="M${n(w * 0.3)} ${n(h * 0.5)}V${n(h * 0.02)}H${n(w * 0.7)}V${n(h * 0.5)}" fill="none" stroke="#16382f" stroke-width="${n(w * 0.05)}"/>${two}<path d="M0 ${n(h * 0.42)}H${n(w)}L${n(w * 0.96)} ${n(h)}H${n(w * 0.04)}z" fill="#d1603a"/>${rect(0, h * 0.42, w, h * 0.12, '#a84425')}${room.tools.length ? rect(w * 0.42, h * 0.49, w * 0.16, h * 0.16, '#fff6e3') : ''}`;
   },
   solved({ w, h }, room) {
     const two = room.solved.slice(0, 2).map((c, i) => turned([-4, 5][i]!, w * (0.3 + i * 0.4), h * 0.6, image(c, w * (0.08 + i * 0.42), h * 0.02, w * 0.4, h * 0.6))).join('');
-    return `${rect(w * 0.03, h * 0.3, w * 0.94, h * 0.2, '#8a5f2c')}${two}${rect(0, h * 0.4, w, h * 0.6, '#d9a765')}${rect(w * 0.18, h * 0.54, w * 0.64, h * 0.3, '#fff6e3')}${words(w / 2, h * 0.76, `解決 ${room.solved.length}件`, h * 0.17, '#2a1a0b', 'font-weight="700"')}`;
+    return `${rect(w * 0.03, h * 0.3, w * 0.94, h * 0.2, '#8a5f2c')}${two}${rect(0, h * 0.4, w, h * 0.6, '#d9a765')}${room.solved.length ? `${rect(w * 0.18, h * 0.54, w * 0.64, h * 0.3, '#fff6e3')}${words(w / 2, h * 0.76, `解決 ${room.solved.length}件`, h * 0.17, '#2a1a0b', 'font-weight="700"')}` : ''}`;
   },
 };
 
@@ -160,7 +171,10 @@ const mochi = ({ w, h }: Box) => `<path d="M${n(w * 0.16)} ${n(h * 0.68)}H${n(w 
 
 const WINDOW = `<rect class="hy-sky" x="8" y="8" width="284" height="172"/><circle class="hy-sun" cx="226" cy="52" r="17"/><path class="hy-hill" d="M8 130q50-42 104-14t92-20t88 24v60H8z"/><path class="hy-roofs" d="M20 180v-38l22-16l22 16v38zM74 180v-54h34v54zM118 180v-30l26-18l26 18v30zM182 180v-46h20v-12h8v12h12v46zM232 180v-34l24-16l24 16v34z"/><path class="hy-lit" d="M36 150h11v11H36zM82 136h8v8h-8zM95 152h8v8h-8zM138 156h12v10h-12zM192 146h9v9h-9zM250 154h11v11h-11z"/><path class="hy-sash" d="M8 8h284v172H8zM150 8v172M8 92h284"/><rect class="hy-sill" y="180" width="300" height="14" rx="3"/><g class="hy-bucho" data-hy-bucho><path d="M-15 0v-7h6v7zM5 0v-7h6v7zM14-8q8-9 13-5t-1 8t-12 3z" fill="#7f9a4c"/><path d="M-20-6q2-19 18-19t18 19z" fill="#5b6b34"/><path d="M-10-8l4-10h8l4 10" fill="none" stroke="#7f9a4c" stroke-width="2.5"/><circle cx="23" cy="-11" r="1.6" fill="#14161b"/></g>`;
 
-/** Which of the eight things have come. */
+/** How far down an empty thing its slip hangs: over the lower edge, like the label under a picture, or on the front of what stands on the floor. */
+const SLIP: Record<Piece, number> = { posters: 0.92, days: 1, frames: 1, lab: 1, shots: 1, shelf: 0.5, tools: 0.76, solved: 0.69 };
+
+/** Which of the eight things have something in them. */
 export const piecesIn = (room: Room): Piece[] => PIECE_IDS.filter((id) => (id === 'lab' ? !!room.lab : room[id].length > 0));
 
 export const EMPTY_ROOM: Room = { desk: [], posters: [], shelf: [], frames: [], solved: [], tools: [], shots: [], lab: null, days: [] };
@@ -180,11 +194,11 @@ export function drawRoom(plan: Plan, room: Room, day: string, hour: number, href
     const b = plan.at[id];
     const p = PIECES[id];
     const there = here.includes(id);
-    const inside = there
-      ? DRAW[id](b, room, plan, day)
-      : `<rect class="hr-chalk" x="1" y="1" width="${n(b.w - 2)}" height="${n(b.h - 2)}" rx="4"/>${words(b.w / 2, b.h / 2 + (plan.id === 'wide' ? -2 : font * 0.36), p.name, plan.id === 'wide' ? font * 1.2 : font, 'var(--chalk)', 'font-weight="700"')}${plan.id === 'wide' ? words(b.w / 2, b.h / 2 + font * 1.35, p.how, b.w < 150 ? 12.5 : 13.5, 'var(--chalk)') : ''}`;
+    const size = plan.id === 'wide' ? font * 1.1 : font;
+    const slip = there ? '' : `<g class="hr-slip">${rect((b.w - size * (p.name.length + 0.9)) / 2, b.h * SLIP[id] - size * 0.95, size * (p.name.length + 0.9), size * 1.9, '#fff6e3', 'rx="3"')}${words(b.w / 2, b.h * SLIP[id] + size * 0.36, p.name, size, '#17211b', 'font-weight="700"')}</g>`;
+    const inside = `${DRAW[id](b, room, plan, day)}${slip}`;
     const onFloor = b.y + b.h > floor;
-    return `<a class="hr-thing${there ? '' : ' is-yet'}${onFloor && !['shelf'].includes(id) ? ' on-floor' : ''}"${there ? '' : ` data-yet="${id}"`} href="${esc(there ? `#${p.to}` : href(p.from))}" aria-label="${there ? `${p.name}を近くで見る` : `${p.name}はまだありません。${p.how}ととどきます`}" transform="translate(${b.x} ${b.y})">${hit(b)}${there && onFloor ? rect(-b.w * 0.03, b.h - 3, b.w * 1.06, 7, '#8f8145') : ''}<g class="hr-art">${inside}</g></a>`;
+    return `<a class="hr-thing${there ? '' : ' is-yet'}"${there ? '' : ` data-yet="${id}"`} href="${esc(there ? `#${p.to}` : href(p.from))}" aria-label="${there ? `${p.name}を近くで見る` : `${p.name}はまだ空です。${p.how}と物が入ります`}" transform="translate(${b.x} ${b.y})">${hit(b)}${onFloor ? rect(-b.w * 0.03, b.h - 3, b.w * 1.06, 7, '#8f8145') : ''}<g class="hr-art">${inside}</g></a>`;
   });
   const { window: win, kotatsu: k } = plan;
   // The light of the window lies on the mats and goes round with the hour.

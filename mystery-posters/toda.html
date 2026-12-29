@@ -1,0 +1,39 @@
+<!-- 川に入ったのは私です: 釣具店の自慢の魚拓。墨の魚の腹に、題がぬけている。和紙と墨、朱の印 -->
+<style>body{background:#f1e7cf}canvas{position:absolute;inset:0;width:600px;height:800px}</style>
+<canvas id="c" width="1200" height="1600"></canvas>
+<script type="module">
+await Promise.all([document.fonts.load('400 100px "Dela Gothic One"','川に入ったのは私です戸田')]);
+const cv=document.getElementById('c'),c=cv.getContext('2d');c.scale(2,2);
+let s=11;const R=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648};
+const PAPER='#f1e7cf',INK='#16232b',RED='#c5331f';
+c.fillStyle=PAPER;c.fillRect(0,0,600,800);
+for(let i=0;i<900;i++){c.strokeStyle=R()<.5?'rgba(150,125,80,.16)':'rgba(255,255,255,.5)';c.lineWidth=.6+R();const x=R()*600,y=R()*800,a=R()*6.3,l=8+R()*26;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a)*l/2+R()*8,y+Math.sin(a)*l/2,x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke()}
+// 魚は頭が上。紙からはみ出すほど大きい
+const body=new Path2D('M300 -6C392 40 502 150 502 350C502 520 476 650 356 698L244 698C124 650 98 520 98 350C98 150 208 40 300 -6Z');
+const tail=new Path2D('M248 682C238 724 150 770 96 806L504 806C450 770 362 724 352 682Z');
+const fins=[new Path2D('M492 250C548 262 586 330 590 430C556 420 520 452 478 480Z'),new Path2D('M108 250C52 262 14 330 10 430C44 420 80 452 122 480Z')];
+const L=document.createElement('canvas');L.width=1200;L.height=1600;const k=L.getContext('2d');k.scale(2,2);
+k.fillStyle=INK;for(const p of[tail,...fins,body])k.fill(p);
+// ひれとしっぽの骨
+k.globalCompositeOperation='destination-out';k.lineCap='round';
+for(let i=-7;i<=7;i++){k.lineWidth=2.4;k.beginPath();k.moveTo(300+i*5.6,704);k.quadraticCurveTo(300+i*13,744,300+i*29,810);k.stroke()}
+for(const m of[1,-1])for(let i=0;i<8;i++){k.lineWidth=2.4;k.beginPath();k.moveTo(300+m*194,268+i*28);k.quadraticCurveTo(300+m*240,300+i*24,300+m*292,340+i*14);k.stroke()}
+// うろこ: 題のまわりにだけ見える
+k.save();k.clip(body);k.lineWidth=2;for(let y=130;y<690;y+=22)for(let x=70+(y/22%2|0)*15;x<540;x+=30){if(R()<.12)continue;k.globalAlpha=.35+R()*.45;k.beginPath();k.arc(x,y,15,.25,2.9);k.stroke()}k.restore();k.globalAlpha=1;
+// えらと目
+k.lineWidth=6;k.beginPath();k.moveTo(168,142);k.quadraticCurveTo(300,210,432,142);k.stroke();
+for(const x of[238,362]){k.beginPath();k.arc(x,92,19,0,7);k.fill()}
+k.lineWidth=5;k.beginPath();k.moveTo(272,30);k.quadraticCurveTo(300,48,328,30);k.stroke();
+// 墨のかすれ
+for(let i=0;i<5200;i++){k.globalAlpha=.25+R()*.6;const r=.5+R()*R()*3.4;k.beginPath();k.arc(R()*600,R()*800,r,0,7);k.fill()}k.globalAlpha=1;
+k.globalCompositeOperation='source-over';k.fillStyle=INK;for(const x of[238,362]){k.beginPath();k.arc(x,92,9,0,7);k.fill()}
+// 題: 右から2行。縁を墨で太らせてから、ぬく
+const COL=[['川に入った',390],['のは私です',212]];k.font='400 118px "Dela Gothic One"';k.textAlign='center';k.textBaseline='middle';k.lineJoin='round';
+const each=f=>COL.forEach(([t,x])=>[...t].forEach((ch,i)=>f(ch,x+(ch==='っ'?16:0),222+i*101-(ch==='っ'?12:0))));
+k.save();k.strokeStyle=INK;k.lineWidth=18;each((ch,x,y)=>k.strokeText(ch,x,y));k.restore();
+k.globalCompositeOperation='destination-out';each((ch,x,y)=>k.fillText(ch,x,y));
+c.drawImage(L,0,0,600,800);
+// 朱の印
+c.save();c.translate(540,612);c.rotate(-.05);c.fillStyle=RED;c.fillRect(-40,-68,80,136);c.fillStyle=PAPER;c.font='400 58px "Dela Gothic One"';c.textAlign='center';c.textBaseline='middle';c.fillText('戸',0,-31);c.fillText('田',0,33);c.restore();
+globalThis.done=1;
+</script>

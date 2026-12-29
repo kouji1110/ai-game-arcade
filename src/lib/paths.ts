@@ -96,9 +96,9 @@ export function mysteryPath(base: string, slug: string): string {
   return joinBase(base, `mysteries/${slug}/`);
 }
 
-/** うそさがし: a mystery for one reader (src/data/uso/). */
+/** うそさがし: a mystery for one reader (src/data/uso/). 戸田さん alone is not solved by two lines and stands outside of uso/. */
 export function usoPath(base: string, slug: string): string {
-  return joinBase(base, `mysteries/uso/${slug}/`);
+  return joinBase(base, slug === 'toda' ? 'mysteries/toda/' : `mysteries/uso/${slug}/`);
 }
 
 /** The poster of a mystery, a うそさがし or a script to play (mystery-posters/<slug>.html, scripts/mystery-posters.mjs), 3:4. */

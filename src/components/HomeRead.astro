@@ -5,7 +5,7 @@
  * rebuilt several times a day, so today and the next two days are in the page and the browser shows its own date.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { publishedUso } from '../data/uso';
+import { publishedCases } from '../data/uso';
 import { shiftYmd } from '../lib/daily';
 import { jstDay } from '../lib/dates';
 import { chapterYear, lifeHues, publishedPeople } from '../lib/lives';
@@ -40,7 +40,7 @@ const days = [0, 1, 2].map((n) => {
   const opening = OPENINGS[openingOf(ymd)]!;
   return { ymd, opening, work: works.find((w) => w.id === opening.id), life: todayLife(people, ymd) };
 });
-const uso = publishedUso()[0];
+const uso = publishedCases()[0];
 ---
 
 <section class="home-section hr" aria-labelledby="home-shelf-title">

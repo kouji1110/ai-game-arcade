@@ -7,7 +7,6 @@
 }
 
 .hr {
-  --chalk: #e3ece6;
   margin-top: -8px;
   overflow: clip;
   overflow-clip-margin: 90px;
@@ -79,14 +78,6 @@
   stroke-width: 3;
 }
 
-.hr-chalk {
-  fill: var(--chalk-on, var(--wall));
-  stroke: var(--chalk);
-  stroke-width: 2;
-  stroke-dasharray: 9 7;
-  stroke-opacity: 0.6;
-}
-
 /* What brings it, on a slip of paper laid over its place. */
 .hr-tell {
   position: absolute;
@@ -110,12 +101,6 @@
 .hr-tell .btn {
   background: #17211b;
   color: #ffffff;
-}
-
-/* On the mats the chalk is dark. */
-.hr-thing.on-floor {
-  --chalk: #2f4a32;
-  --chalk-on: #c9b670;
 }
 
 .hr-art {
@@ -185,12 +170,8 @@
 }
 
 @media (hover: hover) {
-  .hr-thing:not(.is-yet):hover .hr-art {
+  .hr-thing:hover .hr-art {
     transform: translateY(-4px);
-  }
-
-  .hr-thing.is-yet:hover .hr-chalk {
-    stroke-opacity: 1;
   }
 }
 

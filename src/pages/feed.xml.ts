@@ -5,7 +5,7 @@ import devlogSource from '../../docs/devlog.md?raw';
 import { parseDevlog } from '../lib/devlog';
 import { buildRss, jstDayStart, type FeedItem } from '../lib/feed';
 import { publishedGames } from '../lib/games';
-import { publishedUso } from '../data/uso';
+import { publishedCases } from '../data/uso';
 import { publishedMysteries } from '../lib/mysteries';
 import { artworkPath, gamePath, joinBase, lifePath, logEntryPath, mysteryPath, storyPath, toolPath, usoPath } from '../lib/paths';
 import { chapterYear, plainLine, publishedPeople } from '../lib/lives';
@@ -53,7 +53,7 @@ export const GET: APIRoute = async ({ site }) => {
     date: m.data.publishedAt,
     category: 'マーダーミステリー',
   }));
-  const uso: FeedItem[] = publishedUso().map((u) => ({
+  const uso: FeedItem[] = publishedCases().map((u) => ({
     title: `うそさがし「${u.title}」`,
     link: abs(usoPath(base, u.slug)),
     description: u.summary,

@@ -1,5 +1,7 @@
 /** 「川に入ったのは私です」 (/mysteries/toda/): praise him, or lay one paper on one thing he said. One thing is held in the hand; the button at the foot does it. */
-import { begin, HOMES, papersOf, praise, roomOf, saidOf, saysOf, show, stoneOf, wayOf, type HomeId, type PaperId, type SayId, type Shown, type State } from '../lib/toda';
+import { begin, HOMES, papersOf, praise, roomOf, saidOf, saysOf, show, spentPaper, stoneOf, wayOf, type HomeId, type PaperId, type SayId, type Shown, type State } from '../lib/toda';
+
+import { USO_KEY, parseUso } from '../lib/uso';
 
 type Mode = 'show' | 'home';
 
@@ -43,7 +45,7 @@ export function todaPage(signal: AbortSignal): void {
       for (const b of all) {
         b.hidden = !(open as readonly string[]).includes(b.dataset.id!);
         b.setAttribute('aria-pressed', String(b.dataset.id === now));
-        b.classList.toggle('is-spent', s.fled.includes(b.dataset.id as PaperId));
+        b.classList.toggle('is-spent', name === 'papers' && spentPaper(s, b.dataset.id as PaperId));
       }
       root!.querySelectorAll<HTMLElement>(`[data-${kind}]`).forEach((e) => (e.hidden = e.dataset[kind] !== now));
     }
@@ -57,19 +59,28 @@ export function todaPage(signal: AbortSignal): void {
     root!.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
 
     const room = roomOf(s);
-    const spent = mode === 'show' ? s.fled.includes(paper) : s.homes.includes(home) || room < 1;
+    const spent = mode === 'show' ? spentPaper(s, paper) : s.homes.includes(home) || room < 1;
     button.disabled = spent;
     button.textContent = mode === 'show'
-      ? spent ? 'この紙は、もう使えません' : `「${nameOf('says', say)}」に「${nameOf('papers', paper)}」を出す`
+      ? spent ? 'また逃げられます。先にほめます' : `「${nameOf('says', say)}」に「${nameOf('papers', paper)}」を出す`
       : s.homes.includes(home) ? 'もう聞きました' : room < 1 ? '石に、もう場所がありません' : 'こう言ってほめる';
     drawStone();
-    $('day').textContent = s.end === 'lose' ? '銘板が立ちました' : s.end === 'win' ? '銘板は立ちません' : room ? `石に彫れるのは、あと${room}行` : '石はいっぱい。紙なら、まだ出せます';
+    $('day').textContent = s.end === 'lose' ? '銘板が立ちました' : s.end === 'win' ? '銘板を止めました' : room ? `石に彫れるのは、あと${room}行` : '石はいっぱい。つぎに逃げられたら、立ちます';
     $('desk').classList.toggle('is-over', !!s.end);
     end.hidden = !s.end;
     if (!s.end) return;
-    $('end-title').textContent = s.end === 'win' ? '銘板は立ちませんでした' : '銘板が立ちました';
+    $('end-title').textContent = s.end === 'win' ? '銘板を止めました' : '銘板が立ってしまいました';
     $('win').hidden = $('truth').hidden = s.end !== 'win';
     $('lose').hidden = s.end !== 'lose';
+  }
+  /** Solved: the wall of /mysteries/ and あなたの部屋 know it as they know the other cases. */
+  function keep(): void {
+    try {
+      const all = parseUso(localStorage.getItem(USO_KEY));
+      localStorage.setItem(USO_KEY, JSON.stringify({ ...all, toda: { tries: (all.toda?.tries ?? 0) + 1, hints: 0, done: 'found' } }));
+    } catch {
+      // Private windows: nothing is kept.
+    }
   }
   function tell(text: string, note = '', kind = ''): void {
     voice.textContent = text.replace(/。$/, '');
@@ -87,6 +98,7 @@ export function todaPage(signal: AbortSignal): void {
     draw();
     up();
     // The last answer is read first, then the end comes up by itself: a tester nearly left without seeing it.
+    if (s.end === 'win') keep();
     if (s.end) timer = window.setTimeout(() => end.scrollIntoView({ behavior: 'smooth', block: 'start' }), 5200);
   }
 
@@ -100,7 +112,12 @@ export function todaPage(signal: AbortSignal): void {
     else return;
     draw();
   });
-  button.addEventListener('click', () => take(mode === 'show' ? show(s, say, paper) : praise(s, home)));
+  button.addEventListener('click', () => {
+    const r = mode === 'show' ? show(s, say, paper) : praise(s, home);
+    // What comes after a praise is nearly always a paper.
+    mode = 'show';
+    take(r);
+  });
   $('hint').addEventListener('click', () => {
     const k = wayOf(s)![0]!;
     const open = s.homes.includes(k.door);
@@ -132,6 +149,8 @@ export function todaPage(signal: AbortSignal): void {
     [mode, say, paper, home] = ['show', 'dete', 'shashin', HOMES[0]!.id];
     back(begin(), hello, how);
   }));
+  // Whoever moves the page or presses something is reading already: it must not slide away under the finger.
+  for (const e of ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const) window.addEventListener(e, () => clearTimeout(timer), { signal, passive: true });
   signal.addEventListener('abort', () => clearTimeout(timer));
   draw();
 }

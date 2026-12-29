@@ -1,19 +1,17 @@
 ---
-import type { GetStaticPaths } from 'astro';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { HOMES, PAPERS, SAYS, STONE, TIMES } from '../../../lib/toda';
+import NextPicks from '../../components/NextPicks.astro';
+import { TODA } from '../../data/uso';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { mysteriesPath } from '../../lib/paths';
+import { HOMES, PAPERS, SAYS, STONE, TIMES } from '../../lib/toda';
 
 /**
- * 「川に入ったのは私です」 (docs/works/mysteries/toda.md). Not published yet: no page is built, unless one asks for it
- * with SHOW_DRAFTS=1 npm run build. To publish: put it among the mysteries, give it a poster, and take DRAFT away.
+ * 「川に入ったのは私です」 (docs/works/mysteries/toda.md). One of the cases of
+ * /mysteries/ (TODA in src/data/uso/index.ts) with a page of its own: one does not press two lines here.
  */
-export const getStaticPaths = (() => {
-  const DRAFT = true;
-  return DRAFT && !process.env.SHOW_DRAFTS ? [] : [{ params: { draft: undefined } }];
-}) satisfies GetStaticPaths;
 ---
 
-<BaseLayout title="川に入ったのは私です" description="川で子どもを助けた人の話が、残っている紙と合いません。問いつめると逃げるので、先にほめます。">
+<BaseLayout title={TODA.title} description={TODA.summary}>
   <article class="td" data-td data-face="calm">
     <div class="td-scene">
       <div class="td-shop">
@@ -48,7 +46,7 @@ export const getStaticPaths = (() => {
     <div class="td-desk" data-td-desk>
       <h1>川に入ったのは私です</h1>
       <p class="td-voice" data-td-voice aria-live="polite">11年前、川に落ちた子どもを助けたのは私です。何でも聞いてください</p>
-      <p class="td-gap" data-td-gap>問いつめると言い訳をして逃げます。でも、ほめると得意になって、逃げ道を自分でふさぎます。どちらも石が1行うまります。</p>
+      <p class="td-gap" data-td-gap>この銘板が、もうすぐ立ちます。石がいっぱいになる前に、3つの話をくずしてください。問いつめると言い訳で逃げるので、先にほめておきます。</p>
       <div class="td-modes" role="group" aria-label="することを選ぶ"><button type="button" data-mode="show" aria-pressed="true">紙を見せる</button><button type="button" data-mode="home" aria-pressed="false">ほめる</button></div>
       <section data-td-part="home" aria-label="ほめる" hidden>
         <div class="td-homes" data-td-homes>{HOMES.map((h) => <button type="button" data-id={h.id} aria-pressed="false">{h.ask}</button>)}</div>
@@ -68,7 +66,7 @@ export const getStaticPaths = (() => {
                 <path class="g1" d="M0 0h300v150H0z" /><path class="g2" d="M0 0h300v26H0zM0 26h26v104H0zM214 40h70v90h-70z" /><path class="g3" d="M0 130h300v20H0z" />
                 <text class="g-sign" x="150" y="19" text-anchor="middle">釣具　とだ</text>
                 <path class="g4" d="M78 132q-4-54 30-60 34 2 34 34l-4 26z" /><circle class="g5" cx="112" cy="56" r="17" /><path class="g4" d="M94 52q1-18 19-18t18 18zM92 50h48v5H92z" />
-                <path class="g2" d="M84 98q20-14 58 0v12H84z" /><path class="g0" d="M84 100h25v24q16 1 18 12H84zM116 100h26v24q17 1 19 12h-45z" /><path class="g5" d="M84 100h25v4H84zM116 100h26v4h-26z" /><text class="g-boot" x="129" y="120" text-anchor="middle">トダ</text>
+                <path class="g2" d="M84 98q20-14 58 0v12H84z" /><path class="boot" d="M84 100h25v24q16 1 18 12H84zM116 100h26v24q17 1 19 12h-45z" /><path class="g4" d="M84 100h25v4H84zM116 100h26v4h-26z" /><text class="g-boot" x="129" y="120" text-anchor="middle">トダ</text>
                 <path class="g5" d="M172 134q-6-46 18-50 26 2 22 50z" /><circle class="g5" cx="190" cy="76" r="12" /><path class="g4" d="M178 74q0-14 12-14t12 14q-12-6-24 0z" /><path class="g1" d="M174 112h38M175 100h34" />
               </svg>
             )}
@@ -83,14 +81,15 @@ export const getStaticPaths = (() => {
     <section class="td-end" data-td-end hidden tabindex="-1" aria-labelledby="td-end-title">
       <h2 id="td-end-title" data-td-end-title></h2>
       <div class="td-win" data-td-win hidden>
-        <p>石に消えずに残ったのは、どれも本当のことです。長ぐつも流されていません。川に入っていないからです。</p>
+        <p>線で消されずに残った行は、どれも本当のことです。長ぐつも流されていません。川に入っていないからです。</p>
         <p>戸田さんは「店にいた時間は認めます。ほかは覚えていません」と言いました。</p>
-        <p>川に入ったのは、配達の木下さんでした。ぬれて28分おくれて、つぎの月に仕事をやめさせられています。名前はのせなくていいから、そのときの給料を3か月ぶん、と言いました。戸田さんが払ったのは1か月ぶんです。</p>
+        <p>川に入ったのは、配達の木下さんでした。ぬれて28分おくれたわけを会社で話しても、新聞に出ていたのは戸田さんです。うそつきと言われて、つぎの月に仕事をなくしました。</p>
+        <p>木下さんは「名前はいりません。なくした給料を3か月ぶん、戸田さんが払ってください」と言いました。戸田さんが払ったのは1か月ぶんです。</p>
         <p>石はもうできていたので、店の戸をおさえるのに使っています。字のあるほうが下です。</p>
-        <p class="td-ask"><button type="button" class="btn" data-td-why>なぜ、11年もだまっていたんですか</button></p>
+        <p class="td-ask"><button type="button" class="btn" data-td-why>戸田さん、なぜ11年もだまっていたんですか</button></p>
         <blockquote data-td-because hidden>「だまってませんよ。だれも聞かなかっただけです。……3月は毎年、えさがよく出ましてね」</blockquote>
       </div>
-      <div class="td-lose" data-td-lose hidden><p>もう、くずす手がありません。戸田さんは石をなでて「字が多いですね。でも、いい石です」と言いました。</p><p class="td-ask"><button type="button" class="btn btn-hi" data-td-undo>1つ前にもどる</button><button type="button" class="btn btn-quiet" data-td-again>はじめから</button></p></div>
+      <div class="td-lose" data-td-lose hidden><p>石の残りの行では、もう止められません。戸田さんは石をなでて「あとの行は、好きに彫りますね」と言いました。</p><p class="td-ask"><button type="button" class="btn btn-hi" data-td-undo>1つ前にもどる</button><button type="button" class="btn btn-quiet" data-td-again>はじめから</button></p></div>
       <div data-td-truth>
       <p>中学生になったゆいさんは、銘板の文を読んで「わたしの名前がない」と言いました。</p>
       <h3>本当の時刻</h3>
@@ -99,15 +98,19 @@ export const getStaticPaths = (() => {
       </div>
     </section>
   </article>
+  <div class="td-after">
+    <p>作ったAI: {TODA.aiTools.join('、')}。町も、出てくる人も架空です。</p>
+    <NextPicks current="uso:toda" first="uso:hachiji" all={{ href: mysteriesPath(import.meta.env.BASE_URL), label: 'ミステリーを見る' }} />
+  </div>
 </BaseLayout>
 
 <script>
-  import { todaPage } from '../../../scripts/toda';
-  import { onPage } from '../../../lib/page-life';
+  import { todaPage } from '../../scripts/toda';
+  import { onPage } from '../../lib/page-life';
 
   onPage('toda', todaPage);
 </script>
 
 <style is:global>
-  @import '../../../styles/toda.css';
+  @import '../../styles/toda.css';
 </style>

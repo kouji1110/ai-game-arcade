@@ -6,7 +6,7 @@ import { getCollection } from 'astro:content';
 import { publishedGames } from './games';
 import { publishedStories } from './stories';
 import { publishedMysteries } from './mysteries';
-import { publishedUso } from '../data/uso';
+import { publishedCases } from '../data/uso';
 import { jstDayStart } from './feed';
 import { publishedArtworks } from './artworks';
 import { PUBLISHED as DAMASHIE_AT, TRICKS, damashiePath } from './damashie/list';
@@ -42,7 +42,7 @@ export async function catalogOf(base: string): Promise<CatalogItem[]> {
     ...publishedMysteries(await getCollection('mysteries')).map((m) => ({
       id: `m:${m.id}`, kind: 'マーダーミステリー', title: m.data.title, href: mysteryPath(base, m.id), at: m.data.publishedAt,
     })),
-    ...publishedUso().map((u) => ({
+    ...publishedCases().map((u) => ({
       id: `u:${u.slug}`, kind: 'うそさがし', title: u.title, href: usoPath(base, u.slug), at: jstDayStart(u.publishedAt),
     })),
     ...publishedArtworks(await getCollection('artworks')).map((a) => ({

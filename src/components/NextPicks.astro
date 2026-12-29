@@ -4,7 +4,7 @@ import { firstSentence, publishedGames } from '../lib/games';
 import { publishedStories, storyLength } from '../lib/stories';
 import { publishedArtworks } from '../lib/artworks';
 import { publishedTools, TOOLS } from '../lib/tools';
-import { publishedUso } from '../data/uso';
+import { publishedCases } from '../data/uso';
 import { TRICKS, damashiePath } from '../lib/damashie/list';
 import { labArt } from '../lib/lab/art';
 import { onWall, wallOf as labWall } from '../lib/lab/walls';
@@ -104,7 +104,7 @@ for (const t of tools) {
 
 for (const e of EXPERIMENTS) items.set(`lab:${e.slug}`, { shelf: '実験室', title: e.title, summary: firstSentence(e.summary), href: labPath(base, e.slug), svg: labArt(e.slug) });
 for (const t of TRICKS) items.set(`trick:${t.slug}`, { shelf: 'だまし絵', title: t.title, summary: firstSentence(t.see), href: damashiePath(base, t.slug), thumb: joinBase(base, `damashie/${t.slug}.jpg`) });
-for (const u of publishedUso()) items.set(`uso:${u.slug}`, { shelf: 'うそさがし', title: u.title, summary: firstSentence(u.summary), href: usoPath(base, u.slug), poster: mysteryCoverPath(base, u.slug) });
+for (const u of publishedCases()) items.set(`uso:${u.slug}`, { shelf: 'うそさがし', title: u.title, summary: firstSentence(u.summary), href: usoPath(base, u.slug), poster: mysteryCoverPath(base, u.slug) });
 const volume = (title: string, n: number, summary: string, href: string, slug: string): Item => ({ shelf: '図鑑', title, summary: `${summary}${n}点。`, href, thumb: joinBase(base, slug) });
 items.set('zukan:uchu', volume('マニアック図鑑 宇宙', SPACE.length, '取りよせられない、本当にある物。', spacePath(base), 'zukan/miranda.jpg'));
 items.set('zukan:umi', volume('マニアック図鑑 深海', SEA.length, '下へ読むと、深くもぐります。', seaPath(base), 'zukan/umi/kushikurage.jpg'));

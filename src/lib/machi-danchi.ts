@@ -162,6 +162,10 @@ export const ROOMS: Readonly<Record<PlaceRef, Room>> = {
       + line('M120 14v24', '#c8301f', 4) + path('M120 32l46 32v66H74V64Z', '#eecb92') + path('M98 60q22-18 44 0q-22 18-44 0Z', '#fffdf6') + circ(120, 60, 8, '#1d1a16') + line('M90 84h60M90 98h60M90 112h38', '#8a6235', 4)
       + body(200, 150, '#33456a', '#33303a', { arms: 'M186 94l-22 6' }),
   },
+  'uso:toda': {
+    spot: '釣具店の、自慢の魚拓の部屋', wall: '#28545c',
+    art: rect(62, 18, 84, 116, '#f1e7cf', 2) + path('M104 22q34 24 34 58 0 26-24 40l12 12H82l12-12q-24-14-24-40 0-34 34-58z', '#16232b') + circ(94, 46, 4, '#f1e7cf') + circ(114, 46, 4, '#f1e7cf') + line('M82 60q22 12 44 0', '#f1e7cf', 2.5) + rect(134, 108, 9, 18, '#c5331f') + line('M190 150L206 14M204 150L214 30', '#143138', 4) + line('M206 14q16 40 10 78', '#dfe6e2', 1.2) + oval(216, 96, 5, 8, '#d9533a') + rect(18, 122, 34, 28, '#3d727a', 2) + rect(18, 122, 34, 7, '#6b9aa0', 2),
+  },
 };
 
 export interface Resident { ref: PlaceRef; title: string; kind: PlaceKind; href: string; day: string }

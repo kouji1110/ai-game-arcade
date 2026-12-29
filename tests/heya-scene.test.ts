@@ -11,8 +11,8 @@ const full: Room = {
 const draw = (room: Room, day = '2026-12-28', busy = false) => PLANS.map((p) => drawRoom(p, room, day, 11, (path) => `/${path}`, busy));
 
 describe('the room of あなたの部屋', () => {
-  it('shows a new visitor where each thing will be and what brings it', () => {
-    for (const svg of draw(EMPTY_ROOM)) for (const id of PIECE_IDS) expect(svg).toContain(`href="/${PIECES[id].from}" aria-label="${PIECES[id].name}はまだありません`);
+  it('shows a new visitor every thing standing empty, with its name and what fills it', () => {
+    for (const svg of draw(EMPTY_ROOM)) for (const id of PIECE_IDS) expect(svg).toContain(`href="/${PIECES[id].from}" aria-label="${PIECES[id].name}はまだ空です`);
   });
 
   it('puts in what has come, each leading to its part of the page, with the book on the table', () => {

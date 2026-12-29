@@ -1,6 +1,6 @@
 /** Every published work, keyed the way 町の地図 names it. Build time only. */
 import { getCollection } from 'astro:content';
-import { publishedUso } from '../data/uso';
+import { publishedCases } from '../data/uso';
 import { publishedArtworks } from './artworks';
 import { jstDay } from './dates';
 import { publishedGames } from './games';
@@ -24,6 +24,6 @@ export async function machiWorks(base: string): Promise<Map<string, MachiWork>> 
     const story = entry.kind === 'story' ? entry.story : (entry.episodes[0] ?? entry.latest);
     works.set(`story:${story.id}`, { title: entry.kind === 'story' ? story.data.title : entry.series, kind: '読む', href: storyPath(base, story.id), day: jstDay(story.data.publishedAt) });
   }
-  for (const u of publishedUso()) works.set(`uso:${u.slug}`, { title: u.title, kind: '読む', href: usoPath(base, u.slug), day: u.publishedAt.slice(0, 10) });
+  for (const u of publishedCases()) works.set(`uso:${u.slug}`, { title: u.title, kind: '読む', href: usoPath(base, u.slug), day: u.publishedAt.slice(0, 10) });
   return works;
 }
