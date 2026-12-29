@@ -52,7 +52,7 @@ export const LUCIA_FACES: Faces = {
     closeup(ctx, { ...LOOKS.old, call: -1, x: 20, y: -20, s: near(k, 2.6, 2.85), turn: 0.08, tip: lerp(-0.2, 0.5, no), tilt: -0.05, gaze: t < 5.02 ? [0.3, 0.2] : t < 5.75 ? [0.5, -0.7] : [0.1, lerp(-0.2, 0.9, no)], shut: t > 5.02 && t < 5.12 ? 1 : 0.4 * no, sing: 0.3 * ramp(t, 5.06, 5.25) * (1 - ramp(t, 5.8, 6.2)), worry: lerp(0.2, 1, no), smile: lerp(0.35, -0.9, no), tone: NIGHT, dim: 0.16, lit: 1, t: 2 });
   } }],
   // Martina lets it ring, as she was taught. The seventh begins at 8.28; the wide picture has her hand go out.
-  seven: [{ from: 6.1, to: 8.9, draw: (ctx, t, k, v) => {
+  seven: [{ from: 6.1, to: 8.9, who: '孫', draw: (ctx, t, k, v) => {
     fill(ctx, v, '#e2c897'); box(ctx, -v.hw - MARGIN, 210, (v.hw + MARGIN) * 2, 700, 0, '#a5764a');
     const go = ramp(t, 8.28, 8.45);
     sideways(ctx, { ...LOOKS.martina, x: 0, y: -10, s: near(k, 2.7, 2.95), turn: 0.14, tip: lerp(0.45, 0, go), gaze: [0.55, lerp(0.9, 0.35, go)], shut: (t > 6.9 && t < 7.02) || (t > 7.75 && t < 7.88) ? 1 : 0, worry: 0.75, sing: go * 0.25, smile: lerp(-0.7, -0.2, go), lit: 1, t: 2 });

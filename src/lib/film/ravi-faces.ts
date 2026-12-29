@@ -32,7 +32,7 @@ export const RAVI_FACES: Readonly<Record<string, readonly Close[]>> = {
     closeup(ctx, { skin: '#c98d66', robe: '#e2c23c', trim: CHALK, head: 'short', hair: '#241a18', hacked: true, look: { wide: 1.02, jaw: 0.55, brow: 1.8, eyes: 'droop', nose: 'round' }, x: 0, y: -10, s: near(k, 2.55, 2.75), smile: -1, worry: 0.7, gaze: t < 5.1 ? [0, 0] : t < 5.8 ? [-0.1, -1] : [0, 0], shut: t > 5.85 && t < 6 ? 1 : 0, t });
   } }],
   ears: [
-    { from: 2.3, to: 3.8, draw: (ctx, t, k, v) => {
+    { from: 2.3, to: 3.8, who: '娘', draw: (ctx, t, k, v) => {
       fill(ctx, v, '#8fbdb4'); box(ctx, -v.hw - MARGIN, 170, (v.hw + MARGIN) * 2, 900, 0, '#f1f3ee');
       const x = Math.sin(t * 40) * 1.4;
       closeup(ctx, { ...LOOKS.mina12, grown: 0.55, x, y: 0, s: near(k, 2.7, 2.95), shut: 1, worry: 1, smile: -1, tip: 0.6, ears: 1, t: 2 });
@@ -45,7 +45,7 @@ export const RAVI_FACES: Readonly<Record<string, readonly Close[]>> = {
     } },
   ],
   // Her ear on his shirt. The fifth beat is late (HEART in ravi.ts: 4.9, then 6.3).
-  heart: [{ from: 4.2, to: 7.2, draw: (ctx, t, k, v) => {
+  heart: [{ from: 4.2, to: 7.2, who: '娘', draw: (ctx, t, k, v) => {
     fill(ctx, v, '#f0e7d2');
     const beat = (h: number) => Math.max(0, 1 - Math.abs(t - h - 0.08) / 0.16);
     const b = (beat(4.9) + beat(6.3)) * 7;
@@ -59,7 +59,7 @@ export const RAVI_FACES: Readonly<Record<string, readonly Close[]>> = {
     closeup(ctx, { ...LOOKS.mina19, x: 120 + b, y: 10, s: near(k, 2.7, 2.95), tilt: -0.5, turn: -0.12, shut: 1 - wake * (1 - ramp(t, 6.95, 7.1)), gaze: t < 6.36 ? [0, 0] : [-0.2, 0.5], worry: wake * (1 - ramp(t, 6.4, 6.9)), smile: lerp(0, 0.5, ramp(t, 6.5, 7)), lit: 1, t: 2 });
   } }, ...RAVI_TWOS.heart!],
   // The hand has said: put it down, go up. She has understood before she stands.
-  fifth: [{ from: 5.2, to: 7, draw: (ctx, t, k, v) => {
+  fifth: [{ from: 5.2, to: 7, who: '娘', draw: (ctx, t, k, v) => {
     fill(ctx, v, '#26464b');
     poly(ctx, [[120, -v.hh - MARGIN], [v.hw + MARGIN, -v.hh - MARGIN], [v.hw + MARGIN, 60]], '#4d7a78');
     const up = ramp(t, 5.75, 6);

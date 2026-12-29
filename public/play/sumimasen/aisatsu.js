@@ -5,6 +5,7 @@
  *   一度あいさつした人のとなりにもう一度来ると、気まずい。
  * 遊ぶ画面では soft: true の形を使い、また会っても終わらない。気まずさ（awk）がふえるだけで、最後まで帰れる。
  * soft のない形は、きれいに帰れる道だけをみとめる（solve と、廊下をさがす scripts/sumimasen-bye.mjs のため）。
+ * 気まずくなった人は、つぎの廊下にもいる（bring）。
  * 歩数のかぎりはない。話の長い人も、あいさつをすると話が終わる（logic.js は s.met があると、つかまえないし、もう寄ってこない）。
  */
 import * as L from './logic.js';
@@ -50,7 +51,8 @@ export const TRAIN = { id: 'densha', look: 'densha', name: '電車の中', w: 4,
 
 export const near = (p, me) => !p.gone && p.kind !== 'ueki' && Array.from({ length: L.wide(p) }, (_, i) => Math.abs(p.x + i - me.x) + Math.abs(p.y - me.y)).some((d) => d === 1);
 export const rest = (s) => s.people.filter((p) => p.kind !== 'ueki' && !s.met.includes(p.id) && !s.lost?.includes(p.id)).length;
-export const begin = (stage) => ({ ...L.begin({ ...stage, steps: 999 }), met: [], now: [] });
+/** old は、前の廊下で気まずくなって、ここにもいる人。もうあいさつはすんでいる */
+export const begin = (stage) => ({ ...L.begin({ ...stage, steps: 999 }), met: stage.people.flatMap((p, i) => (p.old ? [i] : [])), now: [] });
 export const can = L.can;
 
 /** 遊ぶときの形。awk は人ごとの気まずさ、lost は言いそびれた人、eased はうまくごまかせた回数、back はこの1歩でまた会った人 */
@@ -95,6 +97,30 @@ export function step(s, m) {
   // うしろへ行ってしまった人には、もう言えない
   const gone = left().filter((p) => p.gone || (!p.up && p.y < t.me.y));
   return gone.length ? missed(gone.map((p) => p.id)) : t;
+}
+/** ついて来るのは、いちばん気まずくなった1人だけ（2人だと、だれが来たのか1文で言えない） */
+export const TAIL = 1;
+/**
+ * 前の廊下で気まずくなった人（old）と言いそびれた人を、この廊下にも置く。くじは引かない: 同じ人なら、いつも同じ場所。
+ * きれいに帰れる道がのこる場所のうち、いちばん遠回りになる所。どこにも置けなければ、その人は来ない。
+ */
+export function bring(stage, tail) {
+  let now = stage;
+  for (const { kind, old } of tail.slice(0, TAIL)) {
+    const who = kind === 'back' ? { kind: 'yoke', up: true } : { kind };
+    const size = L.wide(who);
+    const spots = [];
+    for (let y = who.up ? 2 : stage.h - 1; y >= 2; y -= 1)
+      for (let x = 0; x + size <= stage.w; x += 1) if (!now.people.some((p) => p.y === y && p.x < x + size && x < p.x + L.wide(p))) spots.push({ ...who, x, y, side: 1, old });
+    let best = null;
+    for (const p of spots.slice(0, 6)) {
+      const made = { ...now, people: [...now.people, p] };
+      const n = solve(begin(made))?.length ?? 0;
+      if (n > (best?.best ?? 0)) best = { ...made, best: n };
+    }
+    now = best ?? now;
+  }
+  return now;
 }
 export const run = (stage, moves) => [...moves].reduce(step, begin(stage));
 const key = (s) => `${s.me.x},${s.me.y}|${s.people.map((p) => (p.gone ? '-' : `${p.x},${p.y},${p.side}`)).join('|')}|${s.met.join()}`;

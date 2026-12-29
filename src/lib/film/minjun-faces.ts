@@ -8,7 +8,7 @@ import { MINJUN_TWOS } from './minjun-twos';
 export const MINJUN_FACES: Readonly<Record<string, readonly Close[]>> = {
   cochin: MINJUN_TWOS.cochin!, pains: MINJUN_TWOS.pains!, same: MINJUN_TWOS.same!,
   // He has washed, and has not said anything yet. Then he looks up at the boy.
-  desk: [{ from: 4, to: 7, draw: (ctx, t, k, v) => {
+  desk: [{ from: 4, to: 7, who: '父', draw: (ctx, t, k, v) => {
     fill(ctx, v, '#27333f'); poly(ctx, [[60, -v.hh - MARGIN], [240, -v.hh - MARGIN], [v.hw + MARGIN, 700], [-60, 700]], '#3d4a52');
     const up = ramp(t, 4.7, 4.9);
     sideways(ctx, { ...LOOKS.father, look: { ...LOOKS.father.look, beard: 'stubble' }, x: 0, y: -10, s: near(k, 2.65, 2.85), turn: 0.14, tip: lerp(0.8, 0.15, up), gaze: [lerp(0.1, 0.45, up), lerp(0.8, 0.12, up)], smile: -0.7, worry: 0.45, sing: t > 5 && t < 6.5 ? Math.abs(Math.sin(t * 7)) * 0.42 : 0, tone: '#16202b', dim: 0.2, lit: 1, t: 2 });
@@ -45,7 +45,7 @@ export const MINJUN_FACES: Readonly<Record<string, readonly Close[]>> = {
     ctx.restore(); ctx.globalAlpha = 1;
   } }],
   // What was coming nearer was she.
-  you: [{ from: 2.5, to: 4.9, draw: (ctx, t, k, v) => {
+  you: [{ from: 2.5, to: 4.9, who: '娘', draw: (ctx, t, k, v) => {
     fill(ctx, v, '#4d4654'); for (const [x, c] of [[-560, '#8fa9a2'], [-490, '#c9803a'], [-400, '#5c7da0'], [470, '#a84f4f'], [560, '#e2d3ae']] as const) box(ctx, x, -420, 62, 560, 2, c);
     box(ctx, -v.hw - MARGIN, 140, (v.hw + MARGIN) * 2, 24, 0, '#3c261a');
     const sees = ramp(t, 3.1, 3.3);
@@ -57,7 +57,7 @@ export const MINJUN_FACES: Readonly<Record<string, readonly Close[]>> = {
     const hear = ramp(t, 5.8, 6);
     closeup(ctx, { ...LOOKS.mid, hair: '#77757a', look: { ...LOOKS.mid.look, eyes: hear > 0.5 ? 'droop' : 'narrow', lines: 0.65 }, x: 0, y: -10, s: near(k, 2.65, 2.85), turn: lerp(-0.12, 0.26, ramp(t, 6, 6.5)), tip: lerp(-0.4, 0, hear), gaze: [lerp(-0.3, 0.75, hear), lerp(-0.6, 0, hear)], smile: lerp(0, 0.5, ramp(t, 6.7, 7.2)), worry: 0.7 * hear, sing: 0.18 * hear * (1 - ramp(t, 6.6, 6.8)), lit: 1, t: 2 });
   } }],
-  hundred: [{ from: 5.9, to: 8.2, draw: (ctx, t, k, v) => {
+  hundred: [{ from: 5.9, to: 8.2, who: '母', draw: (ctx, t, k, v) => {
     fill(ctx, v, '#c48f69'); box(ctx, 150, -v.hh - MARGIN, 900, v.hh + MARGIN + 60, 0, '#f2a36b'); box(ctx, 132, -v.hh - MARGIN, 26, v.hh + MARGIN + 60, 0, '#7a5a3f'); box(ctx, -v.hw - MARGIN, 210, (v.hw + MARGIN) * 2, 900, 0, FLOOR);
     const wow = ramp(t, 6.4, 6.6);
     sideways(ctx, { ...LOOKS.oldMother, look: { ...LOOKS.oldMother.look, eyes: wow > 0.5 ? 'round' : 'droop' }, x: 0, y: -10, s: near(k, 2.65, 2.85), turn: 0.13, tip: lerp(0.1, -0.35, wow), gaze: t < 6.4 ? [0.6, 0.1] : t < 7.5 ? [0.75, -0.15] : [0.1, -0.4], worry: wow, smile: lerp(0, 0.7, ramp(t, 7.4, 7.8)), sing: t > 6.6 && t < 7.4 ? 0.2 + 0.35 * Math.abs(Math.sin(t * 8)) : 0, tone: '#5b2f2a', dim: 0.06, lit: 1, t: 2 });
@@ -70,7 +70,7 @@ export const MINJUN_FACES: Readonly<Record<string, readonly Close[]>> = {
     closeup(ctx, { ...LOOKS.late, look: { ...LOOKS.late.look, glasses: undefined }, x: 0, y: 0, s: near(k, 2.45, 2.6), turn: 0.1, shut: lerp(1, 0.38, wake), gaze: t < 3.6 ? [0, 0.2] : [0.85, 0.1], worry: 0.7 * ramp(t, 3.5, 3.8), smile: -0.2, tone: '#182638', dim: 0.4, lit: 1, t: 2 });
     ctx.restore();
   } }],
-  five: [{ from: 6, to: 7.7, draw: (ctx, t, k, v) => {
+  five: [{ from: 6, to: 7.7, who: '孫', draw: (ctx, t, k, v) => {
     fill(ctx, v, '#edd6ae'); box(ctx, -v.hw - MARGIN, 190, (v.hw + MARGIN) * 2, 900, 0, '#c99a62');
     closeup(ctx, { ...LOOKS.nami, x: 0, y: 20, s: near(k, 2.85, 3.05), turn: 0.14, tip: -0.55, gaze: [0.6, -0.5], sing: t > 6.4 && t < 7 ? 0.75 : 0, smile: lerp(0.1, 1, ramp(t, 6.95, 7.15)), worry: -0.4 * (1 - ramp(t, 6.95, 7.15)), lit: 1, t: 2 });
   } }],

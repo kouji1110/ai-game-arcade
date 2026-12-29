@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BYE, HOME, MOST, TRAIN, alive, awkward, begin, ease, can, good, rest, run, soft, solve, step, wordOn } from '../public/play/sumimasen/aisatsu.js';
+import { BYE, HOME, MOST, TRAIN, alive, awkward, begin, bring, ease, can, good, rest, run, soft, solve, step, wordOn } from '../public/play/sumimasen/aisatsu.js';
 
 const ALL = [...BYE, ...HOME];
 const hall = (people: { kind: string; x: number; y: number; side?: number; up?: boolean }[], more = {}) => ({ w: 3, h: 7, goal: 1, me: 1, people, ...more });
@@ -45,6 +45,19 @@ describe('あっ、すみません: あいさつして帰る', () => {
     expect(rest(begin(hall([{ kind: 'ueki', x: 1, y: 3 }])))).toBe(0);
     const at = TRAIN.people.map((p) => `${p.x},${p.y}`);
     expect(new Set([...at, '1,2']).size).toBe(at.length + 1);
+  });
+  it('brings the one it got awkward with into the next corridor, and always leaves a clean way', () => {
+    for (const list of [BYE, HOME]) for (const [i, stage] of list.entries()) {
+      const before = list[i - 1];
+      for (const p of before?.people ?? []) for (const old of [true, false]) {
+        if (p.kind === 'ueki') continue;
+        const made = bring(stage, [{ kind: p.up ? 'back' : p.kind, old }]);
+        if (made === stage) continue;
+        expect(made.people).toHaveLength(stage.people.length + 1);
+        expect(begin(made).met).toEqual(old ? [stage.people.length] : []);
+        expect(solve(begin(made))).toHaveLength(made.best);
+      }
+    }
   });
   it('says the word of the day', () => {
     expect(wordOn(new Date(2026, 11, 28))).toBe('よいお年を');

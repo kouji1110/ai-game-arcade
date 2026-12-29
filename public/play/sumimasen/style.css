@@ -576,3 +576,9 @@ button {
 #line .link {
   margin: 0;
 }
+/* つぎの廊下にもいる人: 話の下に、小さく */
+#line .tail {
+  margin-top: 6px;
+  font-family: system-ui, sans-serif;
+  font-size: 15px;
+}

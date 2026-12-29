@@ -13,7 +13,7 @@ function grain(ctx: Ctx) { box(ctx, -230, -900, 460, 2400, 0, '#8a5f3d'); box(ct
 export const TOMA_FACES: Readonly<Record<string, readonly Close[]>> = {
   born: TOMA_TWOS.born!, hill: TOMA_TWOS.hill!, same: TOMA_TWOS.same!,
   // She listens to what is under the floor.
-  flood: [{ from: 4, to: 5.9, draw: (ctx, t, k, v) => {
+  flood: [{ from: 4, to: 5.9, who: '母', draw: (ctx, t, k, v) => {
     fill(ctx, v, '#c98f55'); box(ctx, side(v), -v.hh - MARGIN, 4000, v.hh + MARGIN - 300, 0, '#8b5a3d');
     sideways(ctx, { ...LOOKS.mother, x: 0, y: 0, s: near(k, 2.6, 2.8), turn: 0.08, tip: 0.25, gaze: [lerp(0.1, 0.5, ramp(t, 4.6, 4.8)), 0.85], smile: -0.35, worry: 0.7, tone: '#5a3a2a', dim: 0.1, lit: 1, t: 2 });
   } }],
@@ -23,7 +23,7 @@ export const TOMA_FACES: Readonly<Record<string, readonly Close[]>> = {
     const i = Math.min(2, Math.floor((t - 5.7) / 0.55));
     closeup(ctx, { ...LOOKS.boy, grown: 0.16, x: 0, y: 10, s: near(k, 2.7, 2.85), turn: 0.06, tip: -0.7, gaze: [[-0.7, 0.1, 0.8][Math.max(0, i)]!, -0.75], sing: 0.1 + 0.22 * Math.abs(Math.sin((t - 5.7) * 5.7)), smile: 0.4, worry: 0.15, tone: NIGHT, dim: 0.2, lit: 1, t: 2 });
   } }],
-  why: [...TOMA_TWOS.why!, { from: 5.4, to: 7.4, draw: (ctx, t, k, v) => {
+  why: [...TOMA_TWOS.why!, { from: 5.4, to: 7.4, who: '父', draw: (ctx, t, k, v) => {
     fill(ctx, v, '#e2bd8d'); box(ctx, -760, -500, 330, 420, 0, '#f3ead6'); box(ctx, -740, -480, 290, 380, 0, '#8fb3bf'); const got = ramp(t, 6.1, 6.3);
     sideways(ctx, { ...LOOKS.father, robe: '#eef1ec', trim: '#8fb0b6', x: 0, y: -10, s: near(k, 2.55, 2.75), turn: lerp(0.14, 0.02, got), tip: lerp(0, 0.35, got), gaze: [lerp(0.7, -0.5, got), lerp(0, 0.6, got)], smile: lerp(-0.1, 0.9, ramp(t, 6.4, 6.9)), worry: lerp(0.1, 0.4, got), lit: 1, t: 2 });
   } }],
@@ -54,7 +54,7 @@ export const TOMA_FACES: Readonly<Record<string, readonly Close[]>> = {
     fill(ctx, v, '#c79a76'); const up = ramp(t, 7.1, 7.22);
     sideways(ctx, { ...LOOKS.midMother, x: 0, y: -5, s: near(k, 2.6, 2.75), turn: -0.1, tip: lerp(0.5, 0, up), gaze: [lerp(-0.2, -0.85, up), lerp(0.9, 0, up)], smile: -0.25, worry: lerp(0.15, 0.6, up), lit: 1, t: 2 });
   } }],
-  asleep: [{ from: 5.6, to: 8.2, draw: (ctx, t, k, v) => {
+  asleep: [{ from: 5.6, to: 8.2, who: '母', draw: (ctx, t, k, v) => {
     fill(ctx, v, '#2a3f58'); box(ctx, side(v), 330, 4000, 900, 0, DARKSEA); ctx.save(); ctx.rotate(-0.12); box(ctx, -560, -260, 1120, 620, 120, '#f1e8d4'); box(ctx, -560, 220, 1120, 140, 90, 'rgba(60,50,70,0.16)'); ctx.restore();
     closeup(ctx, { ...LOOKS.oldMother, x: 0, y: 0, s: near(k, 2.5, 2.7), tilt: -0.3, turn: -0.06, shut: 1, smile: 0.25, worry: -0.1, sing: 0.05 + 0.05 * Math.sin(t * 1.6), tone: NIGHT, dim: 0.12, lit: -1, t: 2 });
   } }],

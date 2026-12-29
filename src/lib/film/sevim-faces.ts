@@ -55,7 +55,7 @@ export const SEVIM_FACES: Readonly<Record<string, readonly Close[]>> = {
     fill(ctx, v, '#6d5140'); box(ctx, -wide(v), -330, wide(v) * 2, 300, 0, '#c4d6cd'); box(ctx, 250, top(v), 40, 3000, 0, '#eee3c9');
     closeup(ctx, { ...LOOKS.kid3, grown: 0.04, x: 0, y: 20, s: near(k, 2.6, 2.75), turn: -0.08, tip: -0.35, gaze: [-0.4, -0.35], worry: -0.7, sing: 0.12 + 0.7 * Math.abs(Math.sin((t - 4) * 5)), smile: -0.1, lit: 1, t: 2 });
   } }],
-  fire: [{ from: 5.4, to: 7.4, draw: (ctx, t, k, v) => {
+  fire: [{ from: 5.4, to: 7.4, who: '学生', draw: (ctx, t, k, v) => {
     fill(ctx, v, '#5b4250'); const s = near(k, 2.6, 2.75);
     sideways(ctx, { ...LOOKS.murat, x: 0, y: -10, s, turn: 0.05, tip: 0, gaze: [0.35, 0], worry: 0.25, smile: 0, sing: 0.1 * Math.abs(Math.sin(t * 6)) * (1 - ramp(t, 6, 6.3)), tone: '#2a1c2c', dim: 0.14, lit: 1, t: 3.2 });
     // The ship burns in both glasses.
@@ -89,7 +89,7 @@ export const SEVIM_FACES: Readonly<Record<string, readonly Close[]>> = {
   } },
   // That is what the two knocks are for.
   { from: 4.5501, to: 6.1, draw: (ctx, t, _, v) => leftWindow(ctx, v, t, lerp(-900, 120, ramp(t, 4.6, 5.5))) }],
-  hears: [{ from: 3.5, to: 6.2, draw: (ctx, t, k, v) => {
+  hears: [{ from: 3.5, to: 6.2, who: '夫', draw: (ctx, t, k, v) => {
     fill(ctx, v, '#cdb58c'); wallClock(ctx, -430, -250, 1.9, 661, t); wallClock(ctx, 440, -270, 1.9, 664, t, '#54392c'); const got = ramp(t, 4, 4.2);
     closeup(ctx, { ...LOOKS.muratOld, x: 0, y: -10, s: near(k, 2.55, 2.75), turn: 0.04, tip: lerp(0.3, -0.05, got), gaze: [t > 5 ? -0.7 : 0, lerp(0.6, 0, got)], shut: t > 4.35 && t < 4.47 ? 1 : t > 4.62 && t < 4.72 ? 1 : 0, worry: lerp(0.1, 0.85, got), smile: lerp(0.1, -0.15, got), sing: 0.08 * got, lit: 1, t: 2 }); disc(ctx, 226, 34, 15, '#e9dcc2'); disc(ctx, 230, 30, 6, '#8f8a80');
   } }],
@@ -111,7 +111,7 @@ export const SEVIM_FACES: Readonly<Record<string, readonly Close[]>> = {
   } }, 
   // The same window, and nothing in it.
   { from: 4.9501, to: 6.4, draw: (ctx, t, _, v) => leftWindow(ctx, v, t) },
-  { from: 6.4001, to: 8.3, draw: (ctx, t, k, v) => {
+  { from: 6.4001, to: 8.3, who: '孫', draw: (ctx, t, k, v) => {
     fill(ctx, v, '#dcd9c6'); box(ctx, -wide(v), 40, wide(v) * 2, 260, 0, STRAIT); box(ctx, -wide(v), 300, wide(v) * 2, 900, 0, '#7e93a0'); box(ctx, -470, top(v), 56, 3000, 0, '#f0b323'); const ahead = ramp(t, 6.4, 6.52);
     // From the mirror, and the two behind her, to the road.
     closeup(ctx, { ...LOOKS.elif, x: 0, y: -10, s: near(k, 2.6, 2.75), turn: 0.06, tip: lerp(-0.1, 0, ahead), gaze: [lerp(0.55, 0, ahead), lerp(-0.75, 0, ahead)], worry: lerp(0.75, 0.4, ahead), sing: t > 6.4 && t < 7.2 ? 0.08 + 0.24 * Math.abs(Math.sin((t - 6.4) * 6)) : 0, smile: -0.2, lit: 1, t: 2 });

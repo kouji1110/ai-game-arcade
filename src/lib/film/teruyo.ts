@@ -551,7 +551,7 @@ function score(): Note[] {
 }
 
 export const teruyo: Film = {
-  slug: 'iwanaga-teruyo', title: '照代の81年', pitch: '字は出ません。カメラは庭から動かず、本人が島を出ても追いかけません。物干しの布団の数と、夜の窓の明かりを見ていてください。', born: 1955, card: SNOW, before: '字は出ません。布団の数を見ていてください',
+  slug: 'iwanaga-teruyo', title: '照代の81年', pitch: '字は出ません。水玉の服が照代です。カメラは庭から動かず、本人が島を出ても追いかけません。物干しの布団の数と、夜の窓の明かりを見ていてください。', born: 1955, card: SNOW, before: '字は出ません。水玉の服が照代です。布団の数を見ていてください',
   shots, notes: score(),
   air: Object.fromEntries(shots.map((s) => [s.id, s.id === 'storm' ? { sea: 1, snow: 0.8 } : s.id === 'eight' || s.id === 'title' ? { sea: 0.35, insects: 0.5 } : /call|gramp|boots|inn|stays|wire|tower/.test(s.id) ? { sea: 0.35, insects: 0.25 } : { sea: 0.4 }])),
 };

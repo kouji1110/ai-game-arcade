@@ -50,8 +50,8 @@ const save = (() => {
     washed: d.washed === true,
     // あいさつして帰る: 廊下ごとの、いちばん少なかった歩数
     bye: Object.fromEntries([...BYE, ...HOME].map((b) => [b.id, Number.isInteger(d.bye?.[b.id]) && d.bye[b.id] > 0 ? Math.max(d.bye[b.id], b.best) : 0])),
-    // いちばん新しい帰り道の、廊下ごとの気まずさ（n）、ごまかした回数（f）、だれと（k）
-    aw: Object.fromEntries([...BYE, ...HOME].flatMap((b) => (Number.isInteger(d.aw?.[b.id]?.n) && d.aw[b.id].n >= 0 ? [[b.id, { n: d.aw[b.id].n, f: Number(d.aw[b.id].f) || 0, k: Array.isArray(d.aw[b.id].k) ? d.aw[b.id].k.filter((k) => k in HENJI) : [] }]] : []))),
+    // いちばん新しい帰り道の、廊下ごとの気まずさ（n）、ごまかした回数（f）、だれと（k）、そのうち言いそびれた人（l）
+    aw: Object.fromEntries([...BYE, ...HOME].flatMap((b) => (Number.isInteger(d.aw?.[b.id]?.n) && d.aw[b.id].n >= 0 ? [[b.id, { n: d.aw[b.id].n, f: Number(d.aw[b.id].f) || 0, k: Array.isArray(d.aw[b.id].k) ? d.aw[b.id].k.filter((k) => k in HENJI) : [], l: Array.isArray(d.aw[b.id].l) ? d.aw[b.id].l.filter((k) => k in HENJI) : [] }]] : []))),
     // じゃまする側: 廊下ごとの、いちばん長かった歩数と、そのときの置き方
     jama: Object.fromEntries(JAMA.flatMap((h) => {
       const put = Array.isArray(d.jama?.[h.id]?.put) ? d.jama[h.id].put : [];
@@ -96,7 +96,14 @@ let bye = false; // あいさつして帰る
 let asking = -1; // また会ってしまった人。ふりを選ぶまで、歩けない
 let tale = null; // さいごに選んだふりと、その返事（送る文に使う）
 let road = BYE; // その帰り道。BYE か HOME
-const here = () => (bye ? road[n] : mirror ? MIRROR : (extra?.stage ?? STAGES[n]));
+let hall = null; // あいさつして帰る: 前の廊下の人もいる、いまの廊下
+/** 前の廊下で気まずくなった人。つぎの廊下にもいる。言いそびれた人には、こんどは言える */
+const tailTo = (list, i) => {
+  const a = i ? save.aw[list[i - 1].id] : null;
+  return a?.n ? a.k.map((kind) => ({ kind, old: !a.l.includes(kind) })) : [];
+};
+const WHO = { yoke: 'よける人', sumaho: 'スマホの人', douzo: 'ゆずる人', daisha: '台車', mane: 'まねする子', hanashi: '話の長い人', back: '同じほうへ帰る人' };
+const here = () => (bye ? (hall ?? road[n]) : mirror ? MIRROR : (extra?.stage ?? STAGES[n]));
 const lookOf = () => (s.end === 'train' ? TRAIN.look : here().look);
 let risk = -1; // きれいに帰れない形になったとき、その原因の人
 let pause = 0; // 返事を読むあいだ、ひとりでに歩かない
@@ -149,6 +156,10 @@ function open(i, { show = false, glass = false, made = null, home = false, list 
   road = list;
   n = i;
   mirror = glass;
+  const old = home ? tailTo(list, i) : [];
+  hall = old.length ? A.bring(list[i], old) : null;
+  // 本当に置けた人だけ
+  const came = hall ? hall.people.slice(list[i].people.length).map((p) => ({ name: WHO[p.up ? 'back' : p.kind], old: p.old })) : [];
   nose = 0;
   $('sheet').hidden = true;
   app.dataset.screen = 'play';
@@ -179,14 +190,22 @@ function open(i, { show = false, glass = false, made = null, home = false, list 
     write(`${SLUG}:rouka`, save);
   }
   // 1本目は、先に言わない。よけてみてから分かる
-  $('line').textContent = mirror ? '帰ります。むこうから、だれか来ます。' : bye && !show ? st.tip : show ? 'お手本です。' : extra ? `いちばん短い道は${st.steps - 2}歩。あと${st.steps}歩のうちに。` : n === 0 ? '' : fresh ? MEET[fresh] : (st.people.some((p) => p.up) && n === 4 ? '後ろ向きの人は、同じほうへ歩いている' : '');
+  $('line').textContent = mirror ? '帰ります。むこうから、だれか来ます。' : came.length && !show ? greetTail(came) : bye && !show ? st.tip : show ? 'お手本です。' : extra ? `いちばん短い道は${st.steps - 2}歩。あと${st.steps}歩のうちに。` : n === 0 ? '' : fresh ? MEET[fresh] : (st.people.some((p) => p.up) && n === 4 ? '後ろ向きの人は、同じほうへ歩いている' : '');
   first = n === 0 && !bye && !extra && !mirror && !done(0) && !show;
+  // 前の廊下の人が、こちらに気づく
+  if (came.length && !show) words = [{ id: s.people.length - 1, text: 'あ……' }];
   layout();
   look();
   cv.focus({ preventScroll: true });
   $('live').textContent = `${st.name}。${mirror ? '' : left()}${$('line').textContent}${tell()}`;
   if (first) FirstHand.show({ at: () => document.querySelector('[data-m="u"]'), text: 'ドアまで1歩ずつ', side: 'up' });
   if (show) setTimeout(play, 600);
+}
+/** 言いそびれた人がいるのに、全員に言えたとは言わない */
+const allSaid = () => (s.lost?.length ? 'もう前にはだれもいません。ドアへ。' : '全員に言えました。だれにも会わずに、ドアへ。');
+/** 前の廊下の人が、ここにもいることを言う */
+function greetTail(came) {
+  return came.map((p) => (p.old ? `さっき気まずくなった${p.name}が、ここにもいます。となりに来ると、また気まずい。` : `さっき言いそびれた${p.name}が、ここにもいます。こんどは言えます。`)).join('');
 }
 const left = () => (s.met ? `あいさつは、あと${A.rest(s)}人。` : `あと${s.left}歩。`);
 function play() {
@@ -286,12 +305,12 @@ function act(m, shown = false) {
   if (words.some((w) => w.me)) sfx.ah();
   else if (words.some((w) => w.text === 'どうも')) sfx.thanks();
   if (s.met && s.now.length) sfx.thanks();
-  if (bye && !demo) $('line').textContent = A.rest(s) ? here().tip : '全員に言えました。だれにも会わずに、ドアへ。'; // 前の1歩の文を残さない
+  if (bye && !demo) $('line').textContent = A.rest(s) ? here().tip : allSaid(); // 前の1歩の文を残さない
   else if (past.length === 3 && !first) $('line').textContent = '';
   if (mirror) $('line').textContent = m === 's' ? 'むこうも、とまりました。' : m === 'u' ? 'むこうも、1歩来ました。' : 'また、同じほうに。';
   else if (first) teach(m);
   else if (bye && road === BYE && n === 0 && !demo) teachBye(m);
-  else if (s.met && !A.rest(s) && A.rest(was)) $('line').textContent = '全員に言えました。だれにも会わずに、ドアへ。';
+  else if (s.met && !A.rest(s) && A.rest(was)) $('line').textContent = allSaid();
   else if (m === 's' && s.people.some((p) => p.kind === 'yoke' && p.does === 'stop' && p.x === s.me.x && p.y > s.me.y && p.y - s.me.y <= 2)) $('line').textContent = '両どなりがふさがっていて、よけてもらえない。';
   else if (s.people.some((p) => p.kind === 'douzo' && p.does === 'walk' && was.people[p.id].does === 'douzo' && p.y < s.me.y)) $('line').textContent = 'となりに並んだので、ゆずる人が歩きだした。';
   else if (s.people.some((p) => p.does === 'dance') && !was.people.some((p) => p.does === 'dance')) $('line').textContent = 'むかいあった2人は、同じほうによけあって進めない。';
@@ -472,14 +491,15 @@ function finish() {
     if (!demo) {
       const b = save.bye[st.id];
       if (clean) save.bye[st.id] = b ? Math.min(b, steps) : steps;
-      save.aw[st.id] = { n: awk, f: s.eased, k: [...new Set(Object.keys(s.awk).filter((i) => s.awk[i]).map((i) => kindOf(s.people[i])))] };
+      save.aw[st.id] = { n: awk, f: s.eased, k: [...new Set(Object.keys(s.awk).filter((i) => s.awk[i]).sort((a, b) => s.awk[b] - s.awk[a]).map((i) => kindOf(s.people[i])))], l: [...new Set(s.lost.map((i) => kindOf(s.people[i])))] };
       keep();
     }
     const list = road;
     const last = n === list.length - 1;
     const over = steps - st.best;
     // 言えなかった人がいるのに、言えたときの話をしない
-    const lost = s.lost.length ? `${s.lost.map((i) => NAMES[s.people[i].kind]).join('と')}には、言えないままです。家で、ずっと気になります。` : '';
+    const next = !last && !demo ? tailTo(list, n + 1).slice(0, A.TAIL).map((p) => WHO[p.kind]) : [];
+    const lost = s.lost.length ? `${s.lost.map((i) => NAMES[s.people[i].kind]).join('と')}には、言えないままです。${next.length ? '' : '家で、ずっと気になります。'}` : '';
     // あいさつの言葉のとちゅうで、行が変わらないように
     const [head, tail] = st.after.split('{w}');
     if (lost || tail === undefined) $('line').textContent = lost || head;
@@ -488,13 +508,15 @@ function finish() {
       all.append(head, Object.assign(document.createElement('b'), { textContent: WORD }), tail);
       $('line').replaceChildren(all);
     }
+    if (next.length) $('line').append(Object.assign(document.createElement('span'), { className: 'tail', textContent: `${next.join('と')}は、つぎの廊下にもいます。` }));
     $('on').textContent = !last ? `つぎへ（${list[n + 1].name}）` : list === BYE ? '電車に乗る' : '廊下をえらぶ';
     $('on').onclick = () => (!last ? open(n + 1, { home: true, list }) : list === BYE ? train() : halls());
     $('other').textContent = demo ? '自分でやる' : awk ? `気まずさ0をめざす（いま${awk}）` : s.eased ? `ごまかさずに帰る（ごまかし${s.eased}回）` : over > 0 ? `もう一度（${steps}歩。あと${over}歩へらせる）` : `もう一度（${steps}歩。いちばん短い道）`;
     $('other').onclick = () => redo();
-    $('model').hidden = !awk;
+    // 気まずくないときも場所はあけておく（ある時だけ出すと、上の「つぎへ」がずれて、2人が「やり直し」を押した）
+    $('model').hidden = false;
     $('model').textContent = 'もどって、3歩だけ見る';
-    $('model').style.visibility = '';
+    $('model').style.visibility = awk ? '' : 'hidden';
   } else if (ok) {
     sfx.door();
     if (n === STAGES.length - 1) sfx.flush();

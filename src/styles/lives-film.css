@@ -112,9 +112,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-.film-age span {
+.film-years span {
   margin-left: 0.8em;
   opacity: 0.75;
+}
+
+.film-years[hidden],
+.film-whose[hidden] {
+  display: none;
+}
+
+/* As tall as the age it stands in for. */
+.film-whose {
+  font-size: 1.4em;
+  line-height: 1.36;
 }
 
 .film-caption {
@@ -130,8 +141,8 @@
   background: var(--ink);
   color: var(--on-ink);
   font-family: var(--mincho);
-  font-size: clamp(15px, 3.4cqh, 32px);
-  line-height: 1.6;
+  font-size: clamp(20px, 4.2cqh, 34px);
+  line-height: 1.5;
   text-align: center;
   text-wrap: balance;
   word-break: auto-phrase;
@@ -340,7 +351,7 @@
   }
 
   .film-caption {
-    font-size: clamp(15px, 3.4cqh, 19px);
+    font-size: clamp(18px, 4.6cqh, 22px);
     padding: 0.5em 1em;
     line-height: 1.6;
   }

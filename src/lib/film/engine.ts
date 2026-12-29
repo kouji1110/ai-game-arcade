@@ -65,6 +65,8 @@ export interface Shot {
 export interface Close {
   from: number;
   to: number;
+  /** Whose face fills the picture, when it is not the person the film is about: it stands where the age does, so that nobody takes one for the other. */
+  who?: string;
   /** `t` is the time in the shot, `k` 0–1 how far the cut has run. */
   draw: (ctx: CanvasRenderingContext2D, t: number, k: number, view: View) => void;
 }
