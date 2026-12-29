@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MOST } from '../src/lib/banzuke';
-import { ALONE, BY_NUMBER, PARTY, aloneAt, isNannin } from '../src/lib/nannin';
+import { ALONE, BY_NUMBER, PARTY, aloneAt, isNannin, nanninFor } from '../src/lib/nannin';
+import { FILMS } from '../src/lib/film';
 import { startsOn } from '../src/lib/radio/hall/times';
 
 it('offers every number of people two different games that really take that many', () => {
@@ -32,6 +33,14 @@ describe('one person', () => {
     expect(at('2026-12-31', 23, 46)).toEqual(['みんなでつく除夜の鐘', '今年さいごの音楽会', '町ごと跳ぶ']);
     expect(at('2027-01-01', 0)[0]).toBe('初日の出を2回見る');
     expect(at('2027-01-01', 9)[0]).toBe('元日に1枚だけ');
+  });
+  it('stays after 4 January for whoever pressed 1, with another film every day', () => {
+    expect([nanninFor('2027-01-04', ''), nanninFor('2027-01-05', ''), nanninFor('2027-01-05', '4'), nanninFor('2027-01-05', '1')]).toEqual(['all', null, null, 'one']);
+    expect(new Set(Array.from({ length: 12 }, (_, i) => at(`2027-01-${String(i + 5).padStart(2, '0')}`, 9)[0])).size).toBe(ALONE.filter((a) => a.film).length);
+    expect(at('2027-01-05', 9).slice(1)).toEqual(['町の音楽会', 'とくになし、2冊め']);
+    expect(at('2027-02-01', 9)).toHaveLength(2);
+    expect(at('2027-02-01', 22)).toHaveLength(1);
+    for (const a of ALONE.filter((x) => x.film)) expect(Object.values(FILMS).map((f) => `lives/${f.slug}/movie/ ${f.title}`)).toContain(`${a.href} ${a.title}`);
   });
   it('names the hours the town really keeps', () => {
     for (const ymd of ['2026-12-31', '2027-01-01']) {

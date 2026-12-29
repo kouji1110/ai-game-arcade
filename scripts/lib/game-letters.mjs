@@ -131,7 +131,7 @@ export const GAME_LETTERS = [
   { slug: 'juubyou-damatte', file: 'koe', font: 'shippori-mincho-b1', weight: 800, more: loudOnes() },
   { slug: 'juubyou-damatte', file: 'suuji', licence: 'koe', font: 'shippori-mincho-b1', part: 'latin', weight: 800, more: '0123456789.' },
   // the letters only the side that disturbs needs: fetched when it opens
-  { slug: 'juubyou-damatte', file: 'koe-gawa', licence: 'koe', font: 'shippori-mincho-b1', weight: 800, more: [...loudOnes(['gawa-stages.js', 'gawa-play.js'])].filter((c) => !loudOnes().includes(c)).join('') },
+  { slug: 'juubyou-damatte', file: 'koe-gawa', licence: 'koe', font: 'shippori-mincho-b1', weight: 800, more: [...loudOnes(['gawa-stages.js', 'gawa-play.js', 'jibun-play.js'])].filter((c) => !loudOnes().includes(c)).join('') },
   { slug: 'sanpun-hakarenai', file: 'yoru', font: 'new-tegomin', weight: 400, more: kitchenLoud() },
   { slug: 'tomarenai', file: 'stamp', font: 'dela-gothic-one', weight: 400, more: said('tomarenai', ['index.html', 'game.js', 'levels.js']) + '0123456789/、。「」月火水木金土日' },
   { slug: 'super-sniper', file: 'moji', font: 'dela-gothic-one', weight: 400, more: said('super-sniper', ['index.html', 'game.js', 'e-super.js', 'e-zoo.js', 'e-ame.js', 'e-pool.js', 'e-sabaku.js', 'e-uchuu.js', 'e-hara.js']) + '○AI' },
@@ -306,7 +306,7 @@ function loudOnes(files = ['game.js', 'logic.js']) {
   const dir = 'public/play/juubyou-damatte';
   const people = readFileSync(`${dir}/people.js`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$|^ +(?:name|intro|truth): .*$/gm, '');
   const rest = files.map((f) => readFileSync(`${dir}/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')).join('');
-  return [...new Set(`数えさせる数えはじめるふつうに遊ぶ受けて立つ0123456789×、。！？…ー「」（）${((people + rest).match(/[\u3041-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
+  return [...new Set(`じゃまをつくる数えさせる数えはじめるふつうに遊ぶ受けて立つ0123456789×、。！？…ー「」（）${((people + rest).match(/[\u3041-\u30ff\u4e00-\u9fff々！？…]/g) ?? []).join('')}`)].sort().join('');
 }
 /** 打ちどころが悪い: only what is written with the brush (the sheets, the readings, the words in the pictures, the buttons). */
 function signsWithoutCommas() {

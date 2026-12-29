@@ -6,6 +6,7 @@
     <title>10秒だけ、だまってて</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="gawa.css" />
+    <link rel="stylesheet" href="jibun.css" />
     <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
   </head>
@@ -19,7 +20,10 @@
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
           <button class="poster-btn main" id="go"><b id="goName">数えはじめる</b><span id="goNote"></span></button>
-          <button class="poster-btn" id="goGawa"><b>じゃまする側になる</b><span id="gawaNote"></span></button>
+          <div class="jPair" id="goPair">
+            <button class="poster-btn" id="goGawa"><b>じゃまする側</b><span id="gawaNote"></span></button>
+            <button class="poster-btn" id="goJibun"><b>じゃまをつくる</b><span id="jibunNote"></span></button>
+          </div>
           <button class="poster-btn" id="goAll" hidden><b>10人いっぺんに</b><span id="allNote"></span></button>
           <button class="poster-btn" id="goOwn" hidden><b>ふつうに遊ぶ</b><span></span></button>
           <div class="poster-row">
@@ -40,6 +44,7 @@
           <p id="intro" role="status" aria-live="polite"></p>
           <div id="answers" hidden></div>
           <button id="push"><b id="pushName"></b><span id="pushNote"></span></button>
+          <div id="say" hidden></div>
           <button id="cat" hidden aria-label="ねこ。なでると、ボタンからどく"><svg viewBox="0 0 260 130" aria-hidden="true"></svg><span id="catSay"></span></button>
         </div>
         <section id="result" hidden aria-label="結果"></section>

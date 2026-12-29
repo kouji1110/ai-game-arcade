@@ -223,6 +223,10 @@ html.art-layer {
   line-height: 1.8;
 }
 
+.art-howto p {
+  margin: 0;
+}
+
 /* On a computer the label is as tall as the picture: the title begins at its top edge, the buttons end at its foot. */
 @media (min-width: 1000px) {
   .hall:has(#art-stage) {

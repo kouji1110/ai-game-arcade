@@ -51,6 +51,10 @@ export interface Alone {
   href: string;
   /** Only on this day of the year (MM-DD); without it on every other day of the section. */
   day?: string;
+  /** After the holidays one of these a day. */
+  film?: true;
+  /** Off after this day of January. */
+  until?: string;
 }
 const EVE_DAY = '12-31';
 const NEW_YEAR = '01-01';
@@ -58,7 +62,7 @@ const hm = (h: number, m = 0) => h * 60 + m;
 export const ALONE: readonly Alone[] = [
   { when: 'いま', title: '照代の81年', say: '字のない映画、3分半。布団の数で、家にいる人が分かります。', href: 'lives/iwanaga-teruyo/movie/' },
   { when: '20:00', at: hm(20), len: 7, title: '町の音楽会', say: '公民館の幕があきます。客席から拍手もできます。', href: 'radio/ongakukai/' },
-  { when: 'ねる前', title: 'とくになし、2冊め', say: '夫婦の血圧手帳。ふたりの下に、あなたも1行書けます。', href: 'stories/tokuni-nashi-2/' },
+  { when: 'ねる前', title: 'とくになし、2冊め', say: '夫婦の血圧手帳。ふたりの下に、あなたも1行書けます。', href: 'stories/tokuni-nashi-2/', until: '01-31' },
   { when: 'いま', at: 0, len: hm(23), title: 'とくになし、2冊め', say: '夫婦の血圧手帳。ふたりの下に、今年さいごの1行を。', href: 'stories/tokuni-nashi-2/', day: EVE_DAY },
   { when: '19:00', at: hm(19), len: 50, title: '世界でいちばん早い新年', say: '海のむこうの島から、順に年が明けていきます。', href: 'tools/shinnen/', day: EVE_DAY },
   { when: '20:00', at: hm(20), len: 7, title: '町の音楽会', say: '公民館の幕があきます。客席から拍手もできます。', href: 'radio/ongakukai/', day: EVE_DAY },
@@ -70,13 +74,33 @@ export const ALONE: readonly Alone[] = [
   { when: 'いま', title: '元日に1枚だけ', say: 'お正月の3日のあいだに、家族の写真が1枚だけ撮れます。', href: 'games/ganjitsu-ichimai/', day: NEW_YEAR },
   { when: '20:00', at: hm(20), len: 7, title: '町の音楽会', say: 'お正月だけの曲です。楽器は、おもちです。', href: 'radio/ongakukai/', day: NEW_YEAR },
   { when: 'ねる前', title: 'とくになし、2冊め', say: '夫婦の血圧手帳。ふたりの下に、今年はじめての1行を。', href: 'stories/tokuni-nashi-2/', day: NEW_YEAR },
+  // After 4 January, for whoever had pressed 「1人」: the film of the day takes the place of the first row.
+  { when: 'いま', title: '照代の81年', say: '字のない映画、3分半。布団の数で、家にいる人が分かります。', href: 'lives/iwanaga-teruyo/movie/', film: true },
+  { when: 'いま', title: 'トゥーの81年', say: '映画、3分半。値段を先に言わない人の話。', href: 'lives/nguyen-thi-thu/movie/', film: true },
+  { when: 'いま', title: 'トリビオの78年', say: '映画、3分半。海のない国で、海を一口だけ買う人の話。', href: 'lives/toribio-condori/movie/', film: true },
+  { when: 'いま', title: 'エドナの88年', say: '映画、3分。家ごと海をわたって、後ろむきに着いた人の話。', href: 'lives/edna-piercey/movie/', film: true },
+  { when: 'いま', title: 'ワギーフの79年', say: '映画、3分半。映画に出たいのに、足か背中しか映らない人の話。', href: 'lives/wagih-nassar/movie/', film: true },
+  { when: 'いま', title: 'セヴィムの71年', say: '映画、3分半。だれとでも言い合い、勝つと丸をつける人の話。', href: 'lives/sevim-arslan/movie/', film: true },
+  { when: 'いま', title: 'トマの67年', say: '映画、3分半。海の高さを測る人の話。', href: 'lives/toma-kautu/movie/', film: true },
+  { when: 'いま', title: 'ジルソンの61年', say: '映画、3分半。値段も、うそも、だんだん上がっていく。', href: 'lives/gilson-amaral/movie/', film: true },
+  { when: 'いま', title: 'ミンジュンの71年', say: '映画、3分半。何でも数える人が、数えるものを見送っていく。', href: 'lives/park-minjun/movie/', film: true },
+  { when: 'いま', title: 'ラヴィの58年', say: '映画、3分半。船の機関士に、聞こえない音が1つできる。', href: 'lives/ravi-menon/movie/', film: true },
+  { when: 'いま', title: 'ルシアの85年', say: '映画、3分半。だれも出ない電話を12回鳴らした人の話。', href: 'lives/lucia-berti/movie/', film: true },
+  { when: 'いま', title: 'アミナタの41年', say: '映画、3分。切り忘れたマイクに鼻歌が入って、ラジオの人になる。', href: 'lives/aminata-diallo/movie/', film: true },
 ];
 const SHOWN = 3;
+/** Who sees the wall on this day: everybody in the holidays; afterwards only whoever pressed 「1人」 (`kept`), as their evening. */
+export const nanninFor = (day: string, kept: string): 'all' | 'one' | null => (isNannin(day) ? 'all' : kept === '1' ? 'one' : null);
 /** The rows for one person at a moment in Japan (`day` YYYY-MM-DD, `min` after midnight), as places in ALONE: what is over is gone. */
 export function aloneAt(day: string, min: number): number[] {
   const md = day.slice(5);
-  const own = ALONE.some((a) => a.day === md);
-  const todays = ALONE.map((a, i) => ({ a, i })).filter(({ a }) => (own ? a.day === md : !a.day));
+  const all = ALONE.map((a, i) => ({ a, i }));
+  const usual = all.filter(({ a }) => !a.day && !a.film);
+  let todays = usual;
+  if (!isNannin(day)) {
+    const films = all.filter(({ a }) => a.film);
+    todays = [films[Math.floor(Date.parse(day) / 86_400_000) % films.length]!, ...usual.slice(1).filter(({ a }) => !a.until || md <= a.until)];
+  } else if (ALONE.some((a) => a.day === md)) todays = all.filter(({ a }) => a.day === md);
   const open = todays.filter(({ a }) => a.at === undefined || min < a.at + (a.len ?? 0));
   return open.slice(0, SHOWN).map(({ i }) => i);
 }

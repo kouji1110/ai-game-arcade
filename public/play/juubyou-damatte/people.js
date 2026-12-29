@@ -116,6 +116,7 @@ Object.assign(PEOPLE, {
 });
 /** 10人みんなに会った人だけの1回。言うことは、5人ぶんをまぜたもの（3つめは、だれの声か） */
 PEOPLE.minna = {
+  alone: true,
   name: '10人いっぺんに',
   intro: 'みなさん、10秒だけ、\nだまっててください',
   words: ['baa', 'kouchou', 'uso', 'kuku', 'kame'].flatMap((id) => PEOPLE[id].words.map(([t, w]) => [t, w, id])).sort((a, b) => a[0] - b[0]),

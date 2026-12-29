@@ -2,6 +2,7 @@ import { ALL, GOAL, HASH, LAST, LATER, QUIET, add, clean, cs, fromHash, lineup, 
 import { PEOPLE, catTruth } from './people.js';
 import { INK, SKIN, build, onSkin, paint, still } from './draw.js';
 import * as gawa from './gawa-play.js';
+import * as jibun from './jibun-play.js';
 import { hush, ready, sfx, sound, speak } from './sound.js';
 
 const SLUG = 'juubyou-damatte';
@@ -26,6 +27,7 @@ const save = (key, v) => {
 
 let kept = clean(load(KEY));
 let rival = null; // 友だちのリンク { ids, times }
+let came = null; // 友だちが書いた、じゃまの言葉
 let versus = null; // いま勝負している相手
 let ids = [];
 let times = [];
@@ -42,6 +44,7 @@ let asked = 0; // いくつきかれたか
 let cat = { on: false, left: 0, from: 0, spent: null };
 const who = () => ids[n];
 const man = () => PEOPLE[who()];
+const face = () => man().face ?? who(); // 友だちの言葉は、町のだれかの口が言う
 const train = () => PEOPLE.densha.words.map(([, w]) => parseInt(w, 10));
 
 /* ---- 1人ぶん ---- */
@@ -52,24 +55,26 @@ function setScene(id) {
 }
 function meet() {
   mode = 'ready';
-  setScene(who());
+  setScene(face());
   app.dataset.screen = 'play';
+  jibun.hide();
   $('over').hidden = true;
   $('result').hidden = true;
   $('air').textContent = '';
   $('answers').hidden = true;
   $('cat').hidden = true;
-  $('where').textContent = who() === 'minna' ? man().name : n ? `${n}/5　${man().name}` : man().name;
+  $('where').textContent = man().alone ? man().name : n ? `${n}/5　${man().name}` : man().name;
   $('intro').textContent = man().intro;
   $('push').classList.remove('is-in');
   $('push').disabled = false;
+  $('push').hidden = false;
   $('pushName').textContent = '押して、数えはじめる';
   $('pushNote').textContent = '10秒だと思ったら、もう1回押す';
   $('push').focus({ preventScroll: true });
-  if (n && who() !== 'minna') {
+  if ((n || man().face) && who() !== 'minna') {
     // あいさつのあいだも、口が動く
     talk(man().intro.replace(/\s/g, '').slice(0, 9), 0.1);
-    if (!['neko', 'densha', 'tokei', 'jihou'].includes(who())) speak(who(), man().intro.replace(/\s/g, '').slice(0, 9));
+    if (!['neko', 'densha', 'tokei', 'jihou'].includes(who())) speak(face(), man().intro.replace(/\s/g, '').slice(0, 9));
     loop();
   }
 }
@@ -96,12 +101,13 @@ function loop() {
   cancelAnimationFrame(frame);
   const step = () => {
     const now = performance.now();
-    const t = mode === 'count' ? (now - from) / 1000 : 0;
+    const t = mode === 'count' || mode === 'talk' ? (now - from) / 1000 : 0;
     if (mode === 'count') act(t);
+    if (mode === 'talk') jibun.clock(t);
     if (mode === 'count' && t * 100 >= LAST) stop(now);
     const o = now < mouthTill ? 0.25 + 0.75 * Math.abs(Math.sin(((now - mouthFrom) / 1000 / syllable) * Math.PI)) : 0;
     if (mode !== 'shown') paint(o, t);
-    if (mode === 'count' || (mode === 'ready' && now < mouthTill + 60)) frame = requestAnimationFrame(step);
+    if (mode === 'count' || mode === 'talk' || (mode === 'ready' && now < mouthTill + 60)) frame = requestAnimationFrame(step);
   };
   frame = requestAnimationFrame(step);
 }
@@ -120,7 +126,7 @@ function act(t) {
 }
 let turn = 0;
 function utter(text, long = 0, voice = null) {
-  const id = who();
+  const id = face();
   const crowd = id === 'minna';
   const slow = id === 'kame';
   const len = [...text].length;
@@ -130,13 +136,13 @@ function utter(text, long = 0, voice = null) {
   const el = document.createElement('b');
   const w = $('face').clientWidth;
   const h = $('face').clientHeight;
-  const z = Math.min((Math.min(w, h * 1.5) * 0.92) / Math.max(len * 0.92, 2.2), h * (crowd ? 0.17 : 0.36), 190);
+  const z = Math.min((Math.min(w, h * 1.5) * 0.92) / Math.max(len * (man().face ? 1.1 : 0.92), 2.2), h * (crowd ? 0.17 : 0.36), 190);
   turn += 1;
   const side = [-1, 1, 0.2, -0.5, 0.8][turn % 5];
   const room = Math.max(0, Math.min(w * 0.3, (w - len * z) / 2 - 8));
   // 前の言葉は、すぐどく。重なると、どちらも読めない
   if (!slow && !crowd) for (const old of $('air').children) old.classList.add('is-old');
-  el.className = 'word';
+  el.className = man().face ? 'word is-own' : 'word';
   el.textContent = text;
   el.style.cssText = `--z:${z.toFixed(0)}px;--x:${(side * room).toFixed(0)}px;--y:${(h * (crowd ? [-0.42, 0.2, -0.12, 0.05, -0.28][turn % 5] : -[0.34, 0.2, 0.4, 0.27][turn % 4])).toFixed(0)}px;--r:${[-7, 5, -3, 8][turn % 4]}deg;${long || slow ? `--long:${long || 1.7}s` : ''}`;
   el.addEventListener('animationend', () => el.remove());
@@ -204,7 +210,8 @@ function stop(now) {
   sfx.stop();
   if (Math.abs(off(time)) <= 15) sfx.near();
   const p = man();
-  const line = time >= LAST ? '（まだ数えていますか）' : p[Math.abs(off(time)) <= 15 ? 'just' : off(time) < 0 ? 'early' : 'late'];
+  const line = p.face ? '' : time >= LAST ? '（まだ数えていますか）' : p[Math.abs(off(time)) <= 15 ? 'just' : off(time) < 0 ? 'early' : 'late'];
+  if (p.face) return void jibun.pressed(time, ruler(time, [p.aim, 'ねらい']));
   const spent = cat.on ? time - Math.round(cat.from * 100) : cat.spent;
   $('result').innerHTML = `<p class="time${Math.abs(off(time)) <= 15 ? ' is-near' : ''}"><b>${(time / 100).toFixed(2)}</b><span>${say(time)}</span></p>
 ${ruler(time, p.mark, versus?.times[n])}
@@ -230,13 +237,13 @@ function allTruth(time) {
   return was === null ? '10人の中で、10秒を数えました。' : d < was ? `いままでの${show(was)}秒より、近くなりました。` : `いちばん近かったのは、${show(was)}秒のずれ。`;
 }
 /** ものさし。5秒から15秒まで。まんなかが、本当の10秒 */
-function ruler(time, mark, friend) {
+function ruler(time, mark, friend, me = 'あなた') {
   const x = (t) => 20 + ((Math.max(500, Math.min(1500, t)) - 500) / 1000) * 440;
   const side = (at) => (at < 80 ? 'start' : at > 400 ? 'end' : 'middle');
   const ticks = Array.from({ length: 11 }, (_, i) => `<path d="M${20 + i * 44} 46V${i === 5 ? 78 : i % 5 ? 58 : 66}" stroke="${INK}" stroke-width="${i === 5 ? 5 : 2.5}"/>`).join('');
   const flag = (at, label, c, up) => `<path d="M${x(at)} 46l-9 ${up ? -14 : 14}h18z" fill="${c}"/><text x="${x(at)}" y="${up ? 25 : 78}" text-anchor="${side(x(at))}" fill="${c}">${label}</text>`;
   const below = [mark && [mark[0] * 100, mark[1], '#6a5a4a'], friend !== undefined && [friend, `友だち ${(friend / 100).toFixed(2)}`, '#1f55b5']].filter(Boolean);
-  return `<svg class="rule" viewBox="0 0 480 ${below.length ? 116 : 96}" aria-hidden="true"><path d="M20 46H460" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>${ticks}<text x="240" y="94" text-anchor="middle" fill="${INK}" style="font-size:15px">10秒</text><path d="M${x(GOAL)} 46H${x(time)}" stroke="#c93320" stroke-width="9"/>${flag(time, 'あなた', '#c93320', true)}${below.map(([at, label, c], i) => {
+  return `<svg class="rule" viewBox="0 0 480 ${below.length ? 116 : 96}" aria-hidden="true"><path d="M20 46H460" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>${ticks}<text x="240" y="94" text-anchor="middle" fill="${INK}" style="font-size:15px">10秒</text><text x="20" y="94" fill="${INK}">5秒</text><text x="460" y="94" text-anchor="end" fill="${INK}">15秒</text><path d="M${x(GOAL)} 46H${x(time)}" stroke="#c93320" stroke-width="9"/>${flag(time, me, '#c93320', true)}${below.map(([at, label, c], i) => {
     const px = x(at);
     const far = Math.abs(px - 240) > 62;
     const both = below.length > 1 && Math.abs(x(below[0][0]) - x(below[1][0])) < 120;
@@ -245,6 +252,25 @@ function ruler(time, mark, friend) {
     return `<path d="M${px} 48l-8 13h16z" fill="${c}"/><text x="${px + shift}" y="${y}" text-anchor="${side(px)}" fill="${c}">${label}</text>`;
   }).join('')}</svg>`;
 }
+/** 自分で書いた言葉を、時計を見ながら言う */
+function perform(person) {
+  PEOPLE.tomo = person;
+  [ids, times, n] = [['tomo'], [], 0];
+  meet();
+  $('push').hidden = true;
+}
+function talking() {
+  mode = 'talk';
+  from = performance.now();
+  mouthTill = 0;
+  $('intro').textContent = '';
+  sfx.start();
+  loop();
+}
+const hushed = () => {
+  mode = 'end';
+  cancelAnimationFrame(frame);
+};
 function forward() {
   if (performance.now() - shownAt < 450) return; // 押した勢いで、とばさない
   if (who() === 'minna') return meet();
@@ -356,18 +382,21 @@ function list() {
 function title() {
   mode = 'off';
   gawa.close();
+  jibun.hide();
   cancelAnimationFrame(frame);
   app.dataset.screen = 'title';
   $('over').hidden = true;
-  $('goName').textContent = rival ? '受けて立つ' : '数えはじめる';
-  $('goNote').textContent = rival ? '同じ6回で勝負' : kept.best === null ? '6回、2分くらい' : `いままで ${show(kept.best)}秒`;
-  $('goOwn').hidden = !rival;
-  $('goAll').hidden = !!rival || !metAll(kept);
+  $('goName').textContent = rival || came ? '受けて立つ' : '数えはじめる';
+  $('goNote').textContent = came ? '1回だけ、10秒' : rival ? '同じ6回で勝負' : kept.best === null ? '6回、2分くらい' : `いままで ${show(kept.best)}秒`;
+  $('goOwn').hidden = !rival && !came;
+  $('goAll').hidden = !!rival || !!came || !metAll(kept);
   $('allNote').textContent = kept.all === null ? '1回だけ、10秒' : `ずれ ${show(kept.all)}秒`;
   $('goList').hidden = !kept.games;
   const { done, all } = gawa.progress();
-  $('goGawa').hidden = !!rival;
+  $('goPair').hidden = !!rival || !!came;
+  $('jibunNote').textContent = jibun.note();
   $('gawaNote').textContent = done ? `${done}/${all}` : '9組';
+  if (came) $('lead').textContent = jibun.LEAD.came;
   if (rival) $('lead').textContent = `友だちは10秒を6回数えて、ずれは合わせて${show(sum(rival.times))}秒。横から話しかけられても、あなたのほうが近いですか。`;
 }
 function start(against = null) {
@@ -408,7 +437,7 @@ $('answers').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (b) answer(b);
 });
-$('go').addEventListener('click', () => start(rival));
+$('go').addEventListener('click', () => (came ? jibun.listen(came) : start(rival)));
 $('goAll').addEventListener('click', () => {
   ready();
   versus = null;
@@ -417,7 +446,12 @@ $('goAll').addEventListener('click', () => {
 });
 gawa.setup({ photo, leave: title });
 $('goGawa').addEventListener('click', gawa.open);
-$('goOwn').addEventListener('click', () => start());
+$('goOwn').addEventListener('click', () => {
+  came = null;
+  start();
+});
+jibun.setup({ openCard, perform, talking, hushed, utter, small, ruler, leave: title });
+$('goJibun').addEventListener('click', () => (ready(), jibun.open()));
 $('goList').addEventListener('click', list);
 $('home').addEventListener('click', title);
 $('over').addEventListener('click', (e) => {
@@ -437,11 +471,12 @@ function setSound(on) {
 $('sound').addEventListener('click', () => setSound(!sound.on));
 $('titleSound').addEventListener('click', () => setSound(!sound.on));
 addEventListener('keydown', (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.target.id === 'url') return;
+  if (e.metaKey || e.ctrlKey || e.altKey || (e.target.matches?.('input') && e.key !== 'Escape')) return;
   if (e.key === 'Escape') return void (app.dataset.screen !== 'title' || !$('over').hidden ? title() : 0);
   if (e.key === 'm' || e.key === 'M') return setSound(!sound.on);
   if (app.dataset.screen === 'gawa') return gawa.key(e);
   if (app.dataset.screen !== 'play' || !$('over').hidden) return;
+  if (who() === 'tomo' && jibun.key(e)) return;
   const many = [...$('answers').children];
   if (!$('answers').hidden) {
     const b = many.find((x) => x.dataset.a === e.key);
@@ -462,6 +497,7 @@ addEventListener('keydown', (e) => {
 });
 // 数えているあいだに画面をはなれたら、その1回はやりなおし
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden && mode === 'talk') return void jibun.again();
   if (document.hidden && mode === 'count') {
     cancelAnimationFrame(frame);
     meet();
@@ -476,4 +512,8 @@ try {
   /* ひとりで開いている */
 }
 rival = fromHash(hash);
+const letter = jibun.read(hash);
+if (letter && letter.time === null) came = letter;
 title();
+if (letter && letter.time !== null) jibun.back(letter);
+else if (!letter && hash.startsWith(jibun.HASH)) $('lead').textContent = jibun.LEAD.broken;

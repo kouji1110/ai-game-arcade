@@ -5,7 +5,7 @@
   "tags": ["brain-teaser", "reading", "strategy", "touch"],
   "publishedAt": "2026-12-23T10:38:00+09:00",
   "aiTools": ["Claude Opus 5.6"],
-  "controls": "指・マウス：ボタンで話を進める。「ひと風呂」では、せりふを押してえらぶ。宴会では上の顔を押すと、その人が言ったことを見返せて、口をはさめる\nキーボード：Tab でえらぶ、Enter／Space で押す、Esc で紙をとじる",
+  "controls": "指・マウス：ボタンやせりふを押して話を進める。宴会では上の顔を押すと、口をはさめる\nキーボード：Tab でえらぶ、Enter／Space で押す、Esc で紙をとじる",
   "thumbnail": "thumbnail.jpg",
   "ogImage": "og.png",
   "aspectRatio": "4:3",
