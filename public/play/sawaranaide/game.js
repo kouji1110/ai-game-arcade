@@ -451,7 +451,7 @@ function list() {
 $('goBook').onclick = () =>
   over(`<h2 id="cardTitle">貼り紙帳</h2><p>あなたがやぶった禁止 ${save.seen.length} / ${IDS.length}</p><ul class="book">${IDS.map((id) => (save.seen.includes(id) ? `<li><b>${SIGNS[id].text}</b>${SIGNS[id].note}</li>` : '<li class="yet">まだ、していないこと</li>')).join('')}</ul><button class="btn" data-close>とじる</button>`);
 $('goHelp').onclick = () =>
-  over('<h2 id="cardTitle">遊び方</h2><ul><li>貼り紙で禁止されていることを、ぜんぶすると、その夜は終わり。</li><li>物は、押すとさわれる。1つさわると、つぎつぎに何かが起きる。音でねこが起き、風で絵が落ちる。</li><li>何回さわってもよい。順番を考えると、少ない回数でぜんぶやぶれる。</li><li>順番によっては、できなくなることもある。「元にもどす」で、いつでもやりなおせる。</li><li>「館長になる」では、貼る側。貼り紙を貼った物に、夜の客が、貼った順に1回ずつさわる。朝、部屋が頼みごとの形になればよい。</li></ul><p>キーボード: Tab でえらび、スペースでさわる。R で元にもどす。</p><button class="btn" data-close>とじる</button>');
+  over('<h2 id="cardTitle">遊び方</h2><ul><li>貼り紙で禁止されていることを、ぜんぶすると、その夜は終わり。</li><li>物は、押すとさわれる。1つさわると、つぎつぎに何かが起きる。音でねこが起き、風で絵が落ちる。</li><li>何回さわってもよい。順番を考えると、少ない回数でぜんぶやぶれる。</li><li>順番によっては、できなくなることもある。「元にもどす」で、いつでもやりなおせる。</li></ul><details><summary style="padding:12px 0;font-weight:700;cursor:pointer">くわしく</summary><ul><li>「館長になる」では、貼る側。貼り紙を貼った物に、夜の客が、貼った順に1回ずつさわる。朝、部屋が頼みごとの形になればよい。</li></ul><p>キーボード: Tab でえらび、スペースでさわる。R で元にもどす。</p></details><button class="btn" data-close>とじる</button>');
 function title() {
   stop();
   chief.close();

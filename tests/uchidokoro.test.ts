@@ -36,8 +36,8 @@ describe('打ちどころが悪い', () => {
 });
 
 type Walk = { beats: { tell: string; look: object; prop: string }[]; end: string; tell: string; win: boolean; look: object };
-type Street = { id: string; name: string; place: string; signs: { kana: string; ways: { at: number[]; key: string; read: string }[]; near: Record<string, string> }[]; ends: Record<string, string>; hints: string[] };
-const { STREETS, walk, cleanWalks } = toori as unknown as { STREETS: Street[]; walk: (s: Street, keys: (string | null)[]) => Walk; cleanWalks: (raw: unknown) => object };
+type Street = { id: string; back?: boolean; name: string; place: string; signs: { kana: string; ways: { at: number[]; key: string; read: string }[]; near: Record<string, string> }[]; ends: Record<string, string>; hints: string[] };
+const { STREETS, walk, cleanWalks, pathOf } = toori as unknown as { pathOf: (s: Street) => number[]; STREETS: Street[]; walk: (s: Street, keys: (string | null)[]) => Walk; cleanWalks: (raw: unknown) => object };
 const { street, walker, PLACES, PROP_NAMES } = tooridraw as unknown as { street: (s: Street, o: object) => string; walker: (look: object) => string; PLACES: Record<string, object>; PROP_NAMES: string[] };
 
 describe('打ちどころが悪い: the streets', () => {
@@ -49,7 +49,7 @@ describe('打ちどころが悪い: the streets', () => {
       const r = walk(s, keys);
       expect(Object.keys(s.ends), keys.join()).toContain(r.end);
       expect(r.tell).toMatch(/[。」]$/);
-      expect(r.beats).toHaveLength(s.signs.length);
+      expect(r.beats).toHaveLength(pathOf(s).length);
       for (const b of r.beats) if (b.prop) expect(PROP_NAMES).toContain(b.prop);
       const drawn = r.beats.map((b) => walker(b.look)).join('') + street(s, { end: r.end, look: r.look, props: r.beats.map((b) => b.prop) });
       expect(drawn, keys.join()).not.toMatch(/undefined|NaN/);

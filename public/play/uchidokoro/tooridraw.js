@@ -2,10 +2,11 @@
  * 通りの絵。横に長い1枚の町を、すなおさんが右へ歩く。貼り紙は POST おきに立ち、いちばん右が着く所。
  * 起きたことは、その貼り紙のそばに残る（PROPS）。歩く人のようすは walker(look)。
  */
-import { G, K, P, R, T, Y, at, box, croc, dot, f, go, l, man, moth, o, pine, say, trout, word } from './draw.js';
+import { G, K, P, R, T, Y, at, box, croc, dot, f, go, hen, l, man, moth, o, pine, say, squid, trout, word } from './draw.js';
 
 export const POST = 330;
 export const postX = (i) => 250 + i * POST;
+export const HOME = -230; // 行って帰る通りの、家の所
 const W = '#ffffff';
 const GROUND = 206;
 
@@ -29,7 +30,40 @@ const pond = (x) => `<ellipse cx="${x}" cy="${GROUND + 8}" rx="84" ry="17" fill=
 const flame = (x, y, s, d) => at(x, y, s, go('a-fire', f('M-22 0Q-34 -26 -14 -48Q-10 -34 -4 -36Q-8 -62 10 -74Q10 -54 20 -46Q26 -40 24 -26Q34 -34 30 -46Q46 -20 26 0Z', R, 3.5) + f('M-8 0Q-14 -16 2 -30Q4 -18 10 -16Q18 -8 12 0Z', Y, 2.5), d));
 const tree = (x, h = 1) => at(x, GROUND, h, l('M0 0V-60', 12) + l('M0 -2V-60', 5, '#8a5a34') + f('M-34 -58Q-48 -88 -22 -98Q-14 -124 12 -114Q40 -112 36 -86Q46 -58 16 -56Q-8 -48 -34 -58Z', G));
 
+/* 熊・玉・かご・凧・蛙 */
+const FUR = '#8a5a34';
+const bearHead = (mu) => o(-24, -122, 10, 10, FUR) + o(24, -122, 10, 10, FUR) + f('M-34 -98Q-34 -126 0 -126Q34 -126 34 -98Q34 -72 0 -72Q-34 -72 -34 -98Z', FUR) + dot(-13, -103, 3.4) + dot(15, -103, 3.4) + (mu ? f('M-20 -86Q-22 -98 1 -98Q24 -98 22 -86Q20 -74 1 -74Q-18 -74 -20 -86Z', W, 3) + o(1, -95, 6, 4, K, 0) + l('M-8 -84Q1 -88 10 -84', 3) : o(1, -87, 15, 12, '#cf9f6c', 3) + o(1, -95, 6, 4, K, 0) + f('M-8 -87Q1 -92 11 -87Q8 -76 1 -76Q-6 -76 -8 -87Z', R, 2.6) + f('M-5 -88L-3 -83L0 -88ZM4 -88L6 -83L9 -88Z', W, 0));
+const bear = ({ mu = false, head = false, up = false } = {}) => {
+  const arm = (d) => l(d, 22) + l(d, 15, FUR);
+  return l('M-18 -8V-4M18 -8V-4', 26) + l('M-18 -8V-4M18 -8V-4', 19, FUR) + f('M-36 -34Q-38 -78 0 -80Q38 -78 36 -34Q34 -6 0 -6Q-34 -6 -36 -34Z', FUR) + f('M-18 -34Q-18 -60 0 -60Q18 -60 18 -34Q14 -16 0 -16Q-14 -16 -18 -34Z', '#cf9f6c', 3) + (head ? '' : up ? arm('M-30 -62L-50 -92M30 -62L50 -92') : arm('M-30 -62L-46 -40M30 -62L48 -44')) + bearHead(mu) + (head ? arm('M-30 -60Q-56 -84 -28 -112M30 -60Q56 -84 28 -112') : '');
+};
+const ball = (r = 30) => o(0, -r, r, r, R) + f(`M0 ${-2 * r}Q${-r * 0.75} ${-r} 0 0Q${r * 0.75} ${-r} 0 ${-2 * r}Z`, W, 3) + o(0, -r * 1.97, r * 0.26, r * 0.12, Y, 2.5);
+const onBall = (body) => ball() + at(0, -57, 0.86, body);
+const suitOf = (body) => l('M-9 -18V-4M9 -18V-4', 20) + l('M-9 -18V-4M9 -18V-4', 13, FUR) + body;
+const frog = () => l('M-12 -8L-20 0H-8M12 -8L20 0H8', 6) + l('M-12 -8L-19 -1M12 -8L19 -1', 3, G) + f('M-19 -14Q-20 -34 0 -34Q20 -34 19 -14Q14 -3 0 -3Q-14 -3 -19 -14Z', G) + o(-9, -35, 7, 7, W, 3) + o(9, -35, 7, 7, W, 3) + dot(-7, -35, 3) + dot(11, -35, 3) + l('M-9 -19Q1 -13 11 -19', 3);
+const kite = (c = R) => l('M0 30q-10 12 0 22t-2 22', 3) + f('M0 -34L26 0L0 34L-26 0Z', c) + f('M0 -34L26 0H-26Z', W, 3) + l('M0 -34V34M-26 0H26', 2.6) + dot(-7, -9, 3) + dot(7, -9, 3);
+const octopus = () => f('M-20 -24Q-28 -60 0 -60Q28 -60 20 -24Q32 -14 26 0Q18 -8 13 -14Q11 0 4 0Q2 -8 0 -14Q-2 -8 -4 0Q-11 0 -13 -14Q-18 -8 -26 0Q-32 -14 -20 -24Z', R) + o(-8, -36, 5, 5, W, 2.5) + o(9, -36, 5, 5, W, 2.5) + dot(-8, -36, 2.4) + dot(9, -36, 2.4) + o(1, -25, 4, 4, P, 2.5);
+const melon = () => o(0, -14, 24, 14, G) + l('M-18 -18Q0 -26 18 -18M-22 -12Q0 -8 22 -12', 2.6, P) + l('M23 -16l8 -6', 4);
+const catchOf = (n) => at(-14, 4, 0.5, squid()) + at(14, 4, 0.55, octopus()) + (n > 2 ? at(-16, 26, 0.62, melon()) + at(14, 20, 0.36, trout()) : '');
+/** 手に持つ買い物。2回買うと、2かさねになる */
+const load = (n, twice) => l('M0 -14L-14 -32M0 -14L14 -32', 3) + at(0, 6, 1, catchOf(n)) + (twice ? at(6, n > 2 ? 44 : 34, 0.94, catchOf(n)) : '');
+const chair = () => l('M-16 0V-28M16 0V-28', 6) + box(-20, -36, 40, 9, '#a9774a', 2, 3) + box(-20, -76, 9, 42, '#a9774a', 2, 3);
+const LOG = (h) => l(`M44 -66L-180 ${h}`, 15) + l(`M44 -66L-180 ${h}`, 8, '#a9774a');
+const granny = (o2 = {}) => man({ x: 0, y: 0, robe: '#8a7fa8', hair: 'granny', ...o2 });
+/** 蛙と木をかついだところ。(0,0) は、すなおさんの足もと。蛙は、うしろの低い所 */
+const palanquin = (look) => {
+  const up = look.hold === 'kite' || look.hold === 'kite2';
+  const h = up ? -66 : -30;
+  const t = { mid: 0.52, low: 0.8 }[look.ride];
+  const goods = { two: [2], two2: [2, 1], four: [4], four2: [4, 1] }[look.hold];
+  const hung = goods ? at(-40, -36, 0.8, load(goods[0])) + (goods[1] ? at(-92, -26, 0.62, load(goods[0])) : '') : '';
+  return (look.isu && !t ? at(-70, up ? -72 : -56, 0.6, chair()) : '') + (up ? l('M-164 -70L-176 -152', 3) + at(-178, -172, 0.86, kite()) + (look.hold === 'kite2' ? l('M-160 -70L-128 -160', 3) + at(-124, -182, 0.72, kite(T)) : '') : '') + at(-158, up ? -34 : 0, 0.9, frog()) + hung + LOG(h) + (t ? at(44 - 224 * t, -66 + (h + 66) * t + 6, 0.86, `<g transform="rotate(${up ? 0 : -9})">${look.isu ? at(0, -4, 0.6, chair()) : ''}${at(0, look.isu ? -24 : 0, 1, granny({ sit: true, m: look.ride === 'low' ? 'wow' : 'happy', hands: look.ride === 'low' ? [[-34, -84], [32, -84]] : [[-16, -26], [20, -26]] }))}</g>`) : '');
+};
+
 /* ---- 歩く人 ---- */
+/** 窓からのぞくおばあちゃん。x は、家の窓の左はし */
+const peek = (x) => `<svg x="${x}" y="126" width="40" height="34" viewBox="0 0 40 34">${at(20, 78, 0.6, granny({ m: 'wow' }))}</svg>`;
+const MOCHI = f('M-26 0Q-28 -18 0 -20Q28 -18 26 0Q0 5 -26 0Z', W, 3) + f('M-17 -17Q-18 -31 0 -32Q18 -31 17 -17Q0 -13 -17 -17Z', W, 3) + o(0, -36, 7, 6, Y, 3);
 const HOLD = {
   rag: (look) => at(30, -52, 0.95, cloth(look.wet)),
   yen: () => coin(32, -58) + coin(48, -66),
@@ -39,26 +73,40 @@ const HOLD = {
   pair: () => at(38, -54, 1, pair()),
   cake: () => at(38, -52, 1, cakeBox(false)),
   flat: () => at(38, -52, 1, cakeBox(true)),
+  mochi: () => at(38, -36, 1, MOCHI),
+  funa: () => at(40, -46, 0.3, trout('#a9b2b5')),
+  kite: () => l('M28 -50L44 -112', 3) + at(48, -140, 0.72, kite()),
+  kite2: () => l('M28 -50L44 -112M28 -50L74 -104', 3) + at(82, -128, 0.66, kite(T)) + at(46, -142, 0.72, kite()),
+  two: () => at(36, -34, 0.9, load(2)),
+  two2: () => at(36, -34, 0.9, load(2, 1)),
+  four: () => at(36, -34, 0.9, load(4)),
+  four2: () => at(36, -34, 0.9, load(4, 1)),
+  ie: () => at(0, -128, 0.54, at(-70, -206, 1, house(0, false) + peek(84))),
 };
-const legs = (feet) => {
-  const one = (x, cls) => {
+const legs = (both) => {
+  const one = (x, cls, feet = both) => {
     const foot = { boots: f(`M${x - 6} -20H${x + 5}V-8Q${x + 12} -8 ${x + 12} 0H${x - 6}Z`, T, 3), socks: f(`M${x - 6} -20H${x + 5}V-8Q${x + 12} -8 ${x + 12} 0H${x - 6}Z`, W, 3) + l(`M${x - 6} -14H${x + 5}`, 3.5, R), bare: l(`M${x} -20V-3`, 9) + l(`M${x} -20V-3`, 4, P) + f(`M${x - 4} -5Q${x + 10} -8 ${x + 11} 0H${x - 4}Z`, P, 2.6) }[feet];
     return `<g class="${cls}">${foot}</g>`;
   };
-  return one(-9, 'leg-a') + one(9, 'leg-b');
+  return both === 'one' ? one(-9, 'leg-a', 'boots') + one(9, 'leg-b', 'bare') : one(-9, 'leg-a') + one(9, 'leg-b');
 };
 export function sunao(look, extra = {}) {
-  const hold = HOLD[look.hold];
+  const hold = look.by === 'kago' ? null : HOLD[look.hold];
   const m = extra.m ?? (look.sour ? 'none' : look.forget ? 'none' : look.run ? 'happy' : '');
   const over =
     (hold ? hold(look) : '') +
     (look.sour ? l('M-10 -94L-2 -90L-10 -87M14 -94L6 -90L14 -87', 3) + f('M-1 -82L5 -80L-1 -77L6 -76L0 -84Z', R, 2.4) : '') +
     (look.forget && !look.sour ? o(-6, -92, 4.4, 4.4, W, 2.6) + o(9, -92, 4.4, 4.4, W, 2.6) + l('M-1 -80H4', 2.6) : '') +
     (look.forget ? word(26, -122, '？', 26, K) : '') +
+    (look.crown ? at(0, -116, 0.8, look.crown === 'mochi' ? MOCHI : at(0, -8, 0.42, trout('#a9b2b5'))) : '') +
+    (look.ride === 'isu' ? at(0, -122, 0.56, chair() + at(3, -30, 0.86, granny({ sit: true, m: 'happy', hands: [[-16, -26], [20, -26]] }))) : '') +
     (look.moth ? at(2, -128, 0.72, moth()) : '') +
     (look.wet ? l('M-26 -100v10M30 -90v10M-32 -60v10M26 -22v10', 4, '#4d86a8') : '');
-  const hands = extra.hands ?? (hold ? [[-22, -36], [27, -48]] : look.run ? [[-34, -58], [34, -64]] : [[-24, -34], [24, -34]]);
-  return man({ x: 0, y: 0, robe: Y, hair: 'naka', m, hands, feet: false, plus: legs(look.feet), over });
+  const hands = extra.hands ?? (look.head ? [[-22, -108], [24, -108]] : look.hold === 'ie' || look.ride === 'isu' ? [[-26, -122], [28, -122]] : look.by === 'kago' ? [[-20, -40], [26, -62]] : hold ? [[-22, -36], [27, -48]] : look.run ? [[-34, -58], [34, -64]] : [[-24, -34], [24, -34]]);
+  // 着ぐるみに木を付けると、鹿の角に見える
+  const crown = look.tree && look.suit ? [-1, 1].map((d) => at(3 + d * 12, -118, 0.6, `<g transform="rotate(32)">${pine()}</g>`, d * 0.6)).join('') + l('M-22 -108Q2 -100 26 -108', 5, R) : look.tree ? at(3, -112, look.tree === 'kuma' ? 0.54 : 0.72, pine() + (look.tree === 'kuma' ? at(4, -40, 0.7, bear({ mu: look.mu })) : at(16, -112, 0.4, hen(Y)))) + l('M-17 -108Q2 -101 21 -106', 5, R) : '';
+  if (look.suit) return man({ x: 0, y: 0, robe: FUR, hair: extra.bare ? 'naka' : 'kuma', m, hands, feet: false, plus: suitOf(''), over: `${o(0, -38, 12, 15, '#cf9f6c', 3)}${over}${crown}` });
+  return man({ x: 0, y: 0, robe: Y, hair: 'naka', m, hands, feet: false, plus: legs(look.feet), over: over + crown });
 }
 /** すなおさんと、付いてくるもの。(0,0) が、すなおさんの足もと */
 export function walker(look) {
@@ -66,6 +114,12 @@ export function walker(look) {
   if (look.eaten) return `<g class="bob">${at(-20, 0, 1.25, croc(false))}</g>` + go('a-pop', say(-24, -92, 'まっくら', -30, -52, 17), 0.5);
   if (look.croc) out += `<g class="bob late">${at(look.bed ? -176 : -122, 0, 1, croc(true))}</g>`;
   if (look.croc && look.moth) out += at(look.bed ? -120 : -70, -104, 0.8, moth());
+  if (look.by?.startsWith('kuma')) {
+    const b = bear({ mu: look.by.includes('Mu'), head: look.by.endsWith('Head'), up: look.by.endsWith('Tama') });
+    out += `<g class="bob late">${at(-104, 0, 1, look.by.endsWith('Tama') ? onBall(b) : b)}</g>`;
+  }
+  if (look.by === 'kago') out += palanquin(look);
+  if (look.ball) return `<g class="bob">${ball(34) + at(0, -65, 0.94, sunao(look, { m: 'wow', hands: [[-38, -80], [38, -80]] }))}</g>`;
   if (look.by === 'zou' || look.by === 'zouWet') out += `<g class="bob late">${at(-142, 0, 1, elephant(look.by === 'zouWet'))}</g>`;
   if (look.by === 'ghost') out += `<g class="bob late">${at(look.croc ? -210 : -72, -6, 1, doctor())}</g>`;
   if (look.by === 'crocBed') out += `<g class="bob late">${at(-116, 0, 1, bed(pillow + at(-4, -44, 0.62, asleep)) + word(-58, -88, 'ぐう', 22))}</g>`;
@@ -74,6 +128,7 @@ export function walker(look) {
 }
 
 /* ---- 貼り紙のそばに残るもの。(x) は貼り紙の柱 ---- */
+const scan = (x, inside) => box(x + 48, 104, 66, 102, '#8b8478', 5) + box(x + 58, 116, 46, 58, K, 3, 3) + l(`M${x + 72} 124q20 2 16 20q-4 18 -18 16q-8 -4 -2 -10q10 -2 4 -14`, 3, W)+ inside + man({ x: x + 146, robe: W, hair: 'old', flip: true, hands: [[-24, -34], [28, -62]] });
 const PROPS = {
   sweep: (x) => go('a-side', at(x + 66, GROUND, 1, broomBoot(T)) + at(x + 104, GROUND, 1, broomBoot(T)), 0) + l(`M${x + 134} 200q8 -8 14 0M${x + 40} 198q6 -8 12 0`, 3),
   pond: (x) => pond(x + 100),
@@ -86,6 +141,17 @@ const PROPS = {
   chase: (x) => go('a-flyaway', at(x + 214, 90, 0.9, moth()), 0) + go('a-hop', at(x + 124, GROUND - 14, 1, croc(true)), 0),
   shinsatsu: (x) => at(x + 104, GROUND, 1, croc(true)) + go('a-poke', at(x + 214, GROUND, 1, man({ x: 0, y: 0, flip: true, robe: W, hair: 'old', m: 'shut', feet: false, hands: [[-24, -36], [34, -54]], over: l('M34 -54L52 -62', 4) + `<ellipse cx="3" cy="-132" rx="17" ry="5" fill="none" stroke="${Y}" stroke-width="4"/>` })), 0),
   crocBoots: (x) => go('a-hop', at(x + 120, GROUND - 8, 1, croc(true)) + at(x + 98, GROUND + 2, 0.7, boot(T)) + at(x + 138, GROUND + 2, 0.7, boot(T)), 0),
+  mochi: (x) => at(x + 70, GROUND, 1.1, MOCHI),
+  mochiKuma: (x) => at(x + 60, GROUND, 1.1, MOCHI) + at(x + 136, GROUND, 1, bear()),
+  tama: (x) => go('a-in-l', at(x + 120, GROUND, 1, ball(34)) + l(`M${x + 44} 176H${x + 70}M${x + 40} 194H${x + 66}`, 4), 0),
+  ikaya: (x) => at(x + 84, 166, 0.86, squid()) + box(x + 46, 156, 82, 50, '#a9774a') + at(x + 142, 138, 0.62, kite(T)) + box(x + 58, 166, 58, 28, W, 2, 3) + word(x + 87, 187, '凧', 21),
+  sakana: (x) => man({ x: x + 84, y: 196, robe: T, hair: 'towel', m: 'happy' }) + box(x + 42, 156, 106, 50, '#a9774a') + at(x + 62, 158, 0.5, squid()) + at(x + 94, 158, 0.5, octopus()) + at(x + 126, 158, 0.6, melon()) + at(x + 96, 182, 0.6, trout()),
+  isuya: (x) => man({ x: x + 128, robe: G, hair: 'towel', m: 'happy' }) + at(x + 66, GROUND, 0.9, chair()) + at(x + 66, 174, 0.9, chair()),
+  isuGran: (x) => man({ x: x + 134, robe: G, hair: 'towel', m: 'happy', hands: [[-30, -52], [26, -34]] }) + at(x + 72, GROUND, 0.9, chair() + at(3, -30, 0.95, granny({ sit: true, m: 'happy', hands: [[-16, -26], [26, -46]] }))),
+  xray: (x) => scan(x, f(`M${x + 78} 146q10 -6 8 4q-4 8 -10 4Z`, G, 1.5)),
+  xrayAme: (x) => scan(x, o(x + 78, 142, 5, 5, R, 1.5) + o(x + 84, 152, 5, 5, Y, 1.5)),
+  xrayNashi: (x) => scan(x, ''),
+  got: () => '',
   bench: (x) => go('a-pop', say(x + 86, 96, 'ぐしゃ', x + 34, 138, 19), 0.2),
   vinegar: (x) => box(x + 46, 160, 88, 46, '#a9774a') + [66, 90, 114].map((d) => f(`M${x + d - 8} 138H${x + d + 8}L${x + d + 6} 160H${x + d - 6}Z`, '#e8dca8', 3)).join('') + box(x + 146, 156, 30, 50, '#e8dca8', 6) + word(x + 161, 190, '酢', 22),
 };
@@ -100,12 +166,25 @@ const owner = (x, m, hands = [[-24, -34], [26, -64]]) => man({ x, robe: '#8a7fa8
 const at0 = (look, x = 0, extra = '') => at(x, GROUND, 1, walker(look)) + extra;
 const pool = (inside = '') => `<ellipse cx="150" cy="${GROUND + 6}" rx="96" ry="20" fill="#6fa7bb" stroke="${K}" stroke-width="4"/>` + inside + (inside ? f(`M54 ${GROUND + 6}H246Q240 ${GROUND + 26} 150 ${GROUND + 26}Q60 ${GROUND + 26} 54 ${GROUND + 6}Z`, '#6fa7bb', 0) + l(`M54 ${GROUND + 6}Q60 ${GROUND + 26} 150 ${GROUND + 26}Q240 ${GROUND + 26} 246 ${GROUND + 6}`, 4) : '') + l('M92 215q8 -6 16 0t16 0M170 219q8 -6 16 0t16 0', 3, W);
 
+/* 行って帰る通りの、向こうの家。gone: おばあちゃんが出かけた、away: 家ごとない */
+const FAR = (gone, away) => (away ? l('M96 206h18M130 206h14M176 206h24', 6, '#8a5a34') + word(150, 186, '？', 30) : house(110, gone) + (gone ? '' : at(80, GROUND, 1, granny({ flip: true, hands: [[-20, -30], [26, -40]], over: l('M26 -40V0', 5, FUR) }))));
+const kin = (x, m, hands) => man({ x, robe: T, hair: 'bun', m, hands });
+/* 芝居小屋。who: 舞台の上、fans: お客さんのうしろ頭 */
+const stage = (who = '', fans = '') => box(84, 30, 226, 140, '#f3e2bd') + who + f('M84 30H120Q124 100 100 168H84ZM310 30H274Q270 100 294 168H310Z', R) + f('M78 22H316V44Q300 56 284 44Q268 56 252 44Q236 56 220 44Q204 56 188 44Q172 56 156 44Q140 56 124 44Q108 56 78 44Z', R) + box(76, 166, 242, 40, '#a9774a') + fans;
+const fan = (x, kind) => {
+  const y = 226;
+  const extra = { joy: l(`M${x - 14} ${y - 4}L${x - 24} ${y - 34}M${x + 14} ${y - 4}L${x + 24} ${y - 34}`, 9) + l(`M${x - 14} ${y - 4}L${x - 24} ${y - 34}M${x + 14} ${y - 4}L${x + 24} ${y - 34}`, 4, P), cry: [[-26, -30], [28, -34], [-32, -12]].map(([dx, dy]) => f(`M${x + dx} ${y + dy - 9}q8 10 0 14q-8 -4 0 -14Z`, '#9fd0e6', 2.4)).join(''), huh: word(x + 26, y - 26, '？', 26, P) }[kind] ?? '';
+  return extra + f(`M${x - 16} ${y - 38}Q${x + 20} ${y - 36} ${x + 18} ${y - 12}Q${x + 16} ${y + 4} ${x} ${y + 4}Q${x - 16} ${y + 3} ${x - 15} ${y - 14}Z`, K, 3) + f(`M${x - 24} 246Q${x - 20} ${y} ${x} ${y}Q${x + 20} ${y} ${x + 24} 246Z`, [T, R, G, Y][Math.round(x / 50) % 4]);
+};
+const fans = (kind) => [110, 164, 218, 272].map((x) => fan(x, kind)).join('');
+const ask = (x, m = 'sad', hands) => man({ x, robe: G, hair: 'cap', m, flip: true, hands });
+
 /** 着く所の、はじめの絵（end がまだのとき）と、終わりの絵。me: 歩く人も自分で描いたか */
 const PLACE = {
   bus: {
     wait: () => stop(70) + bus(190),
     win: (k) => stop(70) + go('a-run', bus(190, `<clipPath id="mado"><rect x="120" y="108" width="34" height="30"/></clipPath><g clip-path="url(#mado)">${at(136, 192, 0.62, sunao({ ...k, run: false }, { m: 'happy' }))}</g>`), 0),
-    nuge: (k) => stop(70) + go('a-run', bus(214, at(144, 138, 0.62, boot(T))), 0) + at0({ ...k, run: false, feet: 'bare' }) + go('a-pop', say(-14, 44, 'わたしは？', 0, 82, 17), 0.5),
+    nuge: (k) => stop(70) + go('a-run', bus(214, at(144, 138, 0.62, boot(T))), 0) + at0({ ...k, run: false, feet: 'one' }) + go('a-pop', say(-14, 44, 'わたしは？', 0, 82, 17), 0.5),
     suberu: (k) => box(-40, 84, 84, 36, P) + word(2, 108, 'となり町', 18) + l('M2 120V206', 6) + go('a-in-l', at(86, GROUND, 1, `<g transform="rotate(-14)">${sunao({ ...k, run: true }, { m: 'wow' })}</g>`), 0) + l('M-30 200H40M-10 190H34', 4) ,
     okure: (k) => stop(70) + at0(k) + l('M160 200H330M200 190H300', 3) + go('a-pop', f('M112 150q12 -14 22 0q14 -4 12 10q-18 8 -34 0Z', '#cfc8ba', 3), 0.3),
     wasure: (k) => stop(120) + tree(66) + at0(k, -14) + go('a-fall', f('M-30 78q8 -10 14 0q-7 7 -14 0ZM8 74q8 -10 14 0q-7 7 -14 0Z', G, 3), 0.3),
@@ -144,6 +223,29 @@ const PLACE = {
     ga: (k) => pool() + at0(k) + man({ x: 280, robe: G, hair: 'cap', flip: true, hands: [[-24, -34], [40, -70]] }),
     neta: (k) => pool() + at0(k, -20) + man({ x: 280, robe: G, hair: 'cap', m: 'wow', flip: true }),
     karate: (k) => pool() + at0(k) + man({ x: 280, robe: G, hair: 'cap', flip: true, hands: [[-30, -84], [30, -84]] }),
+  },
+  uchi: {
+    wait: () => house(110, false) + kin(76, ''),
+    win: (k) => house(0, true) + kin(-34, 'happy', [[-34, -92], [34, -92]]) + `<g transform="translate(150 206) scale(-0.86 0.86)">${walker({ ...k, by: 'kago', ride: 'mid', hold: 'kite2' })}</g>`,
+    suberu: (k) => house(0, true) + kin(-30, 'wow') + `<g transform="translate(180 206) scale(-0.9 0.9)">${walker({ ...k, by: 'kago', ride: '' })}</g>` + l('M250 60q18 -14 34 0M262 82q18 -14 34 0', 4) + go('a-flyaway', at(306, 96, 0.5, granny({ sit: true, m: 'wow', hands: [[-34, -84], [32, -84]] })), 0),
+    kaesu: (k) => house(0, true) + kin(-30, 'sad', [[-30, -84], [30, -84]]) + `<g transform="translate(180 206) scale(-0.94 0.94)">${k.by === 'kago' ? walker({ ...k, ride: '', isu: false }) : sunao(k, { m: 'happy' })}</g>` + (k.by === 'kago' ? '' : go('a-pop', say(250, 48, '返しました', 200, 92, 18), 0.4)),
+    oreta: (k) => house(0, true) + kin(-30, 'sad') + `<g transform="translate(182 206) scale(-1 1)">${sunao({ ...k, by: '', hold: '' }, { m: 'wow', hands: [[-20, -40], [26, -62]] })}${l('M44 -66L-50 -62', 15)}${l('M44 -66L-50 -62', 8, '#a9774a')}${f('M-50 -72L-64 -66L-54 -62L-66 -56L-50 -53Z', P, 3)}</g>` + at(296, GROUND, 0.7, granny({ sit: true, m: 'happy', flip: true }) + at(-62, 0, 1, frog()) + at(56, 0, 0.7, octopus())),
+    tonda: (k) => house(110, true) + kin(70, 'wow', [[-34, -92], [34, -92]]) + go('a-hop', `<g transform="translate(200 78) scale(-0.62 0.62)">${sunao({ ...k, hold: 'kite2' }, { m: 'wow' })}</g>`, 0),
+    wasure: (k) => house(0, true) + kin(-30, 'sad', [[-30, -84], [30, -84]]) + `<g transform="translate(196 206) scale(-1 1)">${sunao(k)}</g>` + go('a-pop', say(150, 40, 'ただいま', 184, 84, 18), 0.4),
+    ie: (k) => house(16, false) + house(78, false) + peek(162) + `<g transform="translate(330 206) scale(-1 1)">${sunao({ ...k, hold: '' }, { m: 'happy' })}</g>` + go('a-pop', say(40, 30, 'あかない', 50, 150, 17), 0.4),
+    hitori: (k) => house(0, true) + kin(-30, 'sad') + `<g transform="translate(196 206) scale(-1 1)">${sunao(k, { m: 'happy' })}</g>`,
+  },
+  stage: {
+    wait: () => stage('', '') + ask(56),
+    win: () => stage(go('a-sway', at(196, 170, 0.7, onBall(bear({ mu: true, up: true }))), 0), fans('joy')) + ask(48, 'happy', [[-34, -92], [34, -92]]),
+    naita: () => stage(at(196, 168, 0.8, bear({ mu: true, head: true })), fans('cry')) + ask(48, 'sad', [[8, -88], [14, -86]]),
+    nigeta: () => stage(at(210, 168, 0.8, bear({ up: true }))) + go('a-pop', say(136, 84, 'がおう', 180, 100, 19), 0.2) + [0, 1, 2].map((i) => l(`M${100 + i * 70} 222h22`, 4) + f(`M${132 + i * 70} 226q8 -12 22 -6l8 6Z`, [T, Y, W][i], 3)).join('') + ask(40, 'wow', [[-34, -92], [34, -92]]),
+    noboru: (k) => stage(at(196, 168, 0.54, sunao({ ...k, by: '', tree: 'kuma', hold: '' }, { m: 'shut' })), fans('huh')) + ask(48, ''),
+    atama: (k) => stage(at(170, 168, 0.94, sunao({ ...k, head: false, hold: '' }, { m: 'wow', bare: true, hands: [[-24, -34], [46, -60]] })) + at(238, 218, 0.72, bearHead()), fans('cry')) + ask(48, 'wow'),
+    shika: (k) => stage(at(196, 168, 0.68, sunao({ ...k, hold: '' }, { m: '' })), fans('joy')) + ask(48, 'sad'),
+    suberu: (k) => stage('', fans('huh')) + go('a-flyaway', at(40, 168, 0.72, walker({ ...k, ball: true })), 0) + l('M96 130H150M104 150H170', 4),
+    ki: (k) => stage(at(196, 168, 0.58, sunao({ ...k, hold: '' }, { m: 'happy', hands: [[-40, -72], [40, -72]] })), fans('')) + ask(48, 'sad'),
+    nashi: (k) => stage(at(210, 168, 0.86, sunao({ ...k, head: false }, { m: 'mad' })), fans('huh')) + go('a-pop', say(138, 84, '熊です', 190, 98, 19), 0.3) + ask(48, 'sad'),
   },
   friend: {
     wait: () => house(90, false),
@@ -193,8 +295,8 @@ export function street(s, { cuts = [], props = [], end = '', look = {} } = {}) {
     town(goal + 300) +
     l(`M-900 206H${goal + 1200}`, 5) +
     s.signs.map((g, i) => `<g data-post="${i}">${board(i, g.kana, cuts[i])}</g>`).join('') +
-    props.map((p, i) => (p && PROPS[p] ? PROPS[p](postX(i)) : '')).join('') +
-    spot(end ? place[end](look) : place.wait())
+    s.signs.map((_, i) => { const p = props[2 * n - i] || props[i]; return p && PROPS[p] ? PROPS[p](postX(i)) : ''; }).join('') +
+    (s.back ? spot(FAR(props.includes('got'), look.hold === 'ie')) + `<g transform="translate(${HOME} 0)">${end ? place[end](look) : place.wait()}</g>` : spot(end ? place[end](look) : place.wait()))
   );
 }
 export const PLACES = PLACE;

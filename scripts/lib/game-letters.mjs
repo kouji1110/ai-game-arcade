@@ -125,7 +125,9 @@ export const GAME_LETTERS = [
   { slug: 'moto-wa', file: 'label', font: 'yusei-magic', weight: 400, more: tapeLabels() },
   { slug: 'uchidokoro', file: 'fude', font: 'yuji-boku', weight: 400, more: (signsWithoutCommas() + streetsOfSigns()).replace(/[一-龥]/g, '') },
   { slug: 'uchidokoro', file: 'fude-kanji', licence: 'fude', font: 'yuji-boku', weight: 400, more: signsWithoutCommas().replace(/[^一-龥]/g, '') },
-  { slug: 'uchidokoro', file: 'fude-toori', licence: 'fude', font: 'yuji-boku', weight: 400, more: [...streetsOfSigns().replace(/[^一-龥]/g, '')].filter((c) => !signsWithoutCommas().includes(c)).join('') },
+  { slug: 'uchidokoro', file: 'fude-toori', licence: 'fude', font: 'yuji-boku', weight: 400, more: [...streetsOfSigns(false).replace(/[^一-龥]/g, '')].filter((c) => !signsWithoutCommas().includes(c)).join('') },
+  // the kanji only the last two streets need
+  { slug: 'uchidokoro', file: 'fude-michi', licence: 'fude', font: 'yuji-boku', weight: 400, more: [...streetsOfSigns(true).replace(/[^一-龥]/g, '')].filter((c) => !signsWithoutCommas().includes(c) && !streetsOfSigns(false).includes(c)).join('') },
   { slug: 'juubyou-damatte', file: 'koe', font: 'shippori-mincho-b1', weight: 800, more: loudOnes() },
   { slug: 'juubyou-damatte', file: 'suuji', licence: 'koe', font: 'shippori-mincho-b1', part: 'latin', weight: 800, more: '0123456789.' },
   // the letters only the side that disturbs needs: fetched when it opens
@@ -314,9 +316,11 @@ function signsWithoutCommas() {
   return `${signs}${drawn}点を打つ貼り紙をえらぶ遊び方「、」を1つ打つだけ。場所がちがうと、カバが来る。は、これで足りましたそのつもり打ちどころが悪い0123456789/！？…×「」、。`;
 }
 /** 打ちどころが悪い: the words of its streets. Their kanji are a file of their own, fetched when the first street opens. */
-function streetsOfSigns() {
+function streetsOfSigns(late) {
   const dir = 'public/play/uchidokoro';
-  const toori = readFileSync(`${dir}/toori.js`, 'utf8');
+  const whole = readFileSync(`${dir}/toori.js`, 'utf8');
+  const cut = whole.indexOf("id: 'mukae'"); // late: true = the streets from there on, false = those before, nothing = all
+  const toori = late === undefined ? whole : late ? whole.slice(cut) : whole.slice(0, cut);
   const streets = [...toori.matchAll(/(?:kana|read|name): '([^']+)'/g), ...[...toori.matchAll(/ends: \{([^}]*)\}/g)].flatMap((m) => [...m[1].matchAll(/: '([^']+)'/g)])].map((m) => m[1]).join('');
   const walked = readFileSync(`${dir}/tooridraw.js`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').match(/[ぁ-んァ-ヶー一-龥？！…]/g)?.join('') ?? '';
   return `${streets}${walked}たのみどおり新しい結末貼り紙と通り`;

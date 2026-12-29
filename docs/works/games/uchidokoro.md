@@ -15,4 +15,7 @@
 - A comma has to be possible in kana: 「偽、千円」 out of 「にせんえん」 was written and thrown out (one せ short). Every reading that can really be read needs a way of its own: a tester set 「水には、居るな」 and was told it could not be read.
 - A comma where nothing can be read is not "no comma": the line says 「この点では」.
 - Walking again begins at the first notice that was changed. 「歩かせる」/「打ちなおす」 always stands at the right end, 「次へ」 left of it: when they changed places, a thumb went to the next street by mistake.
-- The street's kanji are a third cut, `fude-toori.woff2`, fetched when the first street opens.
+- The street's kanji are a third cut, `fude-toori.woff2`, fetched when the first street opens; those only the streets from `mukae` on need are a fourth, `fude-michi.woff2` (one file may not pass 42KB).
+- **There and back** (`back: true`, 第633回): the notices are read again on the way home, with the same comma. `run` calls `say` for the way there, for the far house, then for the way home in reverse (`pathOf`). The player's home is drawn at `HOME`, left of the first notice. With two notices, two testers solved it in 1 and 3 walks by luck (手ごたえ 3 and 5); the third one is good on the way there and spoils everything on the way home (a borrowed chair has to be given back). A notice of such a street needs that turn.
+- Whatever he carries must not vanish from the picture without a word, and a thing the line makes much of (the little fish) has to matter at the end: both testers asked where the rice cake had gone.
+- The last hint may name the place; the one before it may not, and must say something the failed walks have not said already.

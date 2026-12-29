@@ -1,8 +1,8 @@
 import { SIGNS, clean, countFound, countWrong, isDone, lost, total, wayAt } from './signs.js';
 import { K, icon, scene } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
-import { STREETS, cleanWalks, keyAt, walk } from './toori.js';
-import { postX, street, walker } from './tooridraw.js';
+import { STREETS, cleanWalks, keyAt, pathOf, walk } from './toori.js';
+import { HOME, postX, street, walker } from './tooridraw.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -27,7 +27,7 @@ const save = (key, v) => {
 let log = clean(load(LOG));
 let walks = cleanWalks(load(WALKS)); // 通りごとに、見つけた結末
 // 進む順: 貼り紙を何枚か読んだら、その読みかたを使う通りが1本はさまる。さいごは、点を3つ打つ貼り紙
-const AFTER = [0, 1, 3, 5, 7]; // 何枚めのあとに出るか。このゲームのいちばん面白い所なので、2番めに1本め
+const AFTER = [0, 1, 3, 5, 7, 9, 11]; // 何枚めのあとに出るか。このゲームのいちばん面白い所なので、2番めに1本め
 const STOPS = SIGNS.flatMap((s, i) => (AFTER.includes(i) ? [s, STREETS[AFTER.indexOf(i)]] : [s]));
 let now = 0;
 let put = 0; // いま打ってある点の場所（0 はまだ）
@@ -99,7 +99,7 @@ function show(name) {
 }
 function talk(read, tell, stamp = '') {
   $('read').textContent = read;
-  $('tell').innerHTML = tell.replaceAll('すなおさん', '<span class="nb">すなおさん</span>');
+  $('tell').innerHTML = tell.replace(/すなおさん|おばあちゃん/g, '<span class="nb">$&</span>');
   $('talk').classList.toggle('is-only', !read);
   const st = $('stamp');
   st.hidden = !stamp;
@@ -189,6 +189,7 @@ let timer = 0;
 let tries = 0;
 let asked = false; // 点のない貼り紙があると、知らせた
 let last = null; // 前に歩いたときの読み
+let walked = ''; // 前に歩いたときの、点の場所
 let done = false; // 終わりの絵が出ている
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const world = () => $('scene').querySelector('.world');
@@ -198,10 +199,10 @@ function look(L, Rr) {
   const free = (360 - (Rr - L) * k) / 2;
   world().style.transform = `translate(${free - L * k}px, ${212 - 206 * k}px) scale(${k})`;
 }
-const behind = (v) => (v.bed && v.croc ? 262 : v.by === 'ghost' && v.croc ? 250 : v.croc || v.by === 'zou' || v.by === 'zouWet' ? 216 : v.by === 'crocBed' ? 190 : v.by === 'ghost' ? 112 : v.bed ? 84 : 48);
-function paintMe(v, x, ms = 0) {
+const behind = (v) => (v.by === 'kago' ? 222 : v.by?.startsWith('kuma') ? 156 : v.bed && v.croc ? 262 : v.by === 'ghost' && v.croc ? 250 : v.croc || v.by === 'zou' || v.by === 'zouWet' ? 216 : v.by === 'crocBed' ? 190 : v.by === 'ghost' ? 112 : v.bed ? 84 : 48);
+function paintMe(v, x, ms = 0, flip = false) {
   const me = world().querySelector('.me');
-  me.innerHTML = walker(v);
+  me.innerHTML = flip ? `<g transform="scale(-1 1)">${walker(v)}</g>` : walker(v);
   me.style.transitionDuration = `${calm.matches ? 0 : ms}ms`;
   world().style.transitionDuration = `${calm.matches ? 0 : ms || 500}ms`;
   void me.getBoundingClientRect();
@@ -211,7 +212,7 @@ function layStreet(s) {
   $('scene').innerHTML = `<g class="world"><g class="st">${street(s, { cuts: cuts3 })}</g><g class="me"></g></g>`;
   const first = { feet: 'boots', ...s.start };
   paintMe(first, 90);
-  look(20, 390);
+  look(s.back ? -110 : 20, s.back ? 320 : 390);
 }
 function drawTabs() {
   const s = STOPS[now];
@@ -245,6 +246,7 @@ function enter(s) {
   done = false;
   last = null;
   asked = false;
+  walked = '';
   hintAt = -1;
   tries = 0;
   app.dataset.turn = 'mark';
@@ -295,13 +297,19 @@ function mark(at) {
 function go() {
   const s = STOPS[now];
   if (steps) return step();
-  if (done) return choose(0);
+  if (done) return (asked = false), choose(0);
   const bare = cuts3.indexOf(0);
   if (bare >= 0 && !asked) {
     asked = true;
     choose(bare);
     return talk('', 'この貼り紙に、まだ点がありません。このまま歩かせるなら、もう1度押してください。');
   }
+  const again = cuts3.join();
+  if (again === walked && !asked) {
+    asked = true;
+    return talk('', 'さっきと同じ読みです。このまま歩かせるなら、もう1度押してください。');
+  }
+  walked = again;
   const r = walk(s, s.signs.map((g, i) => keyAt(g, cuts3[i])?.key ?? null));
   // 前の歩きと同じ所は、もう見たので飛ばす。変えた貼り紙の手前から歩く
   const keys = s.signs.map((g, i) => keyAt(g, cuts3[i])?.key ?? null);
@@ -313,6 +321,7 @@ function go() {
   $('stamp').hidden = true;
   layStreet(s);
   if (from) {
+    // 行って帰る通りも、変えた貼り紙までは、行きの道だけ
     world().querySelector('.st').innerHTML = street(s, { cuts: cuts3, props: r.beats.slice(0, from).map((v) => v.prop) });
     paintMe(r.beats[from - 1].look, postX(from - 1) - 84);
     look(postX(from - 1) - 84 - behind(r.beats[from - 1].look), postX(from - 1) + 62);
@@ -328,39 +337,45 @@ function step() {
   steps.i += 1;
   const { i } = steps;
   if (i >= r.beats.length) return arrive();
+  const n = s.signs.length;
+  const post = pathOf(s)[i]; // いま読む貼り紙。n は、行き先に着いたところ
+  const home = i > n; // 帰り道
   const before = i ? r.beats[i - 1].look : { feet: 'boots', ...s.start };
   const b = r.beats[i];
-  const x = postX(i) - 84;
+  const x = post === n ? postX(n) - 20 : postX(post) + (home ? (b.prop ? 186 : 84) : -84);
   const ms = before.run ? 550 : 900;
-  tab = i;
+  if (post < n) tab = post;
   layPaper();
   drawPaper();
   drawTabs();
-  paintMe(before, x, ms);
+  paintMe(before, x, ms, home);
   world().classList.add('is-walking');
-  look(x - behind(b.look), postX(i) + (b.prop ? 205 : 62));
-  const read = keyAt(s.signs[i], cuts3[i])?.read ?? '';
+  if (home) look(postX(post) - 62, x + behind(b.look));
+  else look(x - behind(b.look), post === n ? postX(n) + 270 : postX(post) + (b.prop ? 205 : 62));
+  const g = s.signs[post];
+  const read = g ? (keyAt(g, cuts3[post])?.read ?? '') : '';
   talk(read, read ? '' : '……');
   timer = setTimeout(
     () => {
       world().classList.remove('is-walking');
-      world().querySelector('.st').innerHTML = street(s, { cuts: cuts3, props: r.beats.slice(0, i + 1).map((v) => v.prop) });
-      paintMe(b.look, x);
-      talk(read, cuts3[i] && !read ? b.tell.replace('点がないので', 'この点では') : b.tell);
+      world().querySelector('.st').innerHTML = street(s, { cuts: cuts3, props: r.beats.slice(0, i + 1).map((v) => v.prop), look: b.look });
+      paintMe(b.look, x, 0, home);
+      talk(read, g && cuts3[post] && !read ? b.tell.replace('点がないので', 'この点では') : b.tell);
       (read ? sfx.wrong : sfx.lost)();
       timer = setTimeout(step, 1500 + b.tell.length * 95);
     },
     calm.matches ? 60 : ms + 150,
   );
 }
+/** 終わりの絵の左はしと右はし */
+const frame = (s, r) => (s.back ? [HOME - 62, HOME + 352] : [postX(s.signs.length) - behind(r.look) - 20, postX(s.signs.length) + 320]);
 function arrive() {
   const s = STOPS[now];
   const { r } = steps;
-  const goal = postX(s.signs.length);
   const ms = r.look.run ? 600 : 900;
-  paintMe(r.look, goal - 20, ms);
+  paintMe(r.look, s.back ? HOME + 200 : postX(s.signs.length) - 20, ms, s.back);
   world().classList.add('is-walking');
-  look(goal - behind(r.look) - 20, goal + 320);
+  look(...frame(s, r));
   talk('', '……');
   timer = setTimeout(
     () => {
@@ -388,9 +403,8 @@ function sendWalk(s, r) {
   const reads = s.signs.map((g, i) => keyAt(g, cuts3[i])?.read).filter(Boolean);
   if (!reads.length) return;
   const text = `書いてあるとおりにする人が、\n${reads.map((t) => `「${t}」`).join('')}\nを読んで歩いたら、「${s.ends[r.end]}」。\nたのまれていたのは「${s.wish.split('。')[0]}」でした。`;
-  const goal = postX(s.signs.length);
-  const L = goal - behind(r.look) - 20;
-  const k = 360 / (goal + 320 - L);
+  const [L, Rr] = frame(s, r);
+  const k = 360 / (Rr - L);
   const picture = `<g transform="translate(${-L * k} ${206 - 206 * k}) scale(${k})">${street(s, { cuts: cuts3, end: r.end, look: r.look })}</g>`;
   post(text, () => photo(s.wall, picture, s.ends[r.end]));
 }
@@ -481,11 +495,13 @@ function list() {
 }
 function help() {
   open(`<header><h2 id="cardTitle">遊び方</h2><button class="btn" data-do="close">とじる</button></header>
-<p>町の貼り紙には、点（、）がありません。字と字のあいだを押して、1つだけ打ちます。</p>
-<p>打った所で、町に起きることが変わります。何回でも打ちなおせます。</p>
-<p>下のカードの影は、まだ見つけていない読みかたです。押すとヒントが出ます。読めない所に1回も打たずにぜんぶ見つけると「はずれなし」のしるしが付きます。</p>
-<p>貼り紙のあいだに、通りがあります。通りでは、貼り紙ぜんぶに点を打ってから「歩かせる」。すなおさんが、書いてあるとおりにしながら歩きます。前の貼り紙で起きたことは、次の貼り紙に続きます。</p>
-<p>キーボード: ← → で場所、スペースで打つ、N で次の貼り紙、Esc でもどる</p>`);
+<p>字と字のあいだを押して、点（、）を1つ打ちます。打った所で、町に起きることが変わります。何回でも打ちなおせます。</p>
+<p>下のカードの影は、まだ見つけていない読みかたです。押すとヒントが出ます。</p>
+<p>貼り紙のあいだに、通りがあります。通りでは、貼り紙ぜんぶに点を打ってから「歩かせる」。すなおさんが、書いてあるとおりにしながら歩きます。</p>
+<details><summary style="padding:12px 0;font-weight:700;cursor:pointer">くわしく</summary>
+<p>前の貼り紙で起きたことは、次の貼り紙に続きます。</p>
+<p>読めない所に1回も打たずにぜんぶ見つけると「はずれなし」のしるしが付きます。</p>
+<p>キーボード: ← → で場所、スペースで打つ、N で次の貼り紙、Esc でもどる</p></details>`);
 }
 function ending() {
   const f = flowers();
@@ -498,7 +514,7 @@ function title() {
   app.dataset.screen = 'title';
   $('over').hidden = true;
   const n = countFound(log);
-  $('goNote').textContent = n === total ? 'もう1度、はじめから' : n || Object.keys(walks).length ? 'つづきから' : '貼り紙17枚と、通りが5本';
+  $('goNote').textContent = n === total ? 'もう1度、はじめから' : n || Object.keys(walks).length ? 'つづきから' : '貼り紙17枚と、通りが7本';
   clearTimeout(timer);
   steps = null;
   $('listNote').textContent = n ? `読みかた ${n}/${total}` : '';
