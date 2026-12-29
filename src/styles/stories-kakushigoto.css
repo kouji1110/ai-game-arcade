@@ -58,11 +58,14 @@
 @keyframes kg-in { from { opacity: 0; translate: 0 -8px; } }
 @media (prefers-reduced-motion: reduce) { .kg-book li { animation: none !important; } }
 
+.kg-home { display: grid; gap: 4px; margin-top: 12px; }
+.kg-home p:first-child { font-weight: 700; }
+.kg-theirs { margin-bottom: 10px; font-size: var(--fs-xl); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .kg-after { display: grid; gap: 4px; margin-top: 14px; }
 .kg-turn { margin-bottom: 8px; font-weight: 700; line-height: 1.6; }
 .kg-second { min-height: 48px; padding: 0 12px; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .kg [role='status']:empty { display: none; }
-.kg :is([data-kg-told], [data-kg-sent]) { line-height: 1.6; overflow-wrap: anywhere; }
+.kg :is([data-kg-told], [data-kg-sent], [data-kg-asked]) { line-height: 1.6; overflow-wrap: anywhere; }
 
 .kg-form { display: grid; gap: 14px; margin-top: 28px; padding: 20px 16px; border-radius: 6px 18px 18px 6px; background: var(--paper); color: var(--ink); scroll-margin-top: 70px; }
 .kg-form h2 { color: inherit; font-size: var(--fs-xl); line-height: 1.35; word-break: auto-phrase; --ph: 1; }

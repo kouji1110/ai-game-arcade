@@ -80,12 +80,13 @@ const words = explain(first);
     <div class="ck-side">
       <section class="ck-even" data-even set:html={words.even} />
       <section class="ck-tips" aria-labelledby="ck-tips-title">
-        <h2 id="ck-tips-title">切るときのコツ</h2>
+        <details class="more"><summary id="ck-tips-title">切るときのコツ</summary>
         <ul>
           <li>包丁はお湯で温めて、1回切るたびにふきます。</li>
           <li>上のいちごは先によけておき、切ったあとで同じ数ずつ乗せます。</li>
           <li>切る前に印を全部つけて数を数えます。</li>
         </ul>
+        </details>
       </section>
       <div class="ck-send">
         <button type="button" class="btn" data-send>包丁を持つ人に送る</button>

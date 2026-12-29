@@ -71,7 +71,7 @@ describe('words and links', () => {
   it('says who sees it and from where', () => {
     const at = (id: string, guests: GuestId[]) => whoSees(seenIn(spot(id).room, guests).find((s) => s.spot.id === id)!, guests);
     expect(at('dai-shita', ['otona', 'ko'])).toBe('5歳の子がしゃがんで遊ぶと見えます');
-    expect(at('kotatsu-ue', ['otona', 'ko'])).toBe('だれでもこたつにすわると見えます');
+    expect(at('kotatsu-ue', ['otona', 'ko'])).toBe('こたつにすわると見えます');
     expect(at('tv-ura', ['otona'])).toBe('だれにも見えません');
     expect([45, 60, 377].map(minutesText)).toEqual(['45分', '1時間', '6時間17分']);
     const all = plan(FIRST);

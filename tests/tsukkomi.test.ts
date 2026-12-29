@@ -90,4 +90,12 @@ describe('つっこみは1回だけ', () => {
     expect([...ORDER].sort((a, b) => a - b)).toEqual([...Array(HALL).keys()]);
     expect(ORDER).toContain(TURTLE_AT);
   });
+  it('tells how two stages stand to each other, from either side', () => {
+    const { laughs, pressed, versus } = logic as Any;
+    expect(laughs(NETA[0], NEVER)).toBe(0);
+    expect(pressed(NETA[0], NEVER)).toBe('さいごまでつっこめませんでした');
+    expect(pressed(NETA[0], PRE)).toMatch(/^話の前につっこんで、\d+人でした$/);
+    expect(pressed(NETA[0], 2)).toBe(`2行めでつっこんで、${hit(NETA[0], 2).n}人でした`);
+    expect([versus(5, 5), versus(9, 4), versus(4, 9)]).toEqual(['引き分けです。', 'あなたの勝ち、5人ちがいです。', '5人、負けました。']);
+  });
 });

@@ -1,5 +1,5 @@
 /** 「かくしごとは数字に出る」 (docs/works/stories.md): say a word beside somebody who has nothing to report, and watch their number. */
-import { MOST, SAMPLES, TRIES, calmWords, cut, hashOf, lowerOf, readHash, replyWords, roundOf, sendWords, type Reply, type Round, type Secret } from '../lib/kakushigoto';
+import { MOST, SAMPLES, TRIES, calmWords, cut, hashOf, lowerOf, readHash, readSeen, replyWords, roundOf, seenHash, sendWords, topOf, turnWords, type Reply, type Round, type Secret, type Seen } from '../lib/kakushigoto';
 
 const PUMPED = 190;
 
@@ -68,6 +68,7 @@ export function startKakushigoto(signal: AbortSignal): void {
       return b;
     }));
     $('count').textContent = `となりで言うことばを選んでください（${TRIES}回）`;
+    $('home').hidden = true;
     $('ask').hidden = false;
     $('guess').hidden = true;
     $('after').hidden = true;
@@ -103,6 +104,27 @@ export function startKakushigoto(signal: AbortSignal): void {
     frame = requestAnimationFrame(step);
   }
 
+  /** The friend's answer has come home: all of it is there at once, and one's own number climbs again. */
+  function cameHome(s: Seen): void {
+    from = 'own';
+    now = SAMPLES[sample]!;
+    begin();
+    root!.dataset.arm = 'friend';
+    const top = topOf(s.said);
+    const lines = $('book');
+    lines.replaceChildren();
+    write('きのう', s.calm, 'とくになし');
+    s.said.forEach((w, i) => write(`${i + 1}日め`, w.upper, `「${w.word}」　とくになし`, w.upper >= s.calm + 10 ? 'is-high' : ''));
+    $('ask').hidden = true;
+    $('home').hidden = false;
+    $('theirs').textContent = s.guess ? `「${s.guess}」` : '分からない';
+    const b = document.createElement('b');
+    b.textContent = `「${top.word}」`;
+    $('lead').replaceChildren('友だちが、あなたの血圧をはかりました。', ...(top.upper >= s.calm + 10 ? [b, `で${top.upper - s.calm}上がっています。`] : ['ほとんど上がっていません。']));
+    face(s.calm);
+    measure(top.upper, () => {});
+  }
+
   function say(b: HTMLButtonElement): void {
     const w = round.words.find((x) => x.word === b.dataset.kgWord);
     if (!w || said.includes(w) || said.length >= TRIES) return;
@@ -131,7 +153,7 @@ export function startKakushigoto(signal: AbortSignal): void {
     guess = cut(answer.value, MOST.guess);
     answer.blur();
     $('guess').hidden = true;
-    const top = said.reduce((a, b) => (b.upper > a.upper ? b : a));
+    const top = topOf(said);
     reply = from === 'friend' ? { word: top.word, upper: top.upper, guess } : undefined;
     if (guess) write('答え', undefined, guess, 'is-guess');
     write('4日め', round.after, now.secret, 'is-told');
@@ -185,8 +207,9 @@ export function startKakushigoto(signal: AbortSignal): void {
     if (b.dataset.kgWord) say(b);
     else if ('kgWrite' in b.dataset) toForm();
     else if ('kgAnswer' in b.dataset) {
-      if (reply) void send(`${replyWords(reply)}\n${location.origin}${location.pathname}`, $('told'));
-    } else if ('kgMore' in b.dataset) {
+      if (reply) void send(`${replyWords(reply)}\n${location.origin}${location.pathname}${seenHash({ calm: round.calm, said, guess })}`, $('told'));
+    } else if ('kgTurn' in b.dataset) void send(`${turnWords}\n${location.origin}${location.pathname}#kaku`, $('asked'));
+    else if ('kgMore' in b.dataset) {
       if (from === 'sample') sample = (sample + 1) % SAMPLES.length;
       from = 'sample';
       now = SAMPLES[sample]!;
@@ -214,6 +237,11 @@ export function startKakushigoto(signal: AbortSignal): void {
   });
 
   function open(): void {
+    const home = readSeen(location.hash);
+    if (home) {
+      cameHome(home);
+      return;
+    }
     const came = readHash(location.hash);
     if (!came) return;
     from = 'friend';

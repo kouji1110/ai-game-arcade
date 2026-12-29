@@ -89,6 +89,7 @@ button:focus-visible, #card :focus-visible { outline: 3px solid #14181a; outline
 #end h2 { font: 400 clamp(26px, 8vmin, 40px)/1.2 var(--label); outline: none; }
 #end h2 em { font-style: normal; font-size: 1.75em; color: #a81c0e; margin-right: 2px; line-height: 1; }
 #end p { font-size: 16px; line-height: 1.6; }
+#word { color: #a81c0e; font-weight: 700; }
 #end .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .btn { min-height: 48px; padding: 6px 12px; border-radius: 6px; background: var(--cream); font: 400 18px/1.25 var(--label); }
 .btn.main { background: var(--red); color: #fff; min-height: 56px; font-size: 22px; }

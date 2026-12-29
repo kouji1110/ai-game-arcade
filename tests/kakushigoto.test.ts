@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOST, SAMPLES, calmWords, hashOf, readHash, replyWords, roundOf, sendWords, type Secret } from '../src/lib/kakushigoto';
+import { MOST, SAMPLES, calmWords, hashOf, readHash, readSeen, replyWords, roundOf, seenHash, sendWords, type Secret } from '../src/lib/kakushigoto';
 
 const mine: Secret = { secret: 'プリンを食べたのは、わたし🍮', jump: 'プリン', little: 'スプーン', plain: ['傘', '通帳', '郵便'] };
 
@@ -44,6 +44,14 @@ describe('かくしごとは数字に出る', () => {
       const w = calmWords(['傘', '通帳']);
       expect(new Set(['傘', '通帳', ...w]).size).toBe(5);
     }
-    for (const t of [sendWords(), sendWords({ word: '傘', upper: 170, guess: '' }), replyWords({ word: '傘', upper: 170, guess: '' })]) expect(t).toMatch(/？$/);
+    for (const t of [sendWords(), sendWords({ word: '傘', upper: 170, guess: '' })]) expect(t).toMatch(/？$/);
+  });
+  it('brings home what the friend saw, and the message leaves it to be opened', () => {
+    const seen = { calm: 133, said: [{ word: '傘', upper: 132 }, { word: 'プリン', upper: 171 }, { word: '通帳', upper: 135 }], guess: 'プリンを食べた' };
+    expect(readSeen(seenHash(seen))).toEqual(seen);
+    expect(readSeen(seenHash({ ...seen, guess: '' }))!.guess).toBe('');
+    expect(replyWords({ word: 'プリン', upper: 171, guess: seen.guess })).not.toMatch(/プリン/);
+    for (const bad of [hashOf(mine), '#r=abc', '#r=!!!!!!!!!!', seenHash({ ...seen, calm: 999 }), seenHash({ ...seen, said: seen.said.slice(1) }), seenHash({ ...seen, said: [...seen.said.slice(1), { word: '', upper: 140 }] })]) expect(readSeen(bad)).toBeUndefined();
+    expect(readHash(seenHash(seen))).toBeUndefined();
   });
 });

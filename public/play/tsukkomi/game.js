@@ -1,4 +1,4 @@
-import { HALL, NETA, NEVER, PRE, TOTAL, beatAt, best, ending, endsOf, foundIn, found, fromCode, heard, hit, letter, noses, softly, line, open, toCode } from './logic.js';
+import { HALL, NETA, NEVER, PRE, TOTAL, beatAt, best, ending, endsOf, foundIn, found, fromCode, heard, hit, laughs, letter, pressed, versus, noses, softly, line, open, toCode } from './logic.js';
 import { BOX, HARISEN, MAN, ORDER, TURTLE_AT, hall } from './draw.js';
 import { hush, ready, sfx, sound } from './sound.js';
 
@@ -22,8 +22,10 @@ const save = (key, v) => {
 };
 let log = load('log') ?? {}; // ネタの id → つっこんだ行（0 は話の前、99 はつっこまなかった）
 let seen = load('seen') ?? {}; // ネタの id → 何行めまで聞いたか（台本に出す）
+let last = load('last') ?? {}; // ネタの id → さいごにつっこんだ行（返事とくらべる）
 let slow = load('slow') === true;
 let friend = null; // { k, b } 友だちがつっこんだ所
+let replied = false; // とどいた舞台は、開いたときに1回だけ見せる
 let now = null; // いまの舞台
 let raf = 0;
 
@@ -258,28 +260,26 @@ function finish(b) {
   const { neta, k } = g;
   log[neta.id] = [...new Set([...(log[neta.id] ?? []), b])];
   seen[neta.id] = neta.beats.length;
+  last[neta.id] = b;
+  save('last', last);
   save('log', log);
   save('seen', seen);
   record();
-  laugh(b === NEVER ? 0 : hit(neta, b).n);
+  laugh(laughs(neta, b));
   look(0);
   $('shout').hidden = $('soft').hidden = $('say').hidden = $('box').hidden = $('man').hidden = true;
   $('swing').setAttribute('hidden', '');
   const end = $('end');
-  const n = b === NEVER ? 0 : hit(neta, b).n;
+  const n = laughs(neta, b);
   const f = g.dare;
   let note = ending(neta, b);
   let duel = '';
-  if (f) {
-    const m = f.b === NEVER ? 0 : hit(neta, f.b).n;
-    const where = f.b === NEVER ? 'さいごまでつっこめませんでした' : f.b === PRE ? '話の前につっこんで、' : `${f.b}行めでつっこんで、`;
-    duel = `友だちは${where}${f.b === NEVER ? '' : `${m}人でした`}。${m === n ? '引き分けです。' : n > m ? `あなたの勝ち、${n - m}人ちがいです。` : `${m - n}人、負けました。`}`;
-  }
+  if (f) duel = `友だちは${pressed(neta, f.b)}。${versus(n, laughs(neta, f.b))}`;
   const soft = g.soft.size ? `小声で${g.soft.size}回言って、いちばん前のカメだけが笑った。` : '';
   const top = neta.beats.findIndex((x) => x[3] === best(neta)) + 1;
   const near = b === NEVER || b === top ? '' : `全員が笑う1行は、もっと${b < top ? 'あと' : '前'}にある。`;
   const mine = log[neta.id];
-  const marks = neta.beats.map((_, i) => `<li class="${mine.includes(i + 1) ? 'got' : ''}${b === i + 1 ? ' me' : ''}${f && f.b === i + 1 ? ' fr' : ''}">${i + 1}</li>`).join('');
+  const marks = rowOf(neta, mine, b, f?.b);
   const go = NETA[k + 1] && !heard(log, NETA[k + 1].id);
   end.innerHTML = `<h2 tabindex="-1">${b === NEVER ? 'つっこめなかった' : `<em>${n}</em>${n === HALL ? '人、全員が笑った' : '人が笑った'}`}</h2><p id="how"></p><p id="duel"></p><small>つっこむ行で、終わりが${endsOf(neta)}とおりに変わる。聞いたのは${foundIn(log, neta)}つ</small><ol id="marks" aria-label="${neta.beats.length}行のうち、つっこんだ行は${b === NEVER ? 'なし' : b || '話の前'}">${marks}</ol>
 <div class="foot"><button class="btn main" id="a"></button><div class="two"><button class="btn" id="c"></button><button class="btn" id="d">台本を見る</button></div></div>`;
@@ -299,6 +299,37 @@ function finish(b) {
   end.querySelector('h2').focus({ preventScroll: true });
   say(`${b === NEVER ? 'つっこめなかった' : `${n}人が笑った`}。${note}${duel}${near}${soft}`);
   send(k, b, n);
+}
+const rowOf = (neta, mine, b, fr) => neta.beats.map((_, i) => `<li class="${mine.includes(i + 1) ? 'got' : ''}${b === i + 1 ? ' me' : ''}${fr === i + 1 ? ' fr' : ''}">${i + 1}</li>`).join('');
+/** もう聞いたネタのリンクがとどいたら、聞きなおさなくても、友だちの舞台がその場で見える */
+function reply({ k, b }) {
+  close();
+  screen('play');
+  cancelAnimationFrame(raf);
+  now = null;
+  const neta = NETA[k];
+  const mine = log[neta.id];
+  const me = mine.includes(last[neta.id]) ? last[neta.id] : mine.at(-1);
+  const n = laughs(neta, b);
+  $('name').textContent = neta.title;
+  for (const id of ['tip', 'shout', 'soft', 'say', 'box', 'man']) $(id).hidden = true;
+  $('swing').setAttribute('hidden', '');
+  const end = $('end');
+  end.innerHTML = `<small>友だちの舞台</small><h2 tabindex="-1">${b === NEVER ? 'つっこめなかった' : `<em>${n}</em>${n === HALL ? '人、全員が笑った' : '人が笑った'}`}</h2><p id="word"></p><p id="how"></p><p id="duel"></p><ol id="marks" aria-label="${neta.beats.length}行のうち、あなたは${pressed(neta, me)}">${rowOf(neta, mine, me, b)}</ol>
+<div class="foot"><button class="btn main" id="a">もう1回</button><div class="two"><button class="btn" id="c">ほかのネタ</button><button class="btn" id="d">台本を見る</button></div></div>`;
+  $('word').textContent = b === NEVER ? '' : `${b === PRE ? '話の前' : `${b}行め`}で「${hit(neta, b).t}」`;
+  $('word').hidden = b === NEVER;
+  $('how').textContent = ending(neta, b);
+  $('duel').textContent = `あなたは${pressed(neta, me)}。${versus(laughs(neta, me), n)}`;
+  $('a').onclick = () => start(k, { k, b });
+  $('c').onclick = menu;
+  $('d').onclick = () => book(k);
+  end.hidden = false;
+  people = [];
+  gaze = 0;
+  seats();
+  laugh(n);
+  end.querySelector('h2').focus({ preventScroll: true });
 }
 function record() {
   try {
@@ -392,7 +423,7 @@ function book(k) {
   $('shut').onclick = close;
 }
 function help() {
-  card(`<h2 id="cardTitle" tabindex="-1">遊び方</h2><p>相方が、おかしなことを言います。つっこめるのは、1つのネタに1回だけです。</p><p>早すぎると、まだおかしくありません。でも待ちすぎると、お客さんが忘れます。</p><p>${HINT}</p><p>つっこんだあとも、話はさいごまで続きます。箱は、もうからです。どこで使ったかで、終わりが変わります。</p><p>もう聞いたネタは、ふきだしを押すと話が先へ進みます。</p><div class="row"><button class="btn" id="shut">とじる</button></div>`);
+  card(`<h2 id="cardTitle" tabindex="-1">遊び方</h2><p>相方が、おかしなことを言います。つっこめるのは、1つのネタに1回だけです。</p><p>早すぎると、まだおかしくありません。でも待ちすぎると、お客さんが忘れます。</p><p>${HINT}</p><p>つっこんだあとも、話はさいごまで続きます。箱は空っぽです。どこで使ったかで、終わりが変わります。</p><p>もう聞いたネタは、ふきだしを押すと話が先へ進みます。</p><div class="row"><button class="btn" id="shut">とじる</button></div>`);
   $('shut').onclick = close;
 }
 
@@ -407,6 +438,11 @@ function title() {
   close();
   screen('title');
   friend = code();
+  if (friend && !replied && heard(log, NETA[friend.k].id)) {
+    replied = true;
+    reply(friend);
+    return;
+  }
   const some = Object.keys(log).length > 0;
   const k = newest();
   const go = $('go');

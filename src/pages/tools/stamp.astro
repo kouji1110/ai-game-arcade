@@ -41,14 +41,16 @@ const first = STAMPS[0]!;
 
   <ToolSheet open slug="stamp" joined>
     <h2>部長ってだれ？</h2>
-    <p>となり町に住むカメです。だれかが見ているあいだは、ぜったいに動きません。なのに、いつの間にか別の場所にいます。</p>
+    <p>となり町に住むカメです。だれかが見ているあいだは、ぜったいに動きません。</p>
+    <details class="more"><summary>いる所</summary>
     <ul>
       <li><a href={joinBase(base, 'machi/')}>町の地図</a>では、1時間ごとにちがう所にいます。</li>
       <li><a href={joinBase(base, 'radio/')}>ラジオ</a>では、毎時18分から実況中継。まだ動いていません。</li>
       <li><a href={joinBase(base, 'games/shikisha-kame/')}>指揮者がカメ</a>では、合唱団の指揮をします。</li>
       <li><a href={joinBase(base, 'gallery/kanban/')}>町の看板</a>では、標識になっています。</li>
     </ul>
-    <p class="stp-free">スタンプは、だれでもただで使えます。友だちとのトークにも、ブログにもどうぞ。絵も言葉もAIが作りました。</p>
+    </details>
+    <p class="stp-free">スタンプは、だれでもただで使えます。</p>
   </ToolSheet>
   <NextPicks current="tool:stamp" />
 </BaseLayout>

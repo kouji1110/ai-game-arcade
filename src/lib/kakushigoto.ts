@@ -65,15 +65,14 @@ export function roundOf(s: Secret): Round {
 }
 
 export function hashOf(s: Secret): string {
-  const bytes = new TextEncoder().encode(JSON.stringify([s.secret, s.jump, s.little ?? '', s.plain, ...(s.reply ? [[s.reply.word, s.reply.upper, s.reply.guess]] : [])]));
-  return `#h=${btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+  return `#h=${packed([s.secret, s.jump, s.little ?? '', s.plain, ...(s.reply ? [[s.reply.word, s.reply.upper, s.reply.guess]] : [])])}`;
 }
 /** Anyone can write a link, so everything in it is cut and checked again. */
 export function readHash(hash: string): Secret | undefined {
   const code = /^#h=([\w-]{8,1600})$/.exec(hash)?.[1];
   if (!code) return undefined;
   try {
-    const raw: unknown = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
+    const raw = unpacked(code);
     if (!Array.isArray(raw)) return undefined;
     const [secret, jump, little] = [cut(raw[0], MOST.secret), cut(raw[1], MOST.word), cut(raw[2], MOST.word)];
     const plain = (Array.isArray(raw[3]) ? raw[3] : []).slice(0, 3).map((w) => cut(w, MOST.word)).filter(Boolean);
@@ -88,9 +87,36 @@ export function readHash(hash: string): Secret | undefined {
   }
 }
 
+/** What the friend saw, on its way home to the one who hid something: the words in the order they were said, and the answer. */
+export interface Seen { calm: number; said: { word: string; upper: number }[]; guess: string }
+const packed = (value: unknown): string =>
+  btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unpacked = (code: string): unknown =>
+  JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
+const isNumber = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 100 && (v as number) < 180;
+
+/** The secret itself is not in it: whoever opens it knows what they hid. */
+export const seenHash = (s: Seen): string => `#r=${packed([s.calm, s.guess, ...s.said.flatMap((w) => [w.word, w.upper])])}`;
+export function readSeen(hash: string): Seen | undefined {
+  const code = /^#r=([\w-]{8,600})$/.exec(hash)?.[1];
+  if (!code) return undefined;
+  try {
+    const raw = unpacked(code);
+    if (!Array.isArray(raw) || raw.length !== 2 + TRIES * 2 || !isNumber(raw[0])) return undefined;
+    const said = Array.from({ length: TRIES }, (_, i) => ({ word: cut(raw[2 + i * 2], MOST.word), upper: raw[3 + i * 2] as number }));
+    if (said.some((w) => !w.word || !isNumber(w.upper))) return undefined;
+    return { calm: raw[0], said, guess: cut(raw[1], MOST.guess) };
+  } catch {
+    return undefined;
+  }
+}
+export const topOf = (said: Seen['said']): Seen['said'][number] => said.reduce((a, b) => (b.upper > a.upper ? b : a));
+
 /** What goes with a link. It never says the secret nor which word is the right one. */
 export const sendWords = (reply?: Reply): string =>
   reply
     ? `「${reply.word}」で${reply.upper}まで上がったの、見ました。こっちにもかくしごとが1つあるけど、当てられる？`
     : 'きょうも「とくになし」。でも1つかくしてます。ことばを3つ言って、当てられる？';
-export const replyWords = (r: Reply): string => `「${r.word}」で${r.upper}まで上がったの、見ました。わたしの答えは「${r.guess || '分からない'}」。もう、かくしてることはない？`;
+/** The answer waits behind the link, or there is nothing left to open. */
+export const replyWords = (r: Reply): string => `血圧、${r.upper}まで上がってたよ。どのことばで上がったかと、わたしの答えはこの中。`;
+export const turnWords = 'こんどは、そっちが「とくになし」って言う番。1つかくして送って。';

@@ -63,7 +63,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
           </div>
         </div>
         <p class="hi-acts"><button type="button" class="btn" data-ics>カレンダーに入れる</button></p>
-        <p class="tool-note">山や建物のない、海の水平線から出る場合の時刻です。空気のようすで、1〜2分ずれることがあります。</p>
+        <p class="tool-note">海の水平線から出る時刻です。1〜2分ずれることがあります。</p>
       </div>
     </section>
 
@@ -103,17 +103,16 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
           <label class="field"><span class="field-label">ねたときの目の高さ</span><span class="hi-in"><input type="text" inputmode="decimal" data-e="lo" value="20" autocomplete="off" />cm</span></label>
         </div>
         <p class="hi-earth-out" aria-live="polite" data-e-out></p>
-        <p class="tool-note">地球が丸いので、高い所の目には、丸みの向こうの太陽が先に見えます。地球が小さいほど、2回の間は長くなります。</p>
+        <details class="more"><summary>どうして分かる？</summary><p>地球が丸いので、高い所の目には、丸みの向こうの太陽が先に見えます。地球が小さいほど、2回の間は長くなります。</p></details>
       </div>
     </section>
 
     <section class="hi-sec hi-care is-sand" aria-labelledby="hi-care">
       <h2 id="hi-care">本当にやるときは</h2>
       <ul>
-        <li><b>太陽をじっと見つづけない。</b>見るのは、はしが出た一瞬だけ。双眼鏡や望遠鏡、カメラのファインダーでは、ぜったいに見ない。</li>
-        <li>東か南東に海の水平線が見える砂浜で。波のとどかない所にシートをしいておく。堤防や崖の上ではしない。</li>
-        <li>水平線に雲があると、見えません。波が高い日は、ねころぶと水平線が波にかくれます。</li>
-        <li>1人が立ち、1人がねころんで待つと、「出た」と言う声が2回聞こえます。</li>
+        <li><b>太陽をじっと見つづけない。</b>双眼鏡や望遠鏡、カメラのファインダーでは、ぜったいに見ない。</li>
+        <li>波のとどかない砂浜で。堤防や崖の上ではしない。</li>
+        <li>雲や高い波があると見えません。</li>
       </ul>
     </section>
   </div>

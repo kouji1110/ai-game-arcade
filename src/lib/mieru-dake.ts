@@ -302,12 +302,12 @@ export function plan(ask: Ask): Plan {
 
 export const nameOf = (id: GuestId) => GUESTS.find((g) => g.id === id)!.name;
 export const roomName = (id: RoomId) => HOUSE.find((r) => r.id === id)!.name;
-/** 「5歳の子がしゃがんで遊ぶと見えます」, for the one who looks at it longest; 「だれでも」 when all of `guests` do so. */
+/** 「5歳の子がしゃがんで遊ぶと見えます」, for the one who looks at it longest; the name goes when all of `guests` do so. */
 export function whoSees(seen: Seen, guests: readonly GuestId[] = []): string {
   const v = [...seen.by].sort((a, b) => b.long * notice(b, seen.spot) - a.long * notice(a, seen.spot))[0];
   if (!v) return 'だれにも見えません';
   if (v.guest === 'aka' && !seen.spot.only) return 'はいはいの子に見えます';
-  return seen.spot.only === 'aka' ? 'はいはいの子が拾って、口に入れます' : `${guests.length > 1 && guests.every((g) => seen.by.some((b) => b.guest === g && b.say === v.say)) ? 'だれでも' : `${nameOf(v.guest)}が`}${v.say}見えます`;
+  return seen.spot.only === 'aka' ? 'はいはいの子が拾って、口に入れます' : `${guests.length > 1 && guests.every((g) => seen.by.some((b) => b.guest === g && b.say === v.say)) ? '' : `${nameOf(v.guest)}が`}${v.say}見えます`;
 }
 export function minutesText(min: number): string {
   const [h, m] = [Math.floor(min / 60), min % 60];

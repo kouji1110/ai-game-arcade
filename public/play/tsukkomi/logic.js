@@ -21,6 +21,11 @@ export function hit(neta, b) {
   // 全員が笑うのは、山の1か所だけ。となりの行では、よくて27人
   return { t, r, much, n: much === HALL ? HALL : Math.round(much * 0.7) };
 }
+/** 笑った人の数。つっこめなかったら 0 */
+export const laughs = (neta, b) => (b === NEVER ? 0 : hit(neta, b).n);
+/** 「3行めでつっこんで、12人」 */
+export const pressed = (neta, b) => (b === NEVER ? 'さいごまでつっこめませんでした' : `${b === PRE ? '話の前に' : `${b}行めで`}つっこんで、${laughs(neta, b)}人でした`);
+export const versus = (me, friend) => (me === friend ? '引き分けです。' : me > friend ? `あなたの勝ち、${me - friend}人ちがいです。` : `${friend - me}人、負けました。`);
 /** その終わり。押した行がちがえば、起きることもちがう */
 export const ending = (neta, b) => (b === NEVER ? neta.nobody : [...neta.ends].reverse().find(([from]) => b >= from)[1]);
 /**

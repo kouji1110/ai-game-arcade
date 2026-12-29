@@ -111,9 +111,8 @@ const steps = [
             </li>
           ))}
         </ul>
-        <p class="tool-note" data-rule="grade">はじめの金額は見本で、世の中の相場ではありません。おうちの金額に直してください。</p>
+        <p class="tool-note" data-rule="grade">金額は見本です。世の中の相場ではありません。</p>
         <p class="tool-note" data-rule="age" hidden>年齢は、その学年でむかえる年で数えます（小1は7歳）。</p>
-        <p class="tool-note">100円きざみで、{yen(MAX_AMOUNT)}まで（年齢×は{yen(MAX_PER_AGE)}まで）。</p>
       </section>
 
       <section aria-labelledby="od-memo-title">
@@ -125,9 +124,7 @@ const steps = [
           <button type="button" class="btn btn-quiet" data-reset>見本にもどす</button>
         </p>
         <p class="od-sent" role="status" data-sent></p>
-        <p class="tool-note">合計とお札の枚数は、<a href={`${toolsPath(import.meta.env.BASE_URL)}jikka-shiori/`}>実家のしおり</a>の「おとなだけの控え」にも出ます。</p>
-        <p class="tool-note">銀行の窓口は、年内は12月30日（水）まで。窓口や両替の決まりは銀行ごとにちがいます。</p>
-        <p class="tool-note">入れた名前と金額は、このブラウザの中だけに保存します。「このページを送る」で送るのは題名とアドレスだけです。</p>
+        <p class="tool-note">銀行の窓口は、年内は12月30日（水）まで。</p>
       </section>
     </div>
 
@@ -147,7 +144,9 @@ const steps = [
     <p>
       学年は、1月1日のときの学年です。4月に1つ上がるので、{YEAR}年の元日はいまの学年、次の年の元日は1つ上で数えます。先の年も、いま選んでいる決め方と金額がそのまま続くとして足します。1人だけ多くした子は、決め方の金額が追いつくまでその金額のまま、少なくした子は、ほかの子との差がずっと同じとして数えます。お札はひとりの袋ごとに、なるべく少ない枚数に分けます。
     </p>
-    <p>作ったAI: {tool.aiTools.join('、')}。</p>
+    <p>金額は100円きざみで、{yen(MAX_AMOUNT)}まで（年齢×は{yen(MAX_PER_AGE)}まで）。窓口や両替の決まりは銀行ごとにちがいます。</p>
+    <p>合計とお札の枚数は、<a href={`${toolsPath(import.meta.env.BASE_URL)}jikka-shiori/`}>実家のしおり</a>の「おとなだけの控え」にも出ます。</p>
+    <p>入れた名前と金額は、このブラウザの中だけに保存します。「このページを送る」で送るのは題名とアドレスだけです。作ったAI: {tool.aiTools.join('、')}。</p>
   </ToolSheet>
   <NextPicks current="tool:otoshidama" />
 </BaseLayout>

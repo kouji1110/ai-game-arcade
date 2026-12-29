@@ -32,9 +32,9 @@ const first = sampleState();
 
       <div class="ks-desk">
         <div class="ks-start" data-ks-start>
-          <p>集まる人の部屋わり・予定・係を、しおりにして家族に送れます。<a href="#kaimono">食べものを何人ぶん買うか</a>も出ます。</p>
+          <p>部屋わり・予定・係を、しおりにして家族に送れます。</p>
           <button type="button" class="ks-go" data-ks-make>うちのしおりを作る</button>
-          <p class="ks-small">いま見えているのは見本です。めくれます。</p>
+          <p class="ks-small">これは見本です。</p>
         </div>
         <div class="ks-read" data-ks-read hidden>
           <h2>あなたはだれですか？</h2>
@@ -59,7 +59,7 @@ const first = sampleState();
     <section class="km" id="kaimono" data-ks-kaimono aria-labelledby="km-h">
       <div class="km-plan">
         <h2 id="km-h">何をどれだけ買う？</h2>
-        <p>食べるものを選ぶと、人数ぶんの買いものになります。家にあるものは押すと線で消えます。</p>
+        <p>食べるものを選ぶと、人数ぶんの買いものになります。</p>
         <div class="km-steps" data-km-steps></div>
         <div class="km-sizes" role="group" aria-label="量" data-km-sizes></div>
         <div class="km-menu" data-km-menu></div>
@@ -71,7 +71,7 @@ const first = sampleState();
         </div>
         <button type="button" class="ks-go" data-km-send>この買いものを送る</button>
         <p class="km-said" role="status" data-km-said></p>
-        <p class="km-note">レシピを見くらべて決めた、来客のときの目安です。子どもはおとなの半分、えび・卵・みかんなどは1人ぶんで数えます。おせちはおもなものだけ。油・しょうゆ・みそ・飲みものは入っていません。</p>
+        <details class="more km-note"><summary>数え方</summary><p>レシピを見くらべて決めた、来客のときの目安です。子どもはおとなの半分、えび・卵・みかんなどは1人ぶんで数えます。おせちはおもなものだけ。油・しょうゆ・みそ・飲みものは入っていません。</p></details>
       </div>
     </section>
 
@@ -101,8 +101,10 @@ const first = sampleState();
           <span>表紙が前にくるようにたたむ</span>
         </li>
       </ol>
+      <details class="more"><summary>くわしく</summary>
       <p>紙の色は刷られません。色のついた紙に刷ると、表紙に色がつきます。プリンターがない人は、PDFを保存してコンビニで刷れます。</p>
       <p>書いたことは、このブラウザの中だけに残ります。送ったリンクには名前が入っていて、リンクを持っている人は読めます。このサイトのサーバーには届きません。このツールは{tool.aiTools.join('と')}が作りました。</p>
+      </details>
     </section>
     <img class="ks-paper" data-ks-paper alt="" hidden />
   </div>

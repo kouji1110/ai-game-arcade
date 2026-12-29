@@ -42,6 +42,13 @@ const { calm, words } = roundOf(first);
         <rect class="kg-knob" x="76" y="144" width="52" height="16" rx="8" />
       </svg>
 
+      <div class="kg-home" data-kg-home hidden>
+        <p>友だちの答え</p>
+        <p class="kg-theirs" data-kg-theirs></p>
+        <button type="button" class="btn btn-hi" data-kg-turn>こんどは相手にかくしてもらう</button>
+        <button type="button" class="kg-second" data-kg-write>わたしが、もう1つかくす</button>
+        <p role="status" data-kg-asked></p>
+      </div>
       <div data-kg-ask>
         <h2 data-kg-count>となりで言うことばを選んでください（3回）</h2>
         <div class="kg-words" data-kg-words>{words.map((w) => <button type="button" data-kg-word={w.word}>{w.word}</button>)}</div>
@@ -57,7 +64,7 @@ const { calm, words } = roundOf(first);
       <div class="kg-after" data-kg-after hidden>
         <p class="kg-turn">聞いたあなたの数字が、こんどは上がっています。</p>
         <button type="button" class="btn btn-hi" data-kg-write>わたしのかくしごとを書く</button>
-        <button type="button" class="kg-second" data-kg-answer hidden>当てた結果だけ友だちに返す</button>
+        <button type="button" class="kg-second" data-kg-answer hidden>結果を友だちに返す</button>
         <button type="button" class="kg-second" data-kg-more>別の人の血圧をはかる</button>
         <p role="status" data-kg-told></p>
       </div>

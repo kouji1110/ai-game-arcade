@@ -65,7 +65,7 @@ const greetings = (places: (typeof order)[number]['places']) => [...new Map(plac
 
     <section class="sn-order" aria-labelledby="sn-order-h">
       <h2 id="sn-order-h"><span class="nw" data-year>{year}年が</span><span class="nw">とどく順</span></h2>
-      <p class="sn-small">時刻は日本時間です。押すと、その町に送る言葉が出ます。</p>
+      <p class="sn-small">日本時間です。押すと、その町の言葉のあいさつが出ます。</p>
       <ol>
         {order.map((step) => {
           const t = inJapan(step.at);
@@ -85,6 +85,7 @@ const greetings = (places: (typeof order)[number]['places']) => [...new Map(plac
 
     <section class="sn-facts" aria-labelledby="sn-facts-h">
       <h2 id="sn-facts-h"><span class="nw">黄色い線より</span><span class="nw">早い町とおそい町</span></h2>
+      <details class="more"><summary>くわしく</summary>
       <ul>
         <li><b>中国は全国が北京の時計です。</b>西のはしのカシュガルでは、太陽で見た真夜中より3時間ほど早く年が明けます。</li>
         <li><b>ホノルルのほぼ真南にキリスィマスィ島があります。</b>それでも年が明けるのは、まる1日ちがいます。</li>
@@ -92,6 +93,7 @@ const greetings = (places: (typeof order)[number]['places']) => [...new Map(plac
         <li>いちばん最後は、人の住んでいないベーカー島などで、日本時間の1月1日21時です。</li>
       </ul>
       <p class="sn-small">黄色い線は太陽で見た真夜中（平均）です。地図の形は Natural Earth。どこにも送らず、何も保存しません。</p>
+      </details>
     </section>
   </div>
 
