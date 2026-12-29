@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MOST, SAMPLES, calmWords, hashOf, readHash, readSeen, replyWords, roundOf, seenHash, sendWords, type Secret } from '../src/lib/kakushigoto';
+import { MOST, calmWords, hashOf, readHash, readSeen, replyWords, roundOf, seenHash, sendWords, type Secret } from '../src/lib/kakushigoto';
+import { ABOUT_YOU, ASKED, TOWN, besides, strays } from '../src/lib/kakushigoto-town';
 
 const mine: Secret = { secret: 'プリンを食べたのは、わたし🍮', jump: 'プリン', little: 'スプーン', plain: ['傘', '通帳', '郵便'] };
 
 describe('かくしごとは数字に出る', () => {
   it('lets the right word jump the most, the second a little, the rest hardly, and nobody reach 180', () => {
-    for (const s of [...SAMPLES, mine, ...Array.from({ length: 200 }, (_, i) => ({ ...mine, secret: `ひみつ${i}` }))]) {
+    for (const s of [...TOWN, mine, ...Array.from({ length: 200 }, (_, i) => ({ ...mine, secret: `ひみつ${i}` }))]) {
       const r = roundOf(s);
       const of = (w: string) => r.words.find((x) => x.word === w)!.upper - r.calm;
       expect(r.words).toHaveLength(5);
@@ -53,5 +54,20 @@ describe('かくしごとは数字に出る', () => {
     expect(replyWords({ word: 'プリン', upper: 171, guess: seen.guess })).not.toMatch(/プリン/);
     for (const bad of [hashOf(mine), '#r=abc', '#r=!!!!!!!!!!', seenHash({ ...seen, calm: 999 }), seenHash({ ...seen, said: seen.said.slice(1) }), seenHash({ ...seen, said: [...seen.said.slice(1), { word: '', upper: 140 }] })]) expect(readSeen(bad)).toBeUndefined();
     expect(readHash(seenHash(seen))).toBeUndefined();
+  });
+  it('gives every secret of the five one other who knows it, and only that one jumps', () => {
+    expect(new Set(TOWN.map((n) => n.knower)).size).toBe(TOWN.length);
+    expect(new Set(ASKED)).toEqual(new Set(TOWN.map((n) => n.id)));
+    expect(new Set(ABOUT_YOU.map(([id]) => id)).size).toBe(TOWN.length);
+    for (const about of TOWN) {
+      for (const n of TOWN.filter((x) => x !== about)) {
+        const m = besides(about, n);
+        expect(m.knows).toBe(n.id === about.knower);
+        expect(m.upper).toBeLessThan(180);
+        if (m.knows) expect(m.upper - m.calm).toBeGreaterThan(20);
+        else expect(Math.abs(m.upper - m.calm)).toBeLessThan(4);
+      }
+    }
+    expect(strays().map((s) => s.word)).toEqual(['上着', 'クリーニング', '背中']);
   });
 });

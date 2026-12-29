@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import NextPicks from '../../../components/NextPicks.astro';
-import { MOST, SAMPLES, lowerOf, roundOf } from '../../../lib/kakushigoto';
+import { MOST, lowerOf, roundOf } from '../../../lib/kakushigoto';
+import { TOWN } from '../../../lib/kakushigoto-town';
 import { storyPath } from '../../../lib/paths';
 
 /** 「とくになし」, played by two: docs/works/stories.md */
 const base = import.meta.env.BASE_URL;
-const first = SAMPLES[0]!;
+const first = TOWN[0]!;
 const { calm, words } = roundOf(first);
 ---
 
@@ -16,7 +17,7 @@ const { calm, words } = roundOf(first);
   title="かくしごとは数字に出る"
   description="「とくになし」と言う人の血圧を、となりでことばを言いながらはかります。3回で、かくしごとを当てられますか。"
 >
-  <article class="kg" data-kg data-arm={first.arm}>
+  <article class="kg" data-kg data-arm={first.id}>
     <header class="kg-head">
       <p class="back"><a href={storyPath(base, 'tokuni-nashi')}>← 小説「とくになし」</a></p>
       <h1>かくしごとは<wbr />数字に出る</h1>
@@ -53,8 +54,13 @@ const { calm, words } = roundOf(first);
         <h2 data-kg-count>となりで言うことばを選んでください（3回）</h2>
         <div class="kg-words" data-kg-words>{words.map((w) => <button type="button" data-kg-word={w.word}>{w.word}</button>)}</div>
       </div>
+      <div data-kg-who hidden>
+        <h2 data-kg-whom></h2>
+        <div class="kg-words kg-people" data-kg-people></div>
+        <button type="button" class="btn btn-hi" data-kg-on hidden></button>
+      </div>
       <form class="kg-guess" data-kg-guess hidden>
-        <label for="kg-answer">何をかくしていると思いますか</label>
+        <label for="kg-answer" data-kg-label>何をかくしていると思いますか</label>
         <div><input id="kg-answer" type="text" maxlength={MOST.guess} autocomplete="off" enterkeyhint="done" placeholder="分からなければ空のままで" /><button type="submit" class="btn btn-hi">本当のことを聞く</button></div>
       </form>
 
@@ -62,10 +68,11 @@ const { calm, words } = roundOf(first);
         <li><span class="kg-day">きのう</span><span class="kg-num">{calm}</span><span class="kg-say">とくになし</span></li>
       </ol>
       <div class="kg-after" data-kg-after hidden>
-        <p class="kg-turn">聞いたあなたの数字が、こんどは上がっています。</p>
-        <button type="button" class="btn btn-hi" data-kg-write>わたしのかくしごとを書く</button>
+        <button type="button" class="btn btn-hi" data-kg-next hidden></button>
+        <p class="kg-turn" data-kg-turn-line>聞いてしまったあなたの数字も、上がりました。</p>
+        <button type="button" class="kg-second" data-kg-write data-kg-mine>わたしのかくしごとを書く</button>
         <button type="button" class="kg-second" data-kg-answer hidden>結果を友だちに返す</button>
-        <button type="button" class="kg-second" data-kg-more>別の人の血圧をはかる</button>
+        <button type="button" class="kg-second" data-kg-more>町の5人の血圧をはかる</button>
         <p role="status" data-kg-told></p>
       </div>
     </div>

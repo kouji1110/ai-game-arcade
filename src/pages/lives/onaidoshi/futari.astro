@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LifePicture from '../../../components/LifePicture.astro';
+import { lifeHues, publishedPeople } from '../../../lib/lives';
+import { FIRST_AGE, LAST_AGE } from '../../../lib/onaidoshi-letter';
+import { NAME_MOST } from '../../../lib/onaidoshi-futari';
+import { livesPath, onaidoshiPath } from '../../../lib/paths';
+
+/** 「2人の年」: docs/works/lives.md */
+const base = import.meta.env.BASE_URL;
+const people = publishedPeople(await getCollection('people'));
+const hues = lifeHues(people);
+const sides = [['a', 'わたし', 34], ['b', '母', 63]] as const;
+---
+
+<BaseLayout
+  roomsOn="dark"
+  title="2人の年"
+  description="あなたとだれかの年を入れると、物語の中の同じ人の、その2つの年が1枚にならびます。"
+>
+  <article class="on" data-of2={livesPath(base)}>
+    <p class="back"><a href={onaidoshiPath(base)}>← 同い年</a></p>
+    <h1>だれとだれの年ですか</h1>
+    <form class="of2-form" data-of2-form>
+      {sides.map(([id, name, age]) => (
+        <p>
+          <input type="text" maxlength={NAME_MOST} autocomplete="off" placeholder={name} aria-label={`${id === 'a' ? '1' : '2'}人めの呼び名`} {...{ [`data-of2-name-${id}`]: '' }} />
+          <label><input type="number" inputmode="numeric" min={FIRST_AGE} max={LAST_AGE} placeholder={String(age)} required aria-label={`${id === 'a' ? '1' : '2'}人めの年`} {...{ [`data-of2-age-${id}`]: '' }} />歳</label>
+        </p>
+      ))}
+      <button type="submit" class="btn btn-hi">1枚にする</button>
+    </form>
+
+    <section class="of2-card" data-of2-card hidden>
+      <ol>
+        {sides.map(([id]) => (
+          <li {...{ [`data-of2-${id}`]: '' }}><a href={livesPath(base)}><p><b></b><i></i></p><span></span><q></q><small></small></a></li>
+        ))}
+      </ol>
+      <p class="of2-gap" role="status" data-of2-gap></p>
+      <button type="button" class="btn btn-hi" data-of2-send>この1枚を送る</button>
+      <button type="button" class="of2-other" data-of2-other>別の組み合わせ</button>
+      <p role="status" data-of2-told></p>
+    </section>
+    <p role="status" data-of2-none hidden>この年には、1人しかいません。1つちがいの年で試してください。</p>
+    <p class="on-note">「いくつもの一生」の架空の人たちです。入れた名前と年は、サーバーに送りません。</p>
+    {people.map((p) => (
+      <template data-slug={p.id} data-hue={hues.get(p.id) ?? 0} data-short={p.data.short} data-country={p.data.country} data-born={p.data.born}><LifePicture slug={p.id} phone={120} wide={200} eager={false} /></template>
+    ))}
+    <noscript><p class="on-note">2人の年をならべるには、JavaScriptを使える状態で開いてください。</p></noscript>
+  </article>
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../../lib/page-life';
+  import { startFutari } from '../../../scripts/onaidoshi-futari';
+  onPage('onaidoshi-futari', startFutari);
+</script>
+
+<style is:global>
+  @import '../../../styles/lives-onaidoshi.css';
+</style>
+<style>
+  .on { min-height: calc(100svh - var(--head-top)); }
+  .on [hidden] { display: none; }
+  .of2-form { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 32px; margin: 20px 0 0; }
+  .of2-form p { display: flex; align-items: center; gap: 10px; margin: 0; }
+  .of2-form label { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 700; }
+  .of2-form input { min-height: 52px; padding: 0 12px; border: 0; border-radius: 10px; background: #f3efe3; color: #14181a; font: inherit; font-size: var(--fs-md); }
+  .of2-form input[type='text'] { width: 8em; }
+  .of2-form input[type='number'] { width: 3.6em; text-align: center; font-weight: 700; appearance: textfield; }
+  .of2-form input::placeholder { color: #6b6e79; opacity: 1; font-weight: 400; }
+  .of2-card { margin-top: 28px; scroll-margin-top: 72px; }
+  .of2-card ol { display: grid; grid-template-columns: 1fr 1fr; margin: 0 calc(-1 * var(--side)); padding: 0; list-style: none; }
+  .of2-card li { background: oklch(0.36 0.09 var(--hue)); }
+  .of2-card li + li { background: oklch(0.28 0.07 var(--hue)); }
+  .of2-card a { display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; height: 100%; padding: 28px var(--side); color: #f3efe3; text-decoration: none; }
+  .of2-card li:first-child a { padding-right: 32px; }
+  .of2-card li:last-child a { padding-left: 32px; }
+  .of2-card p { margin: 0; }
+  .of2-card b { margin-right: 0.3em; font-family: var(--display); font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 800; line-height: 1; }
+  .of2-card i { font-style: normal; font-weight: 700; overflow-wrap: anywhere; }
+  .of2-card span { width: clamp(88px, 14vw, 200px); }
+  .of2-card :global(.life-pic) { display: block; width: 100%; height: auto; }
+  .of2-card q { quotes: none; font-family: var(--mincho); font-size: clamp(1.125rem, 2.2vw, 1.75rem); line-height: 1.7; }
+  .of2-card small { font-size: var(--fs-xs); }
+  .of2-card .of2-gap { margin: 20px 0 12px; font-size: var(--fs-lg); font-weight: 700; }
+  .of2-other { min-height: 48px; margin-left: 12px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  @media (max-width: 760px) {
+    .of2-form input[type='text'] { width: 9.5em; }
+    .of2-form .btn, .of2-card .btn { width: 100%; }
+    .of2-card a, .of2-card li:first-child a, .of2-card li:last-child a { padding: 20px 14px; }
+    .of2-card i { display: block; margin-top: 6px; }
+    .of2-other { width: 100%; margin: 4px 0 0; }
+  }
+</style>

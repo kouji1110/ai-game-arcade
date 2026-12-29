@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { AGES, picksAt } from '../src/lib/onaidoshi';
+import { AGES, PICKS, picksAt } from '../src/lib/onaidoshi';
+import { futariHash, pairsOf, readFutari } from '../src/lib/onaidoshi-futari';
 import { FIRST_AGE, LAST_AGE, LINE_MOST, hashOf, lineOf, pickHash, readHash, readPick, wordsFor } from '../src/lib/onaidoshi-letter';
 
 /** The lines of one year of a life, as they stand in its file (a line may quote with \"). */
@@ -34,5 +35,19 @@ describe('同い年', () => {
     expect(readHash(hashOf({ line: 'http://a.example', birthday: false }))).toBeUndefined();
     for (const bad of ['', '#l=', '#l=!!', '#l=_w', '#x=aaaa']) expect(readHash(bad)).toBeUndefined();
     expect([...lineOf('あ'.repeat(90))].length).toBe(LINE_MOST + 1);
+  });
+  it('puts two ages on one card, the same person first', () => {
+    for (const a of AGES) {
+      for (const b of AGES) {
+        const pairs = pairsOf(PICKS, a, b);
+        if (a !== b) expect(pairs.length, `${a}・${b}`).toBeGreaterThan(0);
+        expect(pairs.every((p) => p.a[1] !== p.b[1])).toBe(true);
+        expect(pairs.findLastIndex((p) => p.same)).toBeLessThan(pairs.some((p) => !p.same) ? pairs.findIndex((p) => !p.same) : pairs.length);
+      }
+    }
+    const two = { a: { name: 'わたし', age: 34 }, b: { name: '母', age: 63 }, at: 1 };
+    expect(readFutari(futariHash(two))).toEqual(two);
+    expect(readFutari(futariHash({ ...two, b: { name: 'http://a.example', age: 63 } }))!.b.name).toBe('あなた');
+    for (const bad of ['', '#2=abc', '#2=!!!!!!!!!', futariHash({ ...two, a: { name: 'わたし', age: 200 } }), futariHash({ ...two, at: -1 })]) expect(readFutari(bad)).toBeUndefined();
   });
 });

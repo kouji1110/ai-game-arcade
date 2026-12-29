@@ -5,6 +5,8 @@
 .kg[data-arm='kame'] { --skin: #8fa75a; --claw: #f1ecd2; --sleeve: #5b6b35; }
 .kg[data-arm='bus'] { --skin: #c98f68; --sleeve: #1f2f4d; }
 .kg[data-arm='mic'] { --skin: #f0c6a4; --sleeve: #a83a4c; }
+.kg[data-arm='bath'] { --skin: #e2a87c; --sleeve: #3d7f86; }
+.kg[data-arm='desk'] { --skin: #f3cfb0; --sleeve: #b9d8c4; }
 .kg [hidden] { display: none; }
 .kg > * { max-width: 560px; margin-inline: auto; }
 .kg :is(p, h2) { margin-block: 0; }
@@ -12,7 +14,7 @@
 .kg .back a { background: #2c4056; color: #fff; }
 .kg-head h1 { margin: 6px 0 4px; color: inherit; font-size: clamp(1.9rem, 8.4vw, 3.4rem); line-height: 1.14; word-break: keep-all; }
 .kg-reply { margin-bottom: 10px; padding: 12px 14px; border-radius: 4px; background: #d8ebdd; color: var(--ink); line-height: 1.65; }
-.kg-lead { min-height: 3.2em; line-height: 1.6; }
+.kg-lead { min-height: 4.8em; line-height: 1.6; }
 
 .kg-machine { display: block; width: min(100%, 460px, 62svh); margin: 0 auto; overflow: visible; }
 .kg-machine path { fill: none; stroke-linecap: round; }
@@ -37,6 +39,8 @@
 .kg-words { display: flex; flex-wrap: wrap; gap: 8px; }
 .kg-words button { flex: 1 0 28%; min-height: 50px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: var(--hi); color: var(--on-hi); font-weight: 700; }
 .kg-words button:disabled { background: #6b859f; color: #fff; cursor: default; }
+.kg-people button { flex-basis: 45%; }
+.kg-people + .btn { margin-top: 12px; }
 .kg-guess label { display: block; margin: 12px 0 8px; font-weight: 700; }
 .kg-guess div { display: grid; gap: 10px; }
 .kg input { width: 100%; min-height: 50px; padding: 0 14px; border: 0; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: max(16px, 1rem); }
@@ -51,6 +55,10 @@
 .kg-say { color: var(--he); line-height: 1.5; overflow-wrap: anywhere; }
 .is-high .kg-num { width: fit-content; background: linear-gradient(transparent 60%, var(--hi) 0); color: #17336f; }
 .is-told .kg-say { font-size: var(--fs-lg); font-weight: 700; }
+.kg-book .is-page { display: block; }
+.is-page p { margin-top: 4px; color: var(--he); line-height: 1.6; }
+.is-page .kg-hush { color: var(--she); }
+.is-asked b { background: linear-gradient(transparent 60%, var(--hi) 0); }
 .is-guess .kg-say { color: var(--she); }
 .is-you :is(.kg-num, .kg-say) { color: var(--she); font-family: 'Ketsu she', var(--sans); }
 .kg-book li:not(:first-child) { animation: kg-in 0.35s both; }
@@ -81,6 +89,6 @@
   .kg > .kg-play { max-width: 1040px; display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 0 40px; }
   .kg > .kg-head { max-width: 1040px; }
   .kg-lead { grid-column: 1 / -1; min-height: 1.6em; font-size: var(--fs-lg); }
-  .kg-machine { grid-column: 1; grid-row: 2 / span 5; }
+  .kg-machine { overflow: hidden; grid-column: 1; grid-row: 2 / span 5; }
   .kg-play > :not(.kg-machine, .kg-lead) { grid-column: 2; }
 }

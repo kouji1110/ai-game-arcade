@@ -9,14 +9,6 @@ export const TRIES = 3;
 /** How the guesser's round went, sent along with a secret of their own. */
 export interface Reply { word: string; upper: number; guess: string }
 export interface Secret { secret: string; jump: string; little?: string; plain: string[]; reply?: Reply }
-export interface Sample extends Secret { who: string; arm: 'kame' | 'bus' | 'mic' }
-
-export const SAMPLES: readonly Sample[] = [
-  { who: '町の放送係', arm: 'mic', secret: 'きのうの迷子のお知らせは、わたしのこと', jump: '迷子', little: '地図', plain: ['マイク', 'お弁当', '夕方のチャイム'] },
-  { who: '3番バスの運転手', arm: 'bus', secret: '休みの日は、毎週3番バスに乗っている', jump: '休みの日', little: '窓ぎわ', plain: ['手ぶくろ', '切符', '目ざまし'] },
-  { who: 'カメの部長', arm: 'kame', secret: '冬眠で休んだ日に、相撲を見に行った', jump: '相撲', little: '冬眠', plain: ['レタス', 'こうら', '名刺'] },
-];
-
 /** Words that make nobody's heart beat, for the three places the hider need not think about. */
 export const CALM = ['ようかん', '通帳', '冷蔵庫', '洗たく機', '傘', 'きのうの夜', '押し入れ', '合かぎ', '牛乳', '体重計', '本だな', '郵便', 'くつ下', '写真', 'レシート'] as const;
 /** Three of them, none of which the hider already uses. */

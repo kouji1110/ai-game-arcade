@@ -1,5 +1,6 @@
 /** 「かくしごとは数字に出る」 (docs/works/stories.md): say a word beside somebody who has nothing to report, and watch their number. */
-import { MOST, SAMPLES, TRIES, calmWords, cut, hashOf, lowerOf, readHash, readSeen, replyWords, roundOf, seenHash, sendWords, topOf, turnWords, type Reply, type Round, type Secret, type Seen } from '../lib/kakushigoto';
+import { MOST, TRIES, calmWords, cut, hashOf, lowerOf, readHash, readSeen, replyWords, roundOf, seenHash, sendWords, topOf, turnWords, type Reply, type Round, type Secret, type Seen } from '../lib/kakushigoto';
+import { ABOUT_YOU, ASKED, TOWN, YOU, besides, neighbour, strays, triesFor, type Who } from '../lib/kakushigoto-town';
 
 const PUMPED = 190;
 
@@ -12,9 +13,15 @@ export function startKakushigoto(signal: AbortSignal): void {
   const [secret, jump, little, answer] = ['kg-secret', 'kg-jump', 'kg-little', 'kg-answer'].map((id) => document.getElementById(id) as HTMLInputElement) as [HTMLInputElement, HTMLInputElement, HTMLInputElement, HTMLInputElement];
   const calm = [...root.querySelectorAll<HTMLInputElement>('[data-kg-calm]')];
 
-  let now: Secret = SAMPLES[0]!;
+  let now: Secret = TOWN[0]!;
   let round: Round = roundOf(now);
+  /** Whose arm of the five is in the cuff, how many of their secrets have found the one who knows, and how often it was measured for that. */
   let sample = 0;
+  const heard = new Set<string>();
+  let found = 0;
+  let asked = 0;
+  /** The last question is about the visitor. */
+  let last = false;
   /** 'sample' somebody of the town, 'friend' came by link, 'own' the hider looks at it first. */
   let from: 'sample' | 'friend' | 'own' = 'sample';
   let said: { word: string; upper: number }[] = [];
@@ -23,15 +30,16 @@ export function startKakushigoto(signal: AbortSignal): void {
   /** What to send back with a secret of one's own. */
   let reply: Reply | undefined;
 
-  const who = () => (from === 'sample' ? SAMPLES[sample]!.who : from === 'own' ? 'あなた' : '友だち');
+  const tries = () => (from === 'sample' ? triesFor(sample) : TRIES);
+  const who = () => (from === 'sample' ? TOWN[sample]!.who : from === 'own' ? 'あなた' : '友だち');
   const face = (upper: number) => {
     $('up').textContent = String(upper);
     $('low').textContent = String(lowerOf(upper));
     $('machine').setAttribute('aria-label', `血圧計。上は${upper}`);
   };
-  const lead = (after: string) => {
+  const lead = (after: string, name = who()) => {
     const b = document.createElement('b');
-    b.textContent = who();
+    b.textContent = name;
     $('lead').replaceChildren(b, after);
   };
 
@@ -55,7 +63,12 @@ export function startKakushigoto(signal: AbortSignal): void {
     said = [];
     guess = '';
     answer.value = '';
-    root!.dataset.arm = from === 'sample' ? SAMPLES[sample]!.arm : 'friend';
+    // Only what goes back to a friend has to fit into a link.
+    answer.maxLength = from === 'sample' ? 40 : MOST.guess;
+    root!.dataset.arm = from === 'sample' ? TOWN[sample]!.id : 'friend';
+    last = false;
+    $('who').hidden = true;
+    $('label').textContent = '何をかくしていると思いますか';
     lead('は、きょうも「とくになし」と言っています。');
     face(round.calm);
     $('book').replaceChildren();
@@ -67,7 +80,7 @@ export function startKakushigoto(signal: AbortSignal): void {
       b.textContent = w.word;
       return b;
     }));
-    $('count').textContent = `となりで言うことばを選んでください（${TRIES}回）`;
+    $('count').textContent = `となりで言うことばを選んでください（${tries()}回）`;
     $('home').hidden = true;
     $('ask').hidden = false;
     $('guess').hidden = true;
@@ -107,7 +120,7 @@ export function startKakushigoto(signal: AbortSignal): void {
   /** The friend's answer has come home: all of it is there at once, and one's own number climbs again. */
   function cameHome(s: Seen): void {
     from = 'own';
-    now = SAMPLES[sample]!;
+    now = TOWN[sample]!;
     begin();
     root!.dataset.arm = 'friend';
     const top = topOf(s.said);
@@ -127,8 +140,9 @@ export function startKakushigoto(signal: AbortSignal): void {
 
   function say(b: HTMLButtonElement): void {
     const w = round.words.find((x) => x.word === b.dataset.kgWord);
-    if (!w || said.includes(w) || said.length >= TRIES) return;
+    if (!w || said.includes(w) || said.length >= tries()) return;
     said.push(w);
+    heard.add(w.word);
     const n = said.length;
     const all = [...$('words').querySelectorAll('button')];
     all.forEach((x) => (x.disabled = true));
@@ -137,8 +151,8 @@ export function startKakushigoto(signal: AbortSignal): void {
       write(`${n}日め`, w.upper, `「${w.word}」　とくになし`, w.upper >= round.calm + 10 ? 'is-high' : '');
       const d = w.upper - round.calm;
       lead(d > 30 ? `は「とくになし」と言っています。${d}も上がりました。` : d > 9 ? `の数字が、${d}上がりました。` : 'の数字は、きのうとほとんど同じです。');
-      if (n < TRIES) {
-        $('count').textContent = `となりで言うことばを選んでください（あと${TRIES - n}回）`;
+      if (n < tries()) {
+        $('count').textContent = `となりで言うことばを選んでください（あと${tries() - n}回）`;
         all.forEach((x) => (x.disabled = said.some((y) => y.word === x.dataset.kgWord)));
         all.find((x) => !x.disabled)?.focus({ preventScroll: true });
       } else {
@@ -150,23 +164,135 @@ export function startKakushigoto(signal: AbortSignal): void {
   }
 
   function tell(): void {
-    guess = cut(answer.value, MOST.guess);
+    guess = cut(answer.value, answer.maxLength);
     answer.blur();
     $('guess').hidden = true;
+    if (last) {
+      tellYou();
+      return;
+    }
     const top = topOf(said);
     reply = from === 'friend' ? { word: top.word, upper: top.upper, guess } : undefined;
-    if (guess) write('答え', undefined, guess, 'is-guess');
-    write('4日め', round.after, now.secret, 'is-told');
-    if (guess) lead(`の、本当のことです。あなたの答え「${guess}」は、当たっていましたか。`);
+    if (guess) write('予想', undefined, guess, 'is-guess');
+    write(`${tries() + 1}日め`, round.after, now.secret, 'is-told');
+    if (guess) lead(`の、本当のことです。あなたの予想「${guess}」は、当たっていましたか。`);
     else lead('の、本当のことです。');
+    const small = from === 'sample' && TOWN[sample]!.stray && said.find((w) => w.word === now.little);
+    if (small) $('lead').append(`「${small.word}」で上がったわけは、言いませんでした。`);
     face(round.after);
     // Whoever has heard a secret has one.
-    write('あなた', round.yours, 'とくになし', 'is-you');
+    const first = from !== 'sample' || sample === 0;
+    if (first) write('あなた', round.yours, 'とくになし', 'is-you');
+    $('turn-line').hidden = !first;
+    $('next').hidden = from !== 'sample';
+    $('next').textContent = sample + 1 < TOWN.length ? `つぎは、${TOWN[sample + 1]!.who}（${sample + 2}/${TOWN.length}）` : '5人の話をならべる';
     $('after').hidden = false;
     $('answer').hidden = from !== 'friend';
-    $('more').hidden = from === 'own';
-    $('write').textContent = from === 'own' ? '書いたところへもどる' : 'わたしのかくしごとを書く';
+    $('more').hidden = from !== 'friend';
+    $('mine').className = from === 'sample' ? 'kg-second' : 'btn btn-hi';
+    $('mine').textContent = from === 'own' ? '書いたところへもどる' : 'わたしのかくしごとを書く';
     $('book').querySelector('.is-told')?.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' });
+  }
+
+  /** All five have spoken: what they said stands in the notebook, and one secret after the other looks for the one who knows it. */
+  function together(): void {
+    $('after').hidden = true;
+    $('who').hidden = false;
+    $('book').replaceChildren();
+    for (const n of TOWN) {
+      const li = document.createElement('li');
+      li.className = 'is-page';
+      li.dataset.of = n.id;
+      const b = document.createElement('b');
+      b.textContent = n.who;
+      const p = document.createElement('p');
+      p.textContent = n.secret;
+      li.append(b, p);
+      $('book').append(li);
+    }
+    found = asked = 0;
+    ask();
+    toTop();
+  }
+  function ask(): void {
+    const about = neighbour(ASKED[found]!);
+    $('lead').textContent = `${about.about}ことを、ほかの4人のだれかが知っていて、だまっています。`;
+    $('whom').textContent = `だれのとなりで「${about.jump}」と言いますか（${found + 1}/${ASKED.length}）`;
+    $('people').replaceChildren(...TOWN.filter((n) => n !== about).map((n) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.kgBeside = n.id;
+      b.textContent = n.who;
+      return b;
+    }));
+    $('people').hidden = false;
+    for (const li of $('book').children) li.classList.toggle('is-asked', (li as HTMLElement).dataset.of === about.id);
+    $('on').hidden = true;
+  }
+  function beside(b: HTMLButtonElement): void {
+    const about = neighbour(ASKED[found]!);
+    const listener = neighbour(b.dataset.kgBeside as Who);
+    const all = [...$('people').querySelectorAll('button')];
+    all.forEach((x) => (x.disabled = true));
+    b.dataset.tried = '';
+    asked++;
+    root!.dataset.arm = listener.id;
+    lead(`のとなりで「${about.jump}」と言ってみました。`, listener.who);
+    const m = besides(about, listener);
+    measure(m.upper, () => {
+      if (!m.knows) {
+        lead(`の数字は、${m.upper}のまま動きません。知らないようです。`, listener.who);
+        all.forEach((x) => (x.disabled = 'tried' in x.dataset));
+        return;
+      }
+      lead(`の数字が、${m.upper - m.calm}上がりました。「${about.hush}」`, listener.who);
+      const p = document.createElement('p');
+      p.className = 'kg-hush';
+      p.textContent = `${listener.who}が知っていました。「${about.hush}」`;
+      $('book').querySelector(`[data-of='${about.id}']`)!.append(p);
+      found++;
+      $('people').hidden = true;
+      $('whom').textContent = `「${about.jump}」を知っていたのは、${listener.who}`;
+      $('on').hidden = false;
+      $('on').textContent = found < ASKED.length ? 'つぎのかくしごとへ' : '残った数字を見る';
+      $('on').focus({ preventScroll: true });
+    });
+  }
+  /** Three jumps are left over. */
+  function leftOver(): void {
+    last = true;
+    $('who').hidden = true;
+    $('lead').textContent = `${asked}回はかって、5つともつながりました。でも、だれもわけを言わなかった数字が3つ残っています。`;
+    $('book').replaceChildren();
+    for (const s of strays()) {
+      write('', s.upper, `「${s.word}」　${s.who}${heard.has(s.word) ? '' : '（あなたが言わなかったことば）'}`, 'is-high');
+      face(s.upper);
+    }
+    $('label').textContent = '5人は、まだ何をだまっていると思いますか';
+    answer.value = '';
+    $('guess').hidden = false;
+    toTop();
+  }
+  function tellYou(): void {
+    $('book').replaceChildren();
+    if (guess) write('予想', undefined, guess, 'is-guess');
+    for (const [id, words] of ABOUT_YOU) {
+      const n = neighbour(id);
+      write('', roundOf(n).after, `${n.who}「${words}」`);
+    }
+    write('あなた', YOU, 'とくになし', 'is-you');
+    $('lead').textContent = '5人がだまっていたのは、あなたのことでした。';
+    root!.dataset.arm = 'friend';
+    face(roundOf(TOWN[0]!).calm);
+    measure(YOU, () => {});
+    $('after').hidden = false;
+    $('turn-line').hidden = false;
+    $('next').hidden = true;
+    $('more').hidden = false;
+    $('more').textContent = '5人を、はじめからはかる';
+    $('mine').className = 'btn btn-hi';
+    sample = TOWN.length;
+    toTop();
   }
 
   async function send(text: string, told: HTMLElement): Promise<void> {
@@ -197,6 +323,7 @@ export function startKakushigoto(signal: AbortSignal): void {
   }
   const toTop = () => $('lead').scrollIntoView({ block: 'center', behavior: 'instant' });
   const toForm = () => {
+    $('form').hidden = false;
     $('form').scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' });
     if (!touch) secret.focus({ preventScroll: true });
   };
@@ -205,14 +332,21 @@ export function startKakushigoto(signal: AbortSignal): void {
     const b = (e.target as Element).closest<HTMLButtonElement>('button');
     if (!b) return;
     if (b.dataset.kgWord) say(b);
+    else if (b.dataset.kgBeside) beside(b);
+    else if ('kgOn' in b.dataset) {
+      if (found < ASKED.length) {
+        ask();
+        toTop();
+      } else leftOver();
+    } else if ('kgNext' in b.dataset && sample + 1 >= TOWN.length) together();
     else if ('kgWrite' in b.dataset) toForm();
     else if ('kgAnswer' in b.dataset) {
       if (reply) void send(`${replyWords(reply)}\n${location.origin}${location.pathname}${seenHash({ calm: round.calm, said, guess })}`, $('told'));
     } else if ('kgTurn' in b.dataset) void send(`${turnWords}\n${location.origin}${location.pathname}#kaku`, $('asked'));
-    else if ('kgMore' in b.dataset) {
-      if (from === 'sample') sample = (sample + 1) % SAMPLES.length;
+    else if ('kgMore' in b.dataset || 'kgNext' in b.dataset) {
+      sample = 'kgNext' in b.dataset ? sample + 1 : 0;
       from = 'sample';
-      now = SAMPLES[sample]!;
+      now = TOWN[sample]!;
       begin();
       toTop();
     } else if ('kgShuffle' in b.dataset) shuffle();
@@ -251,6 +385,8 @@ export function startKakushigoto(signal: AbortSignal): void {
   window.addEventListener('hashchange', open, { signal });
   signal.addEventListener('abort', () => cancelAnimationFrame(frame));
   shuffle();
+  // How a secret is made gives away how it is found: the form waits until somebody wants to write.
+  $('form').hidden = location.hash !== '#kaku';
   begin();
   open();
 }
