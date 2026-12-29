@@ -203,6 +203,25 @@ html:has(.gf:not([hidden])) {
   display: none;
 }
 
+/* At the foot, where no poster has its title; it goes when one has played (the record hangs there) and under the mouse. */
+.pb .pb-first {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  padding: 4px 13px;
+  border-radius: var(--r-pill);
+  background: #ffffff;
+  color: #0f1014;
+  font-size: var(--fs-sm);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.pb li:has(.record-card:not([hidden])) .pb-first,
+.pb a:is(:hover, :focus-visible) .pb-first {
+  display: none;
+}
+
 .pb .is-new .pb-new {
   display: inline-block;
   background: var(--hi);

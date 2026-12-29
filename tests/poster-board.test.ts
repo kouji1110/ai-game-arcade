@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { DAILY_GAMES } from '../src/lib/daily';
 import { SERIES, sheetsOf } from '../src/lib/series';
-import { BOARD_COLUMNS, FEW_COLUMNS, FOLD, FOLD_LONG, REST_FROM, foldAt, planWall, restsAt } from '../src/lib/poster-board';
+import { BOARD_COLUMNS, FEW_COLUMNS, FOLD, FOLD_LONG, REST_FROM, FIRST, firstOnes, foldAt, planWall, restsAt } from '../src/lib/poster-board';
 
 /** Pastes the wall as a browser does with `grid-auto-flow: dense` and gives back the rows. */
 function paste(count: number, columns: number, must: number[] = [], rests: number[] = []): { rows: boolean[][]; endRow: number } {
@@ -81,5 +82,21 @@ describe('the wall of posters', () => {
     const css = readFileSync('src/styles/games-board.css', 'utf8');
     for (const c of [...BOARD_COLUMNS, ...FEW_COLUMNS]) expect(css).toContain(`--e${c}`);
     expect(new Set([...css.matchAll(/--cols: (\d+)/g)].map((m) => Number(m[1])))).toEqual(new Set([...BOARD_COLUMNS, ...FEW_COLUMNS]));
+  });
+
+  it('hangs the three to begin with first and large, and the wall still ends straight', () => {
+    for (const slug of FIRST) expect(JSON.parse(readFileSync(`public/play/${slug}/game.json`, 'utf8')).draft, slug).not.toBe(true);
+    expect(FIRST.filter((slug) => DAILY_GAMES.some((d) => d.slug === slug))).toEqual([]);
+    const sheets = ['a', 'oyayubi', 'kabe-don', 'b', 'uchidokoro'].map((id) => ({ games: [{ id }] }));
+    expect(firstOnes(sheets, FIRST).map((s) => s.games[0]!.id)).toEqual([...FIRST, 'a', 'b']);
+    for (const columns of BOARD_COLUMNS)
+      for (let count = 50; count <= 120; count++) {
+        const must = [0, 1, 2, 30];
+        const { rows, endRow } = paste(count, columns, must);
+        const at = `${count} games, ${columns} wide`;
+        expect(planWall(count, columns, must).big, at).toEqual(expect.arrayContaining(must));
+        expect(rows.every((row) => Array.from({ length: columns }, (_, i) => row[i]).every(Boolean)), at).toBe(true);
+        expect(endRow, at).toBe(rows.length - 1);
+      }
   });
 });

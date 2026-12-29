@@ -1,4 +1,4 @@
-/* 「その時間、店にいましたよね」 (/mysteries/toda/): the shop with 戸田さん and the stone that is being carved; below, what he says and one paper. */
+/* 「川に入ったのは私です」 (/mysteries/toda/): the shop with 戸田さん and the stone that is being carved; below, what he says and one paper. */
 .td {
   --wall: #28545c;
   --paper: #fbf8f0;
@@ -9,7 +9,7 @@
   scroll-margin-top: var(--head-top, 57px);
 }
 .td-scene { position: relative; }
-.td-shop { position: relative; height: 188px; overflow: hidden; }
+.td-shop { position: relative; height: 172px; overflow: hidden; }
 .td-shop > svg { display: block; width: 100%; height: 100%; }
 .td-shop svg * { stroke-linecap: round; stroke-linejoin: round; }
 .td .wood { fill: #1c3f46; }
@@ -45,10 +45,10 @@
   display: flex;
   flex-direction: row-reverse;
   justify-content: center;
-  gap: 2px;
-  width: max(124px, calc(var(--n, 1) * 19px + 26px));
+  gap: min(2px, calc((7 - var(--n, 1)) * 10px));
+  width: max(124px, min(calc(var(--n, 1) * 19px + 26px), 176px));
   transition: width 0.5s;
-  height: 168px;
+  height: 154px;
   padding: 12px 4px 6px;
   border-radius: 46% 54% 4px 4px / 12% 9% 4px 4px;
   background: #a9b0b1;
@@ -60,7 +60,7 @@
   writing-mode: vertical-rl;
   white-space: nowrap;
 }
-.td-stone p:first-child { font-size: var(--fs-xs); font-weight: 700; }
+.td-stone p:first-child { font-weight: 700; }
 .td-stone p.is-cut { animation: td-carve 0.9s steps(8) both; }
 .td-stone p { position: relative; align-self: flex-start; }
 .td-stone p::after { content: ''; position: absolute; top: 0; left: calc(50% - 1px); width: 2px; height: 0; background: #8d2f22; transition: height 0.7s 0.5s; }
@@ -88,6 +88,9 @@
   font: 700 var(--fs-sm)/1 var(--sans);
   cursor: pointer;
 }
+/* Eight papers in two rows of four. */
+.td-tabs[data-td-papers] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.td-tabs[data-td-papers] button { padding: 0 4px; }
 .td-tabs button[hidden] { display: none; }
 .td-tabs button[aria-pressed='true'] { background: var(--paper); color: var(--sumi); }
 .td-tabs button.is-new::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #ff8a6b; }
@@ -110,7 +113,7 @@
 .td-bar .btn-hi { flex: 1; min-width: 0; }
 /* The black of a pressed button is lost on the black strip. */
 .td-bar .btn-hi:hover { background: #ffffff; color: #15161a; }
-.td-bar .btn { white-space: nowrap; }
+.td-bar .btn { white-space: nowrap; padding-inline: 12px; font-size: var(--fs-sm); }
 .td-desk.is-over > :is(section, .td-bar) { display: none; }
 .td-end { padding: 26px 16px 48px; scroll-margin-top: var(--head-top, 57px); }
 .td-end h2 { margin: 0 0 12px; font: 800 var(--fs-3xl)/1.3 var(--display); }
@@ -127,10 +130,13 @@
   .td-scene { grid-row: 1 / span 2; position: sticky; top: 0; display: flex; flex-direction: column; height: calc(100svh - var(--head-top, 57px)); align-self: start; }
   .td-shop { flex: 1; height: auto; }
   .td-voice { font-size: var(--fs-xl); }
-  .td-stone { right: 5%; bottom: 7%; width: 36%; height: 62%; padding-top: 34px; gap: 8px; letter-spacing: 0.08em; }
-  .td-stone p { font-size: var(--fs-lg); }
-  .td-stone p:first-child { font-size: var(--fs-xl); }
+  .td-stone { right: 5%; bottom: 7%; width: 36%; height: 62%; padding-top: 34px; gap: 0; letter-spacing: 0.08em; }
+  /* However many lines he has cut, they stay on the stone. */
+  .td-stone p, .td-stone p:first-child { font-size: clamp(12px, calc((18vw - 12px) / var(--n, 1) / 1.45), var(--fs-xl)); }
   .td-desk, .td-end { padding: 24px clamp(24px, 4vw, 64px) 0; }
+  /* The button stays at the foot of the window, whatever paper lies open. */
+  .td-desk:not(.is-over) { display: flex; flex-direction: column; min-height: calc(100svh - var(--head-top, 57px)); }
+  .td-desk .td-bar { margin-top: auto; }
   .td-end { grid-column: 2; padding-bottom: 60px; }
   .td-bar { margin-inline: calc(-1 * clamp(24px, 4vw, 64px)); padding-inline: clamp(24px, 4vw, 64px); }
 }

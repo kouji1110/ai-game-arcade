@@ -4,9 +4,9 @@ import { CARVES, DODGES, FULL, HITS, PAPERS, SAYS, START, begin, hintOf, show, s
 const say = (id: string) => SAYS.find((s) => s.id === id);
 const paper = (id: string) => PAPERS.find((p) => p.id === id);
 
-describe('その時間、店にいましたよね', () => {
+describe('川に入ったのは私です', () => {
   it('names only things that exist, and every excuse is given by some hit', () => {
-    const [says, papers] = [[...START.says, ...HITS.flatMap((h) => [...h.add, ...h.drop])], [...START.papers, ...HITS.flatMap((h) => h.papers)]];
+    const [says, papers] = [[...START.says, 'denwa', ...HITS.flatMap((h) => [...h.add, ...h.drop])], [...START.papers, 'shoubou']];
     for (const [a, b] of [...HITS.flatMap((h) => h.on), ...Object.keys(DODGES).map((k) => k.split(' ') as [string, string])]) {
       expect(say(a), a).toBeTruthy();
       expect(paper(b), b).toBeTruthy();
@@ -16,14 +16,14 @@ describe('その時間、店にいましたよね', () => {
   });
   it('comes to the end by the hints alone, without a doubt that misses', () => {
     let s = begin();
-    for (let i = 0; i < 9 && !s.end; i++) {
+    for (let i = 0; i < 12 && !s.end; i++) {
       const r = show(s, ...hintOf(s));
       expect(r.how).toBe('hit');
       s = r.state;
     }
     expect(s).toMatchObject({ end: 'win', day: 1, carved: [] });
     // Nobody missed, and still the stone has filled; what is left standing on it is the one true line.
-    expect(stoneOf(s)).toHaveLength(4);
+    expect(stoneOf(s)).toHaveLength(7);
     expect(stoneOf(s).filter((l) => !l.off).map((l) => l.text)).toEqual(['119番も かけた']);
   });
   it('answers every pair that can be laid out, never gets stuck, and the stone is full after four misses', () => {
@@ -33,6 +33,8 @@ describe('その時間、店にいましたよね', () => {
       if (seen.has(key) || s.end) return;
       seen.add(key);
       expect(hintOf(s)).toBeTruthy();
+      // The record of the call comes only when nothing else is left standing.
+      expect(s.papers.includes('shoubou')).toBe(s.says.join() === 'mita,denwa');
       expect(new Set(s.carved).size).toBe(s.carved.length);
       for (const a of s.says) for (const b of s.papers) {
         const r = show(s, a, b);

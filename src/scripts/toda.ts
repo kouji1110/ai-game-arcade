@@ -1,4 +1,4 @@
-/** 「その時間、店にいましたよね」 (/mysteries/toda/): one saying and one paper lie open; the button lays the one on the other. */
+/** 「川に入ったのは私です」 (/mysteries/toda/): one saying and one paper lie open; the button lays the one on the other. */
 import { begin, hintOf, show, stoneOf, type State } from '../lib/toda';
 
 export function todaPage(signal: AbortSignal): void {
@@ -29,6 +29,8 @@ export function todaPage(signal: AbortSignal): void {
       }
       root!.querySelectorAll<HTMLElement>(`[data-${kind}]`).forEach((e) => (e.hidden = e.dataset[kind] !== now));
     }
+    const tabOf = (name: string, id: string) => tabs(name).find((b) => b.dataset.id === id)!.textContent!;
+    button.textContent = `「${tabOf('says', say)}」に「${tabOf('papers', paper)}」を出す`;
     // Only what is new is carved before one's eyes: a line that stood there already keeps its element.
     const lines = stoneOf(s);
     const old = new Map([...stone.children].map((p) => [p.textContent!, p]));

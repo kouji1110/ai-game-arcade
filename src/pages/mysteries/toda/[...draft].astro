@@ -4,7 +4,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { PAPERS, SAYS, STONE, TIMES } from '../../../lib/toda';
 
 /**
- * 「その時間、店にいましたよね」 (docs/works/mysteries/toda.md). Not published yet: no page is built, unless one asks for it
+ * 「川に入ったのは私です」 (docs/works/mysteries/toda.md). Not published yet: no page is built, unless one asks for it
  * with SHOW_DRAFTS=1 npm run build. To publish: put it among the mysteries, give it a poster, and take DRAFT away.
  */
 export const getStaticPaths = (() => {
@@ -13,7 +13,7 @@ export const getStaticPaths = (() => {
 }) satisfies GetStaticPaths;
 ---
 
-<BaseLayout title="その時間、店にいましたよね" description="川で子どもを助けた人の話が、店のレシートと合いません。銘板が立つまで、あと4日。">
+<BaseLayout title="川に入ったのは私です" description="川で子どもを助けた人の話が、残っている紙と合いません。銘板が立つまで、あと4日。">
   <article class="td" data-td data-face="calm">
     <div class="td-scene">
       <div class="td-shop">
@@ -46,9 +46,9 @@ export const getStaticPaths = (() => {
     </div>
 
     <div class="td-desk" data-td-desk>
-      <h1>その時間、店にいましたよね</h1>
+      <h1>川に入ったのは私です</h1>
       <p class="td-voice" data-td-voice aria-live="polite">11年前、川に落ちた子どもを助けたのは私です。何でも聞いてください</p>
-      <p class="td-gap" data-td-gap>話と紙を1つずつ選んで、合わない2つを見せてください。</p>
+      <p class="td-gap" data-td-gap>あなたは銘板の係です。話と紙を1つずつ選び、合わない2つを見せてください。</p>
       <section aria-labelledby="td-says"><h2 id="td-says">戸田さんの話</h2>
         <div class="td-tabs" data-td-says>{SAYS.map((s) => <button type="button" data-id={s.id} aria-pressed="false" hidden>{s.tab}</button>)}</div>
         {SAYS.map((s) => <blockquote class="td-say" data-say={s.id} hidden>「{s.text.replace(/。$/, '')}」</blockquote>)}
@@ -78,7 +78,7 @@ export const getStaticPaths = (() => {
     <section class="td-end" data-td-end hidden tabindex="-1" aria-labelledby="td-end-title">
       <h2 id="td-end-title" data-td-end-title></h2>
       <div class="td-win" data-td-win hidden>
-        <p>石に残った本当の1行は「119番も かけた」です。靴も流されていません。川に入っていないからです。</p>
+        <p>石に残った本当の1行は「119番も かけた」です。靴も流されていません。帽子もずっとかぶっていました。川に入っていないからです。</p>
         <p>戸田さんは「店にいた時間は認めます。ほかは覚えていません」と言いました。</p>
         <p>川に入ったのは、配達の木下さんでした。ぬれて28分おくれて、つぎの月に仕事をやめさせられています。名前はのせなくていいから、そのときの給料を3か月ぶん、と言いました。戸田さんが払ったのは1か月ぶんです。</p>
         <p>石はもうできていたので、店の戸をおさえるのに使っています。字のあるほうが下です。</p>

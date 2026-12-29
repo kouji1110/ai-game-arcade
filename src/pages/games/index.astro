@@ -9,7 +9,7 @@ import FavStrip from '../../components/FavStrip.astro';
 import { collectTags, publishedGames } from '../../lib/games';
 import { DAILY_GAMES } from '../../lib/daily';
 import { DAILY_HASH } from '../../lib/quick-start';
-import { FOLD, FOLD_LONG } from '../../lib/poster-board';
+import { FIRST, FOLD, FOLD_LONG } from '../../lib/poster-board';
 import { kidsPath } from '../../lib/kodomo';
 import { readFileSync } from 'node:fs';
 import { OWN_SCREEN, sheetIn } from '../../lib/game-sheet';
@@ -40,7 +40,7 @@ const lines = wallLines(jstDayKey(new Date())).map((l) => ({
   <div class="board" data-board>
     <div class="board-in">
     <section aria-labelledby="games-title">
-      <PosterBoard games={others} fold={FOLD_LONG} lines={lines} end={{ href: joinBase(base, 'nanpun/'), title: '迷ったら', text: '時間と人数から、代わりにえらびます' }}>
+      <PosterBoard games={others} first={FIRST} fold={FOLD_LONG} lines={lines} end={{ href: joinBase(base, 'nanpun/'), title: '迷ったら', text: '時間と人数から、代わりにえらびます' }}>
         <Fragment slot="title">
           <h1 id="games-title">ゲーム</h1>
           <p>
