@@ -219,6 +219,10 @@ button:focus-visible {
   grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
 }
+.row .btn {
+  padding-inline: 6px;
+  white-space: nowrap;
+}
 
 #sheet {
   position: absolute;

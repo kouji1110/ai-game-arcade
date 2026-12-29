@@ -306,6 +306,12 @@ button {
 .pad.is-wait {
   opacity: 0.55;
 }
+/* 3つめは、せまいと1段ぜんぶを使うので、折らない */
+@media (max-width: 480px) {
+  .is-after .btn:nth-child(3) br {
+    display: none;
+  }
+}
 #desk.is-after {
   display: flex;
   flex-wrap: wrap;

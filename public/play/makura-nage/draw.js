@@ -461,8 +461,8 @@ export function watched(c, z, now, many) {
   const r = Math.min(z.w * 0.075, z.h * 0.07, 46);
   [[0.16, 0.13], [0.8, 0.1], [0.4, 0.2], [0.9, 0.26], [0.09, 0.3], [0.63, 0.08]].slice(0, many).forEach(([x, y], i) => hole(c, x * z.w, y * z.h, r * (1 - (i % 3) * 0.14), (0.5 - x) * 1.6, i === 1, (now * 0.21 + i * 0.31) % 1 > 0.04));
 }
-/** 朝ごはん。eat: あなた, echo: 1拍おくれのこけしたち（0〜1） */
-export function breakfast(c, w, h, { eat, echo, who, now }) {
+/** 朝ごはん。eat: あなた, echo: 1拍おくれのこけしたち（0〜1）, word: 食べながら言うこと */
+export function breakfast(c, w, h, { eat, echo, who, now, word = '' }) {
   c.fillStyle = '#f3e3b8';
   c.fillRect(0, 0, w, h);
   c.fillStyle = '#ffffff';
@@ -474,6 +474,12 @@ export function breakfast(c, w, h, { eat, echo, who, now }) {
   const gap = Math.min(w / (n + 0.2), 210);
   const r = Math.min(gap * 0.36, h * 0.105);
   who.forEach((k, i) => doll(c, k, w / 2 + (i - (n - 1) / 2) * gap, h * 0.68, r, { tilt: echo * -0.24, look: Math.sin(now) > 0.96 ? 1 : 0, bowl: true, mood: echo > 0.6 ? 'wide' : '' }));
+  if (word && echo > 0.15) {
+    const px = Math.max(15, r * 0.6);
+    const [x, y] = [w / 2 - gap, Math.max(px * 1.3, h * 0.68 - r * 4.7)];
+    shape(c, CREAM, (p) => { p.roundRect(x - px * 2.7, y - px, px * 5.4, px * 2, px * 0.7); p.moveTo(x + px * 0.3, y + px - 1); p.lineTo(x + px * 0.9, y + px * 1.7); p.lineTo(x + px * 1.3, y + px - 1); }, 3);
+    letters(c, word, x, y, px, INK);
+  }
   c.fillStyle = '#8d2420';
   c.fillRect(0, h * 0.66, w, h * 0.1);
   for (let i = 0; i < n; i++) shape(c, CREAM, (p) => p.ellipse(w / 2 + (i - (n - 1) / 2) * gap, h * 0.7, gap * 0.26, h * 0.014, 0, 0, 7));

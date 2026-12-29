@@ -10,6 +10,7 @@
 - When something hits you, the line says which move of which room it was (`whose`). Three of eight testers named that as the best moment.
 - `yomi.js` reads ahead for the card after a win: how soon the next room can be won, and a slower way to win here that leaves an easier one.
 - After changing a number: `node scripts/makura-te.mjs` (a few seconds). Measured on 2026-12-29: after a win with two futons in 4 moves the second room takes 10 moves at the fewest, after a quiet win 3; no run led to a room that nobody can win. Where the two of 竹の間 stand matters more than their hearts (lanes 1 and 3: one futon ends it; 0 and 4, or a teacher who cannot take the last heart: rooms nobody can win).
+- The breakfast after five rooms without one 「1手もどす」 (第631回, `first` in `yoru.js`): the kokeshi eat first and you are the one who is a beat late. Every undone move counts at once (`kept.undone`), beginning again in 梅の間 sets it back to 0; losing and trying a room again does not count. The usual morning only says 「0回だとちがう朝」, never what happens.
 - `habits` at breakfast says only what was counted. The hall of a night is the first opponent of the next (`last`).
 - Links: `#te=` and one letter a move (`fromTe`); the old `#makura=` still opens the fast form. Never change the letters.
 

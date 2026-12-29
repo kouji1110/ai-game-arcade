@@ -22,10 +22,10 @@ const CAMERA = { umi: [760, 206, 1.02], hara: [2500, -96, 1.2], mori: [4230, -10
 /** 種類の札の地。場所の色を、うすくしたもの。 */
 const PALE = { umi: '#bfe0ee', hara: '#cfe8bf', mori: '#bfe0cc', ana: '#d5cfe6', iwa: '#f2d3bd', tani: '#d3e4ea' };
 
-/** 字を、幅でおりかえす。行のはじめに「、。」」が来ないように。 */
+/** 字を、幅でおりかえす。数と「本」「ひき」は離さない。行のはじめに「、。」」が来ないように。 */
 export function wrap(c, text, wide) {
   const rows = [''];
-  for (const ch of text) {
+  for (const ch of text.match(/\d+(?:本|ひき|年|人|回|種類)?|./gsu) ?? []) {
     const now = rows[rows.length - 1];
     if (now && c.measureText(now + ch).width > wide && !'、。」）！？ー'.includes(ch)) rows.push(ch);
     else rows[rows.length - 1] += ch;

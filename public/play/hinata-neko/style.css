@@ -116,7 +116,8 @@ svg { display: block; }
 .stat { display: flex; align-items: baseline; gap: 12px; }
 .stat .num { font-family: var(--moji); font-size: 40px; line-height: 1.1; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
 .btns { display: grid; gap: 8px; margin-top: 16px; }
-.btns.row { grid-template-columns: 1fr 1.35fr; }
+.btns.row { grid-template-columns: 1fr 1fr; }
+.btns.row .btn { padding-inline: 8px; white-space: nowrap; }
 .btn { min-height: 54px; clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); background: var(--wood-deep); color: var(--gold); font-family: var(--moji); font-size: 16px; font-weight: 900; line-height: 1.25; padding: 4px 16px; transition: transform 0.1s; }
 .btn:active { transform: scale(0.97); }
 /* 主役のボタンは、窓から落ちた光 */

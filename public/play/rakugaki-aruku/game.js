@@ -1340,7 +1340,7 @@ function paintStage() {
   const panel = $('panel').offsetHeight;
   // 地面の線は、下のボタンのすぐ上。横長では、絵を左に寄せる
   const floor = wide ? h * 0.8 : Math.max(h * 0.42, h - panel - Math.max(54, h * 0.08));
-  const k = Math.min(1.25, (wide ? h : Math.min(h * 0.62, floor * 0.92)) / (wide ? 470 : 400), w / 400, Math.max(60, floor - $('shout').offsetTop - $('shout').offsetHeight) / (rig.box.y1 - rig.box.y0 + 50));
+  const k = Math.min(1.25, (wide ? h : Math.min(h * 0.62, floor * 0.92)) / (wide ? 470 : 400), w / 400, Math.max(60, floor - $('shout').offsetTop - $('shout').offsetHeight) / (rig.box.y1 - rig.box.y0 + 80));
   const hero = actors.find((a) => !a.ghost);
   const x = hero ? hero.sim.center() : camera;
   camera = mode === 'idle' ? 0 : camera + (x - camera) * 0.16;
@@ -1351,7 +1351,7 @@ function paintStage() {
   c.scale(k, k);
   c.translate(-camera, -course.y(camera));
   const view = { x0: camera - mid / k - 20, x1: camera + (w - mid) / k + 20 };
-  road(c, course, view, course.y(camera) + (h - floor) / k + 60, COLORS, mode === 'train' ? flagAt : 0);
+  road(c, course, view, course.y(camera) + (h - floor) / k + 60, COLORS, mode === 'train' ? flagAt : 0, { size: Math.max(22, 11 / k) });
   if (course.id === 'kori') {
     c.fillStyle = '#bfe3ee';
     c.fillRect(view.x0, 0, view.x1 - view.x0, 9);

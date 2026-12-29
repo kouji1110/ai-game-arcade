@@ -309,7 +309,7 @@ function drawNoshi(x, y, w, h, rank, p, at = 0.56) {
   };
   if (rank === 0) {
     cord(0, '#c79a4e', 5);
-    if (p === 1) txt('輪ゴムでとめました', x + w - 12, my + 24, 14, '#7a5a2a', 'right', 'bold');
+    if (p === 1) txt('輪ゴムでとめました', x + w - 12, my + 15, 14, '#7a5a2a', 'right', 'bold');
     return my;
   }
   const n = [0, 3, 5, 5, 7][rank];

@@ -371,8 +371,13 @@
       .slim.short #end {
         padding-top: 16px;
       }
+      /* 15行とボタンが、重ならずに1画面へ */
       .slim.short .list div {
-        padding: 6px 0;
+        padding: 2px 0;
+        line-height: 24px;
+      }
+      .slim.short #end .lead {
+        margin-bottom: 8px;
       }
       .slim .end-buttons {
         left: 30px;
@@ -384,6 +389,13 @@
         min-width: 0;
         padding: 16px 18px;
         font-size: 18px;
+      }
+      .slim.short .end-buttons {
+        bottom: 16px;
+      }
+      .slim.short #end .big,
+      .slim.short #end .plain {
+        padding-block: 11px;
       }
       /* ---- 低い横長の画面（スマホを横にしたとき） ---- */
       .wide #paper {

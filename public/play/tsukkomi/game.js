@@ -313,7 +313,7 @@ function finish(b) {
   const mine = log[neta.id];
   const marks = rowOf(neta, mine, b, f?.b);
   const go = NETA[k + 1] && !heard(log, NETA[k + 1].id);
-  end.innerHTML = `<h2 tabindex="-1">${b === NEVER ? 'つっこめなかった' : `<em>${n}</em>${n === HALL ? '人、全員が笑った' : '人が笑った'}`}</h2><p id="how"></p><p id="duel"></p><small>つっこむ行で、終わりが${endsOf(neta)}とおりに変わる。聞いたのは${foundIn(log, neta)}つ</small><ol id="marks" aria-label="${neta.beats.length}行のうち、つっこんだ行は${b === NEVER ? 'なし' : b || '話の前'}">${marks}</ol>
+  end.innerHTML = `<h2 tabindex="-1">${b === NEVER ? 'つっこめなかった' : `<em>${n}</em>${n === HALL ? '人、全員が笑った' : '人が笑った'}`}</h2><p id="how"></p><p id="duel"></p><small>終わりは${endsOf(neta)}とおり。聞いたのは${foundIn(log, neta)}つ</small><ol id="marks" aria-label="${neta.beats.length}行のうち、つっこんだ行は${b === NEVER ? 'なし' : b || '話の前'}">${marks}</ol>
 <div class="foot has-own"><button class="btn main" id="a"></button><button class="btn" id="own">自分の言葉でつっこむ</button><div class="two"><button class="btn" id="c"></button><button class="btn" id="d">台本を見る</button></div></div>`;
   $('own').onclick = () => own.write(k, b === NEVER ? top : b);
   $('how').textContent = note;

@@ -584,6 +584,12 @@ button:focus-visible {
   padding-bottom: 32px;
 }
 @media (max-height: 660px) and (max-aspect-ratio: 1/1) {
+  /* 絵を小さくして、「もう一度」まで1画面に */
+  #card.result canvas {
+    width: auto;
+    height: 24vh;
+    margin: 0 auto;
+  }
   #card {
     padding: 14px 14px 12px;
   }

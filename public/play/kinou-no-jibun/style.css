@@ -404,11 +404,8 @@ h2:focus {
   --ph: 0;
 }
 .strip b {
-  word-break: normal;
+  word-break: keep-all;
   --ph: 0;
-}
-.strip wbr {
-  display: none;
 }
 .card i {
   white-space: nowrap;
@@ -831,7 +828,7 @@ h2:focus {
     padding: 4px;
   }
   .strip li {
-    grid-template-rows: auto 32px 32px;
+    grid-template-rows: auto minmax(32px, auto) minmax(32px, auto);
   }
   .strip .card {
     padding: 0;

@@ -228,6 +228,7 @@ button:focus-visible {
   z-index: 5;
   background: var(--world);
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
 }
 #card {
@@ -298,6 +299,13 @@ button:focus-visible {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+@media (max-width: 400px) {
+  .two .btn {
+    padding-inline: 8px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
 }
 .nights {
   display: grid;

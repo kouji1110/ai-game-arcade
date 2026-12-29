@@ -592,6 +592,11 @@ button {
 #card .row.two {
   grid-template-columns: 1fr 1fr;
 }
+#card .row.two .btn {
+  padding-inline: 4px;
+  font-size: 16px;
+  white-space: nowrap;
+}
 #card .btn {
   min-height: 50px;
   padding: 6px 12px;

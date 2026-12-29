@@ -280,7 +280,7 @@ function end() {
   const turn2 = !versus && gawa.progress().done === 0; // まだ、じゃまする側をしていない人
   openCard(`${head}<div class="rows">${ids.map((id, i) => `<div class="row${i === worst ? ' is-worst' : ''}">${small(id)}<span>${PEOPLE[id].name}${i === worst ? '<small>いちばん、つられた相手</small>' : versus ? `<small>友だち ${(versus.times[i] / 100).toFixed(2)}</small>` : ''}</span><em><b>${(times[i] / 100).toFixed(2)}</b><small>${say(times[i])}</small></em></div>`).join('')}</div>
 <p class="word-end">${why}${better ? `<br />いままでの${show(was)}秒より、よくなりました。` : ''}${kept.games === 1 && !versus ? '<br />次は、ちがう5人が来ます。' : !versus && !LATER.every((id) => kept.met[id]) ? '<br />次は、新しい人が2人来ます。' : kept.games > 1 && kept.all === null && metAll(kept) ? '<br />はじめの画面に「10人いっぺんに」が出ました。' : ''}</p>
-<div class="acts">${turn2 ? '<button class="btn main" data-do="gawa">こんどは、あなたがじゃまする番</button>' : ''}<button class="btn${turn2 ? '' : ' main'}" data-do="send">${versus ? 'この結果を送りかえす' : '同じ6回で、友だちに挑む'}</button><button class="btn" data-do="again">もう1回</button>${turn2 ? '' : '<button class="btn" data-do="gawa">じゃまする側になる</button>'}<button class="btn" data-do="title">はじめの画面</button></div>`);
+<div class="acts">${turn2 ? '<button class="btn main" data-do="gawa">つぎは、じゃまする番</button>' : ''}<button class="btn${turn2 ? '' : ' main'}" data-do="send">${versus ? 'この結果を送りかえす' : '同じ6回で、友だちに挑む'}</button><button class="btn" data-do="again">もう1回</button>${turn2 ? '' : '<button class="btn" data-do="gawa">じゃまする側になる</button>'}<button class="btn" data-do="title">はじめの画面</button></div>`);
   sfx.end();
   void post(total, worst, theirs);
 }

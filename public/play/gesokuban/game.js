@@ -399,7 +399,7 @@ function result() {
   save.nights[no] = row;
   keep();
   last = { ...s, bad, won: w.won };
-  const head = w.won ? (bad ? `${w.night.n}人、みんな帰った。まちがい${bad}回` : `${w.night.n}人にまちがいなし`) : `店じまい。${w.boxes.filter((b) => b.who).length}人が裸足のまま`;
+  const head = w.won ? (bad ? `${w.night.n}人、みんな帰った。<span class="keep">まちがい${bad}回</span>` : `${w.night.n}人にまちがいなし`) : `店じまい。${w.boxes.filter((b) => b.who).length}人が裸足のまま`;
   const next = isOpen(no + 1);
   $('card').className = 'result';
   $('card').innerHTML = `<h2 id="cardTitle">${head}</h2>
@@ -422,7 +422,7 @@ function result() {
   const c = m.getContext('2d');
   c.scale(px, px);
   shelf(c, 5, 5, cssW - 10, h - 10, w.night.boxes, w.log);
-  $('live').textContent = `${head}。${s.mine}`;
+  $('live').textContent = `${head.replace(/<[^>]+>/g, '')}。${s.mine}`;
   send();
 }
 /** 送る絵の右に、大きく書く。1行ずつ */

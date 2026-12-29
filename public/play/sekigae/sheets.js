@@ -146,7 +146,7 @@ window.SekigaeSheets = function (api) {
       .join('');
     // 右のはしに、日付と日直。どこの教室の黒板とも同じ
     show(
-      '<h2 id="sheetTitle">3問とも決まり</h2><p class="day" aria-hidden="true"><b>' + S.dateLine(g.date) + '</b><span>日直　' + g.roster[0].name + '</span></p><ol class="rows">' + rows + '</ol><p class="strong">' + line(shown) + '</p>' +
+      '<h2 id="sheetTitle">3問とも決まり</h2><p class="day" aria-hidden="true"><b>' + S.dateLine(g.date) + '</b><span>日直　' + g.roster[0].name + '</span></p><ol class="rows">' + rows + '</ol><p class="strong">' + line(shown).replace(/[^・]+$/, '<span style="white-space:nowrap">$&</span>') + '</p>' +
         '<p>' + (g.replay ? 'もう一度遊んだ結果です。記録は最初の1回のままです。' : K.streakLine(streak) + '。') + '<br>あしたの問題は0時にかわります。</p>' +
         '<div class="btns two"><button class="btn plain" data-act="title">タイトルへ</button><button class="btn primary" data-act="endless">どんどん遊ぶ</button></div>',
       { endless: api.startEndless, title: api.goTitle },

@@ -57,7 +57,6 @@ let fx = [];
 let ate = [];
 /** えらべない手（ふとんを投げる・まっくらで寝る）は、ひと呼吸おいて、ひとりでに進む */
 let rest = 0;
-let undone = 0;
 const forced = (x) => (x.me.lift ? 'T' : x.me.dark ? 'Z' : '');
 let told = new Set();
 let hooks = {};
@@ -144,6 +143,8 @@ function choices(list) {
 export function begin(i) {
   n = i;
   if (i !== FRIEND) kept.lists.length = Math.min(kept.lists.length, i);
+  // 梅の間からなら、もどした手も数えなおす
+  if (!i) kept.undone = 0;
   $('app').dataset.screen = 'te';
   const so = i > 0 ? kept.lists.reduce((a, l) => a + hands(l), 0) : 0;
   $('teWhere').innerHTML = `${i !== FRIEND && kept.night > 1 ? `${kept.night}泊め ` : ''}${room(i).name}${so ? ` <small>ここまで${so}手</small>` : ''}`;
@@ -241,7 +242,10 @@ function undo() {
   if (!back.length || (mode !== 'turn' && mode !== 'lost')) return;
   s = back.pop();
   while (forced(s) && back.length) s = back.pop();
-  undone += 1;
+  if (n !== FRIEND) {
+    kept.undone += 1;
+    save();
+  }
   ani = null;
   fx = [];
   mode = 'turn';
@@ -332,8 +336,6 @@ function won() {
     return;
   }
   kept.lists[n] = list;
-  kept.undone = (n ? (kept.undone ?? 0) : 0) + undone;
-  undone = 0;
   if (n === 4) return morning();
   save();
   card('is-won', `<h2>${room(n).name}、${s.t}手</h2><p>となりの部屋が覚えたこと</p>${row(list)}<p>${word(list, made0)}</p><p class="next" id="teNext">&nbsp;</p>`);
@@ -368,42 +370,48 @@ function forecast(i) {
   }, 400);
 }
 let total = 0;
+/** 1手ももどさずに5部屋を勝った朝。こけしが先に食べて、あなたが1拍おくれる */
+let first = false;
 function morning() {
   mode = 'morning';
   since = now;
   ate = [];
   total = kept.lists.reduce((a, l) => a + hands(l), 0);
-  const first = !kept.best;
-  const better = !first && total < kept.best;
+  first = !kept.undone;
+  const better = kept.best > 0 && total < kept.best;
   const before = kept.best;
-  kept.best = first ? total : Math.min(kept.best, total);
+  kept.best = kept.best ? Math.min(kept.best, total) : total;
   save();
   $('teWhere').textContent = '朝ごはん';
   const own = habits(kept.lists);
-  card('is-morning', `<h2>5つの部屋を、${total}手</h2><p>${better ? `前は${before}手。` : ''}こけしが見つけた、あなたのくせ</p><p class="big">${own.join('<br />')}</p><p>${kept.lists.map((l, i) => `${ROOMS[i].name[0]}${hands(l)}`).join('・')}　もどした手${kept.undone}回</p>`);
-  say(`5つの部屋を${total}手で勝ちました。${own.join('')}`);
+  const taken = first ? '' : `<br />もどした手${kept.undone}回。0回だとちがう朝`;
+  card('is-morning', first ? `<h2>5つの部屋を、${total}手</h2><p>1手も、もどさなかった朝</p><p class="big">けさは、こけしが先に食べます。<br />まねをしているのは、あなたです。</p><p>${better ? `前は${before}手。` : ''}${kept.lists.map((l, i) => `${ROOMS[i].name[0]}${hands(l)}`).join('・')}${taken}</p>` : `<h2>5つの部屋を、${total}手</h2><p>${better ? `前は${before}手。` : ''}こけしが見つけた、あなたのくせ</p><p class="big">${own.join('<br />')}</p><p>${kept.lists.map((l, i) => `${ROOMS[i].name[0]}${hands(l)}`).join('・')}${taken}</p>`);
+  say(`5つの部屋を${total}手で勝ちました。${first ? '1手ももどさなかったので、けさは、こけしが先に食べます。まねをしているのは、あなたです。' : own.join('')}`);
   const again = () => {
     kept.last = kept.lists[4];
     kept.lists = [];
     kept.night += 1;
-    kept.undone = 0;
     save();
     begin(0);
   };
-  choices([['もう1泊する', true, again], ['ごはんを<br />食べる', false, eat], ['友だちに<br />投げる', false, () => hooks.send(kept.lists[4], 1)]]);
+  choices([['もう1泊する', true, again], [first ? 'まねして<br />食べる' : 'ごはんを<br />食べる', false, eat], ['友だちに<br />投げる', false, () => hooks.send(kept.lists[4], 1)]]);
   // ひとりでに1口め。1拍おくれて、4つとも食べる
   setTimeout(() => mode === 'morning' && !ate.length && eat(), 1400);
-  hooks.report(`5つの部屋で、自分のまねに${total}手で勝ちました。\nこけしが見つけた、わたしのくせ:\n${own[0]}`, `${total}手`, photo);
+  hooks.report(first ? `5つの部屋で、自分のまねに${total}手で勝ちました。1手も、もどしていません。\n朝ごはんは、こけしが先に食べて、わたしがまねをしました。` : `5つの部屋で、自分のまねに${total}手で勝ちました。\nこけしが見つけた、わたしのくせ:\n${own[0]}`, `${total}手`, photo);
 }
 function eat() {
   ate.push(now);
-  snd.eat();
-  setTimeout(() => mode === 'morning' && [0, 60, 110, 170].forEach((d) => setTimeout(snd.eat, d)), 650);
+  const all = () => [0, 60, 110, 170].forEach((d) => setTimeout(snd.eat, d));
+  (first ? all : snd.eat)();
+  setTimeout(() => mode === 'morning' && (first ? snd.eat : all)(), 650);
 }
 const bite = (at) => {
   const t = now - at;
   return t < 0 || t > 0.6 ? 0 : Math.sin((t / 0.6) * Math.PI);
 };
+
+/** ふつうは、あなたが先で、こけしが1拍おくれる */
+const meal = (now1, now2) => (first ? { eat: now2, echo: now1, word: 'おさきに' } : { eat: now1, echo: now2 });
 
 /** いまの局面を、draw.js の絵の形に */
 function scene() {
@@ -538,7 +546,7 @@ function show() {
     const top = Math.min(z.h * 0.5, $('teCard').offsetHeight);
     pen.save();
     pen.translate(0, top);
-    breakfast(pen, z.w, z.h - top, { eat: Math.max(0, ...ate.map(bite)), echo: Math.max(0, ...ate.map((t) => bite(t + 0.65))), who: [5, 6, 7, 8], now });
+    breakfast(pen, z.w, z.h - top, { ...meal(Math.max(0, ...ate.map(bite)), Math.max(0, ...ate.map((t) => bite(t + 0.65)))), who: [5, 6, 7, 8], now });
     pen.restore();
     return;
   }
@@ -547,7 +555,7 @@ function show() {
   if (mode === 'open') doors(pen, z, (now - since) / (calm ? 0.1 : 1.1));
 }
 function photo(p) {
-  if (mode === 'morning') breakfast(p, 1280, 800, { eat: 0, echo: 0, who: [5, 6, 7, 8], now: 0 });
+  if (mode === 'morning') breakfast(p, 1280, 800, { eat: 0, echo: first ? 1 : 0, word: 'おさきに', who: [5, 6, 7, 8], now: 0 });
   else paint(p, size(1280, 800), { ...scene(), still: true }, { now, fx: [], eyes: { n: 8, wide: 1 }, list: null });
 }
 function frame(ms) {

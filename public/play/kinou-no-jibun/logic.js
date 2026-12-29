@@ -53,11 +53,11 @@ const pushes = (c) => c.foe.some((k) => CARDS[k].kind === 'push');
 export const CARDS = {
   tanomu: { name: 'たのむ', kind: 'push', n: '3', say: '3つ押しつける', go: () => ({ push: 3 }) },
   kotowaru: { name: 'ことわる', kind: 'guard', n: '3', say: '3つまでことわる', go: () => ({ guard: 3 }) },
-  kataduke: { name: 'かたづける', kind: 'clear', n: '2', say: '自分の用事を2つへらす', go: () => ({ clear: 2 }) },
+  kataduke: { name: 'かた|づける', kind: 'clear', n: '2', say: '自分の用事を2つへらす', go: () => ({ clear: 2 }) },
 
   tsuyoku: { name: '強く|たのむ', kind: 'push', n: '5', say: '5つ押しつける', go: () => ({ push: 5 }) },
   kippari: { name: 'きっぱり|ことわる', kind: 'guard', n: '6', say: '6つまでことわる', go: () => ({ guard: 6 }) },
-  satto: { name: 'さっと|かたづける', kind: 'clear', n: '4', say: '自分の用事を4つへらす', go: () => ({ clear: 4 }) },
+  satto: { name: 'さっと|かた|づける', kind: 'clear', n: '4', say: '自分の用事を4つへらす', go: () => ({ clear: 4 }) },
 
   dosa: { name: 'どさっと|置く', kind: 'push', n: '9', say: '9つ押しつける。相手がことわるカードを出していたら、9つとも自分にもどる', go: (c) => (guards(c) ? { add: 9 } : { push: 9 }) },
   tsuide: { name: 'ついでに', kind: 'push', n: '2〜7', say: '2つ押しつける。もう1枚も押すカードなら、7つ', go: (c) => ({ push: c.other && CARDS[c.other].kind === 'push' ? 7 : 2 }) },
@@ -91,7 +91,7 @@ export const CARDS = {
 };
 export const YEAR_PRIZES = ['yakusoku', 'tsukurioki', 'soroeru'];
 /** カードの上では | で折る。文の中では、つなげて読む */
-export const nameOf = (k) => CARDS[k].name.replace('|', '');
+export const nameOf = (k) => CARDS[k].name.replaceAll('|', '');
 export const START = ['tanomu', 'tanomu', 'tanomu', 'tanomu', 'tanomu', 'kotowaru', 'kotowaru', 'kotowaru', 'kotowaru', 'kataduke', 'kataduke', 'kataduke', 'suki', 'nidone'];
 export const PRIZES = Object.keys(CARDS).filter((k) => !['tanomu', 'kotowaru', 'kataduke', ...YEAR_PRIZES].includes(k));
 /** 大みそかの相手: いちばん大きく勝った日の自分。days は { day, margin, plan } の列 */

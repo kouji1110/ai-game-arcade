@@ -70,3 +70,7 @@ p, h2 { margin: 0; }
   #chart { height: 60px; }
   .btn { min-height: 46px; }
 }
+@media (max-height: 600px) and (max-aspect-ratio: 1/1) {
+  #chart { height: 40px; }
+  #end { padding-top: 10px; }
+}
