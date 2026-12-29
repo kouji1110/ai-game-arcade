@@ -47,7 +47,7 @@ export function leaving(room, i, k) {
   };
 }
 /** 手を、あやまるのに使った部屋。話は、もとのまま進む */
-export function sorryRoom(room, n, k) {
+export function sorryRoom(room, n, k, all = false) {
   const s = stateAt(room, n)[k];
   // 手のひらは、相手のすぐ下。床にいる相手には、少し高く
   const [x, y] = [s.x, Math.min(s.y + 14, 430)];
@@ -60,7 +60,7 @@ export function sorryRoom(room, n, k) {
     events: [
       ...room.events.slice(0, n),
       { set: { te: { x, y } }, ms: 700, snd: 'put', play: `「うたがって、ごめん」。${name}は、しばらく考えた。` },
-      { set: { te: { y: 640 } }, ms: 700, snd: 'yes', play: `${name}は、ゆるしてくれた。` },
+      { set: { te: { y: 640 } }, ms: 700, snd: 'yes', play: `${name}は、ゆるしてくれた。${all ? 'それを見て、ほかのみんなも。' : ''}` },
       ...room.events.slice(n),
     ],
   };

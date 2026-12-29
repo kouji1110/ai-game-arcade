@@ -136,9 +136,8 @@ function keys() {
     const seen = log[room().id]?.ends ?? [];
     $('keys').innerHTML = `<div class="hands">${stopsOf(room()).map((s, i) => refused(s, sulk) ? `<button class="btn" disabled>${s.do}<small>すねていて、だめ</small></button>` : `<button class="btn ${seen.includes(i) ? 'is-seen' : ''}" data-hand="${i}">${s.do}${seen.includes(i) ? `<small>${s.end}</small>` : ''}</button>`).join('')}</div>`;
   } else if (phase === 'hand') {
-    // 話の変わる手なら、何をするのかを押す前に言う
-    const can = on ? reach(room(), on, n) : { how: 'none' };
-    $('keys').innerHTML = `<button class="btn step" data-do="earlier" aria-label="1つ前へ" ${n ? '' : 'disabled'}>◀</button><button class="btn step" data-do="later" aria-label="1つ先へ" ${n < room().events.length - 1 ? '' : 'disabled'}>▶</button><button class="btn main" data-do="touch" ${on ? '' : 'disabled'}>${on ? (sulk.includes(on) ? `${name}にあやまる` : can.how === 'ok' ? stopsOf(room())[can.i].do : `手をのばす<small>${name}</small>`) : 'いつ、どれに？'}</button>${seen0() || tries > 2 ? '<button class="btn step ask" data-do="list" aria-label="手の一覧を見る">？</button>' : ''}`;
+    // どれを選んでも、同じボタン。効く物だけ言葉が変わると、押す前に当たりが分かってしまう（役2人が2人とも書いた）
+    $('keys').innerHTML = `<button class="btn step" data-do="earlier" aria-label="1つ前へ" ${n ? '' : 'disabled'}>◀</button><button class="btn step" data-do="later" aria-label="1つ先へ" ${n < room().events.length - 1 ? '' : 'disabled'}>▶</button><button class="btn main" data-do="touch" ${on ? '' : 'disabled'}>${on ? (sulk.includes(on) ? `${name}にあやまる` : `手をのばす<small>${name}</small>`) : 'いつ、どれに？'}</button>${seen0() || tries > 2 ? '<button class="btn step ask" data-do="list" aria-label="手の一覧を見る">？</button>' : ''}`;
   }
   else $('keys').innerHTML = '';
 }
@@ -154,7 +153,7 @@ function start(i) {
   $('stage').classList.remove('is-back');
   $('where').textContent = `${at + 1}. ${room().name}`;
   build();
-  tell(`${room().who}「${room().blame}」`, '押すと手がかり。最後に起きたことからもどします。まちがえると、うたがわれた相手がすねます。', true);
+  tell(`${room().who}「${room().blame}」`, room().lead ?? '押すと手がかり。最後に起きたことからもどします。まちがえると、うたがわれた相手がすねます。', true);
   keys();
 }
 /** 別の話の跡を消す */
@@ -443,7 +442,7 @@ async function sorry(k) {
   choose0();
   phase = 'film';
   last = 0;
-  alt = sorryRoom(base, n, k);
+  alt = sorryRoom(base, n, k, sulk.length > 1);
   const from = n;
   build();
   $('keys').innerHTML = '<button class="btn" data-do="on">つぎへ</button>';
@@ -451,7 +450,8 @@ async function sorry(k) {
     tell(alt.events[i].play);
     await move(i, 1, i > from + 1 ? 1.5 : 1);
     if (i === from + 1) {
-      sulk = sulk.filter((v) => v !== k);
+      // 1回で、みんながゆるす。1人ずつだと、そのたびに始めから見ることになる
+      sulk = [];
       log[base.id].sulk = [...sulk];
       save(LOG, log);
       huffs();
@@ -464,7 +464,7 @@ async function sorry(k) {
   phase = 'fin';
   $('stage').classList.add('is-loud');
   sfx.jam();
-  tell(`${base.who}「${base.blame}」`, `あやまっているあいだに、ぜんぶ起きました。${sulkLine() || 'もう、だれもすねていません。'}`, true);
+  tell(`${base.who}「${base.blame}」`, `あやまっているあいだに、ぜんぶ起きました。もう、だれもすねていません。`, true);
   sign('ごめん', '1回だけの手を、使いました', false);
 }
 

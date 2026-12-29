@@ -147,4 +147,20 @@ describe('親指で犯人が見えない', () => {
       expect(p.got, `${day.id}`).toBeGreaterThanOrEqual(p.all - 1);
     }
   });
+  it('waits on Tuesday until the thumb was seen to move once, and says how', () => {
+    const tue = days.find((d) => d.id === 'tue')!;
+    const s = start(tue as never);
+    const run = (secs: number, looking: boolean) => Array.from({ length: Math.round(secs * 20) }, () => tick(s, 0.05, looking)).flat();
+    // The last page comes first: its thumb never moves, so nothing says that it did.
+    expect(run(6.5, false)).toEqual([]);
+    run(1, false);
+    expect(s.at).toBe(1);
+    expect(run(3.5, true)).toContain('ask');
+    // Whoever never looks away for long is not turned past the page, and one look away shows it.
+    for (let i = 0; i < 40; i++) run(1.5, true), run(1, false);
+    expect(s.at).toBe(1);
+    expect(run(2, false)).toContain('ease');
+    run(8, false);
+    expect(s.at).toBe(2);
+  });
 });

@@ -245,7 +245,8 @@ function happen(e) {
     putThumb();
     sfx.shift();
     if ((told.ease = (told.ease ?? 0) + 1) < 3) tell('見ていないと思って、親指をどけた', 2600);
-  } else if (e === 'cover') {
+  } else if (e === 'ask') tell('見ているあいだは、どけてくれない。指をはなすと……？', 3200);
+  else if (e === 'cover') {
     putThumb();
     sfx.shift();
     if ((told.cover = (told.cover ?? 0) + 1) < 3) tell('この人は、じっと見ると親指でかくす', 2600);

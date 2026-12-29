@@ -100,6 +100,14 @@ export const PEOPLE = {
     const bare = (l, r) => [l, r].map(([x, y]) => ink(oval(x, y, 10, 5), FATHER.skin, 2.8)).join('');
     if (p === 'socks') return person(FATHER, { arms: [[[-15, -100], [-24, -78], [-20, -56]], [[15, -100], [24, -78], [20, -56]]], extra: [-11, 11].map((x) => ink(oval(x, 0, 10, 6), WHITE, 2.8) + line(`M${x - 5} -2h10`, 2.4, RED)).join('') });
     if (p === 'hakaru') return person(FATHER, { wide: 14, face: 'shut', arms: [[[-12, -100], [-32, -88], [-40, -70]], [[12, -100], [32, -88], [40, -70]]], extra: bare([-11, 1], [11, 1]) });
+    // 正座して、両手で頭の上の物をおさえる。右足だけ、よそへのびている
+    if (p === 'boushi') return person(FATHER, { h: 12, torso: 46, wide: 19, legs: [[[-10, -8], [-26, -4]], [[10, -8], [30, -10], [44, -6]]], arms: [[[-17, -46], [-36, -72], [-24, -108]], [[17, -46], [36, -72], [24, -108]]], front: true });
+    if (p === 'sit2') return person(FATHER, { h: 12, torso: 46, wide: 19, legs: [[[-10, -8], [-26, -4]], [[10, -8], [26, -4]]], arms: [[[-17, -46], [-26, -28], [-10, -14]], [[17, -46], [26, -28], [10, -14]]] });
+    if (p === 'taberu') return person(FATHER, { arms: [[[-15, -100], [-28, -80], [-16, -66]], [[15, -100], [32, -84], [10, -108]]], face: 'happy', front: true, extra: flat(oval(8, -112, 5, 4), '#f59b33') });
+    // 掛け軸のつもり: こたつの上で、両手を上げて、せのび。目はあけて、にこにこ（目をとじて壁につるすと、こわく見えた）
+    if (p === 'jiku') return person(FATHER, { h: 62, wide: 14, face: 'happy', arms: [[[-12, -104], [-32, -138], [-14, -182]], [[12, -104], [32, -138], [14, -182]]], front: true });
+    // できばえを、はなれて見る
+    if (p === 'miru' || p === 'miru2') return person(FATHER, { arms: p === 'miru' ? [[[-15, -100], [-30, -80], [-18, -62]], [[15, -100], [32, -90], [11, -100]]] : [[[-15, -100], [-34, -84], [-17, -62]], [[15, -100], [34, -84], [17, -62]]], front: true, tilt: p === 'miru' ? 8 : -8 });
     if (p === 'mienai') return person(FATHER, { arms: [[[-15, -100], [-36, -96], [-52, -108]], [[15, -100], [36, -92], [50, -106]]], legs: [[[-9, -58], [-14, 0]], [[9, -58], [24, -26], [18, 2]]], face: 'shock', extra: bare([-14, 1], [18, 3]) });
     return person(FATHER, { arms: [[[-15, -100], [-24, -78], [-20, -56]], [[15, -100], [24, -78], [20, -56]]] });
   },
@@ -218,7 +226,7 @@ export const THINGS = {
     return c;
   },
   mikan: () => ink(oval(0, -10, 12, 10), '#f59b33') + flat('M-2 -20q8 -7 13 0q-6 5 -13 0Z', TEAL) + line('M-5 -13l1 0M4 -8l1 0', 2),
-  kame: () => ink('M20 -6q14 -10 20 -2q3 9 -8 12h-10Z', '#a9c26a', 2.8) + ink('M-20 2v-6h8v6ZM10 2v-6h8v6Z', '#a9c26a', 2.6) + ink('M-25 -4q2 -24 25 -24t25 24Z', TEAL) + line('M-9 -26l-4 21M9 -26l4 21M-22 -13h44', 2.2) + flat(oval(34, -5, 1.8), N),
+  kame: (p) => (p === 'gone' ? '' : ink('M20 -6q14 -10 20 -2q3 9 -8 12h-10Z', '#a9c26a', 2.8) + ink('M-20 2v-6h8v6ZM10 2v-6h8v6Z', '#a9c26a', 2.6) + ink('M-25 -4q2 -24 25 -24t25 24Z', TEAL) + line('M-9 -26l-4 21M9 -26l4 21M-22 -13h44', 2.2) + flat(oval(34, -5, 1.8), N)),
   remote: () => ink(box(-20, -7, 40, 8, 3), '#4b4a5c', 2.6) + flat(oval(-10, -3, 2), RED) + flat(oval(2, -3, 2), YEL),
   tv: (p) => ink(box(-38, -52, 76, 52, 6), '#4b4a5c') + ink(box(-31, -46, 62, 38, 4), p === 'loud' ? YEL : '#cfe5e2', 2.8)
     + at(0, -12, ink('M-13 3q1 -14 13 -14t13 14Z', WHITE, 2.4) + ink(oval(0, -17, 8), '#f4c9a4', 2.4) + ink('M-9 -22q-5 -9 3 -10q6 -5 12 0q8 1 3 10Z', WHITE, 2.4) + (p === 'loud' ? ink(oval(0, -14, 3.5, 4), RED, 2) : line('M-2 -14h4', 2)))
@@ -262,6 +270,8 @@ export const THINGS = {
   mochi: () => ink(box(-30, -14, 60, 14, 2), WOOD) + ink('M-36 -20h72v7h-72Z', WOOD) + ink('M-28 -20q-6 -18 28 -18t28 18Z', WHITE) + ink('M-19 -37q-3 -14 19 -14t19 14Z', WHITE) + flat('M-3 -14l3 -5l3 5l-2 13h-2Z', RED),
   tokei: (p) => ink(box(-24, -48, 48, 48, 9), WOOD) + ink(oval(0, -24, 18), WHITE, 2.8) + line('M0 -24v-13M0 -24l-5 8', 3.2) + (p === 'ring' ? line('M-32 -44l-9 -7M-34 -24h-11M32 -44l9 -7M34 -24h11', 4, RED) : ''),
   futon(p) {
+    // 中に、まるい物が3つ
+    if (p === 'puku') return THINGS.futon('') + [-34, -2, 32].map((x, i) => ink(`M${x - 13} ${-4 + i % 2 * 5}q0 -19 13 -19t13 19`, '#e87f94', 2.8)).join('');
     if (p === 'drag') return ink('M-52 2q-10 -22 14 -26q34 -14 62 4q30 -2 62 -10l4 12q-30 12 -58 22Z', '#d9607a') + flat(oval(-16, -10, 6), YEL) + flat(oval(12, -8, 6), YEL);
     return ink('M-62 -44h124l20 46q-14 6 -30 0t-32 1t-34 0t-36 0t-32 -1Z', '#d9607a') + [-48, -20, 8, 36, 60].map((x, i) => flat(oval(x - 2, i % 2 ? -26 : -14, 6), YEL)).join('') + ink(box(-66, -52, 132, 9, 3), WOOD);
   },
@@ -282,6 +292,8 @@ export const THINGS = {
     return ink('M-27 0q-5 -30 8 -48h38q13 18 8 48Z', '#dcc193') + line('M-19 -48q4 -10 9 -2q5 -9 10 0q5 -9 10 0q5 -8 9 2', 3) + label;
   },
   zaru(p) {
+    // 壁のくぎに、かけてある
+    if (p === 'kabe') return ink(oval(0, 0, 25), '#d9ae6a') + line(oval(0, 0, 19), 2) + line('M-17 -7q17 7 34 0M-18 4q18 7 36 0M-7 -17q-5 17 0 35M8 -17q5 17 0 35', 1.8) + flat(oval(0, -21, 3), N);
     const noodles = line('M-24 -6q6 -22 18 -8q4 -18 16 -4q10 -14 16 10M-18 -4q10 -12 18 -2q10 -12 22 0', 3.4, '#8d7a62');
     return (p === 'empty' ? '' : ink('M-26 -2q2 -26 26 -24q26 0 26 24Z', '#e8dcc4', 2.6) + noodles) + ink('M-34 -4h68q-6 17 -34 17t-34 -17Z', '#d9ae6a') + line('M-24 2l6 7M-8 2l6 9M10 2l-6 9M26 2l-6 7', 1.8);
   },
@@ -307,6 +319,25 @@ export const THINGS = {
   kotatsu: () => line('M-52 -44V0M52 -44V0', 11) + line('M-52 -44V0M52 -44V0', 5, WOOD) + flat('M-40 -43h80l12 40h-104Z', RED, 0.32) + ink(box(-66, -52, 132, 9, 3), WOOD) + ink(box(-14, -43, 28, 8, 2), RED, 2.6),
   juubako: (p) => ink(box(-26, -18, 52, 18, 2), '#8e2f3a') + ink(box(-26, -36, 52, 18, 2), '#8e2f3a') + flat(oval(0, -18, 5), YEL) + (p === 'open' ? ink('M-24 -36q6 -9 14 -2q5 -9 13 0q8 -10 20 2Z', YEL, 2.6) + at(48, -2, ink('M-20 -3h40v6h-40Z', '#8e2f3a', 2.6), 68) : ink(box(-29, -43, 58, 8, 2), '#8e2f3a')),
   jiku: () => ink(box(-20, 0, 40, 104, 1), CREAM) + line('M-24 0h48M-24 104h48', 6, WOOD) + `<text text-anchor="middle" font-size="21" fill="${N}"><tspan x="0" y="25">一</tspan><tspan x="0" y="48">日</tspan><tspan x="0" y="71">一</tspan><tspan x="0" y="94">善</tspan></text>`,
+  // 壁の穴: そうじ機の先の大きさ
+  ana: (p) => (p === 'on' ? ink('M-17 -9l9 -9l10 4l13 -3l3 13l-5 13l-13 4l-13 -2l-7 -9Z', '#4b4a5c', 2.8) + line('M-18 -11l-9 -8M18 -6l11 -5M-12 12l-8 10M12 14l6 9', 2.4) + flat(oval(-6, 26, 2.5), CREAM) + flat(oval(9, 30, 3), CREAM) : ''),
+  // 黒い電話と、台。受話器は、あわてて置くとさかさま
+  denwa(p) {
+    const dai = ink('M-26 0v-50h52v50h-8v-36h-36v36Z', WOOD);
+    const body = ink('M-20 -52q2 -20 10 -22h20q8 2 10 22Z', '#4b4a5c') + ink(oval(0, -62, 7), CREAM, 2.4);
+    const ju = 'M-24 -76q0 -12 12 -12h24q12 0 12 12h-12q0 -4 -4 -4h-16q-4 0 -4 4Z';
+    if (p === 'toru') return dai + body + line('M20 -56q14 8 4 26', 2.6);
+    if (p === 'naru') return dai + body + `<g transform="translate(0 -160) scale(1 -1)">${ink(ju, '#4b4a5c')}</g>` + ink('M-40 -30l24 -4l3 20l-24 4Z', WHITE, 2.4) + `<text x="-26" y="-16" text-anchor="middle" font-size="13" fill="${N}" transform="rotate(-8 -26 -20)">駅</text>`;
+    return dai + body + ink(ju, '#4b4a5c');
+  },
+  // みかん3つ。ざるに盛ったもの、ころがったもの、皮
+  mikan3(p) {
+    const one = (x, y) => at(x, y, THINGS.mikan());
+    if (p === 'gone') return '';
+    if (p === 'loose') return one(-34, 10) + one(6, 10) + one(38, 10);
+    if (p === 'kawa') return [-30, 2, 32].map((x) => ink(`M${x} 9q-4 -12 -13 -8q2 8 7 9q10 3 13 0q10 0 12 -8q-10 -4 -12 7Z`, '#f59b33', 2.4)).join('');
+    return one(-13, 0) + one(13, 0) + one(0, -13);
+  },
   // 置き手紙: 出ていった物のいた所に
   tegami: (p) => (p === 'on' ? at(0, -4, ink('M-26 -44h52v44h-52Z', WHITE, 2.8) + line('M-17 -34h34M-17 -26h30M-17 -18h34', 2.4) + line('M4 -8h14', 2.4, RED), -5) : ''),
   // あなたの手: 下から、そでごと出てくる。(0, 0) が手のひら
@@ -343,5 +374,7 @@ export const ROOMS = {
     + ink(box(30, 353, 64, 9, 2), WOOD) + line('M38 362l-6 46M86 362l6 46', 7),
   // 洗面所: 水色のタイル、流し台、たな
   senmen: () => flat('M-400 0H800V392H-400Z', '#cfe6df') + `<g opacity=".3">${line('M-400 80H800M-400 160H800M-400 240H800M-400 320H800', 2) + [-40, 20, 80, 140, 200, 260, 320, 380, 440].map((x) => line(`M${x} 0V392`, 2)).join('')}</g>` + floor('#e2b27c', 'M-20 480L60 392M110 480L150 392M300 480L260 392M420 480L340 392') + ink(box(118, 250, 104, 16, 6), WHITE) + ink('M128 266h84l-6 126h-72Z', '#d9ae6a') + line('M170 266v126M160 320v14M180 320v14', 2.6) + line('M170 250v-12h-14', 7) + line('M170 250v-12h-14', 3, '#c9cbd6') + ink(box(232, 250, 62, 9, 2), WOOD),
+  // 掛け軸と時計のうしろだけ、壁の色が新しい
+  rusuban: () => flat('M-400 0H800V392H-400Z', '#cdb98f') + flat(box(48, 108, 44, 108, 1), '#f0e2bd') + flat(box(295, 183, 50, 50, 8), '#f0e2bd') + flat(oval(70, 104, 3), N) + flat(oval(320, 178, 3), N) + line('M-400 40H800', 2.4) + line('M20 40V392M390 40V392', 2) + floor('#a9bf7c', 'M-20 480L60 392M200 480V392M420 480L340 392'),
   video: () => flat('M-400 0H800V392H-400Z', '#d8cfe8') + flat('M-400 250H800V392H-400Z', '#c3b5dc') + line('M-400 250H800', 2.4) + floor('#a9bf7c', 'M-20 480L60 392M200 480V392M420 480L340 392'),
 };

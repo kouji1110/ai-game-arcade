@@ -12,9 +12,15 @@ export const GLANCE = 0.5;
 export const STIR = 0.9;
 export const DROOP = 1.3;
 
-export const start = (day, slow = false) => ({ day, slow, at: 0, t: 0, sus: 0, shift: false, show: false, hide: 0, caught: 0, secs: 0, met: null, over: false, seen: day.pages.map(() => new Set()), said: null, off: 0, on: 0, still: 0, woke: false });
+export const start = (day, slow = false) => ({ day, slow, at: 0, t: 0, sus: 0, shift: false, show: false, hide: 0, caught: 0, secs: 0, met: null, over: false, seen: day.pages.map(() => new Set()), said: null, off: 0, on: 0, still: 0, woke: false, eased: false });
 export const step = (s) => s.day.order[s.at];
 export const pageOf = (s) => s.day.pages[step(s).p];
+/** そのページで、親指が動くか */
+export const moves = (p) => p.a[0] !== p.b[0] || p.a[1] !== p.b[1];
+/** 火曜の人は、いちど親指をどけて見せるまで、ページをめくらずに待つ。わけが分からないまま終わらないように */
+export const waits = (s) => Boolean(s.day.shy) && !s.eased && moves(pageOf(s));
+/** そのとき、これだけ見つづけたら「指をはなすと？」と言う秒 */
+export const ASK = 3;
 export const long = (s) => (step(s).t ?? s.day.page) * (s.slow ? 1.7 : 1);
 /** 水曜の人のうとうと: '' 起きている、'droop' まぶたが下がる、'nap' 寝ている、'stir' もうすぐ起きる。ページの終わりまで寝る時（deep）は、stir がない */
 export function nap(s) {
@@ -46,7 +52,8 @@ export function tick(s, dt, looking) {
   const slept = dozing(s);
   s.off = looking ? 0 : s.off + dt;
   s.on = looking ? s.on + dt : 0;
-  s.t += dt;
+  const asked = s.on;
+  if (!waits(s) || s.hide > 0 || s.t < long(s) * 0.6 || s.t >= long(s) - 0.3) s.t += dt;
   s.still += dt;
   const is = nap(s);
   if (!slept && dozing(s)) out.push('nod');
@@ -58,8 +65,10 @@ export function tick(s, dt, looking) {
   }
   if (!looking || s.hide > 0) s.sus = Math.max(0, s.sus - dt / s.day.fall);
   if (s.day.shy) {
-    if (!s.shift && s.off >= EASE) {
+    if (waits(s) && asked >= ASK && asked - dt < ASK) out.push('ask');
+    if (!s.shift && s.off >= EASE && moves(pageOf(s))) {
       s.shift = true;
+      s.eased = true;
       out.push('ease');
     } else if (s.shift && s.on >= COVER) {
       s.shift = false;
@@ -112,6 +121,8 @@ export function tick(s, dt, looking) {
       s.sus = Math.min(s.sus, 0.35);
       s.hide = 0;
       s.on = 0;
+      // 前のページで目をはなしていたぶんで、開いたとたんに親指がどかないように
+      s.off = 0;
       out.push('turn');
     }
   }
@@ -142,7 +153,7 @@ export function peeked(day, seen) {
   let got = 0;
   let all = 0;
   day.pages.forEach((p, i) => {
-    if (p.a[0] === p.b[0] && p.a[1] === p.b[1]) return;
+    if (!moves(p)) return;
     all += 1;
     let n = 0;
     let k = 0;

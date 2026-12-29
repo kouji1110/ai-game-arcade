@@ -44,7 +44,7 @@ describe('もとはといえば', () => {
     }
     if (!r.you) for (const e of r.events) expect(e.back).toMatch(/\S/);
   });
-  it.each([['toshikoshi', 7], ['senmen', 8]] as const)('has one order and one only in %s, however one presses', (id, least) => {
+  it.each([['toshikoshi', 7], ['senmen', 8], ['rusuban', 8]] as const)('has one order and one only in %s, however one presses', (id, least) => {
     const r = L.ROOMS.find((x) => x.id === id)!;
     expect(r.events.length).toBeGreaterThanOrEqual(least);
     // Every way of pressing from the last picture back to the first: the events undone, as written down.
@@ -64,6 +64,7 @@ describe('もとはといえば', () => {
     const old = Object.fromEntries(['mugicha', 'noren', 'cake', 'osouji', 'video'].map((id) => [id, { miss: 0 }]));
     expect(L.ROOMS[L.nextRoom(old)]!.id).toBe('toshikoshi');
     expect(L.ROOMS[L.nextRoom({ ...old, toshikoshi: { miss: 0 } })]!.id).toBe('senmen');
+    expect(L.ROOMS[L.nextRoom({ ...old, toshikoshi: { miss: 0 }, senmen: { miss: 0 } })]!.id).toBe('rusuban');
     expect(L.ROOMS[5]!.id).toBe('senmen');
     expect(L.ROOMS.at(-1)!.id).toBe('video');
     expect(L.nextRoom({})).toBe(0);
