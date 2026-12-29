@@ -3,7 +3,7 @@
  * /open?url=…[&freeze=1][&keep=1][&w=1440&h=900]（900より広いと、マウスのパソコン）  /tap?x=&y=[&ms=]  /drag?x0=&y0=&x1=&y1=[&hold=][&ms=][&keep=1]（hold は、はなすまでのミリ秒。keep=1 で、つけたまま）  /move  /up  /wait?ms=  /scroll?y=
  * /path?s=x,y,ms;x,y,ms;…[&keep=1]（指をつけたまま、つぎつぎに動かす。ms はその点まで行く時間）
  * /type?text=[&clear=1]（さいごに押した欄に入れる）  /copied（コピーされた文を返す）
- * freeze のときは、求められたぶんだけ時計が進む。keep なら、同じブラウザのまま（記録を残して）別のページをひらく。
+ * freeze のときは、求められたぶんだけ時計が進む（CSS で動く絵も、いっしょに止まる）。keep なら、同じブラウザのまま（記録を残して）別のページをひらく。
  * /key?k=Space[&ms=]（キーを1つ押す。1・Enter・Tab など）
  */
 import http from 'node:http';
@@ -42,6 +42,27 @@ const finger = {
     held = false;
   },
 };
+/** A frozen clock stops scripts only: what CSS moves would run on between two requests, so it is held and carried along here. */
+const carry = (ms) =>
+  p.evaluate((ms) => {
+    for (const a of document.getAnimations()) {
+      const known = a.held;
+      a.held = true;
+      if (!known) a.pause();
+      const end = a.effect?.getComputedTiming().endTime ?? 0;
+      const at = Number(a.currentTime ?? 0) + (known ? ms : 0);
+      if (at >= end) a.finish();
+      else a.currentTime = at;
+    }
+  }, ms);
+const pass = async (ms) => {
+  await carry(0);
+  for (let left = ms; left > 0; left -= 100) {
+    const step = Math.min(100, left);
+    await p.clock.runFor(step);
+    await carry(step);
+  }
+};
 const shot = async () => {
   const f = `${dir}/${port}-${String(++n).padStart(3, '0')}.png`;
   await p.screenshot({ path: f });
@@ -77,7 +98,7 @@ http
       } else if (a == '/tap') {
         await (p.viewportSize().width > 900 ? p.mouse.click(+g('x'), +g('y')) : p.touchscreen.tap(+g('x'), +g('y')));
         const w = +(g('ms') || 400);
-        frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
+        frozen ? await pass(w) : await p.waitForTimeout(w);
         out = (await shot()) + ' ' + p.url();
       } else if (a == '/drag') {
         await finger.move(+g('x0'), +g('y0'));
@@ -88,23 +109,23 @@ http
           const n = Math.round(+(g('dur') || 0) / 25);
           for (let i = 1; i <= n; i++) {
             await finger.move(+g('x0') + ((+g('x1') - +g('x0')) * i) / n, +g('y0') + ((+g('y1') - +g('y0')) * i) / n);
-            frozen ? await p.clock.runFor(25) : await p.waitForTimeout(25);
+            frozen ? await pass(25) : await p.waitForTimeout(25);
           }
           if (!n) await finger.move(+g('x1'), +g('y1'), { steps: 4 });
-          frozen ? await p.clock.runFor(hold) : await p.waitForTimeout(hold);
+          frozen ? await pass(hold) : await p.waitForTimeout(hold);
         };
         await mv();
         const f = await shot();
         if (g('keep') != '1') await finger.up();
         const w = +(g('ms') || 300);
         if (g('keep') != '1') {
-          frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
+          frozen ? await pass(w) : await p.waitForTimeout(w);
         }
         out = f + ' then ' + (await shot());
       } else if (a == '/move') {
         await finger.move(+g('x'), +g('y'), { steps: 3 });
         const w = +(g('ms') || 300);
-        frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
+        frozen ? await pass(w) : await p.waitForTimeout(w);
         out = await shot();
       } else if (a == '/path') {
         // One finger (or the mouse) through many points: s=x,y,ms;x,y,ms;… (ms = how long the way to that point takes; the first is where it goes down)
@@ -116,7 +137,7 @@ http
           const n = Math.max(1, Math.round(ms / 25));
           for (let i = 1; i <= n; i++) {
             await finger.move(x + ((nx - x) * i) / n, y + ((ny - y) * i) / n);
-            frozen ? await p.clock.runFor(ms / n) : await p.waitForTimeout(ms / n);
+            frozen ? await pass(ms / n) : await p.waitForTimeout(ms / n);
           }
           [x, y] = [nx, ny];
         }
@@ -125,11 +146,11 @@ http
       } else if (a == '/up') {
         await finger.up();
         const w = +(g('ms') || 300);
-        frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
+        frozen ? await pass(w) : await p.waitForTimeout(w);
         out = await shot();
       } else if (a == '/wait') {
         const w = +(g('ms') || 400);
-        frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
+        frozen ? await pass(w) : await p.waitForTimeout(w);
         out = await shot();
       } else if (a == '/type') {
         // Into whatever was pressed last; clear=1 empties it first.
@@ -140,7 +161,7 @@ http
       } else if (a == '/key') {
         await p.keyboard.press(g('k') ?? 'Space');
         const w = +(g('ms') || 400);
-        frozen ? await p.clock.runFor(w) : await p.waitForTimeout(w);
+        frozen ? await pass(w) : await p.waitForTimeout(w);
         out = await shot();
       } else if (a == '/copied') {
         out = await p.evaluate(() => navigator.clipboard.readText());

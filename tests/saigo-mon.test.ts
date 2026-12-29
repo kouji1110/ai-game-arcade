@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EVE, FIVE, SETS, furthest, heapArt, heaps, nextSet, offAll, readLink, setOfDay, startOf, withOwn, writePresses } from '../src/lib/saigo/mon';
+import { CROSS, EVE, FIVE, SETS, furthest, heapArt, heapSay, heaps, inHeap, nextSet, offAll, readLink, setOfDay, setsOut, startOf, withOwn, writePresses } from '../src/lib/saigo/mon';
 import { hide, read, unhide } from '../src/lib/saigo/uchi';
 
 const jst = (s: string) => Date.parse(`${s}+09:00`);
@@ -45,9 +45,17 @@ describe('さいごの1分の5問', () => {
         expect(m.n, m.ask).toBeLessThanOrEqual(m.from! - 5);
         expect(m.n).toBeGreaterThan(three[i + 1]?.from ?? 3);
         expect(five.map((x) => x.n)).not.toContain(m.n);
-        expect(heapArt(m, 600).match(/scale\(0\.86\)/g) ?? [], m.ask).toHaveLength(m.n);
+        const drawn = heapArt(m, 600).match(/data-i="\d+"/g)!;
+        expect(drawn.filter((d) => Number(/\d+/.exec(d)![0]) < inHeap(m, m.n)), m.ask).toHaveLength(m.n);
+        expect(new Set(drawn).size, m.ask).toBe(drawn.length);
+        expect(inHeap(m, m.n)).toBe(m.n);
+        // Only at one second there are as many as the number that stands.
+        if (m.way === 'grow') for (let at = m.from!; at > three[i + 1]!.from!; at--) expect(inHeap(m, at) === at, `${m.ask} ${at}`).toBe(at === m.n);
+        if (m.way === 'pass') expect(setsOut(m, m.n - 1) + CROSS).toBeLessThan(m.from! - m.n);
+        expect([...heapSay(m, 44)].length, heapSay(m, 44)).toBeLessThanOrEqual(20);
       });
       expect(new Set(three.map((m) => m.thing)).size).toBe(3);
+      expect(new Set(three.map((m) => m.way)).size).toBe(3);
     }
   });
 

@@ -3,7 +3,7 @@
  * count comes to it. Things seen every day that nobody counts. Every answer can be counted or looked up. Pure; tests/saigo-mon.test.ts.
  */
 import { type Mine, THINGS, kindOf, pack, read, tidy, unhide } from './uchi';
-import { move, turn } from './pen';
+import { PAPER, move, num, times, turn } from './pen';
 import { dayOf } from './index';
 
 export interface Mon {
@@ -17,7 +17,13 @@ export interface Mon {
   /** Flies onto the wall at the second `from` and has to be counted while the numbers go on. */
   thing?: keyof typeof THINGS;
   from?: number;
+  way?: Way;
 }
+/**
+ * How a heap comes: all at once and lying there; two more each second until they are as many as the number that stands (the one that
+ * cannot be known before); or passing once from side to side, gone before the truth comes.
+ */
+export type Way = 'lie' | 'grow' | 'pass';
 const q = (n: number, unit: string, ask: string, tell: string): Mon => ({ ask, unit, n, tell });
 
 /** Their order and what is in them never change: a link says only which five. New ones go at the end. */
@@ -122,16 +128,55 @@ const NAMES = Object.keys(THINGS) as (keyof typeof THINGS)[];
 export function heaps(list: readonly Mon[], start = 60): Mon[] {
   const seed = list.reduce((sum, m) => sum * 7 + m.n, 3) % 9973;
   const taken = list.map((m) => m.n);
-  return [48, 34, 18].map((from, i) => {
+  return [48, 34, 18].map((from, i): Mon & { from: number } => {
     let n = from - 7 - ((seed >> i) % 3);
     for (const by of [0, -1, 1, -2, 2]) if (!taken.includes(n + by)) { n += by; break; }
     const thing = NAMES[(seed + i + (i > 1 ? 1 : 0)) % NAMES.length]!;
-    return { ask: `飛んできた${THINGS[thing].name}`, unit: THINGS[thing].unit, n, tell: '', thing, from };
+    const { name, unit } = THINGS[thing];
+    const way: Way = i > 1 ? 'pass' : ((seed >> 2) + i) % 2 ? 'grow' : 'lie';
+    const ask = { lie: `飛んできた${name}`, grow: `ふえていく${name}`, pass: `通りすぎた${name}` }[way];
+    return { ask, unit, n, tell: way === 'grow' ? '数字と同じ数になったのは、この時だけ' : '', thing, from, way };
   }).filter((m) => m.from < start);
 }
-/** A heap, not quite in rows: `wide` is how many units of the picture the wall shows beside its 400 of height. */
-export const heapArt = (m: Mon, wide: number): string =>
-  pack(m.n, [200 - wide / 2, 6, wide, 388], (i) => move(((i * 37 + m.n) % 17) - 8, ((i * 53 + m.n) % 15) - 7, turn(((i * 29 + m.n) % 25) - 12, 0, 0, THINGS[m.thing!].draw(i)), 0.86));
+/** On the strip while a heap can be pressed, at the second `at`. */
+export function heapSay(m: Mon, at: number): string {
+  const { name, unit } = THINGS[m.thing!];
+  return { lie: `${name}は何${unit}？ その数で絵を押す`, grow: `ふえる${name}。いま${at}${unit}なら押す`, pass: `通った${name}は何${unit}？ その数で絵を押す` }[m.way!];
+}
+/** So many more than the truth may still come in a growing heap. */
+const SPARE = 6;
+/** How many things lie on the wall at the second `at`: a growing heap has two more each second, and `n` of them exactly at `n`. */
+export const inHeap = (m: Mon, at: number): number => (m.way === 'grow' ? Math.max(1, Math.min(m.n + SPARE, m.n + 2 * (m.n - at))) : m.n);
+/** Seconds one thing takes from side to side. */
+export const CROSS = 2.4;
+/** When the i-th thing of a passing heap sets out, in seconds after `from`: the last one is gone a second before the truth. */
+export const setsOut = (m: Mon, i: number): number => (m.n > 1 ? i / (m.n - 1) : 0) * (m.from! - m.n - 1 - CROSS);
+
+/** One thing: where it stands, and inside that what moves (saigo.css says how, by its class). */
+const alive = (m: Mon, i: number, style: string) => `<g class="sg-thing" data-i="${i}" style="${style}"><g class="sg-does-${m.thing}" style="--late:${-((i * 0.37) % 2).toFixed(2)}s">${THINGS[m.thing!].draw(i)}</g></g>`;
+/**
+ * A heap, not quite in rows: `wide` is how many units of the picture the wall shows beside its 400 of height, `gone` how many seconds
+ * ago it came (somebody may open the page in the middle of the last minute). `still` is for whoever wants nothing to move.
+ */
+export function heapArt(m: Mon, wide: number, gone = 0, still = false): string {
+  if (m.way === 'pass' && !still) {
+    const far = wide / 2 + 90;
+    return times(m.n, (i) => {
+      const right = (i * 5 + m.n) % 3 === 0;
+      return move(200, right ? 292 : 108, alive(m, i, `--from:${right ? -far : far}px;--to:${right ? far : -far}px;--cross:${CROSS}s;--at:${(setsOut(m, i) - gone).toFixed(2)}s`), 1.55);
+    }).join('') + `<g class="sg-gone" style="--at:${(m.from! - m.n - 1 - gone).toFixed(2)}s">${num(200, 290, 260, PAPER, '？')}</g>`;
+  }
+  const all = m.way === 'grow' ? m.n + SPARE : m.n;
+  // A growing heap fills its places here and there, so that no full row can be counted instead.
+  const step = [7, 11, 13, 17].find((k) => all % k) ?? 1;
+  const order = times(all, (i) => (i * step) % all);
+  return pack(all, [200 - wide / 2, 6, wide, 388], (i) => {
+    const a = i * 2.4;
+    const fly = gone > 0 || m.way === 'grow' ? 0 : wide * 0.8;
+    const come = `--from:${(Math.cos(a) * fly).toFixed(0)}px;--fall:${(Math.sin(a) * fly).toFixed(0)}px;--at:${((i % 9) * 0.07).toFixed(2)}s`;
+    return move(((i * 37 + m.n) % 17) - 8, ((i * 53 + m.n) % 15) - 7, turn(((i * 29 + m.n) % 25) - 12, 0, 0, alive(m, order[i]!, come)), m.thing === 'box' ? 0.76 : 0.86);
+  });
+}
 
 /** Before anybody presses: sixty cats, and one goes home each second. */
 export const catsLeft = (n: number, wide: number): string =>

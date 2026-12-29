@@ -69,12 +69,12 @@ const pot = (i: number) => {
   const side = i % 2 ? -1 : 1;
   return line(`M0 6Q${side * 2}-34 ${side * 20}-30T${side * 36} 0`, '#7b7a4a', 5) + oval(side * 36, 6, 7, 13, '#a08c4c') + oval(side * 14, -20, 6, 12, '#a08c4c') + path('M-26 4H26L18 42H-18Z', '#b8593a') + rect(-30, -2, 60, 12, '#cf6d4b', 3);
 };
-const clock = (i: number) => circ(-24, -28, 13, '#2b2d36') + circ(24, -28, 13, '#2b2d36') + circ(0, 4, 38, '#e2503f') + circ(0, 4, 29, PAPER) + turn((i * 37) % 60, 0, 4, line('M0 4V-16M0 4H15', INK, 5)) + line('M-24 34-32 44M24 34 32 44', '#2b2d36', 6);
+const clock = (i: number) => circ(-24, -28, 13, '#f0b429') + circ(24, -28, 13, '#f0b429') + circ(0, 4, 38, '#e2503f') + circ(0, 4, 29, PAPER) + turn((i * 37) % 60, 0, 4, line('M0 4V-16M0 4H15', INK, 5)) + line('M-24 34-32 44M24 34 32 44', '#f0b429', 6);
 /** What comes flying onto the wall to be counted (mon.ts): each in a square of 100 round its middle. */
 export const THINGS = {
   cat: { name: 'ねこ', unit: '匹', wall: '#8a6bb0', draw: cat },
   mochi: { name: 'もち', unit: '個', wall: '#c8503a', draw: mochi },
-  clock: { name: '目ざまし時計', unit: '個', wall: '#23345c', draw: clock },
+  clock: { name: '時計', unit: '個', wall: '#23345c', draw: clock },
   box: { name: '段ボール', unit: '箱', wall: '#4f7a5b', draw: box },
 } as const;
 const card = (i: number) => turn(((i * 7) % 9) - 4, 0, 0, rect(-30, -42, 60, 84, PAPER) + rect(12, -36, 13, 17, '#d8402f') + line('M0-26V22', INK, 5) + line('M-17-4V30', '#9b9484', 3));

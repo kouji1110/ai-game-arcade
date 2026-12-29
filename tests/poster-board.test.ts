@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DAILY_GAMES } from '../src/lib/daily';
 import { SERIES, sheetsOf } from '../src/lib/series';
-import { BOARD_COLUMNS, FEW_COLUMNS, FOLD, FOLD_LONG, REST_FROM, FIRST, firstOnes, foldAt, planWall, restsAt } from '../src/lib/poster-board';
+import { BOARD_COLUMNS, FEW_COLUMNS, FOLD, FOLD_LONG, REST_FROM, FIRST, FIRST_NEXT, firstFor, firstOnes, foldAt, planWall, restsAt } from '../src/lib/poster-board';
 
 /** Pastes the wall as a browser does with `grid-auto-flow: dense` and gives back the rows. */
 function paste(count: number, columns: number, must: number[] = [], rests: number[] = []): { rows: boolean[][]; endRow: number } {
@@ -85,8 +85,8 @@ describe('the wall of posters', () => {
   });
 
   it('hangs the three to begin with first and large, and the wall still ends straight', () => {
-    for (const slug of FIRST) expect(JSON.parse(readFileSync(`public/play/${slug}/game.json`, 'utf8')).draft, slug).not.toBe(true);
-    expect(FIRST.filter((slug) => DAILY_GAMES.some((d) => d.slug === slug))).toEqual([]);
+    for (const slug of [...FIRST, ...FIRST_NEXT]) expect(JSON.parse(readFileSync(`public/play/${slug}/game.json`, 'utf8')).draft, slug).not.toBe(true);
+    expect([...FIRST, ...FIRST_NEXT].filter((slug) => DAILY_GAMES.some((d) => d.slug === slug))).toEqual([]);
     const sheets = ['a', 'oyayubi', 'kabe-don', 'b', 'uchidokoro'].map((id) => ({ games: [{ id }] }));
     expect(firstOnes(sheets, FIRST).map((s) => s.games[0]!.id)).toEqual([...FIRST, 'a', 'b']);
     for (const columns of BOARD_COLUMNS)
@@ -98,5 +98,13 @@ describe('the wall of posters', () => {
         expect(rows.every((row) => Array.from({ length: columns }, (_, i) => row[i]).every(Boolean)), at).toBe(true);
         expect(endRow, at).toBe(rows.length - 1);
       }
+  });
+
+  it('hangs another in the place of one that was opened, and leaves the others where they are', () => {
+    const with_ = (...opened: string[]) => firstFor((slug) => opened.includes(slug));
+    expect(with_()).toEqual([...FIRST]);
+    expect(with_(FIRST[1])).toEqual([FIRST[0], FIRST_NEXT[0], FIRST[2]]);
+    expect(with_(...FIRST, FIRST_NEXT[0])).toEqual(FIRST_NEXT.slice(1, 4));
+    expect(with_(...FIRST, ...FIRST_NEXT)).toEqual([...FIRST]);
   });
 });

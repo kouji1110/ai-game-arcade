@@ -36,7 +36,7 @@ export function openMinute(signal: AbortSignal): void {
   let ends = 0;
   let held: number | null = null;
   let shown = -1;
-  /** The heap that lies on the wall, so that it lies still. */
+  /** The heap that is on the wall, so that it is not drawn again each second. */
   let lying = '';
   let timer = 0;
   let seen = true;
@@ -70,21 +70,24 @@ export function openMinute(signal: AbortSignal): void {
     if (n === shown) return;
     shown = n;
     const tile = tiles.get(n);
-    const wide = Math.min(1300, (wall.clientWidth / Math.max(1, wall.clientHeight * 0.96 - 70)) * 400 * 0.94);
-    const heap = asking ? mon.heap(n, wide) : undefined;
-    const own = asking ? (heap ?? mon.own(n)) : mode === 'intro' ? { n, wall: THINGS.cat.wall, say: '', art: catsLeft(n, wide) } : uchi.at(n, false);
+    const wide = Math.min(1800, (wall.clientWidth / Math.max(1, wall.clientHeight * 0.96 - 70)) * 400 * 0.94);
+    const heap = asking ? mon.heap(n, wide, still) : undefined;
+    const plain = heap ? undefined : asking ? mon.own(n) : mode === 'intro' ? { n, wall: THINGS.cat.wall, say: '', art: catsLeft(n, wide) } : uchi.at(n, false);
+    const own = heap ?? plain;
     const from = (tile ?? $('zero')).querySelector('svg')!;
-    if (!heap || heap.art !== lying) art.innerHTML = own?.art ?? from.innerHTML;
+    const same = !!heap && heap.key === lying;
+    if (!same) art.innerHTML = heap?.art() ?? plain?.art ?? from.innerHTML;
+    art.classList.toggle('is-growing', heap?.way === 'grow');
+    if (heap?.way === 'grow') art.querySelectorAll('.sg-thing').forEach((g) => g.classList.toggle('is-here', Number(g.getAttribute('data-i')) < heap.here));
     wall.style.background = own?.wall ?? tile?.dataset.wall ?? $('zero').dataset.wall ?? '';
-    const same = !!heap && heap.art === lying;
-    lying = heap?.art ?? '';
+    lying = heap?.key ?? '';
     wall.classList.toggle('is-heap', !!heap?.open);
     if (!same) {
       art.classList.remove('is-in');
       void art.getBoundingClientRect();
       art.classList.add('is-in');
     }
-    if (own && mode === 'rehearsal' && !asking) uchi.found(own);
+    if (plain && mode === 'rehearsal' && !asking) uchi.found(plain);
     if (mode === 'intro') {
       $('strip-n').textContent = String(n);
       $('strip-say').textContent = `ねこが${n}匹。1秒に1匹ずつ帰ります。`;

@@ -70,6 +70,46 @@ const lines = wallLines(jstDayKey(new Date())).map((l) => ({
 </BaseLayout>
 
 <script>
+  import { onPage } from '../../lib/page-life';
+  import { MACHI_KEY, parseBeen } from '../../lib/machi-been';
+  import { FIRST, firstFor } from '../../lib/poster-board';
+
+  // 「まずこれ」 for somebody who has opened some of the three: another good one hangs in that place, and the two change sheets.
+  onPage('games-first', () => {
+    const wall = document.querySelector<HTMLElement>('[data-board] [data-game-grid]');
+    if (!wall) return;
+    let been: string[] = [];
+    try {
+      been = parseBeen(localStorage.getItem(MACHI_KEY));
+    } catch {
+      return;
+    }
+    const sheet = (slug: string) => wall.querySelector<HTMLElement>(`:scope > [data-game="${slug}"]`);
+    firstFor((slug) => been.some((path) => path.endsWith(`/games/${slug}/`))).forEach((slug, i) => {
+      const [old, next] = [sheet(FIRST[i]!), sheet(slug)];
+      const tag = old?.querySelector('.pb-first');
+      if (!old || !next || !tag || old === next) return;
+      const [a, b] = [old.querySelector('img')!, next.querySelector('img')!];
+      [a.sizes, b.sizes] = [b.sizes, a.sizes];
+      b.loading = 'eager';
+      // The places stay as they are on the wall, only who hangs there changes.
+      const [here, there] = [old.getAttribute('style'), next.getAttribute('style')];
+      const late = next.classList.contains('pb-late');
+      old.setAttribute('style', there ?? '');
+      next.setAttribute('style', here ?? '');
+      old.classList.toggle('pb-late', late);
+      next.classList.remove('pb-late');
+      next.querySelector('a')!.append(tag);
+      tag.textContent = 'つぎはこれ';
+      const mark = document.createComment('');
+      old.replaceWith(mark);
+      next.replaceWith(old);
+      mark.replaceWith(next);
+    });
+  });
+</script>
+
+<script>
   import { watchDay } from '../../lib/day-turn';
   import { onPage } from '../../lib/page-life';
   import { jstDayKey } from '../../lib/artworks';

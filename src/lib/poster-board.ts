@@ -94,6 +94,13 @@ export function foldAt(count: number, want: number, must: readonly number[] = []
  * none of the daily ones (they have a wall of their own). Change one when something better is there, not for a change.
  */
 export const FIRST = ['kabe-don', 'uchidokoro', 'oyayubi'] as const;
+/** Who hangs there once one of the three has been opened: best first, by hand, liked by strangers as well. */
+export const FIRST_NEXT = ['otta-dake', 'hatsuyume', 'hiza-neko', 'ore-kantoku', 'futon-made'] as const;
+/** Who hangs in the three large places for this visitor: an opened one gives way to the next not yet opened, the others stay where they are. */
+export function firstFor(opened: (slug: string) => boolean): string[] {
+  const waiting = FIRST_NEXT.filter((slug) => !opened(slug));
+  return FIRST.map((slug) => (opened(slug) ? (waiting.shift() ?? slug) : slug));
+}
 /** `sheets` with the ones that hold a game of `first` in front, in that order. */
 export const firstOnes = <T extends { games: readonly { id: string }[] }>(sheets: readonly T[], first: readonly string[]): T[] => {
   const head = first.flatMap((id) => sheets.filter((s) => s.games.some((g) => g.id === id)));

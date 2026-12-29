@@ -1,5 +1,5 @@
 import { MON_KEY } from '../../lib/storage-keys';
-import { type Mon, SETS, UNPRESSED, exactIn, furthest, heapArt, heaps, nameOf, nextSet, off, offAll, readLink, setOfDay, startOf, withOwn, writePresses } from '../../lib/saigo/mon';
+import { type Mon, SETS, UNPRESSED, exactIn, furthest, heapArt, heapSay, heaps, inHeap, nameOf, nextSet, off, offAll, readLink, setOfDay, startOf, withOwn, writePresses } from '../../lib/saigo/mon';
 import { type Mine, THINGS, hide, kindOf } from '../../lib/saigo/uchi';
 
 const done = (): number => {
@@ -132,14 +132,14 @@ export function questions(root: HTMLElement, signal: AbortSignal, out: Outside) 
     at: (n: number, heap?: { ask: string; open: boolean }) => {
       stripNumber.textContent = String(n);
       if (!out.running()) {
-        stripSay.textContent = `答えの数字が来たら、下の行を押します。${heapsHere() ? `途中で数える絵も${heapsHere()}つ飛んできます。` : ''}`;
+        stripSay.textContent = `答えの数字が来たら、下の行を押します。${heapsHere() ? `途中で数える絵も${heapsHere()}つ出ます。` : ''}`;
         $('strip').classList.remove('is-news');
         return;
       }
       const came = mons.findIndex((m, i) => m.n === n && presses[i]! > n);
       if (came >= 0) tell(`いま来ました。${mons[came]!.ask}、${n}${mons[came]!.unit}`);
       else if (n <= news.until || news.until < 0) {
-        stripSay.textContent = heap?.open ? `${heap.ask} この絵を押す` : '';
+        stripSay.textContent = heap?.open ? heap.ask : '';
         $('strip').classList.toggle('is-news', !!heap?.open);
       }
       if (came >= 0 || friend.includes(n)) paint();
@@ -153,10 +153,21 @@ export function questions(root: HTMLElement, signal: AbortSignal, out: Outside) 
     },
     /** Everything is pressed and every truth has come: nothing is left to wait for. */
     settled: (n: number) => mons.every((m, i) => presses[i]! > 0 && m.n > n),
-    heap: (n: number, wide: number) => {
+    /** The heap of this second: `key` stays the same as long as the same things are on the wall. */
+    heap: (n: number, wide: number, still: boolean) => {
       const i = out.running() && n > 0 ? heapAt(n) : -1;
       const m = mons[i];
-      return m && { n, wall: THINGS[m.thing!].wall, say: '', art: heapArt(m, wide), ask: `${THINGS[m.thing!].name}は何${m.unit}？`, open: !presses[i] };
+      return m && {
+        n,
+        key: `${set}.${i}`,
+        way: m.way!,
+        wall: THINGS[m.thing!].wall,
+        say: '',
+        art: () => heapArt(m, wide, m.from! - n, still),
+        here: inHeap(m, n),
+        ask: heapSay(m, n),
+        open: !presses[i],
+      };
     },
     /** The picture of a friend's own number, once it can no longer help. */
     own: (n: number) => {

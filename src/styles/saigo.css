@@ -210,6 +210,138 @@
   }
 }
 
+/* The heaps that have to be counted (heapArt): each thing comes in its own way, and moves in the way of its kind. */
+.sg-wall .is-growing .sg-thing:not(.is-here) {
+  visibility: hidden;
+}
+
+.sg-gone {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sg-thing {
+    animation: sg-fly 0.55s var(--at, 0s) var(--ease) backwards;
+  }
+
+  .is-growing .sg-thing {
+    animation: none;
+  }
+
+  .is-growing .sg-thing.is-here {
+    animation: sg-pop 0.35s var(--ease) backwards;
+  }
+
+  .sg-thing[style*='--cross'] {
+    animation: sg-cross var(--cross) var(--at) linear both;
+  }
+
+  .sg-gone {
+    animation: sg-ask-now 0.2s var(--at) both;
+  }
+
+  .sg-does-cat {
+    animation: sg-sway 1.5s var(--late) ease-in-out infinite alternate;
+  }
+
+  .sg-does-mochi {
+    animation: sg-puff 1.1s var(--late) ease-in-out infinite alternate;
+  }
+
+  .sg-does-clock {
+    animation: sg-ring 1.6s var(--late) linear infinite;
+  }
+
+  .sg-does-box {
+    animation: sg-hop 0.9s var(--late) ease-in-out infinite;
+  }
+}
+
+@keyframes sg-fly {
+  from {
+    transform: translate(var(--from), var(--fall)) rotate(200deg);
+  }
+}
+
+@keyframes sg-pop {
+  from {
+    transform: scale(0);
+  }
+
+  60% {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes sg-cross {
+  from {
+    transform: translateX(var(--from));
+  }
+
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+@keyframes sg-ask-now {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sg-sway {
+  from {
+    transform: translateX(-7px) rotate(-11deg);
+  }
+
+  to {
+    transform: translateX(7px) rotate(11deg);
+  }
+}
+
+@keyframes sg-puff {
+  from {
+    transform: scale(1.08, 0.86);
+  }
+
+  to {
+    transform: scale(0.9, 1.22);
+  }
+}
+
+@keyframes sg-ring {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+
+  5%,
+  15%,
+  25%,
+  35% {
+    transform: rotate(-14deg);
+  }
+
+  10%,
+  20%,
+  30% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes sg-hop {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+
+  25% {
+    transform: translateY(-11px) rotate(4deg);
+  }
+}
+
 /* The five questions: one row each, pressed when the count comes to the answer. */
 .sg-strip {
   position: absolute;
@@ -316,8 +448,11 @@ button.sg-one {
   cursor: default;
 }
 
+/* A long word may not push the numbers off a narrow phone (「ルービックキューブの色のシール」 did, wall and all). */
 .sg-ask {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .sg-ask i {
@@ -343,6 +478,17 @@ button.sg-one {
 li.sg-one {
   flex-wrap: wrap;
   padding-block: 9px 12px;
+}
+
+/* On a narrow phone the question has a line of its own, the numbers stand under it at the right. */
+@media (max-width: 480px) {
+  li.sg-one .sg-ask {
+    flex-basis: 100%;
+  }
+
+  li.sg-one .sg-you {
+    margin-left: auto;
+  }
 }
 
 .sg-after .sg-note {
