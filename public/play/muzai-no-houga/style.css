@@ -124,6 +124,10 @@ p, h2, li { word-break: auto-phrase; --ph: 1; text-wrap: pretty; }
 .words .tag + p { margin-top: 0; }
 .words .small { font-size: 14px; }
 .words .talk { margin-top: 10px; padding: 10px 14px; border-radius: 3px; background: var(--washi); font-weight: 700; }
+/* いいわけ: 長いものは字を小さくして入れる */
+.words .plea { padding: 7px 12px 8px; font-size: 15px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; word-break: normal; --ph: 0; }
+.words .plea.long { font-size: 13px; line-height: 1.4; }
+.plea small { display: block; font-size: 12px; font-weight: 700; color: #a11a0e; }
 .words .do { margin-top: 8px; font-weight: 700; }
 b.nb { font-weight: 800; white-space: nowrap; }
 .words .do b:not(.nb) { display: inline-block; color: #a11a0e; font-weight: 800; }
@@ -189,6 +193,8 @@ b.nb { font-weight: 800; white-space: nowrap; }
 @media (min-width: 700px) and (min-height: 600px) {
   .words h2 { font-size: 36px; }
   .words p, .words .talk { font-size: 19px; }
+  .words .plea.long { font-size: 17px; }
+  .words .plea small { font-size: 14px; }
   .seal { font-size: 26px; padding: 12px 5px; }
   .seal + .brush { width: calc(100% - 44px); margin-left: 44px; }
 }

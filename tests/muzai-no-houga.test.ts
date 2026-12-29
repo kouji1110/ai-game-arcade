@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CASES, SAMPLE } from '../public/play/muzai-no-houga/cases.js';
-import { KEY, TURN, fromHash, heard, looked, toCode } from '../public/play/muzai-no-houga/hanareta-code.js';
+import { KEY, TURN, excuseIn, fromHash, heard, looked, message, toCode } from '../public/play/muzai-no-houga/hanareta-code.js';
 import { askerOf, dealLap, defendantOf, pickCase, points, ranking, verdict } from '../public/play/muzai-no-houga/logic.js';
 import { SCENE_IDS, scene } from '../public/play/muzai-no-houga/scenes.js';
 
@@ -76,6 +76,16 @@ describe('無罪のほうが、はずかしい', () => {
     expect(fromHash(KEY + TURN, CASES.length)).toEqual({ turn: true });
     for (const bad of ['', '#', KEY, `${KEY}zzzzzz`, `${KEY}02i1gy`, '#tomo=1234']) expect(fromHash(bad, CASES.length), bad).toBeNull();
     expect(heard('yuzai', true, 'おじぎをすること。').tail).toMatch(/^刑: おじぎをすること。/);
+  });
+
+  it('takes the excuse, and nothing else, out of a message that was pasted whole', () => {
+    const said = 'スプーンは、マイクでした。\n歌番組の司会です。';
+    const all = `${message('冷蔵庫のプリンを食べた罪', said)}\nhttps://ai.degucha.com/games/muzai-no-houga/${KEY}02i1gy`;
+    expect(excuseIn(all)).toBe('スプーンは、マイクでした。 歌番組の司会です。');
+    expect(excuseIn('スプーンは、マイクでした。')).toBe('スプーンは、マイクでした。');
+    expect(excuseIn(message('冷蔵庫のプリンを食べた罪', ''))).toBe('');
+    for (const none of ['', 'https://example.com/a?b=1']) expect(excuseIn(none)).toBe('');
+    expect(excuseIn('あ'.repeat(900))).toHaveLength(200);
   });
 
   it('keeps the numbers of the cases in links already sent: new ones go at the end', () => {

@@ -4,6 +4,7 @@
  */
 import { createHash } from 'node:crypto';
 import made from '../data/hon.json';
+import loose from '../data/hon-loose.json';
 
 export interface Hon {
   id: string;
@@ -41,6 +42,8 @@ const files = made as Record<string, Made>;
 export const wordsHash = (bodies: readonly string[]): string => createHash('sha256').update(bodies.map((b) => b.trim()).join('\n@@\n')).digest('hex').slice(0, 12);
 /** A story of its own, or a book; `undefined` when no file has been made of it. */
 export const madeOf = (id: string): Made | undefined => files[id];
+/** A story with a form of its own, printed from its page (scripts/ema-pdf.mjs): a PDF, no EPUB, in no book. */
+export const looseOf = (id: string): Pick<Made, 'pages' | 'pdf' | 'words'> | undefined => (loose as Record<string, Pick<Made, 'pages' | 'pdf' | 'words'>>)[id];
 export const bookOf = (story: string): Hon | undefined => HON.find((h) => h.stories.includes(story));
 export const megabytes = (bytes: number): string => `${Math.max(0.1, Math.round(bytes / 104857.6) / 10)}MB`;
 export const honFile = (base: string, id: string, kind: 'pdf' | 'epub'): string => `${base}stories/hon/${id}.${kind}`;

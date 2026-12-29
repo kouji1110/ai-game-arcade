@@ -195,20 +195,24 @@ function guide(was, you) {
     if (passed(6.4)) tip('右の人がこっちを見るときは、傘をまん中へ');
     if (passed(10.5)) tip('');
   } else if (passed(5)) tip('');
+  if (stage.id === 'senpai') {
+    if (passed(8.4)) tip('雨はななめ。来るほうへ傘を少しずらす');
+    if (passed(13)) tip('');
+  }
   if (passed(20)) tip('');
-  for (const c of stage.cars ?? []) if (passed(c - 1.7)) tip('車が来る'); else if (passed(c + 2.4)) tip('');
+  for (const c of stage.cars ?? []) if (passed(c - (c === stage.cars[0] ? 2.8 : 1.9))) tip(c === stage.cars[0] ? '車が来る。傘を右いっぱいに' : '車が来る'); else if (passed(c + 2.4)) tip('');
   if (st.pushed === 0 && $('tip').textContent.startsWith('気づかれた')) tip('');
 }
 function lastGuide() {
   if (st.found === null) {
     if (st.t > 5 && st.t < 5.2) tip(matchMedia('(pointer: coarse)').matches ? '画面を押しているあいだ、お母さんのほうを見る' : '押しているあいだ（スペースでも）、お母さんのほうを見る');
     if (st.t > 14 && st.t < 14.2) tip('');
-    if (st.t > stage.window[0] + 1.4 && st.t < stage.window[1]) tip('窓を見る');
+    if (st.t > stage.window[0] + 1.4 && st.t < stage.window[1]) tip(matchMedia('(pointer: coarse)').matches ? '画面を押したまま、窓を見る' : '押したまま（スペースでも）、窓を見る');
     if (st.t > stage.window[1] && st.t < stage.window[1] + 0.2) tip('');
   } else if (st.t > st.found + 2.9 && !st.asked) {
     st.asked = true;
     want = null;
-    tip('傘をお母さんのほうへ');
+    tip(matchMedia('(pointer: coarse)').matches ? '画面を左へなぞって、傘をお母さんのほうへ' : 'マウスか ← で、傘をお母さんのほうへ');
   } else if (st.asked && want !== null && st.u < 0 && !st.told) {
     st.told = true;
     say(stage.found[1], { mine: true, stay: 2 });

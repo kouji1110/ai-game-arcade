@@ -10,3 +10,4 @@
 - `#aiaigasa-aite=0003` opens the third person of `WALKS`. The order of `WALKS` never changes (numbers in links); who comes after whom is `ORDER`, a new person goes at its end. No words travel.
 - `tests/aiaigasa.test.ts` walks everybody but the mother with somebody who knows the habits and a quarter of a second late, and shows that holding still never does it. `SHOW=1` prints the numbers; change `full` and `wind` by them.
 - Letters: `node scripts/game-letters.mjs aiaigasa`, then `python3 scripts/game-letters-fill.py aiaigasa/kasa`.
+- The first three were cut to 26–30 seconds in 第624回 (37–42 before; both testers of 第622回 found them long). `full` goes down with `len`, or holding still would do it.

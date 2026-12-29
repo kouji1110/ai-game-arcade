@@ -1,6 +1,6 @@
 ---
 /** Beside 「曲をかけて読む」: this story as a small book, or the book its serial is in. */
-import { bookOf, honFile, madeOf } from '../lib/hon';
+import { bookOf, honFile, looseOf, madeOf } from '../lib/hon';
 import { joinBase } from '../lib/paths';
 interface Props {
   id: string;
@@ -8,7 +8,7 @@ interface Props {
 }
 const { id, title } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const own = madeOf(id);
+const own = madeOf(id) ?? looseOf(id);
 const book = bookOf(id);
 ---
 

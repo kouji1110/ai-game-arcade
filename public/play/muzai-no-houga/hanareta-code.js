@@ -39,6 +39,20 @@ export function fromHash(hash, count) {
   return { ...got, eyes: [0, 1, 2].map((i) => ((Math.floor(more / SEEN) >> i) & 1) === 1) };
 }
 
+/** 送る文と、そこから「いいわけ」だけを取り出す所。ことばの並びを変えるときは、2つをいっしょに */
+const SAID = 'いいわけ：';
+const ASK = '有罪か無罪か、決めてください。';
+export const message = (crime, said) => `【裁判】${crime}\nわたしは、やっていません。${said ? `\n${SAID}${said}` : 'わけはこれから話します。'}\n${ASK}`;
+/** 裁判官が貼った文。送られた文まるごとでも、いいわけの所だけでもよい。リンクは落とす */
+export function excuseIn(pasted) {
+  const text = String(pasted ?? '').replace(/https?:\/\/\S+/g, '');
+  const from = text.indexOf(SAID);
+  const body = (from < 0 ? text : text.slice(from + SAID.length)).split(ASK)[0];
+  // いいわけの付いていない文を貼ったとき
+  if (from < 0 && body.includes('【裁判】')) return '';
+  return body.replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+
 const KAZU = ['一', '二', '三'];
 /** 裁判官の顔と判決をならべて、ひとこと */
 export function looked(eyes, vote) {

@@ -1,7 +1,8 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import made from '../src/data/hon.json';
-import { HON, bookOf, madeOf, megabytes, wordsHash } from '../src/lib/hon';
+import loose from '../src/data/hon-loose.json';
+import { HON, bookOf, looseOf, madeOf, megabytes, wordsHash } from '../src/lib/hon';
 
 const raw = (id: string) => readFileSync(`src/content/stories/${id}.md`, 'utf8');
 const body = (id: string) => /^---\n[\s\S]*?\n---\n([\s\S]*)$/.exec(raw(id))![1];
@@ -29,6 +30,11 @@ describe('となり町文庫', () => {
     expect(readFileSync(`public/stories/hon/${id}.pdf`).subarray(0, 5).toString()).toBe('%PDF-');
     expect(readFileSync(`public/stories/hon/${id}.epub`).subarray(30, 58).toString()).toBe('mimetypeapplication/epub+zip');
     if (book) expect(existsSync(`public/stories/hon/${id}.jpg`)).toBe(true);
+  });
+
+  it.each(Object.keys(loose))('%s, printed from its own page, says what the page says', (id) => {
+    expect(looseOf(id)!.words, 'the words have changed: scripts/ema-pdf.mjs').toBe(wordsHash([body(id)]));
+    expect(statSync(`public/stories/hon/${id}.pdf`).size).toBe(looseOf(id)!.pdf);
   });
 
   it('knows the book of a serial and says sizes shortly', () => {
