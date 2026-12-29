@@ -4,26 +4,27 @@ import { WEEKS as weekRows } from '../public/play/tomarenai/daily.js';
 import * as data from '../public/play/tomarenai/levels.js';
 import * as rules from '../public/play/tomarenai/rules.js';
 
-type Level = { rows: string[]; big?: number; was?: number; par: number };
+type Level = { rows: string[]; big?: number; kit?: number; was?: number; par: number };
 type State = { x: number; y: number; n: number; crates: number[]; plugs: number[] };
 type Move = { res: string; path: number[][]; push: { plug: boolean } | null; next: State };
 const CHAPTERS = data.CHAPTERS as unknown as { name: string; levels: Level[] }[];
-const { parse, begin, slide, solve } = rules as unknown as {
-  parse: (rows: string[], big?: number) => object;
+const { parse, begin, slide, solve, moveOf } = rules as unknown as {
+  parse: (rows: string[], big?: number, kit?: number | null) => object;
   begin: (l: object) => State;
-  slide: (l: object, s: State, d: number) => Move | null;
+  slide: (l: object, s: State, d: number, k?: number) => Move | null;
+  moveOf: (m: number) => [number, number];
   solve: (l: object, from?: State) => { len: number; ways: number; moves: number[] } | null;
 };
-type Day = Level & { day: string; big: number; sunday?: boolean; pars?: number[] };
+type Day = Level & { day: string; big: number; sunday?: boolean };
 const WEEKS = weekRows as unknown as string[][];
-const { FROM, bestWith, levelOf, monday, pieces, readDays, retrace, shift, today } = daily as unknown as {
+const { FROM, lent, levelOf, monday, pieces, readDays, retrace, shift, today } = daily as unknown as {
   FROM: string;
-  bestWith: (pars: number[], have: number) => { par: number; k: number };
+  lent: (used: number, have: number[]) => number;
   levelOf: (ymd: string) => Day;
   monday: (ymd: string) => string;
   pieces: (days: object, mon: string) => number[];
   readDays: (raw: unknown) => Record<string, { n: number; p: string; k?: number }>;
-  retrace: (lv: Day, p: string, k?: number) => number[][][] | null;
+  retrace: (lv: Day, p: string) => number[][][] | null;
   shift: (ymd: string, n: number) => string;
   today: (now?: number) => string;
 };
@@ -36,13 +37,14 @@ describe('石けんは止まれない: きょうの1面', () => {
       const lv = levelOf(shift(FROM, i));
       expect(seen.has(lv.rows.join('')), lv.day).toBe(false);
       seen.add(lv.rows.join(''));
-      if (!lv.sunday) expect(solve(parse(lv.rows, lv.big))?.len, lv.day).toBe(lv.par);
-      // Any number of pieces gets there, but only one number gives the shortest way, and it is not always the most.
-      else expect([0, 1, 2, 3, 4, 5, 6].map((k) => solve(parse(lv.rows, k))?.len), lv.day).toEqual(lv.pars);
+      const L = parse(lv.rows, lv.big, lv.kit);
+      expect(solve(L)?.len, lv.day).toBe(lv.par);
+      if (!lv.sunday) continue;
+      // The heaviest of the week: long, and at least four of the six pieces make a difference.
+      expect(lv.par, lv.day).toBeGreaterThan(6);
+      const need = [0, 1, 2, 3, 4, 5].filter((k) => (solve(parse(lv.rows, 0, 63 & ~(1 << k)))?.len ?? 99) > lv.par);
+      expect(need.length, lv.day).toBeGreaterThan(3);
     }
-    const right = WEEKS.map((_, w) => bestWith(levelOf(shift(FROM, w * 7 + 6)).pars!, 6).k);
-    expect(new Set(right).size).toBeGreaterThan(3);
-    expect(right.filter((k) => k === 6).length).toBeLessThan(WEEKS.length / 2);
   });
 
   it('needs the wearing down from Monday to Friday: neither a soap that stays large nor one that is small from the start gets there as quickly', () => {
@@ -65,30 +67,30 @@ describe('石けんは止まれない: きょうの1面', () => {
     expect(Object.keys(days)).toEqual(['2026-12-27', '2026-12-28', '2026-12-30', '2027-01-03']);
     expect(days['2027-01-03']!.k).toBeUndefined();
     expect(pieces(days, '2026-12-28')).toEqual([0, 2]);
-    expect(bestWith([10, 8, 9, 10, 6, 7, 8], 3)).toEqual({ par: 8, k: 1 });
-    expect(bestWith([10, 8, 9, 10, 6, 7, 8], 6)).toEqual({ par: 6, k: 4 });
+    // Used Monday, Tuesday and Saturday; Tuesday and Saturday were borrowed.
+    expect(lent(0b100011, pieces(days, '2026-12-28'))).toBe(2);
+    expect(Object.keys(readDays({ '2027-01-03': { n: 9, p: 'a10f3' }, '2027-01-10': { n: 9, p: 'g1' } }))).toEqual(['2027-01-03']);
   });
 
   it('draws the way of before from the moves alone, and nothing when they do not arrive', () => {
     for (const day of ['2026-12-29', '2027-01-02', '2027-01-03']) {
       const lv = levelOf(day);
-      const { par, k } = lv.sunday ? bestWith(lv.pars!, 6) : { par: lv.par, k: 0 };
-      const p = solve(parse(lv.rows, lv.sunday ? k : lv.big))!.moves;
-      expect(p.length).toBe(par);
-      const ways = retrace(lv, p.join(''), k)!;
+      const p = solve(parse(lv.rows, lv.big, lv.kit))!.moves.map((m) => `${'abcdef'[moveOf(m)[1]] ?? ''}${moveOf(m)[0]}`);
+      expect(p.length).toBe(lv.par);
+      const ways = retrace(lv, p.join(''))!;
       const [x, y] = ways[0]!.at(-1)!;
       expect(lv.rows[y!]![x!], day).toBe('G');
-      expect(retrace(lv, p.slice(0, -1).join(''), k)).toBeNull();
+      expect(retrace(lv, p.slice(0, -1).join(''))).toBeNull();
     }
   });
 });
 
 describe('石けんは止まれない', () => {
-  it('has 86 levels, each solved in just the number of moves it says', () => {
-    expect(CHAPTERS.map((c) => c.levels.length)).toEqual([8, 12, 14, 14, 12, 12, 14]);
-    for (const c of CHAPTERS) c.levels.forEach((lv, i) => expect(solve(parse(lv.rows, lv.big))?.len, `${c.name} ${i + 1}`).toBe(lv.par));
+  it('has 102 levels, each solved in just the number of moves it says', () => {
+    expect(CHAPTERS.map((c) => c.levels.length)).toEqual([8, 12, 14, 14, 12, 12, 14, 16]);
+    for (const c of CHAPTERS) c.levels.forEach((lv, i) => expect(solve(parse(lv.rows, lv.big, lv.kit))?.len, `${c.name} ${i + 1}`).toBe(lv.par));
     const all = CHAPTERS.flatMap((c) => c.levels.map((l) => l.rows.join('')));
-    expect(new Set(all).size).toBe(86);
+    expect(new Set(all).size).toBe(102);
   });
 
   it('keeps the fifteen of the old game, so that their records find them', () => {
@@ -134,7 +136,7 @@ describe('石けんは止まれない', () => {
   });
 
   it('uses a mat on the shortest way of every level that has one', () => {
-    CHAPTERS.forEach((c) => c.levels.forEach((lv, i) => {
+    CHAPTERS.slice(0, 7).forEach((c) => c.levels.forEach((lv, i) => {
       if (!lv.rows.join('').includes('m')) return;
       const L = parse(lv.rows, lv.big);
       let s = begin(L);
@@ -145,6 +147,32 @@ describe('石けんは止まれない', () => {
       });
       expect(on, `${c.name} ${i + 1}`).toBe(true);
     }));
+  });
+
+  it('cannot be done without every one of the pieces a level of the last chapter gives', () => {
+    for (const [i, lv] of CHAPTERS[7]!.levels.entries()) for (let k = 0; k < 6; k++) if (lv.kit! & (1 << k)) expect(solve(parse(lv.rows, 0, lv.kit! & ~(1 << k))), `${i + 1} ${k}`).toBeNull();
+  });
+
+  it('gives each piece its own work for one slide, and then it is gone', () => {
+    const [MOON, FIRE, WATER, WOOD, GOLD, EARTH] = [0, 1, 2, 3, 4, 5];
+    const go = (rows: string[], k: number) => { const L = parse(rows, 0, 63); return slide(L, begin(L), RIGHT, k)!; };
+    const open = ['########', '#S.....#', '#......#', '#G.....#', '########'];
+    const at = (m: Move) => [m.next.x, m.next.y];
+    expect(at(go(open, MOON))).toEqual([2, 3]);
+    expect(at(go(open, EARTH))).toEqual([3, 1]);
+    expect([at(go(open, GOLD)), go(open, GOLD).next.crates]).toEqual([[6, 1], [9]]);
+    const line = ['########', '#S.x=..#', '#..x..G#', '########'];
+    expect(go(line, -1).res).toBe('fall');
+    // Fire: over the drain, but not through the gap.
+    expect(at(go(line, FIRE))).toEqual([3, 1]);
+    // Water: in at one drain, out at the other, and on.
+    expect(go(line, WATER).res).toBe('win');
+    expect(at(go(['########', '#S.o.o.#', '#G.....#', '########'], WOOD))).toEqual([6, 1]);
+    const L = parse(open, 0, 63);
+    expect(slide(L, go(open, EARTH).next, RIGHT, EARTH)).toBeNull();
+    // A piece the level does not give cannot be used.
+    const M = parse(open, 0, 1 << MOON);
+    expect(slide(M, begin(M), RIGHT, EARTH)).toBeNull();
   });
 
   it('slides two worn soaps together, and makes one large soap of them when one runs into the other', () => {

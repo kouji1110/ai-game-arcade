@@ -13,6 +13,18 @@ export function soap(big, n = 0) {
 export const stuck = () => soap(true).replace(/<\/g>$/, `<g transform="translate(5 -9) rotate(-9) scale(1.06)">${soap(false)}</g></g>`);
 /** 1日ぶんのかけら。色は曜日 */
 export const kakera = (hue) => soap(false).replace(IVORY, hue).replace('#dcc59a', '#101b3a').replace('#e6d0a6', '#fff');
+/** かけらの働きの絵。月〜土 */
+const MARKS = [
+  '<path d="M-10 13V-5H10M2-13 11-5 2 3"/>',
+  '<path d="M5-14H14V-5M-5 14H-14V5M14-14 4-4M-14 14-4 4"/>',
+  '<path d="M0-15C7-5 10 0 10 5A10 10 0 0 1-10 5C-10 0-7-5 0-15Z"/>',
+  '<circle cx="5" cy="-4" r="9"/><path d="M-14 13-5 6M-14 3-8 0M-4 15 0 10"/>',
+  '<circle r="13"/><circle r="6"/>',
+  '<path d="M12-13V13M-12 0h.1M-1 0h.1"/>',
+];
+const mark = (k) => `<g fill="none" stroke="${INK}" stroke-width="${k === 5 ? 6 : 4.5}" stroke-linecap="round" stroke-linejoin="round">${MARKS[k]}</g>`;
+/** かけら k を貼った石けん。火だけは、ふくらんで大きい */
+export const dressed = (k, hue) => (k === 1 ? soap(true).replace(IVORY, hue).replace('#e6d0a6', '#fff') : `<g transform="scale(1.32)">${kakera(hue)}</g>`) + `<g class="num"><g transform="translate(0 -3) scale(${k === 1 ? 1.35 : 0.95})">${mark(k)}</g></g>`;
 let cut = 0;
 /** かけらをくっつけた、日曜の石けん。hues: 残っているかけらの色 */
 export function striped(hues, n = 0) {
@@ -91,14 +103,14 @@ export function tags(L, seen) {
 }
 
 /** 動かない物ぜんぶ。plugs: ふさがった排水口 */
-export function board(L, plugs = []) {
+export function board(L, plugs = [], gone = []) {
   const W = (L.w - 2) * 100;
   const H = (L.h - 2) * 100;
   let s = `<rect x="78" y="78" width="${W + 44}" height="${H + 52}" rx="30" fill="${INK}"/><rect x="78" y="78" width="${W + 44}" height="${H + 44}" rx="30" fill="#e9eef7"/>`;
   for (let y = 1; y < L.h - 1; y++) for (let x = 1; x < L.w - 1; x++) s += `<rect x="${x * 100}" y="${y * 100}" width="100.5" height="100.5" fill="${FLOOR[(x + y) % 2]}"/><path d="M${x * 100} ${y * 100 + 50}h100M${x * 100 + 50} ${y * 100}v100" stroke="#304c8c" stroke-width="2"/><path d="M${x * 100} ${y * 100}h100M${x * 100} ${y * 100}v100" stroke="#22396f" stroke-width="5"/><path d="M${x * 100 + 8} ${y * 100 + 20}v-11h12M${x * 100 + 58} ${y * 100 + 70}v-11h12" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="4" stroke-linecap="round"/>`;
   for (let y = 1; y < L.h - 1; y++) for (let x = 1; x < L.w - 1; x++) {
     const k = L.grid[y][x];
-    if (k === 'o') s += at(x, y, oke);
+    if (k === 'o' && !gone.includes(y * L.w + x)) s += `<g data-oke="${y * L.w + x}">${at(x, y, oke)}</g>`;
     if (k === 'm') s += at(x, y, mat);
     if (k === '=') s += at(x, y, gap);
     if (k === 'x') s += at(x, y, drain(plugs.includes(y * L.w + x)));

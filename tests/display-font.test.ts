@@ -1,8 +1,16 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { ALWAYS, COMMON, FONT_PLACEHOLDER, IN_MINCHO, MINCHO_FAMILY, displaySelectors, fillPlaceholder, fontChars, fontFace, headingText, shortHash, slices, unicodeRange, visibleText } from '../scripts/lib/display-font.mjs';
 
+const subsetFont = createRequire(import.meta.url)('subset-font') as (font: Buffer, text: string, how: object) => Promise<Buffer>;
+
 describe('display font subset', () => {
+  it('closes the holes around 「 」 、 。 in headings: palt is in the font, and in what is cut from it (scripts/heading-palt.py)', async () => {
+    const cut = await subsetFont(readFileSync('fonts/m-plus-1-800.woff2'), '点（、）を', { targetFormat: 'sfnt' });
+    expect(cut.includes('palt')).toBe(true);
+  });
+
   it('keeps kana and punctuation even when no page uses them', () => {
     const chars = fontChars([]);
     for (const ch of 'ゐヴ、。「」！？…') expect(chars).toContain(ch);
