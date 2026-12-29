@@ -13,3 +13,4 @@
 - Letters: `node scripts/game-letters.mjs kabe-don`, then `python3 scripts/game-letters-fill.py kabe-don/reggae`.
 - `thumbnail.jpg` is the poster printed with 340px more on both sides (`printSheets` with `left` and `right`), not `poster-thumbs.mjs`, which cuts the sleeve off.
 - 「友だちのかべをたたく」 stands at the end of every night from the second on (第610回): before, only whoever had finished all seven could send, and nothing said so.
+- **The words the player writes are the subtitles (第627回)**: a sound with a translation in the notebook (`book[k].w`, 12 letters) shows it over the neighbour's dots, and over one's own knock. Nobody says whether it is right: wrong ones are the fun, and the end sets them beside the real meaning. At the end of each night the card asks for one sound without words (`toAsk`); it can be left empty. `kabe-don:talk` keeps the talk of the seven nights (16 lines each) for 「わたしの訳で読みかえす」. Both testers (8・8) wrote every night without being told to.

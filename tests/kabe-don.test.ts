@@ -3,7 +3,7 @@ import * as logic from '../public/play/kabe-don/logic.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const { ALL, NIGHTS, begin, dots, fromCode, hear, meaning, nudge, push, toCode } = logic as Any;
+const { ALL, NIGHTS, begin, dots, fromCode, hear, meaning, nudge, push, talkLine, toAsk, toCode } = logic as Any;
 
 /** One way through each night: numbers are what is knocked, words are things pushed through the hatch. */
 const WAY = [
@@ -108,5 +108,17 @@ describe('壁ドンに、返事がきた', () => {
     expect(fromCode('#tonton=ton23z')).toBeNull();
     expect(fromCode('#tonton=<b>')).toBeNull();
     expect(dots([1, 3])).toBe('●　●●●');
+  });
+
+  it('asks at the end of a night for the sound of the neighbour heard most that has no words yet', () => {
+    let l: Any;
+    for (const [who, g] of [[0, [2, 3]], [0, [2, 3]], [1, [1]], [0, [2, 1]], [0, [2, 3]], [1, [6, 3]]] as Any) l = talkLine(l, who, g);
+    expect(l).toHaveLength(5); // the same sound twice in a row is one line
+    const book: Any = { '2-3': { m: [], w: '' }, '2-1': { m: [], w: '' }, '6-3': { m: [], w: '' } };
+    expect(toAsk(l, book)).toBe('2-3');
+    book['2-3'].w = '大根？';
+    expect(toAsk(l, book)).toBe('2-1');
+    book['2-1'].w = 'はい';
+    expect(toAsk(l, book)).toBe(''); // never one's own
   });
 });

@@ -134,7 +134,7 @@ function check(s, a) {
     if (s.pot === 'here' && !s.gotMikan && !s.cough) {
       s.cough = true;
       s.asked = 0;
-      a.push(W(1100), SAY('あたたかい。\nまだ何か、すすめてくれるらしい。'), W(1100), K(4, 3), { t: 'peek', what: 4 }, NOTE([4, 3], 'こう聞かれたとき、みかんが見えた'), SAY('せきが出て、返事ができないうちに、みかんは引っこんだ。\nもう聞いてこない。'));
+      a.push(W(1100), SAY('あたたかい。\nまだ何か、すすめてくれるらしい。'), W(1100), K(4, 3), { t: 'peek', what: 4 }, NOTE([4, 3], 'こう聞かれたとき、みかんが見えた'), SAY('返事をしようとしたら、せきが出た。\nみかんは引っこんで、もう聞いてこない。'));
     }
   }
   if (n === 5 && s.want.length === 0 && !s.done.includes(1)) {
@@ -536,11 +536,25 @@ export function push(state, what) {
 /** だまっていると、もう一度聞かれる */
 export function nudge(s) {
   if (s.night === 6 && s.step === 7) return [K(6, 1)];
-  if (s.night === 6 && s.step > 0) return s.step === 4 ? [K(5)] : [K(3)];
+  if (s.night === 6 && s.step > 0) return [K(s.step === 4 ? 5 : 3), SAY(`となりは、${s.step === 4 ? 5 : 3}をたたいて待っている。\nつぎの数を、わたしがたたく番だ。`)];
   if (s.begs) return [K(2, 1)];
   if (s.tells && s.pot !== 'here') return [...TELL];
   if ((s.night === 1 || s.night === 4) && s.asked === 2) return [K(s.asked, 3), { t: 'peek', what: s.asked }]; // 何のことか、見て分かるように
   return s.asked ? [K(s.asked, 3)] : [];
+}
+
+/** 夜の会話に1つ足す。同じ人が同じ音をくりかえしたら、1つに。長い夜は、あとの16こ */
+export function talkLine(list, who, g) {
+  const k = g.join('-');
+  const l = list ?? [];
+  const same = l.at(-1)?.[0] === who && l.at(-1)[1] === k;
+  return same ? l : [...l, [who, k]].slice(-16);
+}
+/** 夜のおわりに訳を聞く音。となりが言って、まだ訳のない、いちばん長く聞いてきたもの */
+export function toAsk(list, book) {
+  const n = {};
+  for (const [who, k] of list ?? []) if (!who && k.includes('-') && book[k] && !book[k].w) n[k] = (n[k] ?? 0) + 1;
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0] ?? '';
 }
 
 /** 友だちに送るノック。数字2〜3つと、たしかめの1字 */
