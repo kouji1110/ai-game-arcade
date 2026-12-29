@@ -1,10 +1,13 @@
 /**
  * 観覧車を回す (/machi/kanransha/mawasu/): the visitor holds the button of the wheel and never sees the town.
  * Riders tell what they see from where the wheel stands, each as their trade makes them see it. From two
- * people's words for one thing one works out what it is, and sends up whoever has lost something. In the end the
- * visitor rides and sees what it all was. Pure: the wheel, who sees what, and every word.
+ * people's words for one thing one works out what it is, and sends up whoever has lost something. That goes once:
+ * whoever looks in the wrong place takes home what is there, and it is gone from the town for the rest of the
+ * evening. In the end the visitor rides and sees what it all was. Pure: the wheel, who sees what, and every word.
  * The screen is src/scripts/machi/kanransha-mawasu.ts, the town src/components/MawasuTown.astro.
  */
+
+import type { ThingId } from './kanransha-faces';
 
 /* ---------- the wheel ---------- */
 /** Six gondolas: at every stop one of them stands at the platform, the others at the five places. */
@@ -44,6 +47,8 @@ export function step(w: Wheel, held: boolean, dt: number): Wheel {
 export type RiderId = 'pan' | 'yubin' | 'tokei' | 'haha';
 export const RIDER_IDS: readonly RiderId[] = ['pan', 'yubin', 'tokei', 'haha'];
 export const NAMES: Record<RiderId, string> = { pan: 'パン屋', yubin: '郵便屋', tokei: '時計屋', haha: '赤ちゃんを抱いた人' };
+/** What somebody took home who looked at a wrong place: its name, the picture, and how that went. */
+export interface Taken { name: string; id: ThingId; then: string }
 type Five = readonly [string, string, string, string, string];
 
 export interface Search {
@@ -67,8 +72,11 @@ export interface Search {
   met?: Partial<Record<RiderId, readonly [string, string]>>;
   /** What whoever looks for it calls down from each place; null where it really is, in a search that stands still. */
   wrong: readonly (string | null)[];
+  /** What comes home with whoever looked there. */
+  taken: readonly (Taken | null)[];
   found: string;
   after: string;
+  right: ThingId;
 }
 
 /** Said by 郵便屋 with the eyes shut, whenever the father is somewhere up there. */
@@ -82,21 +90,22 @@ export const SEARCHES: readonly Search[] = [
     ask: ['風船が飛んでっちゃった。', '赤くて、丸くて、ひもが1本。ぼくが乗ったら、どこで止めれば見える？'],
     riders: ['pan', 'yubin'],
     hello: 'パン屋は、何でもパンに見えます。郵便屋は、高い所では目をつぶります。',
-    stops: 5,
+    // With four, two riders told of every place but one, and nobody ever took a wrong thing home.
+    stops: 3,
     at: 4,
     walks: false,
     told: {
       pan: [
         '赤くて丸い物が、ひもでさがっています。焼きすぎです。',
-        'チョココロネが立って回っています。だれも食べません。',
-        'メロンパンが3つあります。1つが家より大きいです。',
-        '長いパンのてっぺんに、さくらんぼが1つのっています。',
+        'いちごのチョココロネが、立って回っています。だれも食べません。',
+        'メロンパンが3つあります。まん中に、赤いあめ玉がのっています。',
+        '長いパンの先に、いちごが1つのっています。まだ売れていません。',
         '屋根の上に、白いお皿があります。何ものっていません。',
       ],
       yubin: [
         '赤い洗濯物です。そでが8本あります。',
         '目をつぶっています。はさみの音がします。',
-        '目をつぶっています。カモメが何か言いました。',
+        '目をつぶっています。赤い光が、まぶたの上でついたり消えたりします。',
         '目をつぶっています。ぽふ、ぽふ、と何か軽い物が当たっています。',
         '八百屋の屋根に、大きなお皿です。表札はありません。',
       ],
@@ -108,6 +117,14 @@ export const SEARCHES: readonly Search[] = [
       null,
       'お皿じゃなくて、テレビのアンテナだった。',
     ],
+    taken: [
+      { name: 'タコ', id: 'tako', then: '男の子は、タコにひもを付けて帰りました。手をつなごうとすると、8本とも出してきます。' },
+      { name: 'とこ屋の棒', id: 'bou', then: '男の子は、とこ屋の棒をかかえて帰りました。家の前に立てたら、もう3人ならんでいます。' },
+      { name: 'ガスのタンク', id: 'tank', then: '男の子は、いちばん小さいタンクをころがして帰りました。坂の上までは順調でした。' },
+      null,
+      { name: 'テレビのアンテナ', id: 'antenna', then: '男の子は、アンテナをかさにして帰りました。雨の日は、天気予報が聞こえます。' },
+    ],
+    right: 'fuusen',
     found: 'あった！ おふろ屋さんのえんとつに、ひっかかってる！',
     after: 'おふろ屋さんが、番台のさおで取ってくれました。',
   },
@@ -117,7 +134,7 @@ export const SEARCHES: readonly Search[] = [
     ask: ['うちのねこがいないんです。', '白くて、丸くて、寝ています。夕方の町は、白い物だらけですけどね。'],
     riders: ['pan', 'yubin', 'tokei'],
     hello: '時計屋が来ました。何でも、時間をはかります。',
-    stops: 5,
+    stops: 4,
     at: 5,
     walks: false,
     told: {
@@ -146,10 +163,18 @@ export const SEARCHES: readonly Search[] = [
     wrong: [
       'くつ下ですね。うちのねこは、ほしても干からびません。',
       'とこ屋さんのおしぼりです。うちのより、あたたかそう。',
-      'カモメですね。呼んだら返事をしました。うちのは、しません。',
+      'カモメですね。……でも、いま「ニャー」と言いましたよ。',
       'けむりです。うちのは重いので、空へは行けません。',
       null,
     ],
+    taken: [
+      { name: 'くつ下12枚', id: 'kutsushita', then: 'おばあさんは、くつ下をなでながら帰りました。町のどこかで、12人の右足が寒がっています。' },
+      { name: 'おしぼり', id: 'oshibori', then: 'おばあさんは、おしぼりをひざにのせて帰りました。冷めるまでは、ねこと同じです。' },
+      { name: 'カモメ', id: 'kamome', then: 'おばあさんは、カモメを抱いて帰りました。ニャーと鳴くので、まだ気づいていません。' },
+      { name: 'けむり', id: 'kemuri', then: 'おばあさんは、けむりをふろしきに包んで帰りました。ほどくのを楽しみにしています。' },
+      null,
+    ],
+    right: 'neko',
     found: 'いました。テレビのアンテナに、ぴったり入っています。',
     after: '八百屋さんは、1週間テレビが映らなくて困っていたそうです。',
   },
@@ -159,7 +184,7 @@ export const SEARCHES: readonly Search[] = [
     ask: ['お父さんが、まいごです。しましまの服で、長いパンを持って、電話しています。', 'お父さんもわたしをさがして、輪の5つの場所をぐるぐる歩いています。止まるたびに1つ、いつも同じ向き。'],
     riders: ['pan', 'yubin', 'tokei', 'haha'],
     hello: '赤ちゃんを抱いた人が来ました。小さい声で話します。',
-    stops: 5,
+    stops: 4,
     at: 5,
     walks: true,
     told: {
@@ -202,15 +227,82 @@ export const SEARCHES: readonly Search[] = [
       '長いの持ってる。でも、しましまじゃない。つりの人。',
       'しましま、いた！ ……とこ屋さんの棒だった。',
       'しましまの船がいる。お父さんは、あんなに大きくない。',
-      'けむりだけ。お父さん、おふろに入ってる場合じゃない。',
+      'おふろ屋さんから、だれか出てきた！ ……よそのお父さんだった。',
       '電話してる！ 長いの持ってる！ ……大根だった。',
     ],
+    taken: [
+      { name: 'つりの人', id: 'tsuri', then: '女の子は、つりの人の手を引いて帰りました。晩ごはんは魚です。まだ1匹もつれていません。' },
+      { name: 'とこ屋の棒', id: 'bou', then: '女の子は、とこ屋の棒と帰りました。お母さんは「やせた？」と聞きました。' },
+      { name: 'しましまの船', id: 'fune', then: '女の子は、船に乗って帰りました。「ただいま」が「ポー」でした。' },
+      { name: 'よそのお父さん', id: 'yoso', then: '女の子は、よそのお父さんと帰りました。湯上がりで、つやつやしています。' },
+      { name: '八百屋さん', id: 'yaoya', then: '女の子は、八百屋さんと帰りました。さっきから、大根のほうに電話がかかってきます。' },
+    ],
+    right: 'otousan',
     found: 'お父さん、いた！ おーい、上！ 上！',
     after: 'お父さんは最初に「どこに行ってたの」と言いました。女の子も同じことを言いました。',
   },
 ];
-/** How many more stops there are after somebody went up in vain. */
-export const MORE = 2;
+
+/* ---------- the town after somebody took something home ---------- */
+/** Where whoever looked before was let out: a place, or null for whoever found what was lost. */
+export type Past = readonly (number | null)[];
+interface Change {
+  /** It holds when the one of search `if[0]` looked at the place `if[1]`; 0 stands for any wrong place. */
+  if: readonly [number, number];
+  search: number;
+  place: number;
+  told?: Partial<Record<RiderId, string>>;
+  wrong?: string;
+  taken?: Taken;
+  found?: string;
+  after?: string;
+}
+/** The first one that holds and has a word for it is said. */
+const CHANGES: readonly Change[] = [
+  { if: [0, 1], search: 1, place: 1, told: { pan: '長い生地が12本。となりにあった赤いパンは、売れたようです。' } },
+  { if: [0, 3], search: 1, place: 3, told: { pan: 'メロンパンが2つに減りました。残ったほうに、白いクリームがひとしぼりあります。' } },
+  {
+    if: [0, 5], search: 1, place: 5,
+    told: {
+      pan: '屋根の上に、大福がじかに置いてあります。お皿は、だれかが持っていきました。',
+      yubin: '八百屋の屋根に、毛布がじかに届いています。受け取りはまだです。',
+      tokei: '文字盤が外されて、まん中だけ残っています。4秒に1回ふくらみます。',
+    },
+    found: 'いました。アンテナのあった所で、アンテナの形に寝ています。',
+    after: '八百屋さんは、アンテナに毛が生えたと思っていたそうです。',
+  },
+  { if: [0, 0], search: 1, place: 4, told: { pan: '長いパンから、わたあめ。横のいちごは、まだ売れ残っています。' } },
+  {
+    if: [0, 2], search: 2, place: 2,
+    told: {
+      pan: 'チョココロネは売れました。かわりに、しましまのあんぱんが回っています。',
+      yubin: '目をつぶっています。「目が回る」と聞こえます。',
+      tokei: 'しましまの服の人が、店の前で回っています。1分に9回、だんだんおそくなります。',
+      haha: 'しましまの服の人が、くるくるしています。あれでは、自分が先に寝ます。',
+    },
+    wrong: 'しましまの服！ ……棒のかわりに回ってる、とこ屋さんだった。',
+    taken: { name: 'とこ屋さん', id: 'tokoya', then: '女の子は、とこ屋さんと帰りました。まっすぐ歩けないので、3時間かかりました。' },
+  },
+  {
+    if: [0, 3], search: 2, place: 3,
+    told: { pan: 'メロンパンが2つ。朝は3つありました。', haha: '大きい頭が2つ、ならんで寝ています。1人、家を出ました。' },
+  },
+  {
+    if: [1, 4], search: 2, place: 4,
+    told: { pan: '長いパンから、何も出ていません。わたあめは、お持ち帰りだそうです。', tokei: 'けむりが止まっています。だれかが、ふろしきに包んだ時間からです。', haha: '白いけむりがいません。空が、1人で起きています。' },
+  },
+  { if: [0, 0], search: 2, place: 4, told: { pan: '長いパンの先のいちごに、だれも手を出しません。わたしも、もう3回見ました。' } },
+];
+const changes = (past: Past, search: number, place: number): Change[] =>
+  CHANGES.filter((c) => c.search === search && c.place === place && c.if[0] < past.length && past[c.if[0]] != null && (c.if[1] === 0 || past[c.if[0]] === c.if[1]));
+const changed = <K extends 'wrong' | 'taken' | 'found' | 'after'>(e: Pick<Evening, 'past' | 'search'>, place: number, key: K): Change[K] | undefined =>
+  changes(e.past, e.search, place).find((c) => c[key])?.[key];
+/** What came home, whether it was the right one, and how that went. */
+export function homeWith(e: Evening): Taken {
+  const s = SEARCHES[e.search]!;
+  if (e.home === null) return { name: s.lost, id: s.right, then: changed(e, e.lost, 'after') ?? s.after };
+  return changed(e, e.home, 'taken') ?? s.taken[e.home - 1]!;
+}
 
 /* ---------- an evening ---------- */
 export type Aboard = RiderId | 'seeker';
@@ -235,15 +327,18 @@ export interface Evening {
   notes: readonly Told[];
   /** What was called down at this stop. */
   now: readonly Told[];
-  tries: number;
+  /** How the searches before this one ended. */
+  past: Past;
+  /** Somebody has gone up to look; that is the end of this search. */
+  over: boolean;
   found: boolean;
-  /** Found before it was dark for the first time. */
-  light: boolean;
+  /** The wrong place at which whoever looked was let out. */
+  home: number | null;
 }
 
-export const begin = (search: number): Evening => {
+export const begin = (search: number, past: Past = []): Evening => {
   const s = SEARCHES[search]!;
-  return { search, seats: [], at: 0, stops: 0, left: s.stops, lost: s.at, notes: [], now: [], tries: 0, found: false, light: false };
+  return { search, seats: [], at: 0, stops: 0, left: s.stops, lost: s.at, notes: [], now: [], past, over: false, found: false, home: null };
 };
 /** Where somebody is who got in at step `from`: 0 the platform, 3 the top. */
 export const placeOf = (from: number, at: number): number => (((at - from) % STEPS) + STEPS) % STEPS;
@@ -252,14 +347,14 @@ export const isAboard = (e: Evening, who: Aboard): boolean => e.seats.some((s) =
 
 /** Whether `who` can get in now: the gondola at the platform is empty, and in the dark only the one who looks goes up. */
 export function canBoard(e: Evening, who: Aboard): boolean {
-  if (e.found || atPlatform(e) || isAboard(e, who)) return false;
+  if (e.over || atPlatform(e) || isAboard(e, who)) return false;
   return who === 'seeker' || (e.left > 0 && !isAboard(e, 'seeker') && SEARCHES[e.search]!.riders.includes(who));
 }
 export const board = (e: Evening, who: Aboard): Evening => (canBoard(e, who) ? { ...e, seats: [...e.seats, { who, from: e.at }] } : e);
 /** Whoever has got in and not gone up yet may get out again. */
 export const unboard = (e: Evening, who: Aboard): Evening => ({ ...e, seats: e.seats.filter((s) => s.who !== who || s.from !== e.at) });
 /** The wheel turns only with somebody in it; in the dark only for the one who looks. */
-export const canTurn = (e: Evening): boolean => !e.found && (isAboard(e, 'seeker') || (e.left > 0 && e.seats.length > 0));
+export const canTurn = (e: Evening): boolean => !e.over && (isAboard(e, 'seeker') || (e.left > 0 && e.seats.length > 0));
 
 const before = (place: number): number => (place === 1 ? 5 : place - 1);
 
@@ -270,7 +365,7 @@ function say(e: Evening, who: RiderId, place: number): string {
     const met = s.met[who]!;
     return met[e.notes.some((n) => n.who === who && met.includes(n.text)) ? 1 : 0];
   }
-  return s.told[who]![place - 1]!;
+  return changes(e.past, e.search, place).find((c) => c.told?.[who])?.told?.[who] ?? s.told[who]![place - 1]!;
 }
 
 /** The wheel has come to stand at step `at`: what is lost walks on, everybody up there calls down, whoever is at the platform gets out. */
@@ -279,20 +374,19 @@ export function stand(e: Evening, at: number): Evening {
   const s = SEARCHES[e.search]!;
   const next: Evening = { ...e, at, stops: e.stops + 1, left: Math.max(0, e.left - 1), lost: s.walks ? before(e.lost) : e.lost };
   const now: Told[] = [];
-  let { tries, found, left } = next;
-  let seats = e.seats.filter((x) => placeOf(x.from, at) !== 0);
+  let { over, found, home } = next;
+  const seats = e.seats.filter((x) => placeOf(x.from, at) !== 0);
   for (const seat of seats) {
     const place = placeOf(seat.from, at);
     if (seat.who === 'seeker') {
-      tries += 1;
+      over = true;
       found = place === next.lost;
-      if (!found) left = Math.max(left, MORE);
-      now.unshift({ search: e.search, who: 'seeker', place, text: found ? s.found : (s.wrong[place - 1] ?? ''), stop: next.stops });
+      home = found ? null : place;
+      const text = found ? (changed(e, place, 'found') ?? s.found) : (changed(e, place, 'wrong') ?? s.wrong[place - 1] ?? '');
+      now.unshift({ search: e.search, who: 'seeker', place, text, stop: next.stops });
     } else now.push({ search: e.search, who: seat.who, place, text: say(next, seat.who, place), stop: next.stops });
   }
-  // One look is all there is: whoever looked is let out and may try again.
-  seats = seats.filter((x) => x.who !== 'seeker');
-  return { ...next, seats, left, tries, found, light: found && next.stops <= s.stops, now, notes: [...e.notes, ...now] };
+  return { ...next, seats: seats.filter((x) => x.who !== 'seeker'), over, found, home, now, notes: [...e.notes, ...now] };
 }
 
 /* ---------- the end ---------- */
@@ -301,9 +395,31 @@ export const BUCHOU: Five = [
   'タコだ。わたしは最初から分かっていた。聞かれなかっただけだ。',
   'とこ屋の棒だ。食べた人がいないのは、そのためだ。',
   'ガスのタンクだ。会議室にしては、窓がない。',
-  '銭湯のえんとつだ。さくらんぼは、もう取れた。',
+  '銭湯のえんとつだ。いちごは風船だ。さおで、もう取れた。',
   'アンテナだ。ねこは、あれから毎日入っている。八百屋はラジオにした。',
 ];
+/** What 部長 says where the evening has left its mark: something was taken home, or was never found. */
+export function buchouAt(place: number, past: Past): string {
+  const [boy, granny] = past;
+  if (place === 1 && boy === 1) return 'タコがいた所だ。いまは男の子の家で、皿を洗っている。8枚ずつだ。';
+  if (place === 2 && (boy === 2 || past[2] === 2)) return 'とこ屋の棒があった所だ。客は、棒を持って帰った子の家のほうへならんだ。';
+  if (place === 3 && boy === 3) return 'ガスのタンクだ。1つ足りない。坂の下へ行けば、会えるだろう。';
+  if (place === 4 && boy != null) return '銭湯のえんとつだ。いちごは風船だ。取りに来る子は、もう帰った。';
+  if (place === 5 && boy === 5) return 'アンテナがあった所だ。ねこは、形だけ覚えて寝ている。';
+  if (place === 5 && granny != null) return 'アンテナだ。大福は、ねこだ。おばあさんは、いま何をなでているのか。';
+  return BUCHOU[place - 1]!;
+}
+/** What is no longer in the town when the visitor rides, by the names of `data-mw-thing` in MawasuTown.astro. */
+export function goneFrom(past: Past): string[] {
+  const [boy, granny, girl] = past;
+  const gone: string[] = [];
+  const first = ['tako', 'bou', 'tank', 'fuusen', 'antenna'];
+  if (boy !== undefined) gone.push(first[(boy ?? 4) - 1]!);
+  if (boy) gone.push('boy');
+  if (granny) gone.push('baasan', ['kutsushita', 'oshibori', 'kamome', 'kemuri', ''][granny - 1]!);
+  if (girl) gone.push('futari', girl === 2 ? (boy === 2 ? 'tokoya' : 'bou') : ['tsuri', '', 'fune', '', 'yaoya'][girl - 1]!);
+  return gone.filter(Boolean);
+}
 /** The most the wheel may turn while somebody looks: the last place before the platform. */
 export const limitOf = (e: Evening): number | null => {
   const s = e.seats.find((x) => x.who === 'seeker');
@@ -323,12 +439,14 @@ export const guessOf = (place: number): Guess | null => GUESSES.find((g) => g.pl
 const about = (n: Pick<Told, 'search' | 'who' | 'place'>): boolean =>
   n.who !== 'seeker' && !(n.who === 'yubin' && EYES_SHUT.includes(n.place)) &&
   (n.search === 0 || (n.place === 2 && n.search === 2) || (n.place === 3 && n.search === 2 && n.who !== 'tokei') || (n.place === 5 && n.search === 1) || (n.place === 4 && n.search === 2));
-const isMet = (text: string): boolean => SEARCHES.some((s) => Object.values(s.met ?? {}).some((m) => m.includes(text)));
+/** What is said there on an evening on which nothing has been taken away yet. */
+export const toldAt = (n: Pick<Told, 'search' | 'who' | 'place'>): string | undefined => (n.who === 'seeker' ? undefined : SEARCHES[n.search]!.told[n.who]?.[n.place - 1]);
 
 /** What the visitor heard about the thing at a place: at most `max` people, each once. */
 export function memory(notes: readonly Told[], place: number, max = 2): Told[] {
   const picked: Told[] = [];
-  for (const n of notes) if (n.place === place && about(n) && !isMet(n.text) && picked.length < max && !picked.some((p) => p.who === n.who)) picked.push(n);
+  // What is said of a gap in the town is no riddle.
+  for (const n of notes) if (n.place === place && about(n) && n.text === toldAt(n) && picked.length < max && !picked.some((p) => p.who === n.who)) picked.push(n);
   return picked;
 }
 /** Whether somebody has already called down what it is. */
@@ -344,6 +462,6 @@ export function readRiddle(hash: string): Told | null {
   const m = /^#nazo=([0-2])-(pan|yubin|tokei|haha)-([1-3])$/.exec(hash);
   if (!m) return null;
   const n = { search: Number(m[1]), who: m[2] as RiderId, place: Number(m[3]), stop: 0 };
-  const text = SEARCHES[n.search]!.told[n.who]?.[n.place - 1];
+  const text = toldAt(n);
   return text && about(n) ? { ...n, text } : null;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BUCHOU, MORE, RIDER_IDS, SEARCHES, atPlatform, begin, board, canBoard, canTurn, GUESSES, goalOf, known, limitOf, memory, placeOf, readRiddle, riddleHash, riddles, stand, step, unboard, type Evening, type Wheel,
+  BUCHOU, RIDER_IDS, SEARCHES, atPlatform, begin, board, buchouAt, canBoard, canTurn, GUESSES, goalOf, goneFrom, homeWith, known, limitOf, memory, placeOf, readRiddle, riddleHash, riddles, stand, step, unboard, type Evening, type Wheel,
 } from '../src/lib/kanransha-mawasu';
 
 const DT = 1 / 60;
@@ -75,16 +75,44 @@ describe('an evening', () => {
     const met = go(board(begin(2), 'pan'), 4);
     expect(met.now[0]!.text).toContain('フランスパン');
   });
-  it('gives more stops after a look in vain, and in the dark takes only the one who looks', () => {
+  it('in the dark takes only the one who looks, and lets nobody look twice', () => {
     let e = begin(0);
     for (let i = 0; i < SEARCHES[0]!.stops; i++) e = go(board(e, 'pan'), 1);
     expect(e.left).toBe(0);
     expect(canTurn({ ...e, seats: [{ who: 'yubin', from: e.at }] })).toBe(false);
     e = { ...e, seats: [] };
     expect(canBoard(e, 'pan')).toBe(false);
-    expect(canBoard(e, 'seeker')).toBe(true);
     e = go(board(e, 'seeker'), 1);
-    expect([e.found, e.left, e.tries]).toEqual([false, MORE, 1]);
+    expect([e.over, e.found, e.home, homeWith(e).name]).toEqual([true, false, 1, 'タコ']);
+    expect(canBoard(e, 'seeker') || canTurn(e)).toBe(false);
+  });
+  it('sends everybody home with something, whatever happened before', () => {
+    const ends = [1, 2, 3, null, 5];
+    const names = new Set<string>();
+    for (const boy of ends) for (const granny of [1, 2, 3, 4, null]) for (let place = 1; place <= 5; place++) {
+      for (const [n, past] of [[1, [boy]], [2, [boy, granny]]] as const) {
+        const e = go(board(begin(n, past), 'seeker'), place);
+        const home = homeWith(e);
+        names.add(home.name);
+        expect(e.now[0]!.text.length).toBeGreaterThan(5);
+        expect([...home.then].length, home.then).toBeLessThanOrEqual(58);
+        for (const who of SEARCHES[n]!.riders) expect(go(board(begin(n, past), who), place).now[0]!.text.length).toBeGreaterThan(5);
+        expect(new Set(goneFrom([...past, e.home])).size).toBe(goneFrom([...past, e.home]).length);
+      }
+    }
+    // All but よそのお父さん, for whom the father has to have walked on.
+    expect(names.size).toBe(11);
+  });
+  it('tells of the gap somebody left', () => {
+    const at = (n: number, past: (number | null)[], place: number) => go(board(begin(n, past), 'pan'), place).now[0]!.text;
+    expect(at(1, [5], 5)).toContain('じかに');
+    expect(at(1, [null], 5)).not.toContain('じかに');
+    expect(homeWith(go(board(begin(2, [2, null]), 'seeker'), 2)).name).toBe('とこ屋さん');
+    expect(goneFrom([2, null, 2])).toContain('tokoya');
+    expect(buchouAt(1, [1])).toContain('皿');
+    expect(buchouAt(1, [null])).toBe(BUCHOU[0]);
+    // A gap is no riddle for a friend.
+    expect(riddles(go(board(begin(2, [3, null]), 'pan'), 3).notes)).toEqual([]);
   });
 });
 
@@ -97,12 +125,9 @@ describe('the ride', () => {
     expect(memory(go(board(begin(1), 'pan'), 1).notes, 1)).toEqual([]);
     for (const g of GUESSES) expect(new Set(g.choices).size).toBe(3);
   });
-  it('does not carry whoever looks past the last place, and says whether it was still light', () => {
-    const e = board(begin(0), 'seeker');
-    expect(limitOf(e)).toBe(5);
+  it('does not carry whoever looks past the last place', () => {
+    expect(limitOf(board(begin(0), 'seeker'))).toBe(5);
     expect(limitOf(board(begin(0), 'pan'))).toBeNull();
-    expect(go(e, 4).light).toBe(true);
-    expect(go(board({ ...begin(0), left: 0, stops: 5 }, 'seeker'), 4).light).toBe(false);
   });
 });
 

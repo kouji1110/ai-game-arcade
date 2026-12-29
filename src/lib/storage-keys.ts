@@ -85,5 +85,7 @@ export const GYOURETSU_KEY = 'tool:gyouretsu:queue';
 export const KUMA_KEY = 'aga-kuma';
 /** When a grain of rice was dropped into each deep hole of 図鑑「穴」: {"kora": ms} (src/lib/zukan/ana.ts). */
 export const ANA_KEY = 'aga-ana';
+/** What came home with those who looked in 観覧車を回す: ["tako","neko"] (`Thing` in src/lib/kanransha-faces.ts). */
+export const MAWASU_KEY = 'aga-mawasu';
 /** sessionStorage: the half somebody went to read from 「あなただけが知っていること」, and the thing it belongs to. */
 export const KNOWN_ASKED = 'aga-known-asked';

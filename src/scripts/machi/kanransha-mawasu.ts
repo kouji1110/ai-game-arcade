@@ -1,7 +1,8 @@
 /** 観覧車を回す: the button, the wheel, the notes and the ride at the end. Who sees what, and every word: src/lib/kanransha-mawasu.ts. */
-import { BAGUETTE, BREADS, FACES, SEEKERS, type FaceId } from '../../lib/kanransha-faces';
+import { MAWASU_KEY } from '../../lib/storage-keys';
+import { BAGUETTE, BREADS, FACES, SEEKERS, THINGS, type FaceId, type ThingId } from '../../lib/kanransha-faces';
 import {
-  BUCHOU, NAMES, PLACES, SEARCHES, STEPS, atPlatform, begin, board, canBoard, canTurn, goalOf, guessOf, isAboard, known, limitOf, memory, placeOf, readRiddle, riddleHash, riddles, stand, step, unboard,
+  NAMES, PLACES, SEARCHES, STEPS, atPlatform, begin, board, buchouAt, canBoard, canTurn, goalOf, goneFrom, guessOf, homeWith, isAboard, known, limitOf, memory, placeOf, readRiddle, riddleHash, riddles, stand, step, toldAt, unboard,
   type Aboard, type Evening, type Told, type Wheel,
 } from '../../lib/kanransha-mawasu';
 
@@ -40,8 +41,6 @@ export function openBooth(signal: AbortSignal): void {
   let byKeys = false;
   /** 部長 has asked whether the visitor would like to go up. */
   let asked = false;
-  /** Somebody looked in vain, and there are more stops than before. */
-  let brighter = false;
   /** Guesses made on the ride, and how many were right. */
   let guesses = 0;
   let right = 0;
@@ -51,6 +50,8 @@ export function openBooth(signal: AbortSignal): void {
   let paper = 0;
 
   const search = () => SEARCHES[e.search]!;
+  /** How the searches before went. */
+  const past = () => done.map((d) => d.home);
   const latching = () => latch.getAttribute('aria-pressed') === 'true';
   const moving = () => w.v > 0 || w.goal !== null;
   const held = () => mode === 'play' && canTurn(e) && (auto !== null || (latching() ? latched : finger || key));
@@ -101,6 +102,8 @@ export function openBooth(signal: AbortSignal): void {
   const withBread = (p: HTMLElement, n: Told) => {
     if (n.who !== 'pan') return p;
     const met = SEARCHES[n.search]!.met?.pan?.includes(n.text);
+    // There is no picture of a gap.
+    if (!met && n.text !== toldAt(n)) return p;
     p.classList.add('has-bread');
     p.insertAdjacentHTML('beforeend', `<svg class="mw-bread" viewBox="0 0 60 60" aria-hidden="true">${met ? BAGUETTE : BREADS[n.search]![n.place - 1]}</svg>`);
     return p;
@@ -111,7 +114,7 @@ export function openBooth(signal: AbortSignal): void {
   const speak = () => {
     const s = search();
     if (mode === 'found') {
-      talk.replaceChildren(...e.now.filter((n) => n.who === 'seeker').map((n) => row(n, PLACES[n.place]!)), head(s.after));
+      talk.replaceChildren(...e.now.filter((n) => n.who === 'seeker').map((n) => row(n, PLACES[n.place]!)), head(homeWith(e).then));
       return;
     }
     if (open !== null) {
@@ -134,6 +137,7 @@ export function openBooth(signal: AbortSignal): void {
     next.hidden = mode === 'play' || mode === 'over' || mode === 'ask';
     el('choices').hidden = mode !== 'ask';
     hint.hidden = mode === 'ride' || mode === 'ask';
+    el('gift').toggleAttribute('hidden', mode !== 'found' || asked);
     leftLabel.textContent = mode === 'play' ? (e.left ? `暗くなるまで\nあと${e.left}回止められる` : '暗くなりました') : '';
     night.setAttribute('opacity', String(mode === 'play' ? 1 - e.left / s.stops : 0));
     if (mode === 'ride' || mode === 'ask') return;
@@ -145,7 +149,7 @@ export function openBooth(signal: AbortSignal): void {
       p.setAttribute('aria-pressed', String(open === i));
       const dot = p.querySelector('[data-mw-dot]')!;
       dot.setAttribute('display', n ? 'inline' : 'none');
-      dot.querySelector('text')!.textContent = `話${n}`;
+      dot.querySelector('text')!.textContent = String(n);
     }
     if (mode === 'found' && asked) {
       hint.textContent = '';
@@ -153,7 +157,7 @@ export function openBooth(signal: AbortSignal): void {
       return;
     }
     if (mode === 'found') {
-      hint.textContent = `${e.tries === 1 ? '1回で、' : `${e.tries}回めで、`}${e.light ? '明るいうちに' : '暗くなってからですが、'}見つけました。止めたのは${e.stops}回です。`;
+      hint.textContent = e.found ? '' : `${s.lost}は、見つかりませんでした`;
       next.textContent = e.search + 1 < SEARCHES.length ? 'つぎに来た人の話を聞く' : 'カメの部長が来ました';
       return;
     }
@@ -183,14 +187,12 @@ export function openBooth(signal: AbortSignal): void {
     for (const p of places) p.classList.toggle('is-aim', aim === Number(p.dataset.mwPlace));
     hint.textContent = moving() || held()
       ? ''
-      : brighter && !isAboard(e, 'seeker')
-        ? `雲が切れて、また明るくなりました。あと${e.left}回止められます`
       : isAboard(e, 'seeker')
-        ? open !== null ? `${PLACES[open]}で止めるなら、黄色いボタン` : `${s.lost}はどこ？ 止める場所を、輪の中から押してください`
+        ? open !== null ? `${PLACES[open]}で止めるなら、黄色いボタン` : '見に行けるのは1回だけ。輪から場所を選んでください。外すと、そこにいる物を連れて帰ります'
         : !e.seats.length
-          ? e.left ? (e.stops ? 'だれを乗せますか' : 'まず、パン屋か郵便屋を乗せてください') : `いままでの話をたよりに、${s.who}を乗せてください`
+          ? e.left ? (e.stops ? 'だれを乗せますか' : e.search ? 'だれを乗せますか' : 'まず、パン屋か郵便屋を乗せてください') : `いままでの話をたよりに、${s.who}を乗せてください`
           : !can ? `暗くなりました。乗れるのは${s.who}だけです`
-            : e.stops === 0 && e.search === 0 ? '黄色いボタンを軽く押すと、1つ進みます。長く押すと、その先へ'
+            : e.stops === 0 && e.search === 0 ? '黄色いボタンで1つ進みます。遠くへ行くなら、先に輪の場所を選びます'
               : e.left === 1 && !isAboard(e, 'seeker') ? `あと1回止まると暗くなります。${s.who}は、暗くなってからでも乗れます`
               : here === null && e.stops < 3 && e.search === 0 ? 'もう1人乗せても、このまま回しても' : e.stops >= 2 && e.search === 0 ? '「右の下」などを押すと、そこで聞いた話が読めます' : '';
   };
@@ -200,13 +202,15 @@ export function openBooth(signal: AbortSignal): void {
   const stopped = () => {
     finger = key = latched = false;
     auto = null;
-    const had = e.left;
     e = stand(e, Math.round(w.at));
     open = null;
-    brighter = !e.found && e.left > had;
-    if (e.found) {
+    if (e.over) {
       done.push(e);
       mode = 'found';
+      const home = homeWith(e);
+      el('gift-who').innerHTML = FACES[SEEKERS[e.search]!];
+      el('gift-what').innerHTML = THINGS[home.id];
+      el('gift').setAttribute('aria-label', `${search().who}が、${home.name}と帰っていく絵`);
       if (byKeys) requestAnimationFrame(() => next.focus({ preventScroll: true }));
     }
     speak();
@@ -265,12 +269,11 @@ export function openBooth(signal: AbortSignal): void {
   /* ---------- one after another ---------- */
   const open_search = (n: number) => {
     mode = 'play';
-    e = begin(n);
+    e = begin(n, past());
     w = { at: 0, v: 0, goal: null };
     open = null;
     auto = null;
     latch.setAttribute('aria-pressed', 'false');
-    brighter = false;
     swing = spin = 0;
     sky.hidden = true;
     speak();
@@ -336,7 +339,7 @@ export function openBooth(signal: AbortSignal): void {
         camera = requestAnimationFrame(go);
         return;
       }
-      talk.replaceChildren(voice('buchou', 'カメの部長', BUCHOU[place - 1]!, true), ...answer, ...quotes());
+      talk.replaceChildren(voice('buchou', 'カメの部長', buchouAt(place, past()), true), ...answer, ...quotes());
       next.disabled = false;
       next.textContent = sent ? 'ほかの話も聞く' : place < 5 ? `部長、つぎは${PLACES[place + 1]}まで` : '降りる';
       if (byKeys) next.focus({ preventScroll: true });
@@ -356,13 +359,24 @@ export function openBooth(signal: AbortSignal): void {
     el('quote').textContent = `となり町の観覧車で、上から${NAMES[r.who as keyof typeof NAMES]}が「${r.text}」と言っています。本当は何が見えているでしょう。`;
     el('quote').dataset.hash = riddleHash(r);
   };
+  /** Everything that has come home on this device, and how many have not. */
+  const shelve = () => {
+    let kept: unknown = null;
+    try { kept = JSON.parse(localStorage.getItem(MAWASU_KEY) ?? '[]'); } catch { /* broken or forbidden: only this evening counts */ }
+    const had = new Set<unknown>([...(Array.isArray(kept) ? kept : []), ...done.map((d) => homeWith(d).id)]);
+    const ids = Object.keys(THINGS) as ThingId[];
+    const seen = ids.filter((id) => had.has(id));
+    try { localStorage.setItem(MAWASU_KEY, JSON.stringify(seen)); } catch { /* forbidden */ }
+    el('count').textContent = `連れて帰れるもの ${ids.length}のうち${seen.length}`;
+    el('shelf').innerHTML = ids.map((id) => (had.has(id) ? `<li><svg viewBox="0 0 60 60" aria-hidden="true">${THINGS[id]}</svg></li>` : '<li class="is-none">？</li>')).join('');
+  };
   const finish = () => {
     mode = 'over';
     el('told').replaceChildren(...done.map((d) => {
       const li = document.createElement('li');
       const s = SEARCHES[d.search]!;
-      li.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true">${FACES[SEEKERS[d.search]!]}</svg>`;
-      li.append(Object.assign(document.createElement('b'), { textContent: `${s.who}の${s.lost}` }), Object.assign(document.createElement('span'), { textContent: `${d.tries === 1 ? '1回で見つけた' : `${d.tries}回めで見つけた`}・${d.light ? '明るいうち' : '暗くなってから'}` }));
+      li.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true">${THINGS[homeWith(d).id]}</svg>`;
+      li.append(Object.assign(document.createElement('b'), { textContent: `${s.who}と、${homeWith(d).name}` }), Object.assign(document.createElement('span'), { textContent: d.found ? '見つけて、いっしょに帰った' : `${s.lost}は、まだ帰っていない` }));
       return li;
     }));
     if (guesses) {
@@ -371,6 +385,8 @@ export function openBooth(signal: AbortSignal): void {
       li.append(Object.assign(document.createElement('b'), { textContent: '話の正体' }), Object.assign(document.createElement('span'), { textContent: `見る前に${guesses}つのうち${right}つ当てた` }));
       el('told').append(li);
     }
+    shelve();
+    el('again').textContent = done.every((d) => d.found) ? 'つぎは、わざと外す' : 'もう一度';
     paper = 0;
     write();
     play.hidden = true;
@@ -389,6 +405,8 @@ export function openBooth(signal: AbortSignal): void {
       if (asked) {
         asked = false;
         guesses = right = 0;
+        const gone = goneFrom(past());
+        for (const t of all<SVGGElement>('thing')) t.style.display = gone.includes(t.dataset.mwThing!) ? 'none' : '';
         goTo(1);
       } else {
         asked = true;

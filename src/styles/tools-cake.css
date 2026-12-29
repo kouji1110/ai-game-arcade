@@ -291,12 +291,6 @@
   font-size: var(--fs-xl);
   white-space: nowrap;
 }
-.ck-slip small {
-  display: block;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--muted);
-}
 .ck-tips li {
   position: relative;
   padding-left: 18px;

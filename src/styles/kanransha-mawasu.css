@@ -132,6 +132,22 @@
   pointer-events: none;
 }
 
+/* ---------- whoever looked goes home, with whatever was there ---------- */
+.mw-stage > .mw-gift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mw-stage:has(.mw-gift:not([hidden])) .mw-title {
+  color: #15161a;
+}
+
+.mw-gift[hidden] {
+  display: none;
+}
+
 /* ---------- the ride: the town in the window of the gondola ---------- */
 .mw-sky {
   position: absolute;
@@ -163,6 +179,10 @@
   animation: mwt-turn 1.6s linear infinite;
 }
 
+.mwt-lamp {
+  animation: mwt-lamp 2s steps(1) infinite;
+}
+
 .mwt-cat {
   animation: mwt-cat 4s ease-in-out infinite;
 }
@@ -170,6 +190,12 @@
 @keyframes mwt-turn {
   to {
     transform: translateY(-48px);
+  }
+}
+
+@keyframes mwt-lamp {
+  50% {
+    opacity: 0.35;
   }
 }
 
@@ -181,6 +207,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mwt-turn,
+  .mwt-lamp,
   .mwt-cat {
     animation: none;
   }
@@ -560,6 +587,44 @@
 
 .mw-end li span {
   font-size: var(--fs-sm);
+}
+
+.mw-shelf {
+  margin: 0 0 28px;
+}
+
+.mw-shelf p {
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+.mw-shelf ul {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mw-end .mw-shelf li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 4px;
+  border-radius: var(--r-md);
+  background: #f9b98c;
+}
+
+.mw-end .mw-shelf li.is-none {
+  background: #3d4163;
+  color: #c3cad4;
+}
+
+.mw-end .mw-shelf li svg {
+  width: 100%;
+  height: auto;
 }
 
 .mw-riddle {

@@ -28,7 +28,7 @@ function roundHow(s: State): string {
   const times = clockMinutes(s.n, s.big);
   const rough = times.some((m) => Math.abs(m * 10 - Math.round(m * 10)) > 1e-6);
   const clockLine = `<p class="ck-sub"><b>時計でいうと</b>　真上を0分として、${times.map((m) => `<span class="nw">${minuteLabel(m)}</span>`).join('・')}のところが印です。${rough ? '半端な分はだいたいで書いています。' : ''}</p>`;
-  const centre = `<p class="ck-sub"><b>真ん中の見つけ方</b>　わりばし2本を、いちばん幅の広いところに十字に渡します。重なるところが真ん中です。ケーキと同じ大きさの丸い紙を、4つに折っても分かります。</p>`;
+  const centre = `<details class="more"><summary>真ん中の見つけ方</summary><p>わりばし2本を、いちばん幅の広いところに十字に渡します。重なるところが真ん中です。ケーキと同じ大きさの丸い紙を、4つに折っても分かります。</p></details>`;
   const paper = tool === '紙の帯' ? '紙の帯はぴんと張ってまっすぐ当てます。' : '';
 
   if (s.n === 2 && !s.big) {
@@ -108,7 +108,7 @@ function squareHow(s: State): string {
 
 function evenWords(s: State): string {
   const slip = Math.max(1, Math.round(slipPercent(s)));
-  const careful = `<p class="ck-slip">印が5mmずれても、ちがいは<strong>約${slip}%</strong>です。<small>ふつうの1人ぶんとくらべて。</small></p>`;
+  const careful = `<p class="ck-slip">印が5mmずれても、ちがいは<strong>約${slip}%</strong>です。</p>`;
   const weight = s.big ? '誕生日の人はほかの人の1.5倍です。' : '';
   if (s.shape === 'round') {
     const same = s.big ? `ほかの${s.n - 1}人は、形も大きさも横のクリームも同じです。${weight}` : `${s.n}切れとも、形も大きさも横のクリームも同じです。`;
