@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BUCHOU, RIDER_IDS, SEARCHES, atPlatform, begin, board, buchouAt, canBoard, canTurn, GUESSES, goalOf, goneFrom, homeWith, known, limitOf, memory, placeOf, readRiddle, riddleHash, riddles, stand, step, unboard, type Evening, type Wheel,
+  BUCHOU, RIDER_IDS, SEARCHES, TOWNS, atPlatform, begin, board, buchouAt, canBoard, canTurn, GUESSES, goalOf, goneFrom, homeWith, known, limitOf, memory, placeOf, readRiddle, riddleHash, riddles, stand, step, unboard, type Evening, type Wheel,
 } from '../src/lib/kanransha-mawasu';
 
 const DT = 1 / 60;
@@ -103,6 +103,31 @@ describe('an evening', () => {
     // All but よそのお父さん, for whom the father has to have walked on.
     expect(names.size).toBe(11);
   });
+  it('hides everything somewhere else on the next day, and still sends everybody home with something', () => {
+    expect(TOWNS[1]!.map((s) => s.at).every((at, i) => at !== SEARCHES[i]!.at)).toBe(true);
+    const homes = [1, 2, 3, 4, 5, null];
+    for (const town of [0, 1] as const) for (const boy of homes) for (const granny of homes) for (let n = 1; n <= 3; n++) {
+      const right = TOWNS[town]!.map((s) => s.at);
+      if (boy === right[0] || granny === right[1]) continue;
+      const past = [boy, granny, null].slice(0, n);
+      for (let place = 1; place <= 5; place++) {
+        const e = go(board(begin(n, past, town), 'seeker'), place);
+        expect(e.now[0]!.text.length).toBeGreaterThan(5);
+        if (n !== 2) expect(e.found).toBe(place === right[n]);
+        expect([...homeWith(e).then].length, homeWith(e).then).toBeLessThanOrEqual(58);
+        const gone = goneFrom([...past, e.home], town);
+        expect(new Set(gone).size, gone.join()).toBe(gone.length);
+        expect([...buchouAt(place, [...past, e.home], town)].length).toBeLessThanOrEqual(45);
+      }
+    }
+  });
+  it('lets the real bread be known by one thing: it gets less', () => {
+    for (const s of TOWNS.map((t) => t[3]!)) {
+      expect(s.riders).not.toContain('pan');
+      s.told.tokei!.forEach((line, i) => expect(/口ぶんへります/.test(line), line).toBe(i + 1 === s.at));
+      expect(s.wrong.every((w) => w === null || w.startsWith('ありました'))).toBe(true);
+    }
+  });
   it('tells of the gap somebody left', () => {
     const at = (n: number, past: (number | null)[], place: number) => go(board(begin(n, past), 'pan'), place).now[0]!.text;
     expect(at(1, [5], 5)).toContain('じかに');
@@ -132,14 +157,15 @@ describe('the ride', () => {
 });
 
 describe('the words', () => {
-  const all = SEARCHES.flatMap((s) => [...RIDER_IDS.flatMap((r) => [...(s.told[r] ?? []), ...(s.met?.[r] ?? [])]), ...s.wrong.filter((x) => x !== null), s.found, s.after, ...s.ask]);
+  const linesOf = (list: (typeof TOWNS)[number]) => list.flatMap((s) => [...RIDER_IDS.flatMap((r) => [...(s.told[r] ?? []), ...(s.met?.[r] ?? [])]), ...s.wrong.filter((x) => x !== null), s.found, s.after, ...s.ask]);
+  const all = linesOf(SEARCHES);
   it('are there for every rider and place, short enough for the phone, and never the same twice', () => {
     for (const s of SEARCHES) for (const r of s.riders) expect(s.told[r]).toHaveLength(5);
-    for (const line of all) expect([...line].length, line).toBeLessThanOrEqual(58);
-    expect(new Set(all).size).toBe(all.length);
+    for (const line of [...all, ...linesOf(TOWNS[1]!)]) expect([...line].length, line).toBeLessThanOrEqual(58);
+    for (const list of [all, linesOf(TOWNS[1]!)]) expect(new Set(list).size).toBe(list.length);
   });
   it('keep the secret of the うそさがし', () => {
-    expect(JSON.stringify([SEARCHES, BUCHOU])).not.toMatch(/園長|久保|素手|手ぶくろ/);
+    expect(JSON.stringify([TOWNS, BUCHOU])).not.toMatch(/園長|久保|素手|手ぶくろ/);
   });
   it('come back at the end, two people a place at most, and one goes to a friend', () => {
     let e = board(begin(0), 'pan');

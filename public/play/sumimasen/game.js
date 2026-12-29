@@ -133,12 +133,19 @@ function frame(now) {
     const { k, x, y, dpr, side } = view;
     c.setTransform(k * dpr, 0, 0, k * dpr, x * dpr, y * dpr);
     const aim = t >= 1 && !s.end && !demo && asking < 0 ? [...(s.met ? 'ulrs' : 'ulr')].filter((m) => can(s, m)).map((m) => ({ mark: s.met ? omen(m) : '', own: m === 's', x: s.me.x + (m === 'l' ? -1 : m === 'r' ? 1 : 0), y: s.me.y + (m === 'u' ? 1 : 0) })) : null;
-    paint(c, was, s, Math.max(0, t), { side, look: mirror ? 'mizu' : lookOf(), exit: bye, aim, say: t >= 0.5 || still ? words : [], clock: (now - t0 - MOVE) / 380, tight: low(), mirror, risk: bye ? risk : -1 });
+    paint(c, was, s, Math.max(0, t), { side, look: mirror ? 'mizu' : lookOf(), exit: bye, aim, say: t >= 0.5 || still ? words : [], clock: (now - t0 - MOVE) / 380, tight: low(), mirror, risk: bye ? risk : -1, goes: aim && s.met ? goesNow() : null });
   }
   if (app.dataset.screen === 'make') jama.frame(now);
   requestAnimationFrame(frame);
 }
 
+/** 床の矢印。形が変わったときだけ数えなおす */
+let goesOf = null;
+let goesAre = [];
+function goesNow() {
+  if (goesOf !== s) [goesOf, goesAre] = [s, A.goes(s)];
+  return goesAre;
+}
 /** あいさつして帰る: いまその1歩をふんだら、どうなるか。床に小さく出す */
 function omen(m) {
   const t = step(s, m);

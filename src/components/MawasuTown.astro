@@ -1,9 +1,9 @@
 ---
 /**
  * The town of 観覧車を回す, seen only at the very end: five places side by side, 500 apart, each in the middle of its own
- * 400 by 400 (the camera is moved by src/scripts/machi/kanransha-mawasu.ts). Everything the riders told is really here.
+ * 400 by 400. What is only there on one of the two days has `data-mw-day` (0 the first evening, 1 the next day; the camera is moved by src/scripts/machi/kanransha-mawasu.ts). Everything the riders told is really here.
  */
-import { FACES, type FaceId } from '../lib/kanransha-faces';
+import { FACES, net, type FaceId } from '../lib/kanransha-faces';
 
 interface House { x: number; y: number; w: number; h: number; wall: string; roof: string; lit: number }
 const walls = ['#d9c7b0', '#a9b3c9', '#c9a08c', '#8f9bb8', '#e3d6c2', '#b58d86'];
@@ -84,6 +84,11 @@ const puffs = [[1786, 34, 15], [1806, 8, 19], [1838, -20, 24], [1880, -50, 30]] 
     <path d="M8 56L-62 4" stroke="#5b3e2b" stroke-width="4" stroke-linecap="round" /><path d="M-62 4v66" stroke="#fffdf6" stroke-width="1.5" />
   </g>
 
+  <g data-mw-thing="kame" transform="translate(136 306)">
+    <path d="M10 28l-8 10M22 32v9M42 32v9M54 28l8 10" stroke="#9fc089" stroke-width="9" stroke-linecap="round" /><ellipse cx="-3" cy="14" rx="10" ry="8" fill="#9fc089" /><path d="M-6 12h.1" stroke="#15161a" stroke-width="4" stroke-linecap="round" />
+    <g set:html={net(32, 12, 25, '#4f7a5d', '#2f5540')} />
+  </g>
+
   <!-- 2. the barber -->
   <rect x="690" y="130" width="196" height="208" fill="#efe3cf" />
   <path d="M676 134l18-34h188l18 34z" fill="#2f5540" />
@@ -101,6 +106,12 @@ const puffs = [[1786, 34, 15], [1806, 8, 19], [1838, -20, 24], [1880, -50, 30]] 
   </g>
   </g>
   <path d="M657 294v44" stroke="#5d6470" stroke-width="8" />
+  <g data-mw-thing="perm" transform="translate(568 246)">
+    <path d="M-6 92V-14q0-14 20-14h16" fill="none" stroke="#5d6470" stroke-width="6" /><path d="M8 62h50v30H8z" fill="#5a3440" />
+    <path d="M10 66q0-22 22-22t22 22z" fill="#8a56c2" /><g set:html={net(32, 20, 26, '#6b3f2a', '#b87a52')} /><circle cx="32" cy="32" r="14" fill="#f0c29a" />
+    <path d="M25 33h5M34 33h5" stroke="#15161a" stroke-width="2.4" /><path d="M2-10a30 22 0 0 1 60 0z" fill="#e9edf2" />
+  </g>
+  <g data-mw-day="1" transform="translate(752 290)"><path d="M-23-10l-3-13 10 5q4-1 8 0l9-5-1 14z" fill="#fff" stroke="#c3cad4" stroke-width="2" stroke-linejoin="round" /><ellipse cx="4" cy="2" rx="27" ry="14" fill="#fff" stroke="#c3cad4" stroke-width="2" /><ellipse cx="-12" cy="-4" rx="13" ry="10" fill="#fff" /><path d="M-20-5q3 3 6 0M-10-5q3 3 6 0" fill="none" stroke="#15161a" stroke-width="2" stroke-linecap="round" /></g>
   <g data-mw-thing="futari"><g set:html={stand('otousan', 846, 262, 1.25, '<path d="M50 50L70-6" stroke="#d99a4e" stroke-width="9" stroke-linecap="round"/><path d="M54 38l5 3M58 26l5 3M62 14l5 3" stroke="#8a5a26" stroke-width="2"/>')} />
   <g set:html={stand('girl', 800, 296, 0.9)} /></g>
 
@@ -122,15 +133,27 @@ const puffs = [[1786, 34, 15], [1806, 8, 19], [1838, -20, 24], [1880, -50, 30]] 
   <g data-mw-thing="kamome" transform="translate(1246 100)"><path d="M-22 6q4-20 24-18t24 8l14-4-10 14q-6 12-26 12T-22 6z" fill="#fffdf6" /><path d="M6-2q16-2 26 8-12 8-26 2z" fill="#aeb7c2" /><circle cx="-14" cy="-10" r="11" fill="#fffdf6" /><path d="M-25-10l-11 4 11 3z" fill="#f08a2c" /><path d="M-19-11h6" stroke="#15161a" stroke-width="2.4" /><path d="M-4 17v6M6 17v6" stroke="#f08a2c" stroke-width="3" /></g>
   {[[1180, 316], [1222, 320], [1290, 318], [1334, 314]].map(([x, y]) => <g><rect x={x} y={y} width="30" height="26" fill="#e3d6c2" /><path d={`M${x! - 4} ${y}l19-14 19 14z`} fill="#5a3440" /><rect x={x! + 10} y={y! + 8} width="9" height="9" fill="#ffd98a" /></g>)}
 
+  <g data-mw-thing="fuusen" data-mw-day="1"><path d="M1296 108q22-10 34-42" fill="none" stroke="#fffdf6" stroke-width="2" /><ellipse cx="1336" cy="38" rx="25" ry="28" fill="#e5352b" /><path d="M1334 65l-6 9h12z" fill="#e5352b" /><path d="M1321 30q3-12 12-14" stroke="#f7a59c" stroke-width="5" fill="none" stroke-linecap="round" /></g>
+  <g data-mw-day="0">
+    <g data-mw-thing="honpan" transform="translate(1398 346)"><g set:html={net(0, 0, 17, '#f3d27a', '#b98534')} /><path d="M6-19a6 6 0 0 0 3 8 6 6 0 0 0 9 4l4-12z" fill="#474b6b" /></g>
+    {[[1366, 350, 1], [1432, 350, -1], [1400, 318, -1]].map(([x, y, turn]) => <g transform={`translate(${x} ${y}) scale(${turn! * 0.8} .8)`}><path d="M-22 2q6-14 22-12t18 10q-6 12-20 12T-22 2z" fill="#fffdf6" /><path d="M-14 0q12-6 22 2-10 6-22-2z" fill="#aeb7c2" /><circle cx="17" cy="-9" r="9" fill="#fffdf6" /><path d="M25-10l10 4-11 2z" fill="#f08a2c" /><path d="M18-11h.1" stroke="#15161a" stroke-width="3.500" stroke-linecap="round" /></g>)}
+  </g>
+
   <!-- 4. the bath -->
   <g data-mw-thing="kemuri">{puffs.map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="#fffdf6" />)}</g>
   <path d="M1762 52h40l7 250h-54z" fill="#d9a06a" /><path d="M1762 52h40l1 16h-42z" fill="#8a4a3a" /><path d="M1758 104h48M1757 156h51M1756 208h52" stroke="#a86a44" stroke-width="4" />
   <text x="1782" y="140" text-anchor="middle" font-size="26" font-weight="800" fill="#6b2f22">と</text><text x="1782" y="170" text-anchor="middle" font-size="26" font-weight="800" fill="#6b2f22">な</text><text x="1782" y="200" text-anchor="middle" font-size="26" font-weight="800" fill="#6b2f22">り</text>
   <rect x="1636" y="252" width="214" height="86" fill="#efe3cf" />
   <path d="M1612 256q46-8 66-40h132q20 32 66 40z" fill="#33405f" /><path d="M1690 262q54-4 54-34 0 30 54 34z" fill="#4c5a80" />
-  <rect x="1700" y="276" width="88" height="62" fill="#ffd98a" /><path d="M1696 272h96v34h-96z" fill="#3f7fb5" /><path d="M1728 272v34M1760 272v34" stroke="#2b5a85" stroke-width="2" />
-  <text x="1744" y="299" text-anchor="middle" font-size="26" font-weight="800" fill="#fffdf6">ゆ</text>
-  <g data-mw-thing="fuusen"><path d="M1660 296q26-60 -4 -128" fill="none" stroke="#fffdf6" stroke-width="2" />
+  <rect x="1700" y="276" width="88" height="62" fill="#ffd98a" />
+  <g data-mw-thing="noren"><path d="M1696 272h96v34h-96z" fill="#3f7fb5" /><path d="M1728 272v34M1760 272v34" stroke="#2b5a85" stroke-width="2" /><text x="1744" y="299" text-anchor="middle" font-size="26" font-weight="800" fill="#fffdf6">ゆ</text></g>
+  <path d="M1866 338v-10h72v10" fill="none" stroke="#6b4f3a" stroke-width="8" />
+  <g data-mw-thing="oke">{[[1872, 306], [1892, 306], [1912, 306], [1932, 306], [1882, 288], [1902, 288], [1922, 288], [1902, 270]].map(([x, y]) => <g><path d={`M${x! - 8} ${y! + 2}q8-5 16 0l2 13q-10 5-20 0z`} fill="#dba66c" /><path d={`M${x! - 4} ${y! + 1}l-1 16M${x! + 4} ${y! + 1}l1 16`} stroke="#b07a45" stroke-width="1.500" /><path d={`M${x! - 9} ${y! + 7}q9 4 18 0`} fill="none" stroke="#6b4f3a" stroke-width="2.500" /></g>)}</g>
+  <g data-mw-day="1">
+    <g data-mw-thing="honpan" transform="translate(1902 255)"><g set:html={net(0, 0, 15, '#f3d27a', '#b98534')} /></g>
+    {[[1876, 262, 1], [1928, 262, -1]].map(([x, y, turn]) => <g transform={`translate(${x} ${y}) scale(${turn} 1)`}><path d="M-13 0l9-5q2-9 10-7 7 1 6 8-1 11-12 10z" fill="#8a5a36" /><path d="M2 2q4 2 8-2 0 6-7 6z" fill="#e3d6c2" /><path d="M12-7l6 3-6 2z" fill="#15161a" /><path d="M8-8h.1" stroke="#15161a" stroke-width="2.600" stroke-linecap="round" /></g>)}
+  </g>
+  <g data-mw-thing="fuusen" data-mw-day="0"><path d="M1660 296q26-60 -4 -128" fill="none" stroke="#fffdf6" stroke-width="2" />
   <ellipse cx="1654" cy="138" rx="27" ry="31" fill="#e5352b" /><path d="M1654 169l-6 9h12z" fill="#e5352b" /><path d="M1638 128q3-13 13-16" stroke="#f7a59c" stroke-width="5" fill="none" stroke-linecap="round" /></g>
   <g data-mw-thing="boy" set:html={stand('boy', 1610, 278, 1)} />
 
@@ -141,13 +164,15 @@ const puffs = [[1786, 34, 15], [1806, 8, 19], [1838, -20, 24], [1880, -50, 30]] 
   <path d="M2140 252h208l12 24H2128z" fill="#3f9a6d" /><path d="M2176 252l-8 24h30l4-24zM2230 252l-2 24h30l-2-24zM2284 252l4 24h30l-8-24z" fill="#fffdf6" />
   <rect x="2154" y="276" width="180" height="62" fill="#ffd98a" /><path d="M2154 312h94v26h-94z" fill="#a9794a" />
   <g>{[0, 1, 2, 3].map((i) => <circle cx={2168 + i * 14} cy="308" r="8" fill="#e5352b" />)}{[0, 1, 2].map((i) => <path d={`M${2222 + i * 10} 312l-3-22h7z`} fill="#f08a2c" />)}</g>
-  <path d="M2244 180v-24" stroke="#5d6470" stroke-width="9" /><path d="M2222 180h44" stroke="#5d6470" stroke-width="7" />
+  <path d="M2244 180v-24" stroke="#5d6470" stroke-width="9" data-mw-thing="sao" /><path d="M2222 180h44" stroke="#5d6470" stroke-width="7" />
   <g transform="translate(2244 108) rotate(-12)">
     <g data-mw-thing="antenna"><ellipse cx="0" cy="8" rx="76" ry="56" fill="#aeb7c2" /><ellipse cx="0" cy="0" rx="74" ry="54" fill="#f4f6f8" /><ellipse cx="0" cy="2" rx="60" ry="42" fill="#dbe0e6" />
     <path d="M70-20L96-54" stroke="#5d6470" stroke-width="5" /><rect x="86" y="-68" width="20" height="16" rx="4" fill="#5d6470" /></g>
-    <g class="mwt-cat"><ellipse cx="2" cy="6" rx="48" ry="33" fill="#ffffff" stroke="#c3cad4" stroke-width="2.5" /><path d="M46 18Q30 50-22 34" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" /><path d="M44 24Q28 46-18 35" fill="none" stroke="#c3cad4" stroke-width="2" />
+    <g class="mwt-cat" data-mw-day="0"><ellipse cx="2" cy="6" rx="48" ry="33" fill="#ffffff" stroke="#c3cad4" stroke-width="2.5" /><path d="M46 18Q30 50-22 34" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" /><path d="M44 24Q28 46-18 35" fill="none" stroke="#c3cad4" stroke-width="2" />
       <path d="M-42-4l-4-22 17 9q8-3 16 0l16-9-3 24z" fill="#ffffff" stroke="#c3cad4" stroke-width="2.5" stroke-linejoin="round" /><ellipse cx="-22" cy="4" rx="22" ry="17" fill="#ffffff" /><path d="M-35 2q4 5 9 0M-17 2q4 5 9 0" fill="none" stroke="#15161a" stroke-width="2.6" stroke-linecap="round" /><path d="M-24 9h5l-2.500 3z" fill="#f2a7b5" /></g>
   </g>
   <g data-mw-thing="yaoya" set:html={stand('yaoya', 2262, 262, 1.1, '<path d="M4 58Q0 30 10 8" stroke="#fffdf6" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M10 6l-7-12M11 5l3-14M12 7l10-9" stroke="#3f9a6d" stroke-width="4" stroke-linecap="round"/><path d="M46 14v16" stroke="#15161a" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="38" r="5" fill="#f0c29a"/>')} />
+  <path d="M2354 338v-26h64v26z" fill="#a9794a" /><path d="M2358 338v-26M2386 338v-26M2414 338v-26" stroke="#6b4f3a" stroke-width="3" />
+  <g data-mw-thing="melon"><path d="M2352 310q34-14 68 0l-4 6h-60z" fill="#c8352a" /><path d="M2386 262v-11M2375 251h22" stroke="#3f9a6d" stroke-width="5" stroke-linecap="round" /><g set:html={net(2386, 284, 24, '#a9cf86', '#eef6df')} /></g>
   <g data-mw-thing="baasan" set:html={stand('baasan', 2090, 276, 0.95)} />
 </svg>

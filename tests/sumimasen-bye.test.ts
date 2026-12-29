@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BYE, HOME, MOST, TRAIN, alive, awkward, begin, bring, ease, can, good, rest, run, soft, solve, step, wordOn } from '../public/play/sumimasen/aisatsu.js';
+import { BYE, HOME, MOST, TRAIN, alive, awkward, begin, bring, ease, can, goes, good, rest, run, soft, solve, step, wordOn } from '../public/play/sumimasen/aisatsu.js';
 
 const ALL = [...BYE, ...HOME];
 const hall = (people: { kind: string; x: number; y: number; side?: number; up?: boolean }[], more = {}) => ({ w: 3, h: 7, goal: 1, me: 1, people, ...more });
@@ -21,6 +21,21 @@ describe('あっ、すみません: あいさつして帰る', () => {
       let s = begin(b);
       for (let i = 0; i < 60 && !s.end; i += 1) s = step(s, ['u', 'l', 'r', 's'].find((m) => can(s, m))!);
       expect(s.end, b.name).not.toBe('ok');
+    }
+  });
+  it('shows on the floor where everybody will really go', () => {
+    for (const b of ALL) {
+      const s = soft(b);
+      const arrows: { id: number; dx: number; dy: number; sure: boolean }[] = goes(s);
+      for (const m of [...'ulrs'].filter((k) => can(s, k))) {
+        const t = step(s, m);
+        for (const p of s.people.filter((q: { kind: string }) => q.kind !== 'ueki')) {
+          const [dx, dy] = [Math.sign(t.people[p.id]!.x - p.x), Math.sign(t.people[p.id]!.y - p.y)];
+          const own = arrows.filter((a) => a.id === p.id);
+          if (dx || dy) expect(own.some((a) => a.dx === dx && a.dy === dy), b.name).toBe(true);
+          if (own[0]?.sure) expect([own.length, own[0].dx, own[0].dy]).toEqual([1, dx, dy]);
+        }
+      }
     }
   });
   it('greets once, and ends when the same one is met again', () => {

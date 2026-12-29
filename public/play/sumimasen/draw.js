@@ -391,7 +391,7 @@ function sweat(c, x, y, color) {
 }
 const mix = (a, b, t) => a + (b - a) * t;
 /** was から s へ、t（0〜1）だけ動いたところを描く */
-export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clock = 0, tight = 0, mirror = false, look, arrows = false, exit = false, cells = [], pick = null, cursor = null, trail = [], risk = -1 } = {}) {
+export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clock = 0, tight = 0, mirror = false, look, arrows = false, exit = false, cells = [], pick = null, cursor = null, trail = [], risk = -1, goes = null } = {}) {
   const { w } = size(s);
   hall(c, s, side, s.end === 'ok', look, exit);
   if (aim) {
@@ -461,7 +461,7 @@ export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clo
       const bowing = t >= 1 && (o.p.does === 'same' || o.p.does === 'dance') ? Math.max(0, Math.sin(Math.min(1, clock) * Math.PI)) * 0.45 : 0;
       person(c, { kind: mirror ? 'me' : o.p.kind, color: mirror ? RED : tone(o.p), back: o.p.up, walk, lean, bow: bowing, small: o.p.kind === 'mane' && !mirror ? 0.78 : 1, shock: hit && s.by === o.p.id && s.end === 'bump' });
       // よける人の足もと: いま自分がとまったら、つぎに動くほう（本当に1歩ためして出す。動かないなら出さない）
-      const d = o.p.kind !== 'yoke' || t < 1 ? 0 : arrows ? o.p.side : Math.sign((held?.people[o.p.id].x ?? o.p.x) - o.p.x);
+      const d = o.p.kind !== 'yoke' || t < 1 || goes ? 0 : arrows ? o.p.side : Math.sign((held?.people[o.p.id].x ?? o.p.x) - o.p.x);
       if (d) {
         c.fillStyle = RED;
         c.beginPath();
@@ -473,6 +473,30 @@ export function paint(c, was, s, t, { side = 0, say: words = [], aim = null, clo
     }
     // 気まずくなった人の、ひたいの汗
     if (o.p && (s.awk?.[o.p.id] || (o.p.id === risk && performance.now() % 700 < 430))) sweat(c, 21 + (o.p.kind === 'daisha' ? CW / 2 : 0), -66 - (o.p.kind === 'daisha' ? 14 : 0), BLUE);
+    c.restore();
+  }
+  // みんながつぎに動くほう。ぬってあれば、かならず。中が白ければ、自分の1歩しだい
+  for (const g of goes ?? []) {
+    const o = all.find((a) => a.p?.id === g.id);
+    if (!o) continue;
+    const half = o.p.kind === 'daisha' ? CW / 2 : 0;
+    c.save();
+    c.translate(o.x + half + (g.dx ? g.dx * (30 + half) : g.dy > 0 ? 27 : 0), o.y + (g.dx ? -6 : g.dy > 0 ? -52 : 11));
+    c.rotate(g.dx ? (g.dx > 0 ? 0 : Math.PI) : g.dy > 0 ? -Math.PI / 2 : Math.PI / 2);
+    c.beginPath();
+    c.moveTo(-4, -9);
+    c.lineTo(9, 0);
+    c.lineTo(-4, 9);
+    c.closePath();
+    c.lineJoin = 'round';
+    c.strokeStyle = '#fff';
+    c.lineWidth = 8;
+    c.stroke();
+    c.strokeStyle = BLUE;
+    c.lineWidth = 3;
+    c.fillStyle = g.sure ? BLUE : '#fff';
+    c.fill();
+    c.stroke();
     c.restore();
   }
   // つぎの1歩で起きること: ふきだし＝あいさつできる、汗＝もう一度会う・言いそびれる、×＝ぶつかる。自分の足もとは、とまったとき

@@ -19,7 +19,7 @@ export const FACES = {
 } as const;
 export type FaceId = keyof typeof FACES;
 /** Whoever looks for something, in the order of the searches. */
-export const SEEKERS = ['boy', 'baasan', 'girl'] as const satisfies readonly FaceId[];
+export const SEEKERS = ['boy', 'baasan', 'girl', 'pan'] as const satisfies readonly FaceId[];
 
 /* ---------- what パン屋 takes the town for, in a box of 60 by 60 (the real thing is in MawasuTown.astro) ---------- */
 const melon = (x: number, y: number, r: number) =>
@@ -52,10 +52,24 @@ export const BREADS: readonly (readonly string[])[] = [
     '<path d="M16 54Q12 28 26 8" stroke="#c3a675" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M16 54Q12 28 26 8" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M40 18q12 12 0 26" fill="none" stroke="#15161a" stroke-width="5" stroke-linecap="round"/><path d="M38 18h6M38 44h6" stroke="#15161a" stroke-width="9" stroke-linecap="round"/>',
   ],
 ];
+/** The next day the balloon and the cat are somewhere else: `<search>-<place>`. */
+export const BREADS_NEXT: Readonly<Record<string, string>> = {
+  '0-3': `${melons}<circle cx="24" cy="10" r="7" fill="#e5352b"/><circle cx="39" cy="8" r="7" fill="#e5352b"/>`,
+  '0-4': loaf,
+  '1-2': '<g fill="#fff6e0" stroke="#c3a675" stroke-width="2"><ellipse cx="17" cy="35" rx="9" ry="6"/><ellipse cx="44" cy="35" rx="9" ry="6"/><ellipse cx="31" cy="26" rx="19" ry="13"/></g><path d="M8 38h44l-6 18H14z" fill="#a9794a"/>',
+  '1-5': plate,
+};
 export const BAGUETTE = '<path d="M12 50L48 12" stroke="#94602a" stroke-width="15" stroke-linecap="round"/><path d="M12 50L48 12" stroke="#e2a452" stroke-width="11" stroke-linecap="round"/><path d="M17 38l9 6M25 30l9 6M33 21l9 6" stroke="#fbe3b4" stroke-width="3.500" stroke-linecap="round"/>';
 
 /* ---------- what somebody takes home who looked in the wrong place, in a box of 60 by 60 (`Thing` in kanransha-mawasu.ts) ---------- */
 const barberPole = '<path d="M30 48v10M20 58h20" stroke="#5d6470" stroke-width="5"/><rect x="19" y="10" width="22" height="40" fill="#fffdf6"/><path d="M19 22l22-12v7L19 29zM19 48l22-12v7L25 50h-6z" fill="#c8352a"/><path d="M19 35l22-12v7L19 42z" fill="#3f7fb5"/><rect x="16" y="4" width="28" height="8" rx="4" fill="#aeb7c2"/><rect x="16" y="46" width="28" height="7" rx="3" fill="#aeb7c2"/>';
+/** A round thing with the net of a melon bread on it: the shell, the curls, the melon and the bread itself have it. */
+export const net = (x: number, y: number, r: number, fill: string, line: string): string =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${line}" stroke-width="${(r * 0.1).toFixed(1)}"/><path d="${[-0.45, 0.05, 0.55].map((k) => {
+    const h = Math.sqrt(1 - k * k) * r * 0.9;
+    return `M${(x + k * r - h * 0.3).toFixed(1)} ${(y - h).toFixed(1)}q${(h * 0.6).toFixed(1)} ${h.toFixed(1)} 0 ${(h * 2).toFixed(1)}M${(x - h).toFixed(1)} ${(y + k * r).toFixed(1)}q${h.toFixed(1)} ${(h * 0.5).toFixed(1)} ${(h * 2).toFixed(1)} 0`;
+  }).join('')}" fill="none" stroke="${line}" stroke-width="${(r * 0.09).toFixed(1)}"/>`;
+const bucket = (x: number, y: number) => `<path d="M${x - 8} ${y + 1}q8-5 16 0l2 13q-10 5-20 0z" fill="#dba66c" stroke="#8a5a36" stroke-width="1.6"/><path d="M${x - 9} ${y + 7}q9 4 18 0" fill="none" stroke="#6b4f3a" stroke-width="2.6"/>`;
 export const THINGS = {
   tako: '<path d="M14 34q-4 14-11 16M21 36q0 14-6 20M28 38q1 12-2 20M35 38q1 12 5 19M41 36q3 13 10 17M46 32q5 9 12 9" fill="none" stroke="#c8352a" stroke-width="6" stroke-linecap="round"/><path d="M8 28Q6 4 30 4t22 24q-6 12-22 12T8 28z" fill="#e5352b"/><circle cx="22" cy="24" r="4.500" fill="#fffdf6"/><circle cx="38" cy="24" r="4.500" fill="#fffdf6"/><path d="M20 24h4M36 24h4" stroke="#15161a" stroke-width="2.200"/><ellipse cx="30" cy="33" rx="4" ry="3" fill="#8f1f18"/>',
   bou: barberPole,
@@ -72,6 +86,13 @@ export const THINGS = {
   yaoya: person('#2f5540', '#2b1a1c', '<path d="M15 15h30v5H15z" fill="#fffdf6"/><path d="M48 60Q56 40 50 22" stroke="#fffdf6" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M50 21l-5-10M50 21l2-12M50 21l7-8" stroke="#3f9a6d" stroke-width="3.500" stroke-linecap="round"/>'),
   fuusen: '<path d="M30 40q8 9-2 18" fill="none" stroke="#5d6470" stroke-width="2"/><ellipse cx="30" cy="21" rx="16" ry="18" fill="#e5352b"/><path d="M30 38l-5 6h10z" fill="#e5352b"/><path d="M20 16q2-7 8-8" stroke="#f7a59c" stroke-width="3.500" fill="none" stroke-linecap="round"/>',
   neko: '<ellipse cx="33" cy="40" rx="25" ry="17" fill="#fffdf6" stroke="#aeb7c2" stroke-width="2"/><path d="M6 32l-1-15 10 6q5-2 10 0l9-6-1 16z" fill="#fffdf6" stroke="#aeb7c2" stroke-width="2" stroke-linejoin="round"/><ellipse cx="19" cy="35" rx="14" ry="11" fill="#fffdf6"/><path d="M10 34q3 4 6 0M22 34q3 4 6 0" fill="none" stroke="#15161a" stroke-width="2" stroke-linecap="round"/><path d="M17 39h4l-2 2z" fill="#f2a7b5"/>',
-  otousan: person('#fffdf6', '#2b1a1c', stripes),
+  otousan: person('#fffdf6', '#2b1a1c', `${stripes}<path d="M44 56L56 8" stroke="#94602a" stroke-width="9" stroke-linecap="round"/><path d="M44 56L56 8" stroke="#e2a452" stroke-width="6" stroke-linecap="round"/>`),
+  noren: '<path d="M2 10h56" stroke="#5b3e2b" stroke-width="4" stroke-linecap="round"/><path d="M6 10h48v36H6z" fill="#3f7fb5"/><path d="M22 10v36M38 10v36" stroke="#2b5a85" stroke-width="2"/><path d="M20 38q-3-18 8-18 11 0 9 9-3 8-10 2M31 15q3 16-5 26" fill="none" stroke="#fffdf6" stroke-width="4" stroke-linecap="round"/>',
+  sao: '<path d="M18 58L38 6" stroke="#5d6470" stroke-width="5" stroke-linecap="round"/><path d="M38 6q14 8 6 20t6 16" fill="none" stroke="#e5352b" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="45" r="6" fill="#e5352b"/>',
+  kame: `<path d="M12 46l-5 10M24 50v8M38 50v8M50 46l5 10" stroke="#9fc089" stroke-width="8" stroke-linecap="round"/><ellipse cx="54" cy="30" rx="7" ry="6" fill="#9fc089"/><path d="M56 28h.1" stroke="#15161a" stroke-width="3.5" stroke-linecap="round"/>${net(29, 32, 20, '#4f7a5d', '#2f5540')}`,
+  perm: `<path d="M8 60q0-20 22-20t22 20z" fill="#8a56c2"/>${net(30, 20, 19, '#6b3f2a', '#a86a44')}<circle cx="30" cy="30" r="11" fill="${skin}"/><path d="M26 31h.1M34 31h.1" stroke="#15161a" stroke-width="3" stroke-linecap="round"/>`,
+  oke: `${[11, 30, 49].map((x) => bucket(x, 41)).join('')}${[20, 40].map((x) => bucket(x, 25)).join('')}${bucket(30, 9)}`,
+  melon: `<path d="M30 14V5M20 5h20" stroke="#3f9a6d" stroke-width="4" stroke-linecap="round"/>${net(30, 34, 21, '#a9cf86', '#eef6df')}<path d="M8 56h44" stroke="#c8352a" stroke-width="7" stroke-linecap="round"/>`,
+  honpan: `${net(30, 32, 23, '#f3d27a', '#b98534')}<path d="M40 7a7 7 0 0 0 3 10 7 7 0 0 0 9 5q6-1 8-6L48 2z" fill="#fffdf6"/><path d="M12 56h.1M20 59h.1M49 57h.1" stroke="#b98534" stroke-width="3" stroke-linecap="round"/>`,
 } as const;
 export type ThingId = keyof typeof THINGS;

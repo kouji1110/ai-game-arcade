@@ -1,9 +1,9 @@
 /** 観覧車を回す: the button, the wheel, the notes and the ride at the end. Who sees what, and every word: src/lib/kanransha-mawasu.ts. */
 import { MAWASU_KEY } from '../../lib/storage-keys';
-import { BAGUETTE, BREADS, FACES, SEEKERS, THINGS, type FaceId, type ThingId } from '../../lib/kanransha-faces';
+import { BAGUETTE, BREADS, BREADS_NEXT, FACES, SEEKERS, THINGS, type FaceId, type ThingId } from '../../lib/kanransha-faces';
 import {
-  NAMES, PLACES, SEARCHES, STEPS, atPlatform, begin, board, buchouAt, canBoard, canTurn, goalOf, goneFrom, guessOf, homeWith, isAboard, known, limitOf, memory, placeOf, readRiddle, riddleHash, riddles, stand, step, toldAt, unboard,
-  type Aboard, type Evening, type Told, type Wheel,
+  NAMES, PLACES, SEARCHES, STEPS, atPlatform, begin, board, buchouAt, canBoard, canTurn, goalOf, goneFrom, guessOf, homeWith, isAboard, known, limitOf, memory, placeOf, plain, readRiddle, searchOf, riddleHash, riddles, stand, step, unboard,
+  type Aboard, type Evening, type Told, type Town, type Wheel,
 } from '../../lib/kanransha-mawasu';
 
 const WHEEL = { x: 200, y: 178, r: 130 };
@@ -24,6 +24,16 @@ export function openBooth(signal: AbortSignal): void {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let mode: Mode = 'play';
+  /** The first evening for whoever is new; the next day for whoever has been here before, and then in turn. */
+  let day: Town = 0;
+  const kept = (): unknown[] => {
+    try {
+      const list: unknown = JSON.parse(localStorage.getItem(MAWASU_KEY) ?? '[]');
+      return Array.isArray(list) ? list : [];
+    } catch { return []; }
+  };
+  /** In the list of what came home stands also which day comes next. */
+  const NEXT = 'day:1';
   let e: Evening = begin(0);
   let done: Evening[] = [];
   let w: Wheel = { at: 0, v: 0, goal: null };
@@ -44,12 +54,13 @@ export function openBooth(signal: AbortSignal): void {
   /** Guesses made on the ride, and how many were right. */
   let guesses = 0;
   let right = 0;
+  const today = (): Town => (kept().includes(NEXT) ? 1 : 0);
   /** What a friend sent: this one riddle comes before everything else. */
   let sent: Told | null = readRiddle(location.hash);
   /** Which of the riddles is on the paper at the end. */
   let paper = 0;
 
-  const search = () => SEARCHES[e.search]!;
+  const search = () => searchOf(e);
   /** How the searches before went. */
   const past = () => done.map((d) => d.home);
   const latching = () => latch.getAttribute('aria-pressed') === 'true';
@@ -103,9 +114,9 @@ export function openBooth(signal: AbortSignal): void {
     if (n.who !== 'pan') return p;
     const met = SEARCHES[n.search]!.met?.pan?.includes(n.text);
     // There is no picture of a gap.
-    if (!met && n.text !== toldAt(n)) return p;
+    if (!met && !plain(n)) return p;
     p.classList.add('has-bread');
-    p.insertAdjacentHTML('beforeend', `<svg class="mw-bread" viewBox="0 0 60 60" aria-hidden="true">${met ? BAGUETTE : BREADS[n.search]![n.place - 1]}</svg>`);
+    p.insertAdjacentHTML('beforeend', `<svg class="mw-bread" viewBox="0 0 60 60" aria-hidden="true">${met ? BAGUETTE : (day && BREADS_NEXT[`${n.search}-${n.place}`]) || BREADS[n.search]![n.place - 1]}</svg>`);
     return p;
   };
   const row = (n: Told, more: string) => withBread(voice(faceOf(n.who), `${nameOf(n.who)}・${more}`, n.text, n.who === 'seeker'), n);
@@ -189,6 +200,8 @@ export function openBooth(signal: AbortSignal): void {
       ? ''
       : isAboard(e, 'seeker')
         ? open !== null ? `${PLACES[open]}で止めるなら、黄色いボタン` : '見に行けるのは1回だけ。輪から場所を選んでください。外すと、そこにいる物を連れて帰ります'
+        : chosen() !== null
+          ? `${nameOf(e.seats.at(-1)!.who)}が、${PLACES[open!]}で止まります`
         : !e.seats.length
           ? e.left ? (e.stops ? 'だれを乗せますか' : e.search ? 'だれを乗せますか' : 'まず、パン屋か郵便屋を乗せてください') : `いままでの話をたよりに、${s.who}を乗せてください`
           : !can ? `暗くなりました。乗れるのは${s.who}だけです`
@@ -267,9 +280,16 @@ export function openBooth(signal: AbortSignal): void {
   };
 
   /* ---------- one after another ---------- */
+  /** The town of the day, without what has been taken home. */
+  const dress = (gone: readonly string[]) => {
+    for (const t of new Set([...all<SVGGElement>('thing'), ...all<SVGGElement>('day')])) {
+      const other = t.dataset.mwDay !== undefined && t.dataset.mwDay !== String(day);
+      t.style.display = other || gone.includes(t.dataset.mwThing ?? '') ? 'none' : '';
+    }
+  };
   const open_search = (n: number) => {
     mode = 'play';
-    e = begin(n, past());
+    e = begin(n, past(), day);
     w = { at: 0, v: 0, goal: null };
     open = null;
     auto = null;
@@ -296,7 +316,7 @@ export function openBooth(signal: AbortSignal): void {
   const goTo = (place: number) => {
     const guess = guessOf(place);
     const heard = heardAt(place);
-    if (!guess || !heard.length || (!sent && known(allNotes(), place))) return rideTo(place, -1);
+    if (!guess || !heard.length || day || (!sent && known(allNotes(), place))) return rideTo(place, -1);
     seat = place;
     mode = 'ask';
     sky.hidden = !!sent;
@@ -339,7 +359,7 @@ export function openBooth(signal: AbortSignal): void {
         camera = requestAnimationFrame(go);
         return;
       }
-      talk.replaceChildren(voice('buchou', 'カメの部長', buchouAt(place, past()), true), ...answer, ...quotes());
+      talk.replaceChildren(voice('buchou', 'カメの部長', buchouAt(place, past(), day), true), ...answer, ...quotes());
       next.disabled = false;
       next.textContent = sent ? 'ほかの話も聞く' : place < 5 ? `部長、つぎは${PLACES[place + 1]}まで` : '降りる';
       if (byKeys) next.focus({ preventScroll: true });
@@ -361,20 +381,18 @@ export function openBooth(signal: AbortSignal): void {
   };
   /** Everything that has come home on this device, and how many have not. */
   const shelve = () => {
-    let kept: unknown = null;
-    try { kept = JSON.parse(localStorage.getItem(MAWASU_KEY) ?? '[]'); } catch { /* broken or forbidden: only this evening counts */ }
-    const had = new Set<unknown>([...(Array.isArray(kept) ? kept : []), ...done.map((d) => homeWith(d).id)]);
+    const had = new Set<unknown>([...kept(), ...done.map((d) => homeWith(d).id)]);
     const ids = Object.keys(THINGS) as ThingId[];
     const seen = ids.filter((id) => had.has(id));
-    try { localStorage.setItem(MAWASU_KEY, JSON.stringify(seen)); } catch { /* forbidden */ }
-    el('count').textContent = `連れて帰れるもの ${ids.length}のうち${seen.length}`;
+    try { localStorage.setItem(MAWASU_KEY, JSON.stringify(day ? seen : [...seen, NEXT])); } catch { /* forbidden */ }
+    el('count').textContent = `連れて帰れるもの ${seen.length} / ${ids.length}。外すとふえます`;
     el('shelf').innerHTML = ids.map((id) => (had.has(id) ? `<li><svg viewBox="0 0 60 60" aria-hidden="true">${THINGS[id]}</svg></li>` : '<li class="is-none">？</li>')).join('');
   };
   const finish = () => {
     mode = 'over';
     el('told').replaceChildren(...done.map((d) => {
       const li = document.createElement('li');
-      const s = SEARCHES[d.search]!;
+      const s = searchOf(d);
       li.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true">${THINGS[homeWith(d).id]}</svg>`;
       li.append(Object.assign(document.createElement('b'), { textContent: `${s.who}と、${homeWith(d).name}` }), Object.assign(document.createElement('span'), { textContent: d.found ? '見つけて、いっしょに帰った' : `${s.lost}は、まだ帰っていない` }));
       return li;
@@ -386,7 +404,9 @@ export function openBooth(signal: AbortSignal): void {
       el('told').append(li);
     }
     shelve();
-    el('again').textContent = done.every((d) => d.found) ? 'つぎは、わざと外す' : 'もう一度';
+    el('again').classList.toggle('btn-hi', !day);
+    el('send').classList.toggle('btn-hi', !!day);
+    el('again').textContent = day ? 'もう一度' : 'つぎの日の係をする';
     paper = 0;
     write();
     play.hidden = true;
@@ -405,18 +425,18 @@ export function openBooth(signal: AbortSignal): void {
       if (asked) {
         asked = false;
         guesses = right = 0;
-        const gone = goneFrom(past());
-        for (const t of all<SVGGElement>('thing')) t.style.display = gone.includes(t.dataset.mwThing!) ? 'none' : '';
+        dress(goneFrom(past(), day));
         goTo(1);
       } else {
         asked = true;
-        talk.replaceChildren(voice('buchou', 'カメの部長', 'きみは1日じゅう下にいて、町を見ていないそうだね。乗りたまえ。わたしが押そう。', true));
+        talk.replaceChildren(voice('buchou', 'カメの部長', day ? 'きのう見た町と、少しちがうぞ。乗りたまえ。きょうも、わたしが押そう。' : 'きみは1日じゅう下にいて、町を見ていないそうだね。乗りたまえ。わたしが押そう。', true));
         tell();
       }
     } else if (mode === 'ride') {
       if (sent) {
         sent = null;
         history.replaceState(history.state, '', location.pathname);
+        day = today();
         open_search(0);
       } else if (seat < 5) goTo(seat + 1);
       else finish();
@@ -424,6 +444,7 @@ export function openBooth(signal: AbortSignal): void {
   }, { signal });
   el('again').addEventListener('click', () => {
     done = [];
+    day = day ? 0 : 1;
     end.hidden = true;
     play.hidden = false;
     open_search(0);
@@ -522,7 +543,9 @@ export function openBooth(signal: AbortSignal): void {
     cancelAnimationFrame(camera);
   });
 
+  if (!sent) day = today();
   open_search(0);
+  dress([]);
   if (sent) goTo(sent.place);
   root.dataset.ready = '';
 }

@@ -180,3 +180,16 @@ export function wordOn(d = new Date()) {
   if (m === 1 && day <= 7) return 'おめでとう';
   return 'お先に';
 }
+
+/**
+ * つぎの1歩で、だれがどこへ動くか。自分の踏めるどの1歩でも同じほうなら sure、1歩しだいで変わるなら、ありうるほうを全部。
+ * 動かない人は出ない。床の矢印に使う。本当に1歩ためして出すので、人のくせをここに書かない。
+ */
+export function goes(s) {
+  const after = [...'ulrs'].filter((m) => L.can(s, m)).map((m) => L.step(s, m));
+  return s.people.flatMap((p) => {
+    if (p.gone || p.kind === 'ueki') return [];
+    const ways = new Map(after.map((t) => t.people[p.id]).map((q) => [`${Math.sign(q.x - p.x)},${Math.sign(q.y - p.y)}`, { id: p.id, dx: Math.sign(q.x - p.x), dy: Math.sign(q.y - p.y) }]));
+    return [...ways.values()].filter((w) => w.dx || w.dy).map((w) => ({ ...w, sure: ways.size === 1 }));
+  });
+}

@@ -213,6 +213,7 @@ button {
 #marks {
   margin: 0 0 8px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 5px;
@@ -254,6 +255,12 @@ button {
 }
 #marks .bad {
   background: var(--ink);
+}
+#marks .next {
+  width: 12px;
+  border-radius: 0;
+  background: var(--blue);
+  clip-path: polygon(0 10%, 100% 50%, 0 90%);
 }
 #furi {
   max-width: 460px;

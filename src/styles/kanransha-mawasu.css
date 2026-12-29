@@ -666,11 +666,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 16px;
+  margin: 16px 0 20px;
 }
 
 .mw-after .btn {
   min-height: 48px;
+}
+
+.mw-after .btn:not(.btn-hi) {
   background: #3d4163;
   color: #ffffff;
 }
