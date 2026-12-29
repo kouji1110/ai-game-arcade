@@ -569,7 +569,7 @@ function sheet(head, html, acts = [['とじる', null]]) {
 const closeSheet = () => { $('sheet').hidden = true; };
 $('sheet').onclick = (ev) => { if (ev.target === $('sheet')) closeSheet(); };
 function help() {
-  sheet('遊び方', `<ul class="help"><li>足をいくつでもえらんで、いっしょにくすぐる。すると、くすぐられた人がみんな動く。</li><li>くすぐれる回数は決まっている。こたつの中の足はねこもカメもみんな同じに見える。</li><li>人の下の黄色いギザギザは動いた回、横線は動かなかった回。足のそばの黄色い丸は、くすぐった回。</li><li>「足 2本」の人の足はべつべつの所にある。どちらをくすぐっても動く。</li></ul><h3>寝方</h3><dl class="ways">${Object.values(WAYS).filter((w) => w[0]).map((w) => `<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join('')}</dl><p class="keys">キーボード: 1〜8 足をえらぶ／Enter くすぐる・朝にする／H ヒント</p>`);
+  sheet('遊び方', `<ul class="help"><li>足をいくつでもえらんで、いっしょにくすぐる。すると、くすぐられた人がみんな動く。</li><li>くすぐれる回数は決まっている。こたつの中の足はねこもカメもみんな同じに見える。</li><li>人の下の黄色いギザギザは動いた回、横線は動かなかった回。足のそばの黄色い丸は、くすぐった回。</li></ul><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">くわしく</summary><ul class="help"><li>「足 2本」の人の足はべつべつの所にある。どちらをくすぐっても動く。</li></ul><h3>寝方</h3><dl class="ways">${Object.values(WAYS).filter((w) => w[0]).map((w) => `<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join('')}</dl></details><p class="keys">キーボード: 1〜8 足をえらぶ／Enter くすぐる・朝にする／H ヒント</p>`);
 }
 function choose() {
   const top = open();

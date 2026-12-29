@@ -330,7 +330,7 @@ export const TOOLS: Tool[] = [
   {
     slug: 'tatsu',
     title: '机に置くと、立つ',
-    summary: 'スマホを机に平らに置いてななめから見ると、水のコップやかがみもちが画面の上に立って見えます。自分の字も立てられます。',
+    summary: 'スマホを机に平らに置いてななめから見ると、水のコップや茶柱が画面の上に立って見えます。自分の字も立てられます。',
     publishedAt: '2026-12-28T15:20:00+09:00',
     draft: false,
     aiTools: ['Claude Opus 5.6'],

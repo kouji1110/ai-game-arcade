@@ -98,22 +98,28 @@ export function setOfDay(ms: number): number {
 const TO_YOU: Record<string, string> = { b: 'あなたと知りあって何年', c: 'あなたと今年、会えた回数', d: 'あなたに会わずに何年' };
 export const askOf = (id: string): string => TO_YOU[id] ?? kindOf(id)!.ask;
 
+/**
+ * Where the count begins for a friend's numbers. They are mostly small (met three times, two cats), and from 60 one waited 50 seconds
+ * for them. Only three beginnings, so that hearing one says little about the answers.
+ */
+export const startOf = (mine: readonly Mine[]): number => [15, 30].find((from) => mine.every((m) => m.n <= from - 4)) ?? 60;
+
 /** Questions made of a friend's numbers. They are what one came for: others join only up to three, at least three seconds away. */
-export function withOwn(mine: readonly Mine[], set: readonly Mon[]): Mon[] {
+export function withOwn(mine: readonly Mine[], set: readonly Mon[], start = 60): Mon[] {
   const own = tidy(mine).map((m): Mon => {
     const k = kindOf(m.id)!;
     return { ask: askOf(m.id), unit: k.unit, n: m.n, tell: k.say(m.n), own: m.id };
   });
-  const more = set.filter((s) => own.every((o) => Math.abs(o.n - s.n) > 2));
+  const more = set.filter((s) => s.n <= start - 3 && own.every((o) => Math.abs(o.n - s.n) > 2));
   return [...own, ...more].slice(0, Math.max(own.length, 3));
 }
 
 const NAMES = Object.keys(THINGS) as (keyof typeof THINGS)[];
 /**
  * Three heaps to count, in the gaps between the other answers: many at first, a few at the end. The same questions always bring the
- * same heaps, so that a friend's presses can be compared.
+ * same heaps, so that a friend's presses can be compared. A count that begins lower has only those that still fit.
  */
-export function heaps(list: readonly Mon[]): Mon[] {
+export function heaps(list: readonly Mon[], start = 60): Mon[] {
   const seed = list.reduce((sum, m) => sum * 7 + m.n, 3) % 9973;
   const taken = list.map((m) => m.n);
   return [48, 34, 18].map((from, i) => {
@@ -121,7 +127,7 @@ export function heaps(list: readonly Mon[]): Mon[] {
     for (const by of [0, -1, 1, -2, 2]) if (!taken.includes(n + by)) { n += by; break; }
     const thing = NAMES[(seed + i + (i > 1 ? 1 : 0)) % NAMES.length]!;
     return { ask: `飛んできた${THINGS[thing].name}`, unit: THINGS[thing].unit, n, tell: '', thing, from };
-  });
+  }).filter((m) => m.from < start);
 }
 /** A heap, not quite in rows: `wide` is how many units of the picture the wall shows beside its 400 of height. */
 export const heapArt = (m: Mon, wide: number): string =>

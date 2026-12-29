@@ -49,6 +49,7 @@ export const ITEMS: readonly Item[] = [
   { id: 'cup', name: '水のコップ', ground: '#ffffff', front: 24, side: 25, top: [20, 46], alt: '水の入ったガラスのコップ', say: 'スマホの上に水のコップを置いておきました。こぼさずに持ち上げられる？' },
   { id: 'mochi', name: 'かがみもち', ground: '#da4733', front: 32, side: 30, top: [12, 46], alt: '赤い台の上の、みかんがのったかがみもち', say: 'かがみもちを送ります。スマホを机に置いて、かざってくれる？' },
   { id: 'kame', name: '穴からカメ', ground: '#ffe723', front: 32, side: 28, top: [2, 46], alt: '四角い穴のふちに手をかけて、顔を出したカメ', say: 'スマホに穴があいて、カメが出てきました。そっちにも出る？' },
+  { id: 'cha', name: '茶柱', ground: '#b8a9db', front: 26, side: 27, top: [19, 38], alt: '湯のみに入ったお茶と、まん中に立った茶柱', say: '茶柱が立ちました。スマホの上です。そっちでも立つ？' },
   { id: 'pins', name: '画びょう', ground: '#c3e0ee', front: 27, side: 30, top: [38, 26], alt: '針を上に向けて立っている画びょう7個', say: 'スマホの上に画びょうが7個立っています。さわれる？' },
   { id: 'ji', name: '自分の字', ground: '#f6ecd6', front: 24, side: 29, top: [22, 31], alt: '机の上に立っている字', say: '' },
 ];

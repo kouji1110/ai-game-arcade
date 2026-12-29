@@ -1,5 +1,5 @@
 import { MON_KEY } from '../../lib/storage-keys';
-import { type Mon, SETS, UNPRESSED, exactIn, furthest, heapArt, heaps, nameOf, nextSet, off, offAll, readLink, setOfDay, withOwn, writePresses } from '../../lib/saigo/mon';
+import { type Mon, SETS, UNPRESSED, exactIn, furthest, heapArt, heaps, nameOf, nextSet, off, offAll, readLink, setOfDay, startOf, withOwn, writePresses } from '../../lib/saigo/mon';
 import { type Mine, THINGS, hide, kindOf } from '../../lib/saigo/uchi';
 
 const done = (): number => {
@@ -42,6 +42,8 @@ export function questions(root: HTMLElement, signal: AbortSignal, out: Outside) 
   /** A line of news stays on the strip for two seconds. */
   let news = { say: '', until: -1 };
   let over = false;
+  /** The number the count begins with. */
+  let start = 60;
 
   const size = (m: Mon, n: number) => `<b>${n}</b>${m.unit}`;
   const paint = () => {
@@ -55,9 +57,9 @@ export function questions(root: HTMLElement, signal: AbortSignal, out: Outside) 
       const right = !mine ? `<span class="sg-you">${over ? `押さず ${UNPRESSED}ずれ` : `？${m.unit}`}</span>` : `<span class="sg-you">${size(m, mine)}</span>`;
       const truth = known ? `<span class="sg-true${miss ? '' : ' is-exact'}">${miss ? '本当は' : 'ぴったり'}<b>${m.n}</b></span>` : '';
       if (over) {
-        // The minute as a line, 60 at the left: how far apart the press and the truth were.
-        const x = (n: number) => ((60 - n) / 60) * 100;
-        const bar = `<i class="sg-bar">${mine ? `<s style="left:${Math.min(x(mine), x(m.n))}%;width:${(miss / 60) * 100}%"></s><u style="left:${x(mine)}%"></u>` : ''}<em style="left:${x(m.n)}%"></em></i>`;
+        // The count as a line, its beginning at the left: how far apart the press and the truth were.
+        const x = (n: number) => ((start - n) / start) * 100;
+        const bar = `<i class="sg-bar">${mine ? `<s style="left:${Math.min(x(mine), x(m.n))}%;width:${(miss / start) * 100}%"></s><u style="left:${x(mine)}%"></u>` : ''}<em style="left:${x(m.n)}%"></em></i>`;
         return `<li class="sg-one"><span class="sg-ask">${m.own ? '<i>送った人</i>' : ''}${m.ask}</span>${right}${truth}${m.tell || theirs ? `<small class="sg-tell">${theirs ? `${theirs}　` : ''}${m.tell}</small>` : ''}${bar}</li>`;
       }
       const inside = `<span class="sg-ask">${m.own ? '<i>送った人</i>' : ''}${m.ask}${theirs}</span>${right}${truth}`;
@@ -107,6 +109,7 @@ export function questions(root: HTMLElement, signal: AbortSignal, out: Outside) 
     const k = furthest(own, presses);
     return k >= 0 && off(own[k]!, presses[k]!) ? k : own.findIndex((_, i) => !presses[i]);
   };
+  const heapsHere = () => mons.filter((m) => m.thing).length;
   const answersToOwn = () => presses.slice(0, out.sent.length);
   return {
     /** Lays out five new questions: those of the link first, tonight's at the real last minute. */
@@ -114,20 +117,22 @@ export function questions(root: HTMLElement, signal: AbortSignal, out: Outside) 
       ownRound = linked && out.sent.length > 0;
       set = linked && link.set !== undefined ? link.set : tonight ? setOfDay(out.now()) : nextSet(done(), out.now());
       friend = linked && link.set !== undefined ? link.presses! : [];
-      mons = ownRound ? withOwn(out.sent, SETS[set]!) : [...SETS[set]!];
-      mons = [...mons, ...heaps(mons)];
+      start = ownRound && !tonight ? startOf(out.sent) : 60;
+      mons = ownRound ? withOwn(out.sent, SETS[set]!, start) : [...SETS[set]!];
+      mons = [...mons, ...heaps(mons, start)];
       presses = mons.map(() => 0);
       news = { say: '', until: -1 };
       over = false;
       list.classList.toggle('has-friend', friend.length > 0);
       paint();
     },
+    get start() { return start; },
     focus: () => list.querySelector<HTMLElement>('button')?.focus({ preventScroll: true }),
     /** A second begins. */
     at: (n: number, heap?: { ask: string; open: boolean }) => {
       stripNumber.textContent = String(n);
       if (!out.running()) {
-        stripSay.textContent = '答えの数字が来たら、下の行を押します。途中で数える絵も3つ飛んできます。';
+        stripSay.textContent = `答えの数字が来たら、下の行を押します。${heapsHere() ? `途中で数える絵も${heapsHere()}つ飛んできます。` : ''}`;
         $('strip').classList.remove('is-news');
         return;
       }
@@ -181,7 +186,7 @@ export function questions(root: HTMLElement, signal: AbortSignal, out: Outside) 
         const k = worst();
         const m = mons[k];
         if (!m) return { big: 'ぜんぶ、知っていました。', small: '送ってくれた人の問題はどれもぴったりです。' };
-        return { big: `${m.ask}は${m.n}${m.unit}。`, small: presses[k] ? `あなたは${presses[k]}${m.unit}だと思っていました。` : '押さないまま、1分たちました。' };
+        return { big: `${m.tell}。`, small: presses[k] ? `あなたは${presses[k]}${m.unit}だと思っていました。` : '押さないまま終わりました。' };
       }
       return { big: nameOf(sum, exact), small };
     },
@@ -190,11 +195,10 @@ export function questions(root: HTMLElement, signal: AbortSignal, out: Outside) 
       const far = furthest(mons, presses);
       const base = location.origin + location.pathname;
       if (ownRound) {
-        const line = out.sent.map((_, i) => {
-          const m = mons[i]!;
-          const guess = !presses[i] ? '押せませんでした' : presses[i] === m.n ? `${m.n}${m.unit}、知っていました` : `${presses[i]}${m.unit}だと思っていました（本当は${m.n}${m.unit}）`;
-          return `${m.ask.replace('あなた', 'わたし')}は${guess}。`;
-        }).join('');
+        const own = out.sent.map((_, i) => ({ m: mons[i]!, at: presses[i]!, ask: `「${mons[i]!.ask.replace('あなた', 'わたし')}」` }));
+        const known = own.filter(({ m, at }) => at === m.n);
+        const line = own.filter((o) => !known.includes(o)).map(({ m, at, ask }) => (at ? `${ask}は${at}${m.unit}だと思っていました。本当は${m.n}${m.unit}。` : `${ask}は押せませんでした。`)).join('')
+          + (known.length === own.length ? 'ぜんぶ、ぴったりでした。' : known.length ? `${known.map((o) => o.ask).join('と')}は、ちゃんと知っていました。` : '');
         return { text: `問題、やりました。${line}`, url: `${base}#m=${hide(out.sent)}&g=${writePresses(answersToOwn())}` };
       }
       const line = far < 0 ? '' : `「${mons[far]!.ask}」、わたしは${presses[far]}${mons[far]!.unit}で押しました。`;
@@ -207,6 +211,7 @@ export function questions(root: HTMLElement, signal: AbortSignal, out: Outside) 
       mons = withOwn(out.sent, []).map(({ own, ...m }) => ({ ...m, ask: kindOf(own!)!.ask }));
       presses = mons.map((_, i) => link.presses![i] ?? 0);
       over = true;
+      start = presses.some((n) => n > startOf(out.sent)) ? 60 : startOf(out.sent);
       paint();
       linked = false;
       const sum = offAll(mons, presses);

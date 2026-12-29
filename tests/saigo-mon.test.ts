@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EVE, FIVE, SETS, furthest, heapArt, heaps, nextSet, offAll, readLink, setOfDay, withOwn, writePresses } from '../src/lib/saigo/mon';
+import { EVE, FIVE, SETS, furthest, heapArt, heaps, nextSet, offAll, readLink, setOfDay, startOf, withOwn, writePresses } from '../src/lib/saigo/mon';
 import { hide, read, unhide } from '../src/lib/saigo/uchi';
 
 const jst = (s: string) => Date.parse(`${s}+09:00`);
@@ -48,6 +48,14 @@ describe('さいごの1分の5問', () => {
         expect(heapArt(m, 600).match(/scale\(0\.86\)/g) ?? [], m.ask).toHaveLength(m.n);
       });
       expect(new Set(three.map((m) => m.thing)).size).toBe(3);
+    }
+  });
+
+  it('begins the count of a friend’s small numbers lower, with nothing in it that has already gone by', () => {
+    for (const [text, start] of [['c2m6g4', 15], ['c11', 15], ['c12', 30], ['e26c3', 30], ['e34c3', 60], ['e60', 60]] as const) {
+      expect(startOf(read(text)), text).toBe(start);
+      const five = withOwn(read(text), SETS[0]!, start);
+      if (start < 60) for (const m of [...five, ...heaps(five, start)]) expect(m.from ?? m.n, `${text} ${m.ask}`).toBeLessThanOrEqual(start - 3);
     }
   });
 

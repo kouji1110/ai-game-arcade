@@ -105,6 +105,7 @@ export function openMinute(signal: AbortSignal): void {
     $('end').hidden = next !== 'end';
     $('ready-go').hidden = next !== 'ready';
     $('key').hidden = !asking || next !== 'end';
+    $('key-from').textContent = String(mon.start);
     $('mon').hidden = !asking || next === 'intro';
     $('strip').hidden = next !== 'intro' && (!asking || (next !== 'ready' && !running));
     root.classList.toggle('is-intro', next === 'intro');
@@ -189,8 +190,9 @@ export function openMinute(signal: AbortSignal): void {
     if (toMidnight(now()) <= 60_000) return beat();
     ask(false);
     turnTo('ready');
+    $('ready-go').textContent = `読んだら、${mon.start}から数える`;
     shown = -1;
-    show(60);
+    show(mon.start);
     $('ready-go').focus({ preventScroll: true });
     wall.scrollIntoView({ block: 'start', behavior: 'auto' });
   };
@@ -199,7 +201,7 @@ export function openMinute(signal: AbortSignal): void {
     held = null;
     stopButton.textContent = '止める';
     $('note').textContent = '';
-    ends = performance.now() + 60_000;
+    ends = performance.now() + (asking ? mon.start : 60) * 1000;
     turnTo('rehearsal');
     shown = -1;
     beat();

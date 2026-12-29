@@ -509,7 +509,7 @@ $('goList').onclick = () => {
 };
 $('goHelp').onclick = () =>
   open(
-    '<h2 id="cardTitle">遊び方</h2><ul><li>つまみ食いをした夜のことを家族に聞かれます。聞かれた時刻にいた部屋を押して答えます。</li><li>だれかに会った時刻は、本当の部屋を答えます。</li><li>うそをつくときは、だれもいなかった部屋を。家族の話から、だれがどこにいたかを考えます。</li><li>20分で行けるのは戸口か階段でつながった、となりの部屋まで。前に言った部屋からも、行けないといけません。戸口ですれちがっても、会ったことにはなりません。</li><li>会わなかったことも、手がかりです。あなたが本当にひとりでいた部屋には、その時刻、だれもいませんでした。</li><li>×の部屋にいたと言うと、ばれます。</li><li>下の小さい家は時刻ごとのようすです。丸が家族、四角が答えた所、点線の丸が本当にいた所。</li><li>家族はうそを言いません。よく考えれば、どの晩も勘にたよらずに答えきれます。</li><li>「ねこに聞く」と、ばれない部屋へねこが歩いていきます。</li><li>「正直に言う」と、その晩はそこで終わりです。どうなるかは言ってみてのお楽しみ。</li></ul><button class="btn" data-close>とじる</button>',
+    '<h2 id="cardTitle">遊び方</h2><ul><li>つまみ食いをした夜のことを家族に聞かれます。聞かれた時刻にいた部屋を押して答えます。</li><li>だれかに会った時刻は、本当の部屋を答えます。</li><li>うそをつくときは、だれもいなかった部屋を。家族の話から、だれがどこにいたかを考えます。</li></ul><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">くわしく</summary><ul><li>20分で行けるのは戸口か階段でつながった、となりの部屋まで。前に言った部屋からも、行けないといけません。戸口ですれちがっても、会ったことにはなりません。</li><li>会わなかったことも、手がかりです。あなたが本当にひとりでいた部屋には、その時刻、だれもいませんでした。</li><li>×の部屋にいたと言うと、ばれます。</li><li>下の小さい家は時刻ごとのようすです。丸が家族、四角が答えた所、点線の丸が本当にいた所。</li><li>家族はうそを言いません。よく考えれば、どの晩も勘にたよらずに答えきれます。</li><li>「ねこに聞く」と、ばれない部屋へねこが歩いていきます。</li><li>「正直に言う」と、その晩はそこで終わりです。どうなるかは言ってみてのお楽しみ。</li></ul></details><button class="btn" data-close>とじる</button>',
   );
 $('home').onclick = title;
 function mute() {
@@ -541,7 +541,7 @@ addEventListener('keydown', (e) => {
     foot();
   }
   if (e.key === 'h' || e.key === 'H') $('cat')?.click();
-  if (e.key === ' ' && !e.target.closest('button, .room')) e.preventDefault();
+  if (e.key === ' ' && !e.target.closest('button, summary, .room')) e.preventDefault();
   if (e.key === 'Enter' && !e.target.closest('button, .room')) $('foot').querySelector('.main')?.click();
 });
 shown();

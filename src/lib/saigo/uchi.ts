@@ -57,7 +57,10 @@ const cat = (i: number) => {
 };
 const mochi = (i: number) => oval(0, 14, 43, 25, '#d8cfbd') + oval(0, 6, 43, 27, PAPER) + path(`M-12-14Q0-${22 + (i % 3) * 3} 14-13`, '#ece5d6');
 const mugs = () => {
-  const one = (side: number) => turn(side * 9, 0, 0, rect(side * 25 - 17, -22, 34, 60, '#f0b429', 5) + rect(side * 25 - 20, -34, 40, 20, PAPER, 10) + line(`M${side * 42}-6h${side * 9}v26h${side * -9}`, '#f0b429', 6));
+  const one = (side: number) => {
+    const c = side < 0 ? '#f0b429' : '#8fc0cf';
+    return turn(side * 5, 0, 0, line(`M${side * 41}-10h${side * 9}v26h${side * -9}`, c, 6) + rect(side * 24 - 18, -24, 36, 62, c, 7) + oval(side * 24, -24, 18, 7, PAPER) + oval(side * 24, -23, 14, 4.5, '#5a3423') + line(`M${side * 24}-36q5-6 0-12`, PAPER, 3));
+  };
   return one(-1) + one(1);
 };
 const bow = () => circ(-20, -6, 15, '#f3efe3') + path('M-34-10a15 15 0 0 1 26-7l-6 9Z', INK) + line('M-8 2Q22-16 24 10V42', '#2f4a6d', 22) + line('M-4 6-10 30', '#2f4a6d', 9);

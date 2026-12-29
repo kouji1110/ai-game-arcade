@@ -164,6 +164,24 @@ elif item == 'kame':
     so_ = bpy.data.objects.new('smile', cu); sc.collection.objects.link(so_); cu.materials.append(dark)
     ball('knot', (bx, by - 9.5, bz + 13), 2, tie); 
     obj('tie', [(bx - 1.6, by - 10.5, bz + 12), (bx + 1.6, by - 10.5, bz + 12), (bx + 3.4, by - 12.5, bz - 1), (bx, by - 12.8, bz - 5), (bx - 3.4, by - 12.5, bz - 1)], [(0, 1, 2, 3, 4)], tie, False)
+elif item == 'cha':
+    # a cup of tea with a stalk standing in it, which means luck
+    ground('#a99bc9'); sun_el = 54; sun_soft = 5
+    pot = mat('pot', '#f4efe2', .28, Coat_Weight=.5); ai = mat('ai', '#24407a', .28, Coat_Weight=.5)
+    prof = fillet([(0, 1.6, 0), (9.6, 1.6, .3), (10, 0, .3), (11.6, 0, .4), (12, 2.4, .6), (18.4, 7, 6), (19.6, 24, 12), (19.2, 38, 1.2), (17.4, 38, 1), (17.7, 24, 10), (16, 8, 6), (0, 5, 0)])
+    cup = lathe('cup', prof, pot, 144, warp=lambda a, r_, z: (r_ * (1 + .008 * math.sin(3 * a + 1)), z))
+    cup.data.materials.append(ai)
+    for f_ in cup.data.polygons:
+        c_ = f_.center; r_ = math.hypot(c_.x, c_.y) / U; z_ = c_.z / U
+        if r_ > 12 and 5 < z_ < 35.6 and math.cos(math.atan2(c_.y, c_.x) * 18) > .1 and f_.normal.x * c_.x + f_.normal.y * c_.y > 0: f_.material_index = 1
+    L = 31.0
+    tea = mat('tea', '#c3cf5e', .0, Transmission_Weight=.72, IOR=1.33)
+    lathe('tea', [(0, 5.05), (15.4, 8.1), (17.5, 24), (17.7, L + .6), (17.2, L + .1), (14, L), (0, L)], tea, 144)
+    kuki = mat('kuki', '#6d5a24', .6); bump(kuki, 14, .4, .02)
+    kx, ky = -2.5, -1.0
+    st = lathe('kuki', fillet([(0, 0, 0), (1.15, 0, .3), (.95, 6, 2), (1.25, 12.6, .3), (0, 13, 0)]), kuki, 24)
+    st.location = (kx * U, ky * U, (L - 1) * U); st.rotation_euler = (math.radians(-4), math.radians(7), 0)
+    lathe('ring', [(1.0, L + .5), (1.5, L + .18), (2.4, L + .02)], tea, 40, (kx, ky, 0))
 
 # light: a soft sun and an even sky, so that the ground has one colour wherever no shadow falls
 s = bpy.data.lights.new('sun', 'SUN'); s.energy = sun_e; s.angle = math.radians(sun_soft); so = bpy.data.objects.new('sun', s); sc.collection.objects.link(so)

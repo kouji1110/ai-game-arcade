@@ -17,9 +17,8 @@
 .tt-eye { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin-top: 8px; font-size: var(--fs-sm); font-weight: 700; }
 .tt-eye input { width: 100%; height: 44px; margin: 0; accent-color: var(--hi); }
 .tt-say { margin: 0 0 10px; text-align: center; line-height: 1.5; }
-.tt-items { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.tt-items button { grid-column: span 2; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 4px; border: 0; border-radius: var(--r-pill); background: var(--wood); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
-.tt-items button:nth-child(n + 4) { grid-column: span 3; }
+.tt-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tt-items button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 4px; border: 0; border-radius: var(--r-pill); background: var(--wood); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
 .tt-items i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--g); }
 .tt .tt-items [aria-pressed='true'] { background: #fff3dc; color: #1d1c2a; }
 .tt-items [aria-pressed='true'] i { outline: 1px solid #1d1c2a; }

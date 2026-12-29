@@ -1129,7 +1129,7 @@ function closeSheet() {
   paintCard = null;
   opener?.focus?.({ preventScroll: true });
 }
-$('sheet').onclick = (e) => e.target === $('sheet') && $('sheet').dataset.can === 'true' && closeSheet();
+$('sheet').onclick = (e) => void (e.target === $('sheet') && $('sheet').dataset.can === 'true' && closeSheet());
 /** 札や行列の中の、せまい舞台。海の子は水、谷の子は風の中。 */
 const stand = (home) => (home === 'umi' ? { y: () => 330, water: -60, mu: 1 } : home === 'tani' ? { y: () => 330, wind: 560, lift: 0, mu: 1 } : { y: () => 0, mu: 1 });
 const floats = (home) => home === 'umi' || home === 'tani';
@@ -2022,11 +2022,10 @@ $('goHelp').onclick = () => sheet(`<h2 id="cardTitle">遊び方</h2><ul>
   <li>生きものを1ぴきかいて、島に放します。絵は、本物の重さと関節をもつ体になります。</li>
   <li>子どもは、親を少しだけかきまちがえた絵です。線がずれたり、ふえたり、色が変わったりします。</li>
   <li>食べものを取れた子だけが、次の子どもをのこします。どんな形が生きのこるかは、作ったAIも知りません。</li>
-  <li>1000年に1度、島に起こすことを1つえらべます。</li>
-  <li>「自動で進む」にすると、えらぶ所はくじで決まり、見ているだけで1万年まで進みます。いつでも、やめられます。</li>
+  <li>1000年に1度、島に起こすことを1つえらべます。</li></ul><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">くわしく</summary><ul><li>「自動で進む」にすると、えらぶ所はくじで決まり、見ているだけで1万年まで進みます。いつでも、やめられます。</li>
   <li>生きものを押すと、その子の先祖をかいた1ぴきまでたどれます。</li>
   <li>太い線は重くて力が強く、細い線は軽くて風にのります。太さも子どもに伝わります。</li>
-  <li>1万年たった島は、${KEEP}つまでこの端末に残ります。閉じているあいだも、1時間で100年ずつ進みます（いちどに2,400年まで）。とちゅうの島は閉じると止まります。</li></ul><button class="btn main big" data-close>とじる</button>`);
+  <li>1万年たった島は、${KEEP}つまでこの端末に残ります。閉じているあいだも、1時間で100年ずつ進みます（いちどに2,400年まで）。とちゅうの島は閉じると止まります。</li></ul></details><button class="btn main big" data-close>とじる</button>`);
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => show(b.dataset.go)));
 const sound = () => $('sound').setAttribute('aria-pressed', String(!save.mute));
 $('sound').onclick = () => {
@@ -2042,7 +2041,7 @@ addEventListener('keydown', (e) => {
   else if (e.key.toLowerCase() === 'z' && screen === 'draw') undo();
   else if (e.key.toLowerCase() === 'm') $('sound').click();
   else if (screen === 'island' && $('sheet').hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) camTo = clamp((camTo ?? cam) + (e.key === 'ArrowLeft' ? -500 : 500), 0, WIDE);
-  if (/^(Arrow|Page| $)/.test(e.key) && !e.target.matches?.('button, #treeBox, #endBox')) e.preventDefault();
+  if (/^(Arrow|Page| $)/.test(e.key) && !e.target.matches?.('button, summary, #treeBox, #endBox')) e.preventDefault();
 });
 
 /* ---- はじめの画面の絵: ほんとうに1万年たった、ある子の先祖たち ---- */

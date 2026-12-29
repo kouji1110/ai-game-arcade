@@ -1279,9 +1279,9 @@ function wallPhoto() {
   return cv.toDataURL('image/jpeg', 0.86);
 }
 let opener = null;
-function dialog(title, lines, buttons) {
+function dialog(title, lines, buttons, more = []) {
   opener = document.activeElement;
-  $('card').innerHTML = `<h2 id="cardTitle">${esc(title)}</h2><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul><div class="side">${buttons.map((b, i) => `<button class="btn${i ? '' : ' main'}" data-i="${i}">${b[0]}</button>`).join('')}<button class="btn" data-close>とじる</button></div>`;
+  $('card').innerHTML = `<h2 id="cardTitle">${esc(title)}</h2><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${more.length ? `<details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">くわしく</summary><ul>${more.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></details>` : ''}<div class="side">${buttons.map((b, i) => `<button class="btn${i ? '' : ' main'}" data-i="${i}">${b[0]}</button>`).join('')}<button class="btn" data-close>とじる</button></div>`;
   $('sheet').hidden = false;
   $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => {
     closeDialog();
@@ -1295,8 +1295,8 @@ function closeDialog() {
   $('sheet').hidden = true;
   opener?.focus?.();
 }
-$('sheet').onclick = (e) => e.target === $('sheet') && closeDialog();
-$('goHelp').onclick = () => dialog('遊び方', ['まるなど、閉じた形は「かたい体」。線は「曲がる足」になります。', '太い線は重くて力が強く、細い線は軽くて力が弱い足になります。', '練習では、でたらめな動きを毎回18とおり試して、ほめられたものだけを残します。', 'あなたが決めるのは何をほめるか。言っていないことは、覚えません。2つほめると、両方できる子が残ります。', '「足のうらで感じる」子は足がついたことを感じて、関節の曲げかたを変えます。13の絵で試したら、石段で平均1割ほど遠くへ行きました。ほかの道や、もう練習した子にあとから足したときは、ほとんど変わりません。', '「つついても、ころばなかったら」は、つつかれる練習です。いつ、どちらから来るかは毎回ちがうので、うごきを丸ごと覚えても通じません。', '「かたむきを感じる」子は体がかたむくと、関節の曲げかたを変えます。6つの絵で16とおり試すと、つつかれてこらえた回数は、つつく練習をした子が平均4.8回、かたむきも感じる子が5.0回。ほとんど変わりませんでした。つつく練習をしていない子は、1.8回です。', '道が変わると、練習もやり直し。前に覚えた動きから始めることもできます。どちらが早いかは、やってみないと分かりません。', '2ひきの子どもは足といっしょに、親が覚えた動きをもらいます。先輩どうしの子83ぴきで測ると、練習なしで進む長さは、まん中の子で 2.2m（何も知らない子は 0.2m）。でも28ぴきに30回練習させたら、差はほとんどなくなりました。', '「歩きかたを集める」では、いちばん遠くへ行く子だけでなく、ちがう動きの子も1ぴきずつ残します。頭の高さと、地面をはなれる長さで、15に分けます。', 'ステージはゴールに着けばクリア。だめなときは練習をふやすより、絵を変えるほうが早いこともあります。'], [['かく', () => openPaper()]]);
+$('sheet').onclick = (e) => void (e.target === $('sheet') && closeDialog()); // void: a false from here keeps 「くわしく」 shut
+$('goHelp').onclick = () => dialog('遊び方', ['まるなど、閉じた形は「かたい体」。線は「曲がる足」になります。', '練習では、でたらめな動きを毎回18とおり試して、ほめられたものだけを残します。', 'あなたが決めるのは何をほめるか。言っていないことは、覚えません。'], [['かく', () => openPaper()]], ['太い線は重くて力が強く、細い線は軽くて力が弱い足になります。', '2つほめると、両方できる子が残ります。', '「足のうらで感じる」子は足がついたことを感じて、関節の曲げかたを変えます。13の絵で試したら、石段で平均1割ほど遠くへ行きました。ほかの道や、もう練習した子にあとから足したときは、ほとんど変わりません。', '「つついても、ころばなかったら」は、つつかれる練習です。いつ、どちらから来るかは毎回ちがうので、うごきを丸ごと覚えても通じません。', '「かたむきを感じる」子は体がかたむくと、関節の曲げかたを変えます。6つの絵で16とおり試すと、つつかれてこらえた回数は、つつく練習をした子が平均4.8回、かたむきも感じる子が5.0回。ほとんど変わりませんでした。つつく練習をしていない子は、1.8回です。', '道が変わると、練習もやり直し。前に覚えた動きから始めることもできます。どちらが早いかは、やってみないと分かりません。', '2ひきの子どもは足といっしょに、親が覚えた動きをもらいます。先輩どうしの子83ぴきで測ると、練習なしで進む長さは、まん中の子で 2.2m（何も知らない子は 0.2m）。でも28ぴきに30回練習させたら、差はほとんどなくなりました。', '「歩きかたを集める」では、いちばん遠くへ行く子だけでなく、ちがう動きの子も1ぴきずつ残します。頭の高さと、地面をはなれる長さで、15に分けます。', 'ステージはゴールに着けばクリア。だめなときは練習をふやすより、絵を変えるほうが早いこともあります。']);
 
 /* ---- もどる・音・キー ---- */
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => show(b.dataset.go)));
@@ -1323,7 +1323,7 @@ addEventListener('keydown', (e) => {
   else if (e.key.toLowerCase() === 'z' && app.dataset.screen === 'draw') undo();
   else if (mode === 'poke' && /^Arrow(Left|Right)$/.test(e.key)) jab(e.key === 'ArrowRight' ? 1 : -1);
   else if (e.key.toLowerCase() === 'm') $('sound').click();
-  if (/^(Arrow|Page| $)/.test(e.key) && !e.target.matches?.('button')) e.preventDefault();
+  if (/^(Arrow|Page| $)/.test(e.key) && !e.target.matches?.('button, summary')) e.preventDefault();
 });
 
 /* ---- 描く ---- */

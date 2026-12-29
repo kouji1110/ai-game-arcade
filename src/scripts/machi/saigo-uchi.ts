@@ -1,6 +1,6 @@
 import { UCHI_KEY } from '../../lib/storage-keys';
 import { type Mine, MOST, KINDS, firstFree, hide, kindOf, ownSeconds, read, tidy, write } from '../../lib/saigo/uchi';
-import { askOf, readLink } from '../../lib/saigo/mon';
+import { askOf, readLink, startOf } from '../../lib/saigo/mon';
 import { dayOf } from '../../lib/saigo';
 
 type Shown = { n: number; wall: string; say: string; art: string };
@@ -54,7 +54,7 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
   const words = () => {
     const { m, d } = dayOf(Date.now());
     const midnight = m === 12 ? `\n${d === 31 ? '今夜' : '大みそか'}の23時59分に開くと、0で新年です。` : '';
-    return `わたしのことで、${mine.length}問つくりました（${mine.map((m) => askOf(m.id)).join('、')}）。60から数えるので、答えだと思う数字で押してください。${midnight}`;
+    return `わたしのことで、${mine.length}問つくりました（${mine.map((m) => askOf(m.id)).join('、')}）。${startOf(mine)}から1秒ずつ数えるので、答えだと思う数字で押してください。${midnight}`;
   };
   const paint = () => {
     list.innerHTML = mine.map((m) => {
@@ -144,7 +144,7 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
   paint();
   function takeMineOrFriend() {
     if (!friend) return takeMine();
-    $('lead').textContent = `送ってくれた人のことで、${sent.length}問。60から1まで数えるあいだに、答えだと思う数字で押します。`;
+    $('lead').textContent = `送ってくれた人のことで、${sent.length}問。${startOf(sent)}から1まで数えるあいだに、答えだと思う数字で押します。`;
     $('to').hidden = true;
   }
 

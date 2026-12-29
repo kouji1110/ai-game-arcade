@@ -578,9 +578,7 @@ function showList() {
 function showHelp() {
   const seen = WORDS.flatMap((a, i) => WORDS.slice(i + 1).map((b) => `${a}+${b}`));
   sheet(`<h2>遊び方</h2><p>下の看板を押してから、床を押します。置いた床だけ、書いてあるとおりになります。「開店」で、お客さまが歩きだします。</p><p>歩いている人は、穴や壁の前で引きかえします。全員を出口へ。どろぼうだけは地下へ。</p>
-<dl>${WORDS.map((w) => `<dt>${WORD[w].t}</dt><dd>${WORD[w].say}</dd>`).join('')}</dl>
-<h2>お客さま</h2>${Object.keys(WHO).map((k) => `<div class="who"><canvas width="52" height="58" data-k="${k}"></canvas><span>${WHO[k].t}<br />${WHO[k].say}</span></div>`).join('')}
-<h2>組み合わせ ${kept.pairs.length}/10</h2><dl>${seen.map((k) => { const [a, b] = k.split('+'); return `<dt>${WORD[a].t}＋${WORD[b].t}</dt><dd>${kept.pairs.includes(k) ? PAIRS[k] : 'まだ見ていない'}</dd>`; }).join('')}</dl><button class="btn main" data-close>とじる</button>`);
+<details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">看板のことば</summary><dl>${WORDS.map((w) => `<dt>${WORD[w].t}</dt><dd>${WORD[w].say}</dd>`).join('')}</dl></details><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">お客さま</summary>${Object.keys(WHO).map((k) => `<div class="who"><canvas width="52" height="58" data-k="${k}"></canvas><span>${WHO[k].t}<br />${WHO[k].say}</span></div>`).join('')}</details><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">組み合わせ ${kept.pairs.length}/10</summary><dl>${seen.map((k) => { const [a, b] = k.split('+'); return `<dt>${WORD[a].t}＋${WORD[b].t}</dt><dd>${kept.pairs.includes(k) ? PAIRS[k] : 'まだ見ていない'}</dd>`; }).join('')}</dl></details><button class="btn main" data-close>とじる</button>`);
   for (const c of $('paper').querySelectorAll('canvas')) face(c, c.dataset.k);
 }
 $('over').addEventListener('click', (e) => {
