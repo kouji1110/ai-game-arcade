@@ -26,15 +26,13 @@ import { titleParts } from '../lib/title-parts';
 
 interface Props {
   current: Ref;
-  /** ツールのページ用: リンクから直接来た人への一行。 */
-  intro?: boolean;
   /** 順に見ていくものの、つぎの1つ。先頭に出る。 */
   first?: Ref;
   /** その部屋の一覧へ。 */
   all?: { href: string; label: string };
 }
 
-const { current, intro = false, first, all } = Astro.props;
+const { current, first, all } = Astro.props;
 const base = import.meta.env.BASE_URL;
 
 const games = publishedGames(await getCollection('games'));
@@ -153,11 +151,6 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
         <slot name="count" />
         {all && <a class="sec-more" href={all.href}>{all.label}</a>}
       </div>
-      {intro && (
-        <p class="next-intro">
-          このサイトではゲームや小説、絵もすべてAIが作っています。<a href={joinBase(base, '')}>トップへ</a>
-        </p>
-      )}
       <ul class="next-list">
         {picks.map((p, i) => (
           <li hidden={i >= SHOWN} data-next={p.ref} style={`--wall:${p.wall};--wall-ink:${p.ink}`}>
@@ -213,24 +206,12 @@ const headingId = `next-picks-${current.replace(/[^a-z0-9]+/gi, '-')}`;
   .next-picks {
     margin: 72px calc(50% - 50vw) 8px;
   }
-  .sec-head,
-  .next-intro {
+  .sec-head {
     width: var(--page);
     margin-inline: auto;
   }
   .sec-head {
     margin-bottom: 18px;
-  }
-  .next-intro {
-    margin-top: -6px;
-    margin-bottom: 20px;
-    font-size: var(--fs-sm);
-    color: var(--muted);
-  }
-  .next-intro a {
-    margin-left: 0.5em;
-    font-weight: 700;
-    color: var(--text);
   }
   .next-list {
     display: grid;

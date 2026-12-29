@@ -165,7 +165,7 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
   <section class="game-info" style={wall && `--sheet: ${wall.sheet}; --sheet-ink: ${wall.ink}`}>
     <div class="game-what">
       <p class="game-lead">{lead}</p>
-      {more && <p>{more}</p>}
+      {more && <details class="more"><summary>くわしく</summary><p>{more}</p></details>}
     </div>
     <div class="game-how">
       {shot && (

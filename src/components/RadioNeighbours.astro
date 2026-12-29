@@ -10,7 +10,7 @@ const people = NEIGHBOURS.map((n) => ({ ...n, credit: CAST[n.id].credit }));
 <section class="nb" data-nb aria-labelledby="nb-title">
   <div class="nb-ask">
     <h2 id="nb-title">1つ聞くと、20人が答える</h2>
-    <p>となり町ラジオの声の人たちです。放送で本当に言った言葉だけで、順に返事をします。窓を押すと、その人だけに聞けます。質問の1つは、時刻と日で変わります。</p>
+    <p>窓を押すと、その人だけに聞けます。</p>
     <div class="nb-questions" role="group" aria-label="聞くこと">
       {QUESTIONS.map((q) => <button type="button" data-nb-ask={q.id}>{q.ask}</button>)}
       <button type="button" data-nb-ask="iikoto" data-nb-hour>{HOUR_QUESTIONS.iikoto}</button>

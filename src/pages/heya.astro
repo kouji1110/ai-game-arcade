@@ -65,7 +65,7 @@ const week = weekOf(jstDay(new Date()));
       </section>
     <section class="hy-empty" data-hy-empty aria-labelledby="hy-empty-t">
       <h2 id="hy-empty-t">最初の1つを、開けてみませんか</h2>
-      <p>読むか遊ぶかすると、この部屋に最初の物がとどきます。<span data-hy-hint hidden>そのあと、町の人が「あなたの今年の漢字」を決めに来ます。</span></p>
+      <p>読むか遊ぶと、ここに物がとどきます。<span data-hy-hint hidden>「あなたの今年の漢字」も決まります。</span></p>
       <ul>
         {
           week.picks.map((p) => (
@@ -176,7 +176,7 @@ const week = weekOf(jstDay(new Date()));
       <button class="btn btn-quiet" type="button" data-hy-more="tools" hidden></button>
     </section>
 
-    <p class="hy-foot">この部屋はこのブラウザの中だけにあります。ほかの人には見えません。<a href={`${joinBase(base, 'about/')}#storage`}>物を片づける</a></p>
+    <p class="hy-foot">ほかの人には見えません。<a href={`${joinBase(base, 'about/')}#storage`}>物を片づける</a></p>
     <script type="application/json" data-hy-stock set:html={JSON.stringify(stock).replace(/</g, '\\u003c')} />
   </div>
 </BaseLayout>

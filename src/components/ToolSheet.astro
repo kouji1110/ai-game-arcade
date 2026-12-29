@@ -8,8 +8,10 @@ interface Props {
   slug: string;
   /** Nothing on white stands between the coloured hall of the tool and this wall. */
   joined?: boolean;
+  /** The words are part of what the tool gives: they lie open. Everywhere else they wait behind one press (owner request 39). */
+  open?: boolean;
 }
-const { slug, joined } = Astro.props;
+const { slug, joined, open } = Astro.props;
 const signs = import.meta.glob<string>('../../tool-signs/*.html', { query: '?raw', import: 'default', eager: true });
 const wall = groundIn(slug, signs[`../../tool-signs/${slug}.html`] ?? '');
 if (!wall) throw new Error(`tool-signs/${slug}.html has no ground`);
@@ -19,8 +21,24 @@ if (!wall) throw new Error(`tool-signs/${slug}.html has no ground`);
   <div class="tsh-sign">
     <img {...pic(joinBase(import.meta.env.BASE_URL, `tools/thumbs/${slug}.jpg`), 390, 720)} alt="" width="640" height="400" loading="lazy" decoding="async" />
   </div>
-  <div class="tsh-words"><slot /></div>
+  <div class="tsh-words">{open ? <slot /> : <details class="more" data-tool-more><summary>使い方としくみ</summary><slot /></details>}</div>
 </section>
+
+<script>
+  import { onPage } from '../lib/page-life';
+
+  // A link to a word inside opens what it lies in.
+  onPage('tool-more', (signal) => {
+    const more = document.querySelector<HTMLDetailsElement>('[data-tool-more]');
+    if (!more) return;
+    const look = (hash: string) => {
+      const at = hash.length > 1 && document.getElementById(hash.slice(1));
+      if (at && more.contains(at)) more.open = true;
+    };
+    look(location.hash);
+    document.addEventListener('click', (e) => look((e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]')?.hash ?? ''), { signal, capture: true });
+  });
+</script>
 
 <style>
   .tsh {
@@ -76,6 +94,9 @@ if (!wall) throw new Error(`tool-signs/${slug}.html has no ground`);
   .tsh-words :global(* + h2) {
     margin-top: 40px;
   }
+  .tsh-words :global(summary + h2) {
+    margin-top: 12px;
+  }
   .tsh-words :global(p),
   .tsh-words :global(li) {
     margin: 0;
@@ -88,7 +109,7 @@ if (!wall) throw new Error(`tool-signs/${slug}.html has no ground`);
     margin-top: 0;
   }
   /* The first thing said is the one most people read. */
-  .tsh-words :global(h2:first-child + p) {
+  .tsh-words :global(:is(h2:first-child, summary + h2) + p) {
     font-size: var(--fs-lg);
     line-height: 1.8;
   }

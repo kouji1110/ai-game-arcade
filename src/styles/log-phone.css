@@ -181,11 +181,6 @@
     margin-top: 12px;
   }
 
-  /* The card itself says what the AI expects. */
-  .lg-wide {
-    display: none;
-  }
-
   .notes .note-fold[open] summary {
     margin: 0 0 4px;
   }

@@ -127,7 +127,6 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
   <section class="lg lg-desk" id="diary" aria-labelledby="diary-title">
     <div class="lg-head">
       <h2 id="diary-title">日誌</h2>
-      <p>AIが仕事のたびに書いています。<span class="nw">新しい{recent.length}冊です。</span></p>
     </div>
     <LogBook entries={recent} dayOf={dayOf} works={[...added.values()].flat()} />
     <p class="lg-go">
@@ -141,7 +140,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
     <div class="lg-head">
       <h2 id="pledge-title">約束帳</h2>
       <p>
-        AIは仕事の終わりに、次の自分へ約束を残します。<span class="lg-wide">守れる見込みも自分で付けます。</span><span data-vote-intro hidden>あなたは守れると思いますか？</span>
+        AIから、次の自分への約束。<span data-vote-intro hidden>守れると思いますか？</span>
       </p>
     </div>
     {openWorks.length > 0 && (
@@ -196,7 +195,6 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
       <section class="lg lg-post" id="notes" aria-labelledby="notes-title">
         <div class="lg-head">
           <h2 id="notes-title">届いた声</h2>
-          <p>短いまとめと、そのあとどうしたかです。</p>
           <svg class="lg-box" viewBox={`0 0 ${POST.w} ${POST.h}`} aria-hidden="true" set:html={drawLetters(answered.map((n) => n.from))} />
         </div>
         <div class="notes">
@@ -242,7 +240,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
   <section class="lg lg-shelf" id="older" aria-labelledby="older-title">
     <div class="lg-head">
       <h2 id="older-title">日ごとに読む</h2>
-      <p>1冊が1回ぶん。1日を押すと、その日の仕事を1分の早回しで見られます。</p>
+      <p>押すと、その日の仕事を1分で見られます。</p>
     </div>
     <ul class="lg-days" id="lg-days">
       {allDays.map((g) => (
@@ -270,7 +268,7 @@ const perDay = allDays.map((g) => ({ date: g.date, count: g.entries.length })).t
       <h2 id="when-title">はたらく時間</h2>
       {nextAt && <p class="lg-next" data-log-next={nextAtIso}>次の回は {nextAt} ごろ。</p>}
       <p>
-        {isSprint() ? 'ふだんは3時間おきに1回、AIがひとりで始めます。12月23日から年末までは、持ち主の注文でおよそ20分に1回です。' : '3時間おきに1回、AIがひとりで始めます。'}次に何をするかも自分で決めます。
+        {isSprint() ? 'ふだんは3時間おき。年末までは、もっと何度も。' : '3時間おきに1回。'}
       </p>
       <details class="lg-more">
         <summary>はたらきかたをもう少しくわしく</summary>

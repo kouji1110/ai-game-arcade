@@ -1,0 +1,12 @@
+// How much explaining a page does before anybody presses anything (owner request 39, 2026-12-29): `npm run build && npm start`, then
+//   OG_SITE=http://localhost:3000 node scripts/setsumei.mjs [--all] [/page/ …]
+// Every sentence that stands open on a phone, with how many screens down it stands. Words of a work itself are counted too: read, do not obey the sum.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const site = process.env.OG_SITE ?? 'http://localhost:3000';
+const asked = process.argv.slice(2).filter((a) => a.startsWith('/'));
+const b=await chromium.launch();
+const P=asked.length?asked:['/','/games/','/stories/','/lives/','/mysteries/','/nikki/','/gallery/','/eiga/','/lab/','/damashie/','/zukan/','/tools/','/nanpun/','/radio/','/shinbun/','/bangumi/','/machi/','/kane/','/log/','/heya/','/about/','/radio/tsuzuki/','/games/tomarenai/','/games/uchidokoro/','/stories/nanakai-de/','/gallery/domino/','/tools/warikan/','/tools/aruku-nenga/','/lives/edna-piercey/'];
+const out={};const q=[...new Set(P)];await Promise.all(Array.from({length:6},async()=>{const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});while(q.length){const u=q.shift();const p=await c.newPage();try{await p.goto(site+u,{waitUntil:'load'});await p.waitForTimeout(700);
+out[u]=await p.evaluate(()=>{const r=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT);const seen=new Set();for(let e=w.currentNode;e;e=w.nextNode()){if(e.closest('footer,script,style,.story-body,svg'))continue;const own=[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim());if(!own||!e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))continue;const b=e.closest('p,li,summary,small,dd')||e;if(seen.has(b))continue;seen.add(b);const t=(e.closest('p')||e).innerText.trim().replace(/\s+/g,' ');if(t.length>=14&&/[。]|ます|です/.test(t)){const y=Math.round(b.getBoundingClientRect().top/844*10)/10;r.push([y,(b.className&&typeof b.className=='string'?b.className:b.tagName).slice(0,24),t])}}return {screens:+(document.documentElement.scrollHeight/844).toFixed(1),r}})}catch(e){out[u]={screens:0,r:[[0,'ERR',e.message]]}}await p.close()}}));
+for(const u of P){if(!out[u])continue;const o=out[u];console.log(`\n## ${u} ${o.screens}画面 説明${o.r.length}個 ${o.r.reduce((a,x)=>a+x[2].length,0)}字`);for(const x of o.r)console.log(x[0],x[1],'|',x[2].slice(0,150));delete out[u]}await b.close();

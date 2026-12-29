@@ -96,10 +96,10 @@ const count = (id: Reader) => all[id].hits.length + all[id].whole.length;
       ふつうの人が送りそうな{score.total}の文で、直すたびにたしかめています。いまは、きつい文{score.harsh}のうち{score.caught}に印が付き、やさしい文{score.gentle}のうち{score.falseMarks}に印が付きます。拾えないのは「はいはい」「また遅刻？」「私ならこうしますけどね」のような、言葉そのものはふつうで、言い方や流れできつくなる文です。
     </p>
     <p>
-      人の気持ちを読みきれるものではありません。送る前にもう一度読み返すきっかけとして使ってください。入力した文章はどこにも送られません。このツールもこのサイトのほかの作品と同じく、{tool.aiTools.join('と')}が作りました。
+      人の気持ちを読みきれるものではありません。送る前にもう一度読み返すきっかけとして使ってください。入力した文章はどこにも送られません。作ったAI: {tool.aiTools.join('、')}。
     </p>
   </ToolSheet>
-  <NextPicks current="tool:tsumetaku-mienai" intro />
+  <NextPicks current="tool:tsumetaku-mienai" />
 </BaseLayout>
 
 <script>

@@ -44,7 +44,7 @@ const over = jstDay(new Date()) >= '2027-01-01';
       <div class="nip-pic" data-np-pic></div>
       <div class="nip-top">
         <p class="nip-hut-flat" data-np-hut-flat></p>
-        <p>{over ? '12月23日から元日まで、1日1号。一面は、読んだ人の投票で決まりました。' : '1日1号、元日まで。あしたの一面は、読んだ人の投票で決まります。'}</p>
+        <p>{over ? '12月23日から元日まで、1日1号。一面は、読んだ人の投票で決まりました。' : 'あしたの一面は、投票で決まります。'}</p>
         <nav class="nip-days" aria-label="号をえらぶ">
           {days.map((d, i) => (
             <button type="button" data-np-day={i + 1} disabled>
@@ -96,7 +96,7 @@ const over = jstDay(new Date()) >= '2027-01-01';
     </div>
     <section class="nip-about">
       {!over && <GougaiCall />}
-      <p>投票は毎晩0時にしめきります。票が同じときは、カメの部長の前に小松菜を2枚ならべ、先に食べたほうに決めます。</p>
+      <p>投票は毎晩0時まで。同じ票数なら、カメの部長が決めます。</p>
       <p><a class="btn btn-quiet" href={joinBase(base, 'radio/')}>同じ町のラジオを聞く</a> <a class="btn btn-quiet" href={joinBase(base, 'machi/')}>町の地図を見る</a></p>
     </section>
   </article>

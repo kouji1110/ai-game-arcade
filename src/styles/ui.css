@@ -395,3 +395,23 @@ a.tag:hover {
   background: var(--hi);
   color: var(--on-hi);
 }
+
+/* くわしく: what a page says beyond its first sentence waits behind one press (owner, 2026-12-29: 「せつめいぶんがおおすぎる」). */
+.more summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more[open] summary {
+  text-decoration: none;
+}

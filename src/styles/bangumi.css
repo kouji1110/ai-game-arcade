@@ -288,13 +288,6 @@
   text-underline-offset: 4px;
 }
 
-.bg-lead {
-  padding: 10px 0;
-  color: var(--muted);
-  font-size: var(--fs-xs);
-  line-height: 1.55;
-}
-
 /* ---------- one-letter marks, in a box ---------- */
 .bg-mark {
   display: inline-grid;

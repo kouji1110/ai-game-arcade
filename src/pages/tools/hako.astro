@@ -51,7 +51,7 @@ const ROWS: { key: keyof Box; name: string }[] = [
       </div>
     </section>
 
-    <ToolSheet slug="hako" joined>
+    <ToolSheet open slug="hako" joined>
       <h2>切り方</h2>
       <ol data-hk-steps></ol>
       <h2>はかり方と、気をつけること</h2>
@@ -62,7 +62,7 @@ const ROWS: { key: keyof Box; name: string }[] = [
     </ToolSheet>
   </div>
 
-  <NextPicks current="tool:hako" intro />
+  <NextPicks current="tool:hako" />
 </BaseLayout>
 
 <script>

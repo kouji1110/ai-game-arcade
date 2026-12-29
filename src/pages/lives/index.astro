@@ -45,7 +45,6 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
   <a class="on-band" style={`--hue:${hues.get(same.slug) ?? 0}`} href={onaidoshiPath(base)}>
     <h2>{SAME_AGE}歳のとき、何してた？</h2>
     <q>{same.text}</q>
-    <p>あなたの年でも出ます。偉人は1人も出てきません。</p>
     <span class="btn">年をえらぶ</span>
   </a>
 
@@ -57,7 +56,7 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
         <span class="kn-half is-read" style={`--hue:${i ? 155 : 60}`}><svg viewBox={box} set:html={THINGS.boushi!.art} /></span>
       ))}
     </span>
-    <span><strong>あなただけが<i>知っていること</i></strong><span>おたがいを知らない2人のあいだを、物が行き来しています。両方の年を読むと1つ開きます。</span></span>
+    <span><strong>あなただけが<i>知っていること</i></strong><span>2人の年を両方読むと1つ開きます。</span></span>
     <span class="kn-door-dark" aria-hidden="true">
       {dark.map((s) => (
         <span>{s.halves.map((h, i) => <span class="kn-half" style={`--hue:${hues.get(h.slug) ?? 0}`}><svg viewBox={`${i * 150} 0 150 400`} set:html={THINGS[s.id]!.art} /></span>)}</span>
@@ -83,7 +82,7 @@ const door = MOMENTS.find((m) => m.id === 'shunsetsusen')!;
     </FilmRow>
     <a class="btn lv-films-all" href={cinemaPath(base)}>映画を全部見る（{Object.keys(FILMS).length}本）</a>
     <p class="lv-foot">
-    いつ亡くなるかは、生まれたときに決めてあります。読む人には知らせません。今日より先の年は、AIが考えた未来として書きます。人物はすべて架空です。1年ずつ全員ぶん読むなら、<a href={lifeTimelinePath(base)}>年表</a>へ。
+    今日より先の年は、AIが考えた未来です。全員を1年ずつ読むなら<a href={lifeTimelinePath(base)}>年表</a>へ。
     </p>
   </section>
 </BaseLayout>

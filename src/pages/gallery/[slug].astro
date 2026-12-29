@@ -115,7 +115,8 @@ const ogImage = ogFile.endsWith('.svg') ? undefined : artFilePath(base, work.id,
     }
     <div class="art-note">
       <h2 id="art-note-title">作品ノート</h2>
-      {note.map((p) => <p>{p}</p>)}
+      <p>{note[0]}</p>
+      {note.length > 1 && <details class="more"><summary>くわしく</summary>{note.slice(1).map((p) => <p>{p}</p>)}</details>}
       <p class="art-facts">作ったAI　{aiTools.join('、')}<br />公開　<time datetime={publishedAt.toISOString()}>{dateLabel}</time></p>
     </div>
     {

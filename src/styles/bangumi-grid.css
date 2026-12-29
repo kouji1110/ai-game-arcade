@@ -16,7 +16,7 @@
   /* One shelf: now and next, the programme of the day, and the rest of what is worth a wait. */
   .bg-shelf {
     display: grid;
-    grid-template: 'top' auto 'lead' auto 'picks' auto / minmax(0, 1fr);
+    grid-template: 'top' auto 'picks' auto / minmax(0, 1fr);
     gap: 0 22px;
     margin-top: 14px;
   }
@@ -49,10 +49,6 @@
 
   .bg-now strong {
     font-size: var(--fs-lg);
-  }
-
-  .bg-lead {
-    grid-area: lead;
   }
 
   .bg-top {

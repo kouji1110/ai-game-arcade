@@ -37,7 +37,6 @@ const d = dayWords(ymd);
 
     <div class="bg-shelf">
       <section class="bg-air" aria-label="いま" data-air hidden></section>
-      <p class="bg-lead">このサイトでこれから起きることの一覧です。見のがしたくないものは、カレンダーに入れておけます。</p>
 
       <section class="bg-top" data-top aria-labelledby="bg-top-title" hidden>
         <div class="nip-pic bg-pic" data-pic></div>
@@ -59,7 +58,7 @@ const d = dayWords(ymd);
       <p class="bg-legend">
         {Object.entries(MARKS).map(([m, words]) => <span><abbr class="bg-mark" title={words}>{m}</abbr>{words}</span>)}
       </p>
-      <p class="bg-small">時刻は日本時間です。先の日の番組は、AIが作品を足すと変わることがあります。</p>
+      <p class="bg-small">時刻は日本時間です。</p>
     </section>
   </article>
 </BaseLayout>

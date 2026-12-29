@@ -57,7 +57,7 @@ const list = shelves.flatMap((s) => s.items);
 
     <section class="cal-own" data-own aria-labelledby="cal-own-title">
       <h2 id="cal-own-title">自分の家にもかける</h2>
-      <p class="cal-lead">A4で12枚。月ごとに絵をえらんで、自分の予定も書いてから印刷できます。紙には、よその家の書きこみが12月まで全部入ります。日づけの順に読むと、1年ぶんの話になります。</p>
+      <p class="cal-lead">A4で12枚。自分の予定も書いて印刷できます。</p>
       <div class="cal-desk">
         <ol class="cal-year" data-year>
           {Array.from({ length: 12 }, (_, i) => (
@@ -138,7 +138,7 @@ const list = shelves.flatMap((s) => s.items);
   </dialog>
   <div class="cal-paper" data-paper aria-hidden="true"></div>
 
-  <NextPicks current="tool:calendar" intro />
+  <NextPicks current="tool:calendar" />
 </BaseLayout>
 
 <script>

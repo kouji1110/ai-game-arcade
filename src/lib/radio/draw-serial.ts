@@ -163,8 +163,8 @@ export function drawSerial(ctx: CanvasRenderingContext2D, width: number, height:
     else pen.flow([[-5.4, -181], [0, -182.4], [5.4, -181]], '#a63648', 3);
     for (const e of [-26, 26]) ball(e, -192, 2.8, 3.6, '#e7c66b');
   };
-  // The landlord: small and round under a big hat, with every key of the house.
-  const landlord = () => {
+  // The landlord: small and round under a big hat, with every key of the house. On the telephone the arm on its side holds the receiver, the other one the keys.
+  const landlord = (calls = false) => {
     const skin = '#dcae8c';
     const wool = '#4f7050';
     oval(-3, 2, 40, 6, 'rgba(30,30,24,0.3)');
@@ -182,13 +182,21 @@ export function drawSerial(ctx: CanvasRenderingContext2D, width: number, height:
     for (const e of [-7, 7]) pen.flow([[e - 4, -79.5], [e, -81], [e + 4, -79.5]], '#f0eee8', 2);
     ball(0, -69, 4, 3.4, '#cf8f70');
     if (says('sorin')) oval(0, -61, 4.6, 3.4, '#6b2b26');
-    limb([[-27, -48], [-38, -44], [-46, -34]], wool, 12);
-    ball(-48, -33, 6, 6, skin);
-    pen.arc(-53, -24, 9, 0, TAU, '#c9a23f', 3);
-    for (const x of [-60, -53, -46]) {
-      path([[x, -15], [x, -2]], '#c9a23f', 2.6);
-      path([[x, -4], [x + 4, -4]], '#c9a23f', 2.2);
+    const e = calls ? 1 : -1;
+    limb([[e * 27, -48], [e * 38, -44], [e * 46, -34]], wool, 12);
+    ball(e * 48, -33, 6, 6, skin);
+    pen.arc(e * 53, -24, 9, 0, TAU, '#c9a23f', 3);
+    for (const x of [-7, 0, 7]) {
+      path([[e * 53 + x, -15], [e * 53 + x, -2]], '#c9a23f', 2.6);
+      path([[e * 53 + x, -4], [e * 53 + x + 4, -4]], '#c9a23f', 2.2);
     }
+    if (!calls) return;
+    // The cord from the table, the receiver from his ear to his beard, then shoulder, elbow, wrist, and the fingers round it.
+    pen.flow([[-80, -29], [-64, -15], [-42, -17], [-25, -36], [-17, -54]], '#24252d', 1.7);
+    form([[-24, -82], [-17, -82], [-17, -74], [-21, -67], [-14, -60], [-13, -53], [-20, -52], [-27, -60], [-28, -72]], '#24252d', 3, 1);
+    limb([[-25, -47], [-45, -40], [-29, -64]], wool, 12);
+    ball(-26, -67, 6.4, 6, skin);
+    for (const y of [-70.5, -67, -63.5]) oval(-22, y, 3.4, 1.9, shade(skin, 0.1));
   };
   const fridge = (x: number, y: number, k: number) =>
     at(x, y, k, () => {
@@ -204,10 +212,7 @@ export function drawSerial(ctx: CanvasRenderingContext2D, width: number, height:
     });
 
   if (stage === 'office') {
-    at(wide + 96, D - 22, 2.35, landlord);
-    pen.flow([[wide - 92, D - 90], [wide - 44, D - 56], [wide + 20, D - 76], [wide + 58, D - 178]], '#24252d', 4);
-    form([[wide + 53, D - 218], [wide + 67, D - 220], [wide + 71, D - 194], [wide + 67, D - 168], [wide + 54, D - 170], [wide + 59, D - 194]], '#24252d', 4, 2);
-    ball(wide + 66, D - 190, 11, 13, '#dcae8c');
+    at(wide + 96, D - 22, 2.35, () => landlord(true));
   } else if (stage !== 'house') {
     if (down) {
       waves(wide - 30, 20, 1, 120, 'rgba(90,60,20,0.42)');
