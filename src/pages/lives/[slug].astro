@@ -79,6 +79,7 @@ const passers = (e: (typeof entries)[number]) => {
             <p class="life-go">
               <button type="button" class="btn" data-life-book hidden>本をひらく</button>
               <a class="btn" href="#age-0" data-life-start>読みはじめる</a>
+              <button type="button" class="btn life-yomi" data-yomi hidden>声で聞く</button>
               <span class="life-now">
                 実在しない人の一生を、AIが書いています。
                 <span>{ended ? '' : 'いま'}<b>{upTo}</b>歳（{born + upTo}年）{ended ? 'で終わりました。' : 'まで。'}</span>
@@ -213,6 +214,14 @@ const passers = (e: (typeof entries)[number]) => {
         ))
       }
     </ol>
+    <div class="yomi-bar" role="group" aria-label="声で聞く" data-yomi-bar hidden>
+      <b data-yomi-age></b>
+      <button type="button" data-yomi-hold>止める</button>
+      <button type="button" data-yomi-next>次の年</button>
+      <button type="button" data-yomi-speed>ゆっくりに</button>
+      <button type="button" data-yomi-close>とじる</button>
+      <p role="status" data-yomi-told></p>
+    </div>
     <KnownOpened />
     <p class="life-end">
       {
@@ -296,6 +305,7 @@ const passers = (e: (typeof entries)[number]) => {
   import { lifeWho } from '../../scripts/life-who';
   onPage('life-who', lifeWho);
 
+  import { yomiage } from '../../scripts/yomiage';
   import { LIFE_SHIORI_KEY, lifeNews, markLife, nextAge, parseLifeShiori } from '../../lib/life-shiori';
 
   /** The whole life as one book, opened where reading stopped, or at one scene. */
@@ -320,6 +330,7 @@ const passers = (e: (typeof entries)[number]) => {
     say();
     opener.addEventListener('click', open(() => ({ age: next() })), { signal });
     document.addEventListener('life-read', say, { signal });
+    yomiage(page, next, signal);
     const scenes = page.querySelector<HTMLButtonElement>('[data-scenes-book]');
     if (scenes) {
       scenes.hidden = false;
@@ -404,4 +415,5 @@ const passers = (e: (typeof entries)[number]) => {
   @import '../../styles/lives.css';
   @import '../../styles/lives-person.css';
   @import '../../styles/lives-ages.css';
+  @import '../../styles/lives-yomi.css';
 </style>

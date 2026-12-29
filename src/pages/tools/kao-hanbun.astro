@@ -16,7 +16,7 @@ const [mother, son] = [kindOf('l')!, kindOf('c')!];
     <header class="kh-head">
       <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
       <h1>半分ずつの顔</h1>
-      <p role="status" data-kh-lead>離れている人と1日1回、半分ずつ押します。2人そろうと1つの顔になります。</p>
+      <p role="status" data-kh-lead>離れている人と1日1回、1つの顔を分けて押します。</p>
     </header>
 
     <div class="kh-face is-whole" data-kh-face>
@@ -24,13 +24,23 @@ const [mother, son] = [kindOf('l')!, kindOf('c')!];
         <g class="kh-a" set:html={halfSvg(mother, 'a', 'kh-0a')} />
         <g class="kh-b" set:html={halfSvg(son, 'b', 'kh-0b')} />
       </svg>
-      <p class="kh-says"><span data-kh-say="a"><i>例: 母</i>{mother.say}</span><span data-kh-say="b"><i>例: わたし</i>{son.say}</span></p>
+      <p class="kh-says" data-kh-says><span data-kh-say="a"><i>例: 母</i>{mother.say}</span><span data-kh-say="b"><i>例: わたし</i>{son.say}</span></p>
     </div>
 
     <div class="kh-side">
       <button type="button" class="btn btn-hi kh-go" data-kh-go hidden>この半分を送る</button>
       <button type="button" class="kh-again" data-kh-again hidden>もう一度送る</button>
       <p class="kh-told" role="status" data-kh-told></p>
+      <div class="kh-size" data-kh-size>
+        <h2 id="kh-size">何人で1つの顔にする？</h2>
+        <div role="group" aria-labelledby="kh-size">
+          {[2, 3, 4, 5].map((n) => <button type="button" data-kh-n={n} aria-pressed={n === 2 ? 'true' : 'false'}>{n}人</button>)}
+        </div>
+      </div>
+      <div class="kh-seats" data-kh-seats hidden>
+        <h2 data-kh-seats-ask>顔のどこになりますか？</h2>
+        <div role="group" aria-label="顔のどこ" data-kh-seat-list></div>
+      </div>
       <div data-kh-choose>
         <h2 data-kh-ask>きょうのあなたは？</h2>
         <div class="kh-kinds" role="group" aria-label="あなたの半分" data-kh-kinds>
@@ -48,7 +58,7 @@ const [mother, son] = [kindOf('l')!, kindOf('c')!];
     <div class="kh-book" data-kh-book hidden>
       <h2 data-kh-count></h2>
       <ol data-kh-days></ol>
-      <p class="kh-open">点線の半分は、まだだれも押していないところです。</p>
+      <p class="kh-open" data-kh-open>点線の所は、まだだれも押していないところです。</p>
       <p class="kh-more">
         <button type="button" data-kh-new>別の人とも始める</button>
         <span data-kh-others></span>
@@ -61,10 +71,11 @@ const [mother, son] = [kindOf('l')!, kindOf('c')!];
     <ul>
       <li><b>きょうの自分を1つ押して送ります。</b><span>書くことがない日は「とくになし」で足ります。</span></li>
       <li><b>とどいた人は残りの半分を押します。</b><span>そのまま送り返すと、同じ顔が2人の手帳に入ります。</span></li>
+      <li><b>3人から5人なら、家族のグループに送ります。</b><span>目や口を1つずつ受け持ちます。だれかの返事のリンクを開くたびに、顔がうまっていきます。</span></li>
       <li><b>あしたは、どちらから始めてもかまいません。</b><span>押さなかった日は空いたまま残ります。</span></li>
     </ul>
     <h2>手帳はどこにある？</h2>
-    <p>送ったリンクの中です。新しいほうから62日ぶんの日付と印が入っているので、機種を変えても、最後のリンクを開けば続きから使えます。名前や文は入りません。サーバーにも送りません。</p>
+    <p>送ったリンクの中です。新しいほうから62日ぶん（5人なら24日ぶん）の日付と印が入っているので、機種を変えても、最後のリンクを開けば続きから使えます。名前や文は入りません。サーバーにも送りません。</p>
     <p>リンクを知っている人は手帳を見られます。返事がなくて心配なときは、待たずに電話をしてください。</p>
     <p>「とくになし」ばかりの手帳がどうなるかは、小説<a href={storyPath(base, 'tokuni-nashi')}>「とくになし」</a>で読めます。</p>
   </ToolSheet>

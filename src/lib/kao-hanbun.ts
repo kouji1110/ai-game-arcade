@@ -1,7 +1,10 @@
 /**
- * 「半分ずつの顔」 (/tools/kao-hanbun/): two people who live apart each press half of a face once a day.
+ * 「半分ずつの顔」 (/tools/kao-hanbun/): people who live apart each press a piece of one face once a day: two a half each, three to five an eye or a mouth.
  * The whole notebook travels in the link they send each other, so it needs no server and survives another browser.
  */
+export const SEATS = ['a', 'b', 'c', 'd', 'e'] as const;
+/** Whose piece of the face it is. Two people have the halves a and b; three to five share it by `PARTS`. */
+export type Seat = (typeof SEATS)[number];
 export type Side = 'a' | 'b';
 export interface Kind {
   id: string;
@@ -39,15 +42,64 @@ export function halfSvg(kind: Kind, side: Side, name: string): string {
 }
 export const EMPTY_HALF = { a: 'M97 3A97 97 0 0 0 97 197Z', b: 'M103 3A97 97 0 0 1 103 197Z' } as const;
 
-export interface Pair { a?: string; b?: string }
+/** Three: an eye each and the mouth. Four: the mouth in two. Five: somebody has to be the eye on the forehead. */
+export const PARTS: Record<number, readonly string[]> = {
+  2: ['左半分', '右半分'],
+  3: ['左目', '右目', '口'],
+  4: ['左目', '右目', '口の左', '口の右'],
+  5: ['左目', '右目', '口の左', '口の右', 'おでこの目'],
+};
+export const MOST = 5;
+/** Where a face shared by three or more is cut: under the eyes, and under the eye on the forehead. */
+const [CUT, BROW] = [111, 56];
+type Box = readonly [x: number, y: number, w: number, h: number];
+function boxOf(seat: Seat, n: number): Box {
+  const top = n === 5 ? BROW + 1.5 : -40;
+  if (seat === 'e') return [-40, -40, 280, BROW + 38.5];
+  if (seat === 'a') return [-40, top, 139, CUT - 1.5 - top];
+  if (seat === 'b') return [101, top, 139, CUT - 1.5 - top];
+  const low = CUT + 1.5;
+  if (n === 3) return [-40, low, 280, 210 - low];
+  return [seat === 'c' ? -40 : 101, low, 139, 210 - low];
+}
+const FLIP = 'matrix(-1 0 0 1 200 0)';
+/** One piece of a face, inside the same `viewBox` as a half. Without a kind it is the open place. */
+export function pieceSvg(kind: Kind | undefined, seat: Seat, n: number, name: string): string {
+  if (n === 2) return kind ? halfSvg(kind, seat as Side, name) : `<path d="${EMPTY_HALF[seat as Side]}"/>`;
+  const [x, y, w, h] = boxOf(seat, n);
+  const low = seat === 'c' || seat === 'd';
+  // The receiver at the ear goes past the cut, and belongs to the eye alone.
+  const held = kind?.id === 'j' && seat !== 'e';
+  const clip = `<clipPath id="${name}c"><rect x="${x}" y="${y}" width="${w}" height="${h}"/>${held && !low ? `<rect x="${seat === 'a' ? -40 : 199}" y="${CUT - 3}" width="41" height="99"/>` : ''}</clipPath>`;
+  if (!kind) return `${clip}<g clip-path="url(#${name}c)"><circle cx="100" cy="100" r="97"/></g>`;
+  const both = (inner: string) => `${inner}<g transform="${FLIP}">${inner}</g>`;
+  // The eye on the forehead is the left eye of its kind, moved up between the other two.
+  const gap = seat === 'e' ? `<clipPath id="${name}e"><rect x="34" y="62" width="58" height="50"/></clipPath><g transform="translate(37 -56)"><g clip-path="url(#${name}e)">${kind.gap}</g></g>` : both(kind.gap);
+  return `${clip}<mask id="${name}" maskUnits="userSpaceOnUse" x="-40" y="-40" width="280" height="260"><rect x="-40" y="-40" width="280" height="260" fill="#fff"/><g fill="#000" color="#000">${gap}</g></mask>`
+    + `<g clip-path="url(#${name}c)"><g mask="url(#${name})" fill="currentColor">${held && low ? '' : both(kind.ink)}<circle cx="100" cy="100" r="100"/></g></g>`;
+}
+/** The part of the drawing a button shows. */
+export function viewOf(seat: Seat, n: number): string {
+  if (n === 2) return seat === 'a' ? '-24 -26 128 234' : '96 -26 128 234';
+  if (seat === 'e') return '20 -26 160 88';
+  if (seat === 'a' || seat === 'b') return `${seat === 'a' ? -24 : 96} ${n === 5 ? 44 : -26} 128 ${n === 5 ? 72 : 142}`;
+  return n === 3 ? '-24 106 248 106' : `${seat === 'c' ? -24 : 96} 106 128 106`;
+}
+
+export type Pair = Partial<Record<Seat, string>>;
 export interface Book {
   id: string;
-  /** Which half is pressed in this browser. */
-  me: Side;
+  /** How many share the face, when more than two. */
+  n?: number;
+  /** Which piece is pressed in this browser. */
+  me: Seat;
   /** By day, counted from 1 January 1970 in Japan. */
   days: Record<number, Pair>;
 }
-export const other = (s: Side): Side => (s === 'a' ? 'b' : 'a');
+export const sizeOf = (b: Pick<Book, 'n'>): number => b.n ?? 2;
+export const seatsOf = (n: number): readonly Seat[] => SEATS.slice(0, n);
+export const partOf = (seat: Seat, n: number): string => PARTS[n]![SEATS.indexOf(seat)]!;
+export const other = (s: Seat): Side => (s === 'a' ? 'b' : 'a');
 export const dayNo = (now: number): number => Math.floor((now + 9 * 3_600_000) / 86_400_000);
 export const dayWords = (n: number): string => {
   const d = new Date(n * 86_400_000);
@@ -57,58 +109,98 @@ export const dayWords = (n: number): string => {
 const FIRST = 20_788;
 /** So many days go into a link; the browser keeps more. */
 export const LINK_DAYS = 62;
+/** The more people, the fewer days: the link stays as long as it was. */
+export const linkDays = (n: number): number => Math.floor((LINK_DAYS * 2) / n);
 const KEEP_DAYS = 400;
 const ID = /^[a-z0-9]{4}$/;
 const letter = (v: unknown): string | undefined => (typeof v === 'string' ? kindOf(v)?.id : undefined);
-const daysOf = (b: Pick<Book, 'days'>): number[] => Object.keys(b.days).map(Number).filter((n) => b.days[n]!.a || b.days[n]!.b).sort((x, y) => x - y);
+const daysOf = (b: Pick<Book, 'days'>): number[] => Object.keys(b.days).map(Number).filter((n) => SEATS.some((s) => b.days[n]![s])).sort((x, y) => x - y);
 
 export const newId = (rand: () => number = Math.random): string => Array.from({ length: 4 }, () => Math.floor(rand() * 36).toString(36)).join('');
 
-/** `#k=<id>.<who sends>.<first day>.<two letters a day>`: a day and a letter, never a word or a name. */
+/** What is known letters, seat by seat; nothing else comes in. */
+function pairOf(get: (s: Seat) => unknown, n: number): Pair | undefined {
+  const p: Pair = {};
+  for (const s of seatsOf(n)) {
+    const v = letter(get(s));
+    if (v) p[s] = v;
+  }
+  return Object.keys(p).length ? p : undefined;
+}
+
+/**
+ * `#k=<id>.<who sends>.<first day>.<two letters a day>` for two, `#g=<id>.<how many>.<who sends>.<first day>.<letters>` for more:
+ * a day and a letter, never a word or a name.
+ */
 export function hashOf(b: Book): string {
   const all = daysOf(b);
   const last = all.at(-1);
   if (last === undefined) return '';
-  const first = Math.max(all[0]!, last - LINK_DAYS + 1);
+  const n = sizeOf(b);
+  const first = Math.max(all[0]!, last - linkDays(n) + 1);
   let s = '';
-  for (let n = first; n <= last; n++) s += (b.days[n]?.a ?? '-') + (b.days[n]?.b ?? '-');
-  return `#k=${b.id}.${b.me}.${first.toString(36)}.${s}`;
+  for (let d = first; d <= last; d++) for (const seat of seatsOf(n)) s += b.days[d]?.[seat] ?? '-';
+  return n === 2 ? `#k=${b.id}.${b.me}.${first.toString(36)}.${s}` : `#g=${b.id}.${n}.${b.me}.${first.toString(36)}.${s}`;
 }
-/** A book that came by link, seen from whoever opens it: the half that did not send it. */
-export function readHash(hash: string, today: number): Book | undefined {
-  const m = /^#k=([a-z0-9]{4})\.([ab])\.([a-z0-9]{3,4})\.((?:[a-z-]{2})+)$/.exec(hash);
-  if (!m || m[4]!.length > LINK_DAYS * 2) return undefined;
-  const first = parseInt(m[3]!, 36);
+/** What came by a link: the book as whoever opens it has it, and who sent it. */
+export interface Came { book: Book; from: Seat }
+export function readLink(hash: string, today: number): Came | undefined {
+  const m = /^#(?:k=([a-z0-9]{4})|g=([a-z0-9]{4})\.([3-5]))\.([a-e])\.([a-z0-9]{3,4})\.([a-z-]+)$/.exec(hash);
+  if (!m) return undefined;
+  const n = m[3] ? Number(m[3]) : 2;
+  const from = m[4] as Seat;
+  const text = m[6]!;
+  if (!seatsOf(n).includes(from) || text.length % n || text.length > linkDays(n) * n) return undefined;
+  const first = parseInt(m[5]!, 36);
   const days: Record<number, Pair> = {};
-  for (let i = 0; i < m[4]!.length; i += 2) {
-    const n = first + i / 2;
-    const [a, b] = [letter(m[4]![i]), letter(m[4]![i + 1])];
+  for (let i = 0; i < text.length; i += n) {
+    const d = first + i / n;
+    const p = pairOf((s) => text[i + SEATS.indexOf(s)], n);
     // A clock that runs a little ahead may already be in tomorrow.
-    if (n < FIRST || n > today + 1 || !(a || b)) continue;
-    days[n] = { ...(a && { a }), ...(b && { b }) };
+    if (d < FIRST || d > today + 1 || !p) continue;
+    days[d] = p;
   }
-  return Object.keys(days).length ? { id: m[1]!, me: other(m[2] as Side), days } : undefined;
+  if (!Object.keys(days).length) return undefined;
+  const base = { id: m[1] ?? m[2]!, ...(n > 2 && { n }), days };
+  return { from, book: { ...base, me: n === 2 ? other(from) : (openSeats(base)[0] ?? 'a') } };
 }
-/** What came joins what is here: one's own half stays as this browser has it, the other's as it came. */
-export function merge(here: Book | undefined, came: Book): Book {
-  if (!here) return came;
-  const [me, you] = [here.me, other(here.me)];
+/** Seats nobody has pressed on any day yet. */
+export function openSeats(b: Pick<Book, 'n' | 'days'>): Seat[] {
+  return seatsOf(sizeOf(b)).filter((s) => !Object.values(b.days).some((p) => p[s]));
+}
+/** What came joins what is here: one's own piece stays as this browser has it, the sender's as it came, and what others pressed fills what is open. */
+export function merge(here: Book | undefined, came: Came): Book {
+  if (!here) return came.book;
   const days: Record<number, Pair> = {};
-  for (const n of new Set([...daysOf(here), ...daysOf(came)])) {
-    const mine = here.days[n]?.[me] ?? came.days[n]?.[me];
-    const theirs = came.days[n]?.[you] ?? here.days[n]?.[you];
-    days[n] = { ...(mine && { [me]: mine }), ...(theirs && { [you]: theirs }) };
+  for (const d of new Set([...daysOf(here), ...daysOf(came.book)])) {
+    const [h, c] = [here.days[d], came.book.days[d]];
+    const p = pairOf((s) => (s === came.from && s !== here.me ? c?.[s] ?? h?.[s] : h?.[s] ?? c?.[s]), sizeOf(here));
+    if (p) days[d] = p;
   }
   return { ...here, days };
 }
-/** The day whose half is to be pressed: the newest of the last three on which only the other has pressed, else today. */
+/** In a group two may have taken the same piece at the same time: the link was sent from my place and says something else. */
+export function clash(here: Book | undefined, came: Came): boolean {
+  if (!here || sizeOf(here) === 2 || came.from !== here.me) return false;
+  return Object.entries(came.book.days).some(([d, p]) => p[here.me] && here.days[Number(d)]?.[here.me] !== p[here.me]);
+}
+/** I go to another piece with all I pressed; the old one belongs to whoever sent the link. */
+export function moveTo(b: Book, seat: Seat, came?: Came): Book {
+  const days: Record<number, Pair> = {};
+  for (const d of new Set([...daysOf(b), ...(came ? daysOf(came.book) : [])])) {
+    const p = pairOf((s) => (s === seat ? b.days[d]?.[b.me] : s === b.me ? came?.book.days[d]?.[s] : b.days[d]?.[s]), sizeOf(b));
+    if (p) days[d] = p;
+  }
+  return { ...b, me: seat, days };
+}
+/** The day whose piece is to be pressed: the newest of the last three on which only others have pressed, else today. */
 export function dayToPress(b: Book, today: number): number {
-  for (let n = today + 1; n > today - 3; n--) if (b.days[n]?.[other(b.me)] && !b.days[n]?.[b.me]) return n;
+  for (let d = today + 1; d > today - 3; d--) if (seatsOf(sizeOf(b)).some((s) => s !== b.me && b.days[d]?.[s]) && !b.days[d]?.[b.me]) return d;
   return today;
 }
 export const press = (b: Book, n: number, id: string): Book => ({ ...b, days: { ...b.days, [n]: { ...b.days[n], [b.me]: id } } });
-export const isWhole = (p: Pair | undefined): boolean => !!(p?.a && p.b);
-export const wholeDays = (b: Book): number => daysOf(b).filter((n) => isWhole(b.days[n])).length;
+export const isWhole = (p: Pair | undefined, n = 2): boolean => seatsOf(n).every((s) => p?.[s]);
+export const wholeDays = (b: Book): number => daysOf(b).filter((n) => isWhole(b.days[n], sizeOf(b))).length;
 /** From the first day to today, the days nobody pressed too: they stay open and nobody says anything about them. */
 export function sheet(b: Book, today: number): number[] {
   const first = daysOf(b)[0];
@@ -125,13 +217,15 @@ export function parseBooks(raw: string | null | undefined): Book[] {
     const list: unknown = JSON.parse(raw ?? '[]');
     if (!Array.isArray(list)) return [];
     return list.flatMap((x: Partial<Book> | null): Book[] => {
-      if (!x || typeof x.id !== 'string' || !ID.test(x.id) || (x.me !== 'a' && x.me !== 'b') || typeof x.days !== 'object' || !x.days) return [];
+      if (!x || typeof x.id !== 'string' || !ID.test(x.id) || typeof x.days !== 'object' || !x.days) return [];
+      const n = x.n === undefined ? 2 : x.n;
+      if (!Number.isInteger(n) || n < 2 || n > MOST || !x.me || !seatsOf(n).includes(x.me)) return [];
       const days: Record<number, Pair> = {};
-      for (const [k, p] of Object.entries(x.days).slice(-KEEP_DAYS)) {
-        const [a, b] = [letter(p?.a), letter(p?.b)];
-        if (/^\d{5}$/.test(k) && (a || b)) days[Number(k)] = { ...(a && { a }), ...(b && { b }) };
+      for (const [k, v] of Object.entries(x.days).slice(-KEEP_DAYS)) {
+        const p = pairOf((s) => (v as Pair | null)?.[s], n);
+        if (/^\d{5}$/.test(k) && p) days[Number(k)] = p;
       }
-      return [{ id: x.id, me: x.me, days }];
+      return [{ id: x.id, ...(n > 2 && { n }), me: x.me, days }];
     }).slice(0, BOOKS_MOST);
   } catch {
     return [];
@@ -144,6 +238,13 @@ export function sendWords(b: Book, n: number, today: number): string {
   const p = b.days[n];
   const mine = kindOf(p?.[b.me])?.say ?? KINDS[0]!.say;
   const when = n === today ? 'きょう' : dayWords(n);
+  const size = sizeOf(b);
+  if (size > 2) {
+    const part = partOf(b.me, size);
+    if (isWhole(p, size)) return `こっちの${part}は「${mine}」。${when}の顔、${size}人ぶんそろったよ。`;
+    const open = seatsOf(size).filter((s) => !p?.[s]).map((s) => partOf(s, size));
+    return `${when}の${part}は「${mine}」。${size}人で1つの顔にするから、${open.join('・')}をだれか押して。`;
+  }
   return isWhole(p) ? `こっちは「${mine}」。${when}の顔、そろったよ。` : `${when}は「${mine}」。顔を半分だけ送るから、残りの半分はそっちで。`;
 }
 
@@ -155,8 +256,8 @@ export function waiting(raw: string | null | undefined, now: number): { id: stri
     if (last === undefined || last < today - 7) continue;
     const n = dayToPress(b, today);
     if (b.days[n]?.[b.me]) continue;
-    const half = !!b.days[n]?.[other(b.me)];
-    return { id: b.id, line: half ? '相手の半分が待っています' : 'きょうの顔はまだ空いています', more: half ? `${dayWords(n)}の顔` : wholeDays(b) ? `そろった顔は${wholeDays(b)}つ` : '半分を押して送る' };
+    const half = seatsOf(sizeOf(b)).some((s) => b.days[n]?.[s]);
+    return { id: b.id, line: half ? (sizeOf(b) > 2 ? `あなたの${partOf(b.me, sizeOf(b))}を待っています` : '相手の半分が待っています') : 'きょうの顔はまだ空いています', more: half ? `${dayWords(n)}の顔` : wholeDays(b) ? `そろった顔は${wholeDays(b)}つ` : sizeOf(b) > 2 ? '押して送る' : '半分を押して送る' };
   }
   return undefined;
 }
