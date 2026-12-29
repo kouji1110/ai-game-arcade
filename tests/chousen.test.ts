@@ -70,9 +70,9 @@ describe('挑戦状', () => {
   });
 
   it('dares first and answers afterwards', () => {
-    expect(lineToSend({ value: 12, hints: 0 }, 'poi-ichimai')).toBe('紙1枚で、12匹より多くすくえますか？');
+    expect(lineToSend({ value: 12, hints: 0 }, 'poi-ichimai')).toBe('紙1枚で12匹すくった。欲ばると、いっぺんに逃げられる。');
     expect(lineToSend({ value: 15, hints: 0 }, 'poi-ichimai', { value: 12, hints: 0 })).toContain('そっちの12匹に、3匹の差で勝ち');
-    expect(askOf({ value: 118, hints: 0, stage: 2 }, 'mochi-wo-kaesu')).toContain('「ミオ」のもち');
+    expect(askOf({ value: 118, hints: 0, stage: 2 }, 'mochi-wo-kaesu')).toContain('「ミオ」の回で、もちが118cm');
     expect([plateOf(160, '秒'), plateOf(-14, '点')]).toEqual(['2:40', '−14']);
   });
 

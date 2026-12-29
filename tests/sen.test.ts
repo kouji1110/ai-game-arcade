@@ -39,8 +39,8 @@ describe('線を引いて、貸す', () => {
     expect(lentRow('{"a":{"mine":"","friend":"030a0","fin":true},"b":{"mine":"030a0","friend":"030a0","back":true}}', [])).toBeUndefined();
   });
 
-  it('asks something at the end of what is sent', () => {
-    for (const t of [lendText('題', 3), returnText('題', 2, 1), returnText('題', 2, 0)]) expect(t.endsWith('？')).toBe(true);
+  it('never tells where a line stands in what is sent', () => {
+    for (const t of [lendText('題', 3), returnText('題', 2, 1), returnText('題', 2, 0)]) expect(t).not.toMatch(/段落|行め|ページ/);
   });
 });
 

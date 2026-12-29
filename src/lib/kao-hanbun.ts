@@ -139,12 +139,12 @@ export function parseBooks(raw: string | null | undefined): Book[] {
 }
 export const putBook = (list: readonly Book[], b: Book): Book[] => [b, ...list.filter((x) => x.id !== b.id)].slice(0, BOOKS_MOST);
 
-/** The words that go with the link: a question at the end, and never what the other half would have to know. */
+/** The words that go with the link: never what the other half would have to know. */
 export function sendWords(b: Book, n: number, today: number): string {
   const p = b.days[n];
   const mine = kindOf(p?.[b.me])?.say ?? KINDS[0]!.say;
   const when = n === today ? 'きょう' : dayWords(n);
-  return isWhole(p) ? `こっちは「${mine}」。${when}の顔、そろったけど見る？` : `${when}は「${mine}」。わたしの顔を半分だけ送ります。残りの半分は、そっちの番でいい？`;
+  return isWhole(p) ? `こっちは「${mine}」。${when}の顔、そろったよ。` : `${when}は「${mine}」。顔を半分だけ送るから、残りの半分はそっちで。`;
 }
 
 /** For 「おかえりなさい」: half a face of the last three days that waits for this browser, or today's not yet begun by either. */

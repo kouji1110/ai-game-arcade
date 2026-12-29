@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { PAPERS, SAYS, STONE, TIMES } from '../../../lib/toda';
+import { HOMES, PAPERS, SAYS, STONE, TIMES } from '../../../lib/toda';
 
 /**
  * 「川に入ったのは私です」 (docs/works/mysteries/toda.md). Not published yet: no page is built, unless one asks for it
@@ -13,7 +13,7 @@ export const getStaticPaths = (() => {
 }) satisfies GetStaticPaths;
 ---
 
-<BaseLayout title="川に入ったのは私です" description="川で子どもを助けた人の話が、残っている紙と合いません。銘板が立つまで、あと4日。">
+<BaseLayout title="川に入ったのは私です" description="川で子どもを助けた人の話が、残っている紙と合いません。問いつめると逃げるので、先にほめます。">
   <article class="td" data-td data-face="calm">
     <div class="td-scene">
       <div class="td-shop">
@@ -42,18 +42,23 @@ export const getStaticPaths = (() => {
         </svg>
         <div class="td-stone" data-td-stone role="img" aria-label={`銘板。${STONE}`}><p>{STONE}</p></div>
       </div>
-      <p class="td-day"><b data-td-day>銘板が立つまで、あと4日</b></p>
+      <p class="td-day"><b data-td-day>石に彫れるのは、あと6行</b></p>
     </div>
 
     <div class="td-desk" data-td-desk>
       <h1>川に入ったのは私です</h1>
       <p class="td-voice" data-td-voice aria-live="polite">11年前、川に落ちた子どもを助けたのは私です。何でも聞いてください</p>
-      <p class="td-gap" data-td-gap>あなたは銘板の係です。話と紙を1つずつ選び、合わない2つを見せてください。</p>
-      <section aria-labelledby="td-says"><h2 id="td-says">戸田さんの話</h2>
+      <p class="td-gap" data-td-gap>問いつめると言い訳をして逃げます。でも、ほめると得意になって、逃げ道を自分でふさぎます。どちらも石が1行うまります。</p>
+      <div class="td-modes" role="group" aria-label="することを選ぶ"><button type="button" data-mode="show" aria-pressed="true">紙を見せる</button><button type="button" data-mode="home" aria-pressed="false">ほめる</button></div>
+      <section data-td-part="home" aria-label="ほめる" hidden>
+        <div class="td-homes" data-td-homes>{HOMES.map((h) => <button type="button" data-id={h.id} aria-pressed="false">{h.ask}</button>)}</div>
+        <blockquote class="td-say" data-td-boast hidden></blockquote>
+      </section>
+      <section data-td-part="show" aria-labelledby="td-says"><h2 id="td-says">戸田さんの話</h2>
         <div class="td-tabs" data-td-says>{SAYS.map((s) => <button type="button" data-id={s.id} aria-pressed="false" hidden>{s.tab}</button>)}</div>
         {SAYS.map((s) => <blockquote class="td-say" data-say={s.id} hidden>「{s.text.replace(/。$/, '')}」</blockquote>)}
       </section>
-      <section aria-labelledby="td-papers"><h2 id="td-papers">残っている紙</h2>
+      <section data-td-part="show" aria-labelledby="td-papers"><h2 id="td-papers">残っている紙</h2>
         <div class="td-tabs" data-td-papers>{PAPERS.map((p) => <button type="button" data-id={p.id} aria-pressed="false" hidden>{p.tab}</button>)}</div>
         {PAPERS.map((p) => (
           <div class={`td-paper is-${p.kind}`} data-paper={p.id} hidden>
@@ -72,24 +77,26 @@ export const getStaticPaths = (() => {
           </div>
         ))}
       </section>
-      <div class="td-bar"><button type="button" class="btn btn-quiet" data-td-hint>ヒント</button><button type="button" class="btn btn-hi" data-td-show>戸田さんに見せる</button></div>
+      <div class="td-bar"><button type="button" class="btn btn-quiet" data-td-hint>ヒント</button><button type="button" class="btn btn-hi" data-td-do>戸田さんに見せる</button></div>
     </div>
 
     <section class="td-end" data-td-end hidden tabindex="-1" aria-labelledby="td-end-title">
       <h2 id="td-end-title" data-td-end-title></h2>
       <div class="td-win" data-td-win hidden>
-        <p>石に残った本当の1行は「119番も かけた」です。靴も流されていません。帽子もずっとかぶっていました。川に入っていないからです。</p>
+        <p>石に消えずに残ったのは、どれも本当のことです。長ぐつも流されていません。川に入っていないからです。</p>
         <p>戸田さんは「店にいた時間は認めます。ほかは覚えていません」と言いました。</p>
         <p>川に入ったのは、配達の木下さんでした。ぬれて28分おくれて、つぎの月に仕事をやめさせられています。名前はのせなくていいから、そのときの給料を3か月ぶん、と言いました。戸田さんが払ったのは1か月ぶんです。</p>
         <p>石はもうできていたので、店の戸をおさえるのに使っています。字のあるほうが下です。</p>
         <p class="td-ask"><button type="button" class="btn" data-td-why>なぜ、11年もだまっていたんですか</button></p>
         <blockquote data-td-because hidden>「だまってませんよ。だれも聞かなかっただけです。……3月は毎年、えさがよく出ましてね」</blockquote>
       </div>
-      <div class="td-lose" data-td-lose hidden><p>4回疑って、4回とも外れました。石は字でいっぱいです。戸田さんは「字が多いですね。でも、いい石です」と言いました。</p></div>
+      <div class="td-lose" data-td-lose hidden><p>もう、くずす手がありません。戸田さんは石をなでて「字が多いですね。でも、いい石です」と言いました。</p><p class="td-ask"><button type="button" class="btn btn-hi" data-td-undo>1つ前にもどる</button><button type="button" class="btn btn-quiet" data-td-again>はじめから</button></p></div>
+      <div data-td-truth>
       <p>中学生になったゆいさんは、銘板の文を読んで「わたしの名前がない」と言いました。</p>
       <h3>本当の時刻</h3>
       <dl>{TIMES.map(([at, what]) => <div><dt>{at}</dt><dd>{what}</dd></div>)}</dl>
       <p class="td-ask"><button type="button" class="btn btn-quiet" data-td-again>はじめから</button></p>
+      </div>
     </section>
   </article>
 </BaseLayout>

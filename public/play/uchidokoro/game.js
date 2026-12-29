@@ -412,7 +412,7 @@ async function send() {
   const s = STOPS[now];
   const wrong = s.ways.filter((w) => !w.right).slice(-1)[0];
   const rest = s.ways.length - 1;
-  const text = `「${wrong.read}」\n貼り紙の「${s.kana}」に、点を1つ打ったらこうなりました。\n${rest > 1 ? `ほかに${rest}通り読めます。` : '本当は、ちがう読みかたです。'}あなたなら、どこに打つ？`;
+  const text = `「${wrong.read}」\n貼り紙の「${s.kana}」に点を1つ打ったら、町がこうなった。\n${rest > 1 ? `ちなみに、あと${rest}通りに読める。` : '本当は、ちがう読みかたらしい。'}`;
   await post(text, () => photo(s.wall, scene(wrong.scene), `${s.kana.slice(0, wrong.at[0])}、${s.kana.slice(wrong.at[0])}`));
 }
 async function post(text, draw) {

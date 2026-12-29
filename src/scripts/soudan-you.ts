@@ -161,7 +161,7 @@ export function openYou(town: HTMLElement, signal: AbortSignal, again: boolean):
       if (!made) return void (said.textContent = '画像を作れませんでした。');
       if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [made] })) {
         try {
-          return void (await navigator.share({ files: [made], text: `あなたなら、何と言いますか。\n${location.origin}${import.meta.env.BASE_URL}${toHash(talk)}` }));
+          return void (await navigator.share({ files: [made], text: `町の人に相談したら、こう言われた。\n${location.origin}${import.meta.env.BASE_URL}${toHash(talk)}` }));
         } catch (e) {
           if ((e as Error).name === 'AbortError') return;
         }

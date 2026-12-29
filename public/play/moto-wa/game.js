@@ -471,8 +471,8 @@ async function sorry(k) {
 /* ---- 送る ---- */
 async function send(end = null) {
   const r = room();
-  const msg = { type: 'arcade:result', slug: 'moto-wa', text: `「${r.name}」\n${r.who}「${r.blame}」\nちがいます。もとは、その${r.events.length - 1}つ前にありました。だれのせいだと思う？` };
-  if (end) msg.text = `「${r.name}」で、1回だけ手を出しました。\n${end.do}。すると、\n${end.say}\n${end.end ? 'あなたなら、どこで手を出す？' : 'うたがう相手は、えらんでください。'}`;
+  const msg = { type: 'arcade:result', slug: 'moto-wa', text: `「${r.name}」\n${r.who}「${r.blame}」\nちがいます。もとは、その${r.events.length - 1}つ前にありました。` };
+  if (end) msg.text = `「${r.name}」に、1回だけ手を出した。\n${end.do}。すると、\n${end.say}\n${end.end ? 'べつの所にすればよかった。' : 'うたがう相手は、えらんで。'}`;
   try {
     msg.image = await photo(r, end?.say);
   } catch {

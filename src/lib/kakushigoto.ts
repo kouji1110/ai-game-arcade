@@ -115,8 +115,8 @@ export const topOf = (said: Seen['said']): Seen['said'][number] => said.reduce((
 /** What goes with a link. It never says the secret nor which word is the right one. */
 export const sendWords = (reply?: Reply): string =>
   reply
-    ? `「${reply.word}」で${reply.upper}まで上がったの、見ました。こっちにもかくしごとが1つあるけど、当てられる？`
-    : 'きょうも「とくになし」。でも1つかくしてます。ことばを3つ言って、当てられる？';
+    ? `「${reply.word}」で${reply.upper}まで上がってたの、見ちゃった。おかえしに、こっちも1つかくした。`
+    : 'きょうも「とくになし」。……1つだけ、あるにはある。ことばを3つまで言っていいよ。';
 /** The answer waits behind the link, or there is nothing left to open. */
 export const replyWords = (r: Reply): string => `血圧、${r.upper}まで上がってたよ。どのことばで上がったかと、わたしの答えはこの中。`;
 export const turnWords = 'こんどは、そっちが「とくになし」って言う番。1つかくして送って。';

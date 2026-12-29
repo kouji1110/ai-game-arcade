@@ -466,7 +466,7 @@ const kkSec = (s) => fmtJa(s * 1000);
 const kkAnswerHash = () => KK_BACK_KEY + kkToCode(kk.got.page) + '-' + kk.got.sec + '-' + kkTraceCode(kk.trace);
 const kkAnswerText = () => {
   const s = kkTraceSum(kk.trace);
-  return s.out === 'z' ? 'あなたが作った解約の画面で、解約するのをあきらめました。どこで迷ったか、わかりますか？' : `あなたが作った解約の画面を${kkSec(s.sec)}で解約できました。どこで引っかかったか、わかりますか？`;
+  return s.out === 'z' ? 'あの画面、解約するのをあきらめた。月980円、来月も払う。' : `あの画面、${kkSec(s.sec)}で解約できた。引っかかった所は、見れば分かる。`;
 };
 const kkAnswerHtml = () => '<button class="kk-go" data-act="kkAnswer">作った人に返事を送る</button><p class="kk-fine">押した場所と順番が、作った人に見えます。</p><input class="kk-url" id="kkUrl" readonly hidden aria-label="送るリンク">';
 function kkGiveUp() {
@@ -594,7 +594,7 @@ function kkTell(text, hash) {
 const kkSendHtml = () => '<button class="kk-go" data-act="kkSend">友だちに送る</button><input class="kk-url" id="kkUrl" readonly hidden aria-label="送るリンク">';
 const kkHome = () => new URL('../../games/kaiyaku/', location.href).href.replace(/[?#].*$/, '');
 const kkLink = () => kkHome() + KK_KEY + kkToCode(kk.last) + '-' + kk.sec;
-const kkSend = () => kkShare('解約の画面を作りました。わたしは' + kkSec(kk.sec) + 'で解約できました。あなたは解約できますか？', kkLink());
+const kkSend = () => kkShare('解約しにくい画面を作った。作った本人で' + kkSec(kk.sec) + '。出口は、ちゃんとある。', kkLink());
 const kkAnswer = () => kkShare(kkAnswerText(), kkHome() + kkAnswerHash());
 async function kkShare(text, link) {
   try {

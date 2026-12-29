@@ -346,7 +346,7 @@ export function runner(at) {
   }
   async function send(button) {
     const url = `${new URL(`../../games/${slug}/`, location.href).href.replace(/[?#].*$/, '')}${pack(save.mine, save.me, save.took)}`;
-    const text = `わたしが 鬼の「だるまさんがころんだ」。${save.took ? `わたしは ${save.took}回めで タッチしました。` : 'わたしも まだ 逃げきれません。'}せなかに タッチできますか？`;
+    const text = `「だるまさんがころんだ」の鬼、わたし。${save.took ? `自分では ${save.took}回めで タッチできた。` : '自分でも まだ タッチできてない。'}タッチしに きて。`;
     try {
       if (matchMedia('(pointer: coarse)').matches && navigator.share) return await navigator.share({ text, url });
       await navigator.clipboard.writeText(`${text}\n${url}`);

@@ -1,51 +1,53 @@
 import { describe, expect, it } from 'vitest';
-import { CARVES, DODGES, FULL, HITS, PAPERS, SAYS, START, begin, hintOf, show, stoneOf, type State } from '../src/lib/toda';
+import { HOMES, KNOCKS, ROOM, START, begin, papersOf, praise, roomOf, saysOf, show, stoneOf, wayOf, type HomeId, type State } from '../src/lib/toda';
 
-const say = (id: string) => SAYS.find((s) => s.id === id);
-const paper = (id: string) => PAPERS.find((p) => p.id === id);
+const run = (...steps: (HomeId | [Parameters<typeof show>[1], Parameters<typeof show>[2]])[]): State =>
+  steps.reduce((s, x) => (typeof x === 'string' ? praise(s, x) : show(s, x[0], x[1])).state, begin());
 
 describe('川に入ったのは私です', () => {
-  it('names only things that exist, and every excuse is given by some hit', () => {
-    const [says, papers] = [[...START.says, 'denwa', ...HITS.flatMap((h) => [...h.add, ...h.drop])], [...START.papers, 'shoubou']];
-    for (const [a, b] of [...HITS.flatMap((h) => h.on), ...Object.keys(DODGES).map((k) => k.split(' ') as [string, string])]) {
-      expect(say(a), a).toBeTruthy();
-      expect(paper(b), b).toBeTruthy();
-    }
-    expect(new Set(says)).toEqual(new Set(SAYS.map((s) => s.id)));
-    expect(new Set(papers)).toEqual(new Set(PAPERS.map((p) => p.id)));
+  it('lets him go when he is pressed first, and holds him when he was praised first', () => {
+    const fled = show(begin(), 'dete', 'hikae');
+    expect(fled).toMatchObject({ how: 'flee', state: { fled: ['hikae'], end: '' } });
+    expect(() => show(fled.state, 'dete', 'hikae')).toThrow();
+    expect(show(run('kichin'), 'dete', 'hikae')).toMatchObject({ how: 'fall', state: { fallen: ['dete'] } });
+    // The wrong praise leaves the way open, and he uses it.
+    expect(show(run('reji'), 'dete', 'hikae')).toMatchObject({ how: 'flee', say: expect.stringContaining('言ったでしょう') });
   });
-  it('comes to the end by the hints alone, without a doubt that misses', () => {
+  it('comes to the end by its own way, and only true lines are left on the stone', () => {
     let s = begin();
     for (let i = 0; i < 12 && !s.end; i++) {
-      const r = show(s, ...hintOf(s));
-      expect(r.how).toBe('hit');
-      s = r.state;
+      const k = wayOf(s)![0]!;
+      s = (s.homes.includes(k.door) ? show(s, k.say, k.paper) : praise(s, k.door)).state;
     }
-    expect(s).toMatchObject({ end: 'win', day: 1, carved: [] });
-    // Nobody missed, and still the stone has filled; what is left standing on it is the one true line.
-    expect(stoneOf(s)).toHaveLength(7);
-    expect(stoneOf(s).filter((l) => !l.off).map((l) => l.text)).toEqual(['119番も かけた']);
+    expect(s.end).toBe('win');
+    expect(roomOf(s)).toBe(ROOM - 4);
+    const left = stoneOf(s).filter((l) => !l.off).map((l) => l.text);
+    expect(left).toContain('119番も かけた');
+    expect(left).not.toContain('川に入り 子どもを助けた');
   });
-  it('answers every pair that can be laid out, never gets stuck, and the stone is full after four misses', () => {
-    const seen = new Set<string>();
-    const go = (s: State): void => {
-      const key = JSON.stringify([s.says, s.papers, s.carved.length]);
-      if (seen.has(key) || s.end) return;
-      seen.add(key);
-      expect(hintOf(s)).toBeTruthy();
-      // The record of the call comes only when nothing else is left standing.
-      expect(s.papers.includes('shoubou')).toBe(s.says.join() === 'mita,denwa');
-      expect(new Set(s.carved).size).toBe(s.carved.length);
-      for (const a of s.says) for (const b of s.papers) {
+  it('ends wherever one goes: never stuck, never more lines than there is room for, and blind pressing loses', () => {
+    const memo = new Map<string, number>();
+    /** How often somebody who presses anything that changes something wins. */
+    const luck = (s: State): number => {
+      if (s.end) return s.end === 'win' ? 1 : 0;
+      const key = JSON.stringify([[...s.fallen].sort(), [...s.homes].sort(), [...s.fled].sort()]);
+      const known = memo.get(key);
+      if (known !== undefined) return known;
+      expect(wayOf(s)).toBeTruthy();
+      expect(roomOf(s)).toBeGreaterThanOrEqual(0);
+      const next: State[] = roomOf(s) ? HOMES.filter((h) => !s.homes.includes(h.id)).map((h) => praise(s, h.id).state) : [];
+      for (const a of saysOf(s)) for (const b of papersOf(s)) if (!s.fled.includes(b)) {
         const r = show(s, a, b);
-        expect(r.say, `${a} ${b}`).toMatch(/\S/);
-        expect(r.state.carved.length - s.carved.length).toBe(r.how === 'miss' ? 1 : 0);
-        expect(r.state.end === 'lose').toBe(r.state.carved.length === FULL);
-        go(r.state);
+        expect(r.say).toMatch(/\S/);
+        if (r.how !== 'plain') next.push(r.state);
+        else expect(r.state).toBe(s);
       }
+      const p = next.reduce((n, x) => n + luck(x), 0) / next.length;
+      memo.set(key, p);
+      return p;
     };
-    go(begin());
-    expect(seen.size).toBeGreaterThan(20);
-    expect(CARVES).toHaveLength(FULL);
+    expect(luck(begin())).toBeLessThan(0.12);
+    expect(memo.size).toBeGreaterThan(50);
+    expect(new Set(KNOCKS.map((k) => k.say))).toEqual(new Set([...START.says, 'ageta']));
   });
 });

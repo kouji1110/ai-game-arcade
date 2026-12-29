@@ -1,53 +1,74 @@
-/** 「川に入ったのは私です」 (/mysteries/toda/): one saying and one paper lie open; the button lays the one on the other. */
-import { begin, hintOf, show, stoneOf, type State } from '../lib/toda';
+/** 「川に入ったのは私です」 (/mysteries/toda/): praise him, or lay one paper on one thing he said. One thing is held in the hand; the button at the foot does it. */
+import { begin, HOMES, papersOf, praise, roomOf, saidOf, saysOf, show, stoneOf, wayOf, type HomeId, type PaperId, type SayId, type Shown, type State } from '../lib/toda';
+
+type Mode = 'show' | 'home';
 
 export function todaPage(signal: AbortSignal): void {
   const root = document.querySelector<HTMLElement>('[data-td]');
   if (!root) return;
   const $ = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-td-${name}]`)!;
   const tabs = (name: string) => [...$(name).querySelectorAll<HTMLButtonElement>('button')];
-  const [voice, gap, stone, end, button] = [$('voice'), $('gap'), $('stone'), $('end'), $<HTMLButtonElement>('show')];
+  const nameOf = (list: string, id: string) => tabs(list).find((b) => b.dataset.id === id)!.textContent!;
+  const [voice, gap, stone, end, button, boast] = [$('voice'), $('gap'), $('stone'), $('end'), $<HTMLButtonElement>('do'), $('boast')];
   const [hello, how] = [voice.textContent!, gap.textContent!];
   let s: State = begin();
-  let say = s.says[0]!;
-  let paper = s.papers[0]!;
-  let fresh = new Set<string>();
+  let before: State | null = null;
+  let mode: Mode = 'show';
+  let say: SayId = 'dete';
+  let paper: PaperId = 'shashin';
+  let home: HomeId = HOMES[0]!.id;
   let hinted = '';
   let timer = 0;
 
-  function draw(): void {
-    if (!s.says.includes(say)) say = s.says[0]!;
-    for (const [name, open, now, kind] of [['says', s.says, say, 'say'], ['papers', s.papers, paper, 'paper']] as const) {
-      const box = $(name);
-      const all = tabs(name);
-      // The order of the state is the order on the counter: an excuse stands where the saying stood.
-      open.forEach((id) => box.append(all.find((b) => b.dataset.id === id)!));
-      for (const b of all) {
-        b.hidden = !open.includes(b.dataset.id!);
-        b.setAttribute('aria-pressed', String(b.dataset.id === now));
-        b.classList.toggle('is-new', fresh.has(b.dataset.id!));
-      }
-      root!.querySelectorAll<HTMLElement>(`[data-${kind}]`).forEach((e) => (e.hidden = e.dataset[kind] !== now));
-    }
-    const tabOf = (name: string, id: string) => tabs(name).find((b) => b.dataset.id === id)!.textContent!;
-    button.textContent = `「${tabOf('says', say)}」に「${tabOf('papers', paper)}」を出す`;
+  function drawStone(): void {
     // Only what is new is carved before one's eyes: a line that stood there already keeps its element.
     const lines = stoneOf(s);
     const old = new Map([...stone.children].map((p) => [p.textContent!, p]));
     stone.replaceChildren(...lines.map(({ text, off }) => {
-      const p = old.get(text) ?? Object.assign(document.createElement('p'), { textContent: text, className: old.size > 0 && lines.length > 1 ? 'is-cut' : '' });
+      const p = old.get(text) ?? Object.assign(document.createElement('p'), { textContent: text, className: lines.length > 1 ? 'is-cut' : '' });
       if (old.has(text)) p.classList.remove('is-cut');
       p.classList.toggle('is-off', off);
       return p;
     }));
     stone.style.setProperty('--n', String(lines.length));
     stone.setAttribute('aria-label', `銘板。${lines.map(({ text, off }) => (off ? `${text}（線で消してある）` : text)).join('。')}`);
-    $('day').textContent = s.end === 'lose' ? '銘板が立ちました' : s.end === 'win' ? '銘板は立ちません' : `銘板が立つまで、あと${s.day}日`;
+  }
+  function draw(): void {
+    const [says, papers] = [saysOf(s), papersOf(s)];
+    if (!says.includes(say)) say = says[0]!;
+    if (!papers.includes(paper)) paper = papers[0]!;
+    for (const [name, open, now, kind] of [['says', says, say, 'say'], ['papers', papers, paper, 'paper']] as const) {
+      const all = tabs(name);
+      open.forEach((id) => $(name).append(all.find((b) => b.dataset.id === id)!));
+      for (const b of all) {
+        b.hidden = !(open as readonly string[]).includes(b.dataset.id!);
+        b.setAttribute('aria-pressed', String(b.dataset.id === now));
+        b.classList.toggle('is-spent', s.fled.includes(b.dataset.id as PaperId));
+      }
+      root!.querySelectorAll<HTMLElement>(`[data-${kind}]`).forEach((e) => (e.hidden = e.dataset[kind] !== now));
+    }
+    for (const b of tabs('homes')) {
+      b.setAttribute('aria-pressed', String(b.dataset.id === home));
+      b.classList.toggle('is-spent', s.homes.includes(b.dataset.id as HomeId));
+    }
+    boast.hidden = !s.homes.includes(home);
+    boast.textContent = `「${saidOf(s, home).replace(/。$/, '')}」`;
+    root!.querySelectorAll<HTMLElement>('[data-td-part]').forEach((e) => (e.hidden = e.dataset.tdPart !== mode));
+    root!.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+
+    const room = roomOf(s);
+    const spent = mode === 'show' ? s.fled.includes(paper) : s.homes.includes(home) || room < 1;
+    button.disabled = spent;
+    button.textContent = mode === 'show'
+      ? spent ? 'この紙は、もう使えません' : `「${nameOf('says', say)}」に「${nameOf('papers', paper)}」を出す`
+      : s.homes.includes(home) ? 'もう聞きました' : room < 1 ? '石に、もう場所がありません' : 'こう言ってほめる';
+    drawStone();
+    $('day').textContent = s.end === 'lose' ? '銘板が立ちました' : s.end === 'win' ? '銘板は立ちません' : room ? `石に彫れるのは、あと${room}行` : '石はいっぱい。紙なら、まだ出せます';
     $('desk').classList.toggle('is-over', !!s.end);
     end.hidden = !s.end;
     if (!s.end) return;
     $('end-title').textContent = s.end === 'win' ? '銘板は立ちませんでした' : '銘板が立ちました';
-    $('win').hidden = s.end !== 'win';
+    $('win').hidden = $('truth').hidden = s.end !== 'win';
     $('lose').hidden = s.end !== 'lose';
   }
   function tell(text: string, note = '', kind = ''): void {
@@ -57,38 +78,38 @@ export function todaPage(signal: AbortSignal): void {
     gap.dataset.kind = kind;
   }
   const up = () => root.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-
-  $('desk').addEventListener('click', (ev) => {
-    const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('.td-tabs button');
-    if (!b) return;
-    fresh.delete(b.dataset.id!);
-    if (b.closest('[data-td-says]')) say = b.dataset.id!;
-    else paper = b.dataset.id!;
-    draw();
-  });
-  button.addEventListener('click', () => {
-    const before = s;
-    const r = show(s, say, paper);
+  function take(r: Shown): void {
+    before = s;
     s = r.state;
-    root.dataset.face = r.face;
-    const added = [...s.says, ...s.papers].filter((id) => !before.says.includes(id) && !before.papers.includes(id));
-    fresh = new Set([...fresh, ...added]);
-    const excuse = s.says.find((id) => added.includes(id));
-    if (excuse) {
-      say = excuse;
-      fresh.delete(excuse);
-    }
-    tell(r.say, [r.gap, r.next].filter(Boolean).join(' '), r.how);
+    root!.dataset.face = r.face;
+    if (s.fallen.length > before.fallen.length && saysOf(s)[0] === 'ageta') paper = 'shoubou';
+    tell(r.say, r.note, r.how);
     draw();
     up();
     // The last answer is read first, then the end comes up by itself: a tester nearly left without seeing it.
-    if (s.end) timer = window.setTimeout(() => end.scrollIntoView({ behavior: 'smooth', block: 'start' }), 4200);
+    if (s.end) timer = window.setTimeout(() => end.scrollIntoView({ behavior: 'smooth', block: 'start' }), 5200);
+  }
+
+  $('desk').addEventListener('click', (ev) => {
+    const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button');
+    if (!b) return;
+    if (b.dataset.mode) mode = b.dataset.mode as Mode;
+    else if (b.closest('[data-td-says]')) say = b.dataset.id as SayId;
+    else if (b.closest('[data-td-papers]')) paper = b.dataset.id as PaperId;
+    else if (b.closest('[data-td-homes]')) home = b.dataset.id as HomeId;
+    else return;
+    draw();
   });
+  button.addEventListener('click', () => take(mode === 'show' ? show(s, say, paper) : praise(s, home)));
   $('hint').addEventListener('click', () => {
-    const [a, b] = hintOf(s);
-    const name = (list: string, id: string) => tabs(list).find((t) => t.dataset.id === id)!.textContent!;
-    const key = `${a} ${b}`;
-    tell(voice.textContent!, hinted === key ? `「${name('says', a)}」の話に、「${name('papers', b)}」を。` : `「${name('says', a)}」の話が、あやしいです。`, 'hint');
+    const k = wayOf(s)![0]!;
+    const open = s.homes.includes(k.door);
+    const key = `${k.paper} ${open}`;
+    const pair = `「${nameOf('says', k.say)}」と「${nameOf('papers', k.paper)}」`;
+    const more = hinted === key;
+    tell(voice.textContent!, open
+      ? `${pair}。もう逃げられません。`
+      : more ? `先に「${nameOf('homes', k.door)}」とほめておきます。` : `${pair}が合いません。いま見せたら、何と言って逃げるでしょう。`, 'hint');
     hinted = key;
     up();
   });
@@ -96,17 +117,21 @@ export function todaPage(signal: AbortSignal): void {
     $('because').hidden = false;
     $('why').hidden = true;
   });
-  $('again').addEventListener('click', () => {
+  const back = (to: State, text: string, note: string) => {
     clearTimeout(timer);
-    [s, fresh, hinted] = [begin(), new Set(), ''];
-    [say, paper] = [s.says[0]!, s.papers[0]!];
+    [s, before, hinted] = [to, null, ''];
     root.dataset.face = 'calm';
-    $('because').hidden = true;
-    $('why').hidden = false;
-    tell(hello, how);
+    tell(text, note);
     draw();
     up();
-  });
+  };
+  $('undo').addEventListener('click', () => back(before ?? begin(), '……何の話でしたっけ', '1つ前にもどりました。'));
+  root.querySelectorAll('[data-td-again]').forEach((b) => b.addEventListener('click', () => {
+    $('because').hidden = true;
+    $('why').hidden = false;
+    [mode, say, paper, home] = ['show', 'dete', 'shashin', HOMES[0]!.id];
+    back(begin(), hello, how);
+  }));
   signal.addEventListener('abort', () => clearTimeout(timer));
   draw();
 }

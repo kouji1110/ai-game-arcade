@@ -61,7 +61,7 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
   const words = () => {
     const { m, d } = dayOf(Date.now());
     const midnight = m === 12 ? `\n${d === 31 ? '今夜' : '大みそか'}の23時59分に開くと、0で新年です。` : '';
-    return `わたしのことで、${mine.length}問つくりました（${mine.map((m) => askOf(m.id)).join('、')}）。${startOf(mine)}から1秒ずつ数えるので、答えだと思う数字で押してください。${midnight}`;
+    return `わたしのことを${mine.length}問（${mine.map((m) => askOf(m.id)).join('、')}）。${startOf(mine)}から1秒ずつへっていくから、これだと思う数字で押して。${midnight}`;
   };
   const paint = () => {
     list.innerHTML = mine.map((m) => {

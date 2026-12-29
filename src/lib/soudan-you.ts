@@ -190,5 +190,5 @@ const quoted = (words: string) => (words.startsWith('（') ? words : `「${words
 /** What goes along with the link: the whole talk can be read without opening it. */
 export function letter({ trouble, who, took, friend }: Case): string {
   if (friend) return `「${trouble}」への、わたしの答えです。\n「${friend}」`;
-  return [`「${trouble}」と、町の人に相談しました。`, ...who.map((p) => `${p.name}${quoted(p.say)}`), ...(took ? [`→ ${took.id === ALWAYS ? 'AI' : took.name}の言うとおりにしました。${THEN[took.id]}`] : []), 'あなたなら、何と言いますか。'].join('\n');
+  return [`「${trouble}」と、町の人に相談しました。`, ...who.map((p) => `${p.name}${quoted(p.say)}`), ...(took ? [`→ ${took.id === ALWAYS ? 'AI' : took.name}の言うとおりにしました。${THEN[took.id]}`] : []), 'そっちの答えも聞きたい。'].join('\n');
 }

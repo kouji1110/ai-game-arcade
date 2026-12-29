@@ -698,7 +698,7 @@ function card(img, taken, mine, n) {
 async function report(taken, mine, n) {
   const g = Math.round(mine.g);
   const head = mode.kind === 'daily' ? `切った人は、さいごに取る ${Number(ymd().slice(5, 7))}/${Number(ymd().slice(8))}` : `切った人は、さいごに取る${mode.kind === 'stage' ? `「${cake.title}」` : ''}`;
-  const text = `${head}\n${WHOLE}gのケーキを${need()}人で分けて、わたしは${g}g ${'★'.repeat(n)}${'☆'.repeat(3 - n)}\nあなたなら、どう切る？`;
+  const text = `${head}\n${WHOLE}gのケーキを${need()}人で分けて、わたしは${g}g ${'★'.repeat(n)}${'☆'.repeat(3 - n)}`;
   let image;
   try {
     const img = new Image();

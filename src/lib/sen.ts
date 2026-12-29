@@ -107,10 +107,10 @@ export function lentRow(raw: string | null, begun: readonly string[]): { story: 
   return { story, line: begun.includes(story) ? '借りた本が、読みかけです' : '借りた本を、まだひらいていません', more: '友だちの線が入っています' };
 }
 
-/** The words that go with the link. They end in a question, and never say where a line stands. */
+/** The words that go with the link. They never say where a line stands. */
 export function lendText(title: string, mine: number): string {
-  return `「${title}」を読んで、${mine}か所に鉛筆で線を引きました。この本、貸します。あなたなら、どこに引く？`;
+  return `「${title}」、貸すね。${mine}か所に鉛筆で線が引いてあるけど、気にしないで。`;
 }
 export function returnText(title: string, mine: number, same: number): string {
-  return `「${title}」を返します。わたしも${mine}か所に線を引きました。${same ? `あなたと同じ所が${same}か所。どこだと思う？` : '同じ所は1つもありませんでした。どこに引いたか、見る？'}`;
+  return `「${title}」、返すね。こっちも${mine}か所に引いた。${same ? `同じ所に引いてたのが、${same}か所あった。` : '同じ所は1つもなかった。ほんとに同じ話を読んだ？'}`;
 }

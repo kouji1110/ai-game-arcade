@@ -64,10 +64,9 @@ export const found = (log) => NETA.reduce((n, x) => n + foundIn(log, x), 0);
 /** 送る文。点ではなく、話の終わりを送る。つっこみの言葉は書かない */
 export function letter(k, b) {
   const x = NETA[k];
-  const q = 'あなたなら、どこでつっこむ？';
-  if (b === NEVER) return `漫才「${x.title}」に、さいごまでつっこめませんでした。\n${ending(x, b)}\n${q}`;
+  if (b === NEVER) return `漫才「${x.title}」。つっこみそこねて、さいごまで聞いた。\n${ending(x, b)}`;
   const where = b === PRE ? '話が始まる前に' : `${b}行めで`;
-  return `漫才「${x.title}」に、${where}つっこみました。その結果。\n${ending(x, b)}\n${q}`;
+  return `漫才「${x.title}」。がまんできなくて、${where}つっこんだ。そうしたら。\n${ending(x, b)}`;
 }
 /** 箱がからになったあとの言い方 */
 export const softly = (t) => `${t.replace(/[！？!?]+/g, '……').replace(/……\s+/g, '……').replace(/(……)?$/, '')}……`;

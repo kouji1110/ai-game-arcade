@@ -14,8 +14,8 @@ describe('半分ずつの顔', () => {
     const home = merge(sent, readHash(hashOf(answered), T)!);
     expect(home.me).toBe('a');
     expect(home.days[T]).toEqual({ a: 'c', b: 'l' });
-    expect(sendWords(sent, T, T)).toMatch(/^きょうは「ねむい」.*？$/);
-    expect(sendWords(answered, T, T + 1)).toMatch(/12月28日の顔.*？$/);
+    expect(sendWords(sent, T, T)).toMatch(/^きょうは「ねむい」/);
+    expect(sendWords(answered, T, T + 1)).toMatch(/12月28日の顔/);
   });
   it('keeps one\'s own half when an older link is opened, and takes the other\'s', () => {
     const here = press(press(empty(), T - 1, 'a'), T, 'b');

@@ -39,12 +39,12 @@ describe('かくしごとは数字に出る', () => {
     expect(readHash(hashOf({ ...mine, secret: 'あ'.repeat(99) }))!.secret).toHaveLength(MOST.secret);
     expect(readHash(hashOf({ ...mine, reply: { word: 'あ', upper: 999, guess: '' } }))!.reply).toBeUndefined();
   });
-  it('offers calm words nobody uses yet, and sends a question that keeps the secret', () => {
+  it('offers calm words nobody uses yet, and sends words that keep the secret', () => {
     for (let i = 0; i < 50; i++) {
       const w = calmWords(['傘', '通帳']);
       expect(new Set(['傘', '通帳', ...w]).size).toBe(5);
     }
-    for (const t of [sendWords(), sendWords({ word: '傘', upper: 170, guess: '' })]) expect(t).toMatch(/？$/);
+    for (const t of [sendWords(), sendWords({ word: '傘', upper: 170, guess: 'ないしょ' })]) expect(t).not.toMatch(/ないしょ|外れ|当たり/);
   });
   it('brings home what the friend saw, and the message leaves it to be opened', () => {
     const seen = { calm: 133, said: [{ word: '傘', upper: 132 }, { word: 'プリン', upper: 171 }, { word: '通帳', upper: 135 }], guess: 'プリンを食べた' };

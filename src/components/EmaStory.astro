@@ -155,7 +155,7 @@ const curl = (d: string, w: number) => `<path d="${d}" stroke-width="${w}"/>`;
     $('undo').addEventListener('click', () => { go(undo(at, n)); if ($('undo').hidden) $('next').focus({ preventScroll: true }); }, { signal });
     $('stack').addEventListener('click', () => { if (!getSelection()?.toString() && !$('acts').inert) go(step(at, n)); }, { signal });
     $('send').addEventListener('click', async () => {
-      const text = `「これより下の絵馬は、めくらないでください」と書いてある絵馬を見つけました。\nわたしは、めくりました。あなたは、がまんできる？\n${location.origin}${location.pathname}#hajime`;
+      const text = `「これより下の絵馬は、めくらないでください」と書いてある絵馬があった。\nもちろんめくった。まねしないほうがいいよ。\n${location.origin}${location.pathname}#hajime`;
       try {
         if (navigator.share && matchMedia('(pointer: coarse)').matches) return void (await navigator.share({ text }));
         await navigator.clipboard.writeText(text);
