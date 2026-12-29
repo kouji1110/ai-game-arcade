@@ -59,6 +59,21 @@ describe('3分が、はかれない', () => {
       expect([...q.cases.flat(), ...q.glasses.flat()]).not.toContain(3);
     }
   });
+  it('sometimes brings two glasses and none to compare them with, after the first 「もう1箱」', () => {
+    let bare = 0;
+    for (let n = 1; n < 150; n++) {
+      expect((another(n, plan) as any).glasses.flat().some((t: number) => t)).toBe(true);
+      const q = another(n, plan, true) as any;
+      if (q.glasses.flat().some((t: number) => t)) continue;
+      bare++;
+      expect(plan(q)!.n).toBe(q.best);
+      expect(q.best).toBeGreaterThanOrEqual(4);
+      expect(q.cases.flat()).not.toContain(3);
+      expect(q.cases.every(([a, b]: number[]) => a < b)).toBe(true);
+    }
+    expect(bare / 149).toBeGreaterThan(0.23);
+    expect(bare / 149).toBeLessThan(0.43);
+  });
   it('lets a dish go cold only when others are still on', () => {
     const lv = { glasses: [4], together: true, dishes: [{ min: 1 }, { min: 2 }] };
     const s = fresh(lv);

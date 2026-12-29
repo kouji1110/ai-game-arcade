@@ -621,11 +621,11 @@ $('goHelp').onclick = () => card(`<h2 id="cardTitle">遊び方</h2><ul>
 <li>「ん」で終わる言葉を言って、しりとりを終わらせます。</li>
 <li>うしろの席の子は、紙に書いた言葉を足して続けてきます。足した言葉のさいごの字から、つぎを言います。</li>
 <li>紙がつくのは同じしるしの言葉だけ。${ICON.t}食べもの、${ICON.a}生きもの、${ICON.m}もの。</li>
+<li>足せる紙がなくなれば、あなたの勝ち。言える言葉がなくなったら、負け。</li></ul><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">くわしく</summary><ul>
 <li>つく紙が何枚もあるときは、いちばん左の紙。1枚は1回だけ。</li>
 <li>帰り道によっては、決まりが1つちがいます。そのときは、まん中に出ます。</li>
-<li>足せる紙がなくなれば、あなたの勝ち。言える言葉がなくなったら、負け。</li>
 <li>帰り道を${REAR_FROM}つ終えると、こんどは紙をはる側の「うしろの席で」が開きます。運転している人は、出ている言葉のうち、はじめの字が合う、いちばん左を言います。</li>
-<li>「紙を書く」では、足す言葉を5枚、自分で書きます（1枚${LONGEST}字まで）。その紙は、友だちに送れます。</li></ul><button class="btn main" data-shut>とじる</button>`);
+<li>「紙を書く」では、足す言葉を5枚、自分で書きます（1枚${LONGEST}字まで）。その紙は、友だちに送れます。</li></ul></details><button class="btn main" data-shut>とじる</button>`);
 /** 帰り道の一覧。前のを終えるまで、つぎは「まだ」 */
 const listOf = (stages, done, key) => `<div class="list">${stages.map((s, i) => { const shut = i && !done[i - 1] && !done[i]; return `<button data-${key}="${i}" ${shut ? 'disabled' : ''}>${s.age}さい<small>${shut ? 'まだ' : s.where}</small></button>`; }).join('')}</div>`;
 const list = (rear) => card(`<h2 id="cardTitle">${rear ? 'うしろの席で' : '帰り道'}</h2>${rear ? listOf(REAR, save.rear, 'r') : listOf(STAGES, save.done, 'n')}<div class="row">${rearOpen() ? `<button class="btn main" data-list="${rear ? '' : 'rear'}">${rear ? '帰り道' : 'うしろの席で'}</button>` : ''}<button class="btn" data-shut>とじる</button></div>`);

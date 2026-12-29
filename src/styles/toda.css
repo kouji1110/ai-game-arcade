@@ -1,0 +1,127 @@
+/* 「その時間、店にいましたよね」 (/mysteries/toda/): the shop with 戸田さん and the stone that is being carved; below, what he says and one paper. */
+.td {
+  --wall: #28545c;
+  --paper: #fbf8f0;
+  --sumi: #17191c;
+  margin-inline: calc(50% - 50vw);
+  background: var(--wall);
+  color: #f4f1e8;
+  scroll-margin-top: var(--head-top, 57px);
+}
+.td-scene { position: relative; }
+.td-shop { position: relative; height: 188px; overflow: hidden; }
+.td-shop > svg { display: block; width: 100%; height: 100%; }
+.td-shop svg * { stroke-linecap: round; stroke-linejoin: round; }
+.td .wood { fill: #1c3f46; }
+.td .rods path { fill: none; stroke: #143138; stroke-width: 4; }
+.td .floats path { fill: none; stroke: #143138; stroke-width: 1.5; }
+.td .floats ellipse { fill: #d9533a; }
+.td .boxes path { fill: #3d727a; }
+.td .vest { fill: #b7a06a; }
+.td .shirt { fill: #e9e4d4; }
+.td .pocket { fill: #9d8752; }
+.td .skin { fill: #d99b73; }
+.td .hair { fill: #8d8f90; }
+.td .cap { fill: #a83a2c; }
+.td .cap-word { fill: #f6efdd; font: 700 23px var(--sans); }
+.td .stubble { fill: #c08a68; }
+.td .brow path, .td .line, .td .mouth path, .td .eye path { fill: none; stroke: #2b1d18; stroke-width: 3.6; }
+.td .brow path { stroke: #6f6c69; stroke-width: 5; }
+.td .line { stroke: #a66a48; }
+.td .eye circle { fill: #2b1d18; }
+.td .m-proud { fill: #fff !important; }
+.td .counter { fill: #5b3a28; }
+/* One face at a time. */
+.td :is([class^='b-'], [class^='e-'], [class^='m-']) { display: none; }
+.td[data-face='calm'] :is(.b-calm, .e-calm, .m-calm),
+.td[data-face='proud'] :is(.b-proud, .e-proud, .m-proud),
+.td[data-face='thin'] :is(.b-thin, .e-thin, .m-thin),
+.td[data-face='away'] :is(.b-calm, .e-away, .m-away) { display: inline; }
+
+.td-stone {
+  position: absolute;
+  right: max(14px, calc(50% - 183px));
+  bottom: 12px;
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: center;
+  gap: 2px;
+  width: 124px;
+  height: 168px;
+  padding: 12px 4px 6px;
+  border-radius: 46% 54% 4px 4px / 12% 9% 4px 4px;
+  background: #a9b0b1;
+  color: #23282a;
+}
+.td-stone p {
+  margin: 0;
+  font: 600 var(--fs-2xs)/1.4 var(--mincho);
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+.td-stone p:first-child { font-size: var(--fs-xs); font-weight: 700; }
+.td-stone p + p:last-child { animation: td-carve 0.9s steps(8) both; }
+@keyframes td-carve { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.td-day { margin: 0; padding: 3px 18px; background: var(--ink); color: var(--on-ink); font-size: var(--fs-sm); text-align: center; }
+
+.td-desk { padding: 8px 16px 0; }
+.td h1 { margin: 0; font: 700 var(--fs-sm)/1.5 var(--sans); }
+.td-voice { margin: 4px 0 0; min-height: 3em; font: 600 var(--fs-lg)/1.5 var(--mincho); }
+.td-voice::before { content: '「'; }
+.td-voice::after { content: '」'; }
+.td-gap { margin: 10px 0 0; padding: 10px 14px; border-radius: var(--r-sm); background: #143138; font-weight: 700; line-height: 1.6; }
+.td-gap[data-kind='hit'] { background: #f4f1e8; color: var(--sumi); }
+.td-desk section h2 { margin: 10px 0 5px; font: 700 var(--fs-md)/1.4 var(--sans); }
+.td-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.td-tabs button {
+  min-height: 44px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: #1c3f46;
+  color: #f4f1e8;
+  font: 700 var(--fs-sm)/1 var(--sans);
+  cursor: pointer;
+}
+.td-tabs button[hidden] { display: none; }
+.td-tabs button[aria-pressed='true'] { background: var(--paper); color: var(--sumi); }
+.td-tabs button.is-new::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #ff8a6b; }
+.td-say, .td-paper { margin: 6px 0 0; padding: 10px 14px; background: var(--paper); color: var(--sumi); }
+.td-say { border-radius: var(--r-md); font: 600 var(--fs-lg)/1.6 var(--mincho); }
+.td-paper h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 0 0 6px; font: 700 var(--fs-md)/1.5 var(--sans); }
+.td-paper small { color: #55585c; font-size: var(--fs-xs); font-weight: 400; }
+.td-paper p { margin: 0; line-height: 1.7; }
+.td-paper svg { display: block; width: 100%; max-width: 420px; margin: 0 0 6px; }
+.td dl { margin: 0; }
+.td dl div { display: grid; grid-template-columns: 4em 1fr; padding: 3px 0; line-height: 1.6; }
+.td dt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.td dd { margin: 0; }
+.td .g0 { fill: #1b1b1b; } .td .g1 { fill: #cfccc4; stroke: #a9a69e; } .td .g2 { fill: #8d8a83; } .td .g3 { fill: #a9a69e; } .td .g4 { fill: #45433f; } .td .g5 { fill: #ece9e1; }
+.td .g-sign { fill: #ece9e1; font: 700 15px var(--sans); }
+.td .g-boot { fill: #fff; font: 700 11px var(--sans); }
+.td-bar { position: sticky; bottom: 0; display: flex; gap: 8px; margin: 14px -16px 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--ink); }
+.td-bar .btn-hi { flex: 1; min-width: 0; }
+.td-bar .btn { white-space: nowrap; }
+.td-desk.is-over > :is(section, .td-bar) { display: none; }
+.td-end { padding: 26px 16px 48px; scroll-margin-top: var(--head-top, 57px); }
+.td-end h2 { margin: 0 0 12px; font: 800 var(--fs-3xl)/1.3 var(--display); }
+.td-end h3 { margin: 26px 0 6px; font-size: var(--fs-lg); }
+.td-end p { margin: 0 0 12px; line-height: 1.8; }
+.td-end blockquote { margin: 0 0 16px; font: 600 var(--fs-xl)/1.6 var(--mincho); }
+.td [hidden] { display: none !important; }
+
+/* The low scene of a phone: he is drawn smaller, or his cap is cut off. */
+@media (max-width: 859px) { .td .toda { transform: translate(28px, 60px) scale(0.8); } }
+@media (min-width: 860px) {
+  .td { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .td-scene { grid-row: 1 / span 2; position: sticky; top: 0; display: flex; flex-direction: column; height: calc(100svh - var(--head-top, 57px)); align-self: start; }
+  .td-shop { flex: 1; height: auto; }
+  .td-voice { font-size: var(--fs-xl); }
+  .td-stone { right: 5%; bottom: 7%; width: 36%; height: 62%; padding-top: 34px; gap: 8px; letter-spacing: 0.08em; }
+  .td-stone p { font-size: var(--fs-lg); }
+  .td-stone p:first-child { font-size: var(--fs-xl); }
+  .td-desk, .td-end { padding: 24px clamp(24px, 4vw, 64px) 0; }
+  .td-end { grid-column: 2; padding-bottom: 60px; }
+  .td-bar { margin-inline: calc(-1 * clamp(24px, 4vw, 64px)); padding-inline: clamp(24px, 4vw, 64px); }
+}
+@media (prefers-reduced-motion: reduce) { .td-stone p + p:last-child { animation: none; } }

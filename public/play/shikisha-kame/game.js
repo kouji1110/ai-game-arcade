@@ -580,13 +580,14 @@ $('goFree').onclick = () => list(true);
 $('goHelp').onclick = () => card(`<h2 id="cardTitle">遊び方</h2><ul>
   <li>上から下へ振って、止まったところが1拍。歌はその速さでついてきます。</li>
   <li>大きく振ると大きな声、小さく振ると小さな声。</li>
+  <li>最後の音は手をとめているあいだ、のびます。</li></ul><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">くわしく</summary><ul>
   <li>あくびをした人、コートを着た人はその人の下で振ると、もどります。</li>
   <li>用のない人のほうへ急に向くと、「わたし？」と歌がとまります。</li>
   <li>急に速さを変えると、まよって「？」になります。同じ速さで振れば、もどります。おそすぎると、息がつづきません。</li>
-  <li>最後の音は手をとめているあいだ、のびます。「誕生日の歌」には、とちゅうにも手をとめる所があります。</li>
+  <li>「誕生日の歌」には、とちゅうにも手をとめる所があります。</li>
   <li>「天国と地獄」は、だんだん速く。白い針を黄色の中に。</li>
   <li>「さくらさくら」は、たたみの上。足がしびれた人のほうへ振ると、その列の3人がたおれます。なおるまで8拍です。</li>
-  <li>キーボード: スペースで拍、左右で向き、上下で大きさ。</li></ul><button class="btn" data-close>とじる</button>`);
+  <li>キーボード: スペースで拍、左右で向き、上下で大きさ。</li></ul></details><button class="btn" data-close>とじる</button>`);
 $('home').onclick = () => screen('title');
 const showSound = () => $('sound').setAttribute('aria-pressed', String(soundOn));
 $('sound').onclick = () => {

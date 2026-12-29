@@ -821,10 +821,10 @@
         '<li>' + B.icon('board') + '<div><b>となりの家へなぞる</b><span>回覧板のある家から線がのびます。</span></div></li>' +
         '<li>' + B.icon('on') + '<div><b>全部の家に1回ずつ</b><span>同じ家は2回通れません。</span></div></li>' +
         '<li>' + B.mono('oden') + '<div><b>おすそわけの日</b><span>熱いものを受けとったら、書いてある軒数のうちに待っている家へ。</span></div></li>' +
-        '<li class="plain"><div><b>戻るとき</b><span>線を逆になぞるか、線の上の家をタップ。もう行けない家ができると、ふるえて知らせます。</span></div></li>' +
+        '</ul><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">くわしく</summary><ul class="rules"><li class="plain"><div><b>戻るとき</b><span>線を逆になぞるか、線の上の家をタップ。もう行けない家ができると、ふるえて知らせます。</span></div></li>' +
         '<li class="plain"><div><b>ヒント</b><span>1つの町に3回。1分たつごとに1回ふえます。</span></div></li>' +
         '</ul><h3>町内の決まり</h3><ul class="rules two">' + ruleRows(ORDER) + '</ul>' +
-        '<p class="keys">キーボード：矢印 進む・戻る／Z 1手もどす／R 最初から／H ヒント／Enter つぎへ／M 音／Esc タイトルへ</p>' +
+        '<p class="keys">キーボード：矢印 進む・戻る／Z 1手もどす／R 最初から／H ヒント／Enter つぎへ／M 音／Esc タイトルへ</p></details>' +
         '<div class="actions"><button class="btn primary" type="button" data-act="close">とじる</button></div>',
     );
   }

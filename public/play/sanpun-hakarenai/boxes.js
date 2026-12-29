@@ -16,13 +16,25 @@ export const BOXES = [
   { who: 'baa', glasses: [0, 0], cases: only([4, 5], [5, 7], [6, 7]), best: 8, say: '奥にもう2つあったよ。4分と5分か、5分と7分か、6分と7分。小さいほうが左。くらべる時計は、もうないよ。', ok: 'くらべる時計がなくても、ふたりでくらべれば分かるんだねえ。' },
 ];
 const SETS = [[4, 7, 0], [5, 8, 0], [4, 9, 0], [7, 11, 0], [[4, 7], 0], [[5, 8], 0], [5, 0], [8, 0]];
-/** 「もう1箱」: 種の数から、毎回ちがう組。待つ回数が 3〜5 で決まるものだけ */
-export function another(seed, plan) {
+/** くらべる時計のない箱に出てくる分。小さいほうが左 */
+const BARE = [2, 4, 5, 6, 7, 8, 9, 10].flatMap((a, i, all) => all.slice(i + 1).map((b) => [a, b]));
+/** 「もう1箱」: 種の数から、毎回ちがう組。待つ回数が 3〜5 で決まるものだけ
+    again = 「もう1箱」のあとの「もう1箱」。そのときだけ、3回に1回くらい、2つともはがれた箱になる（こちらは待つ回数が 4〜7） */
+export function another(seed, plan, again = false) {
   let a = (seed * 2654435761) >>> 0;
   const r = (n) => {
     a = (Math.imul(a ^ (a >>> 15), 2246822519) + 0x9e3779b9) >>> 0;
     return (a >>> 8) % n;
   };
+  if (again && r(3) === 0) for (;;) {
+    const [from, cases] = [[...BARE], []];
+    while (cases.length < 3) cases.push(...from.splice(r(from.length), 1));
+    cases.sort(([a, b], [c, d]) => a - c || b - d);
+    const q = { glasses: [0, 0], cases };
+    const p = plan(q, undefined, 7);
+    if (!p || p.n < 4) continue;
+    return { ...q, who: ['jii', 'baa'][r(2)], best: p.n, say: `2つともはがれてた。${cases.map(([x, y]) => `${x}分と${y}分`).join('か、')}。小さいほうが左。くらべる時計は、なし。`, ok: 'ふたりでくらべて、ふたりとも分かった。' };
+  }
   for (;;) {
     const glasses = SETS[r(SETS.length)];
     const known = glasses.flat();

@@ -1,0 +1,105 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { PAPERS, SAYS, STONE, TIMES } from '../../../lib/toda';
+
+/**
+ * 「その時間、店にいましたよね」 (docs/works/mysteries/toda.md). Not published yet: no page is built, unless one asks for it
+ * with SHOW_DRAFTS=1 npm run build. To publish: put it among the mysteries, give it a poster, and take DRAFT away.
+ */
+export const getStaticPaths = (() => {
+  const DRAFT = true;
+  return DRAFT && !process.env.SHOW_DRAFTS ? [] : [{ params: { draft: undefined } }];
+}) satisfies GetStaticPaths;
+---
+
+<BaseLayout title="その時間、店にいましたよね" description="川で子どもを助けた人の話が、店のレシートと合いません。銘板が立つまで、あと4日。">
+  <article class="td" data-td data-face="calm">
+    <div class="td-scene">
+      <div class="td-shop">
+        <svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path class="wood" d="M0 74h250v7H0zM0 158h84v7H0z" />
+          <g class="rods"><path d="M20 0v74M34 0v74M48 0v74M212 0v74M226 0v74" /></g>
+          <g class="floats"><path d="M18 81v24M40 81v12M62 81v30M212 81v16M234 81v32" /><ellipse cx="18" cy="112" rx="7" ry="10" /><ellipse cx="40" cy="101" rx="7" ry="10" /><ellipse cx="62" cy="119" rx="7" ry="10" /><ellipse cx="212" cy="105" rx="7" ry="10" /><ellipse cx="234" cy="121" rx="7" ry="10" /></g>
+          <g class="boxes"><path d="M8 130h30v28H8zM42 138h34v20H42z" /></g>
+          <g class="toda">
+            <path class="vest" d="M58 300q0-74 58-84l24-6 26 6q58 10 58 84z" />
+            <path class="shirt" d="M118 212l23 34 24-34-10-12h-28z" />
+            <path class="pocket" d="M78 262h36v30H78zM168 262h36v30h-36z" />
+            <path class="skin" d="M124 184h34v28q-17 16-34 0z" />
+            <path class="skin" d="M97 130q0-34 44-34t44 34v24q-3 48-44 48t-44-48z" />
+            <path class="skin" d="M97 138q-14-3-12 12 2 14 14 13zM185 138q14-3 12 12-2 14-14 13z" />
+            <path class="hair" d="M96 150V126h10v18zM186 150V126h-10v18z" />
+            <path class="cap" d="M92 124q-3-48 49-48t49 48zM88 124q50-16 118 2 8 6-2 9-56-14-114-2z" />
+            <text class="cap-word" x="141" y="110" text-anchor="middle">とだ</text>
+            <g class="brow"><path class="b-calm" d="M108 141q8-5 18-2M156 139q9-3 18 2" /><path class="b-thin" d="M108 141l19 5M174 141l-19 5" /><path class="b-proud" d="M108 136q9-8 19-3M155 133q10-5 19 3" /></g>
+            <g class="eye"><g class="e-calm"><circle cx="118" cy="153" r="3.6" /><circle cx="164" cy="153" r="3.6" /></g><path class="e-thin" d="M110 154h17M155 154h17" /><path class="e-proud" d="M110 156q8-9 17 0M155 156q8-9 17 0" /><g class="e-away"><path d="M108 149h20M154 149h20" /><circle cx="125" cy="153" r="3.6" /><circle cx="171" cy="153" r="3.6" /></g></g>
+            <path class="line" d="M141 152q-9 17 2 18" />
+            <path class="stubble" d="M114 176q27-13 54 0-4 22-27 22t-27-22z" />
+            <g class="mouth"><path class="m-calm" d="M129 182h24" /><path class="m-thin" d="M132 183q9-4 18 0" /><path class="m-proud" d="M125 178q16 14 32 0z" /><path class="m-away" d="M134 184l15-3" /></g>
+          </g>
+          <path class="counter" d="M0 276h390v24H0z" />
+        </svg>
+        <div class="td-stone" data-td-stone role="img" aria-label={`銘板。${STONE}`}><p>{STONE}</p></div>
+      </div>
+      <p class="td-day"><b data-td-day>銘板が立つまで、あと4日</b></p>
+    </div>
+
+    <div class="td-desk" data-td-desk>
+      <h1>その時間、店にいましたよね</h1>
+      <p class="td-voice" data-td-voice aria-live="polite">11年前、川に落ちた子どもを助けたのは私です。何でも聞いてください</p>
+      <p class="td-gap" data-td-gap>話と紙を1つずつ選んで、合わない2つを見せてください。</p>
+      <section aria-labelledby="td-says"><h2 id="td-says">戸田さんの話</h2>
+        <div class="td-tabs" data-td-says>{SAYS.map((s) => <button type="button" data-id={s.id} aria-pressed="false" hidden>{s.tab}</button>)}</div>
+        {SAYS.map((s) => <blockquote class="td-say" data-say={s.id} hidden>「{s.text.replace(/。$/, '')}」</blockquote>)}
+      </section>
+      <section aria-labelledby="td-papers"><h2 id="td-papers">残っている紙</h2>
+        <div class="td-tabs" data-td-papers>{PAPERS.map((p) => <button type="button" data-id={p.id} aria-pressed="false" hidden>{p.tab}</button>)}</div>
+        {PAPERS.map((p) => (
+          <div class={`td-paper is-${p.kind}`} data-paper={p.id} hidden>
+            <h3>{p.title}<small>{p.from}</small></h3>
+            {p.kind === 'photo' && (
+              <svg viewBox="0 0 300 150" role="img" aria-label="店の前にしゃがむ戸田さん。長ぐつの横に「トダ」と書いてある。となりに毛布の子ども">
+                <path class="g1" d="M0 0h300v150H0z" /><path class="g2" d="M0 0h300v26H0zM0 26h26v104H0zM214 40h70v90h-70z" /><path class="g3" d="M0 130h300v20H0z" />
+                <text class="g-sign" x="150" y="19" text-anchor="middle">釣具　とだ</text>
+                <path class="g4" d="M78 132q-4-54 30-60 34 2 34 34l-4 26z" /><circle class="g5" cx="112" cy="56" r="17" /><path class="g4" d="M94 52q1-18 19-18t18 18zM92 50h48v5H92z" />
+                <path class="g2" d="M84 98q20-14 58 0v12H84z" /><path class="g0" d="M84 100h25v24q16 1 18 12H84zM116 100h26v24q17 1 19 12h-45z" /><path class="g5" d="M84 100h25v4H84zM116 100h26v4h-26z" /><text class="g-boot" x="129" y="120" text-anchor="middle">トダ</text>
+                <path class="g5" d="M172 134q-6-46 18-50 26 2 22 50z" /><circle class="g5" cx="190" cy="76" r="12" /><path class="g4" d="M178 74q0-14 12-14t12 14q-12-6-24 0z" /><path class="g1" d="M174 112h38M175 100h34" />
+              </svg>
+            )}
+            {p.rows && <dl>{p.rows.map(([at, what]) => <div><dt>{at}</dt><dd>{what}</dd></div>)}</dl>}
+            {p.text && <p>{p.text}</p>}
+          </div>
+        ))}
+      </section>
+      <div class="td-bar"><button type="button" class="btn btn-quiet" data-td-hint>ヒント</button><button type="button" class="btn btn-hi" data-td-show>戸田さんに見せる</button></div>
+    </div>
+
+    <section class="td-end" data-td-end hidden tabindex="-1" aria-labelledby="td-end-title">
+      <h2 id="td-end-title" data-td-end-title></h2>
+      <div class="td-win" data-td-win hidden>
+        <p>戸田さんは「店にいた時間は認めます。ほかは覚えていません」と言いました。</p>
+        <p>川に入ったのは、配達の木下さんでした。ぬれて28分おくれて、つぎの月に仕事をやめさせられています。名前はのせなくていいから、そのときの給料を3か月ぶん、と言いました。戸田さんが払ったのは1か月ぶんです。</p>
+        <p>石はもうできていたので、店の戸をおさえるのに使っています。字のあるほうが下です。</p>
+        <p class="td-ask"><button type="button" class="btn" data-td-why>なぜ、11年もだまっていたんですか</button></p>
+        <blockquote data-td-because hidden>「だまってませんよ。だれも聞かなかっただけです。……3月は毎年、えさがよく出ましてね」</blockquote>
+      </div>
+      <div class="td-lose" data-td-lose hidden><p>4回疑って、4回とも外れました。石は字でいっぱいです。戸田さんは「字が多いですね。でも、いい石です」と言いました。</p></div>
+      <p>中学生になったゆいさんは、銘板の文を読んで「わたしの名前がない」と言いました。</p>
+      <h3>本当の時刻</h3>
+      <dl>{TIMES.map(([at, what]) => <div><dt>{at}</dt><dd>{what}</dd></div>)}</dl>
+      <p class="td-ask"><button type="button" class="btn btn-quiet" data-td-again>はじめから</button></p>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  import { todaPage } from '../../../scripts/toda';
+  import { onPage } from '../../../lib/page-life';
+
+  onPage('toda', todaPage);
+</script>
+
+<style is:global>
+  @import '../../../styles/toda.css';
+</style>

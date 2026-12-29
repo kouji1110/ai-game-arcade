@@ -406,12 +406,12 @@ function win() {
     : `<h2 id="cardTitle">${lv.quiz ? '当たり！' : `ちょうど${lv.dishes.length > 1 ? '、いっしょ' : `${d.min}分`}！`}</h2><p>${lv.ok}</p>`;
   setTimeout(() => {
     busy = false;
-    if (app.dataset.screen === 'play') card(`${words}${lv.quiz ? proof(all[0].c) : chart()}<p>${how}</p><div class="row">${buttons}</div>`, { again: () => (shut(), (missed = asked = false), start()), list: boxed ? boxList : list, next: () => boxed ? (lv.box < 0 || rest < 0 ? moreBox() : openBox(kept.box[lv.box + 1] || !BOXES[lv.box + 1] ? rest : lv.box + 1)) : (last || lv.extra ? more(!!lv.extra) : open(at + 1)) });
+    if (app.dataset.screen === 'play') card(`${words}${lv.quiz ? proof(all[0].c) : chart()}<p>${how}</p><div class="row">${buttons}</div>`, { again: () => (shut(), (missed = asked = false), start()), list: boxed ? boxList : list, next: () => boxed ? (lv.box < 0 || rest < 0 ? moreBox(lv.box < 0) : openBox(kept.box[lv.box + 1] || !BOXES[lv.box + 1] ? rest : lv.box + 1)) : (last || lv.extra ? more(!!lv.extra) : open(at + 1)) });
   }, still ? 300 : last ? 1800 : 900);
 }
 /** again = 「もう1品」を出したあとの、次の「もう1品」 */
 const more = (again = false) => open(-1, extra(1 + Math.floor(Math.random() * 1e6), solve, again));
-const moreBox = () => openBox(-1, another(1 + Math.floor(Math.random() * 1e6), plan));
+const moreBox = (again = false) => openBox(-1, another(1 + Math.floor(Math.random() * 1e6), plan, again));
 /** 答える。2通り残っていたら、答えたほうではなかったことになる */
 function know() {
   if (busy) return;
@@ -437,7 +437,7 @@ function know() {
 }
 function boxList() {
   const n = BOXES.findIndex((_, i) => !kept.box[i]);
-  card(`<h2 id="cardTitle">シールのはがれた箱</h2><p>砂が落ちる順番だけで、何分かを決めてください。くもっていて、砂の量は見えません。あてずっぽうは、かならずはずれます。</p><div class="pick is-box">${BOXES.map((q, i) => `<button data-do="go" data-n="${i}" class="${kept.box[i] ? 'is-done' : ''}"><b>${q.cases.length}通りから1つ</b>${i + 1}番　${kept.box[i] === 3 ? 'ヒントなし・いちばん少ない回数' : kept.box[i] === 2 ? 'ヒントなしで分かった' : kept.box[i] ? '分かった' : i === n ? '次はここ' : ''}</button>`).join('')}</div><div class="row"><button data-do="more">もう1箱（毎回ちがう）</button><button data-do="shut">とじる</button></div>`, { go: (b) => openBox(Number(b.dataset.n)), more: moreBox, shut });
+  card(`<h2 id="cardTitle">シールのはがれた箱</h2><p>砂が落ちる順番だけで、何分かを決めてください。くもっていて、砂の量は見えません。あてずっぽうは、かならずはずれます。</p><div class="pick is-box">${BOXES.map((q, i) => `<button data-do="go" data-n="${i}" class="${kept.box[i] ? 'is-done' : ''}"><b>${q.cases.length}通りから1つ</b>${i + 1}番　${kept.box[i] === 3 ? 'ヒントなし・いちばん少ない回数' : kept.box[i] === 2 ? 'ヒントなしで分かった' : kept.box[i] ? '分かった' : i === n ? '次はここ' : ''}</button>`).join('')}</div><div class="row"><button data-do="more">もう1箱（毎回ちがう）</button><button data-do="shut">とじる</button></div>`, { go: (b) => openBox(Number(b.dataset.n)), more: () => moreBox(), shut });
 }
 function list() {
   const n = next();

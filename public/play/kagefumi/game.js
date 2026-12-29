@@ -509,7 +509,7 @@ $('goList').onclick = () =>
     () => $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.i)))),
   );
 $('goHelp').onclick = () =>
-  card(`<h2 id="cardTitle">遊び方</h2><ul><li>影を ふまれた人がつぎの鬼。日が しずんだとき 鬼だった人の 負け。</li><li>鬼だった時間はみじかいほど よい。日ごとの 秒数（10〜30秒）までで にげきると、つぎの日が ひらく。3回 あそんでも ひらく。</li><li>5mより 遠くの影の先を ふむと、鬼だった秒が へる（1mにつき 1秒、8秒まで）。</li><li>鬼になったら、数えたあと、だれかの影を ふみにいく。ふみかえしは なし。</li><li>影は 太陽の はんたいへ のびる。日が ひくくなるほど、長くなる。</li><li>木や 小屋の影に 入ると、自分の影は きえる。でも、${HIDE}秒まで。</li><li>影は壁に あたると 壁を のぼる。のぼった影は ふめない。</li><li>窓の照りかえしや 電車の明かりで、影が2本に なることもある。どちらを ふまれても鬼。</li><li class="keys">キーボードは矢印キーで 走る。</li></ul><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">遊び方</h2><ul><li>影を ふまれた人がつぎの鬼。日が しずんだとき 鬼だった人の 負け。</li><li>鬼だった時間はみじかいほど よい。</li><li>鬼になったら、数えたあと、だれかの影を ふみにいく。</li><li>影は 太陽の はんたいへ のびる。日が ひくくなるほど、長くなる。</li></ul><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">くわしく</summary><ul><li>5mより 遠くの影の先を ふむと、鬼だった秒が へる（1mにつき 1秒、8秒まで）。</li><li>日ごとの 秒数（10〜30秒）までで にげきると、つぎの日が ひらく。3回 あそんでも ひらく。</li><li>ふみかえしは なし。</li><li>木や 小屋の影に 入ると、自分の影は きえる。でも、${HIDE}秒まで。</li><li>影は壁に あたると 壁を のぼる。のぼった影は ふめない。</li><li>窓の照りかえしや 電車の明かりで、影が2本に なることもある。どちらを ふまれても鬼。</li><li class="keys">キーボードは矢印キーで 走る。</li></ul></details><button class="btn" data-close>とじる</button>`);
 const nextDay = () => Math.max(0, save.days.findIndex((d, n) => !d.won && isOpen(n)));
 $('go').onclick = () => begin(nextDay());
 function title() {

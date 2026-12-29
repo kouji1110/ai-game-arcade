@@ -107,17 +107,17 @@ p, h2, ol { margin: 0; padding: 0; }
 .row { display: flex; gap: 8px; } .row .btn { flex: 1; } .row .btn.main { flex: 2; }
 summary { min-height: 44px; display: grid; place-items: center; font-size: 15px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; border-radius: 8px; list-style: none; }
 summary::-webkit-details-marker { display: none; }
-details ol { list-style: none; display: grid; gap: 3px; --w: 21px; --h: 28px; }
-details li { display: grid; grid-template-columns: 21px 1fr 28% 66px; gap: 8px; align-items: center; font-size: 13.5px; font-weight: 700; }
-details li.is-me { color: var(--amber); }
-details em { height: 10px; border-radius: 3px; background: linear-gradient(currentColor, currentColor) 0 / var(--w) 100% no-repeat; }
-details li em { background-size: var(--w) 100%; }
-details li b { text-align: right; font-variant-numeric: tabular-nums; }
+#race details ol { list-style: none; display: grid; gap: 3px; --w: 21px; --h: 28px; }
+#race details li { display: grid; grid-template-columns: 21px 1fr 28% 66px; gap: 8px; align-items: center; font-size: 13.5px; font-weight: 700; }
+#race details li.is-me { color: var(--amber); }
+#race details em { height: 10px; border-radius: 3px; background: linear-gradient(currentColor, currentColor) 0 / var(--w) 100% no-repeat; }
+#race details li em { background-size: var(--w) 100%; }
+#race details li b { text-align: right; font-variant-numeric: tabular-nums; }
 .t.none { visibility: hidden; }
 #race:has(details[open]) { overflow-y: auto; } #race:has(details[open]) #graph { flex: none; height: 110px; }
 
-#sheet { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; padding: 14px; background: rgba(6, 54, 44, 0.7); }
-#card { width: 100%; max-width: 460px; max-height: 100%; padding: 20px 18px 16px; border-radius: 14px; background: var(--bone); color: var(--ink); }
+#sheet { position: absolute; inset: 0; z-index: 40; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: 14px; background: rgba(6, 54, 44, 0.7); }
+#card { width: 100%; max-width: 460px; max-height: 100%; overflow-y: auto; padding: 20px 18px 16px; border-radius: 14px; background: var(--bone); color: var(--ink); }
 #card h2 { font: 800 24px/1.3 var(--display); margin-bottom: 12px; }
 #card li { margin: 0 0 8px 20px; font-size: 15.5px; line-height: 1.55; font-weight: 600; }
 #card .btn { width: 100%; }

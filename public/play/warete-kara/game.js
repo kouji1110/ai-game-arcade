@@ -968,15 +968,16 @@ function choose() {
 function help() {
   card(`<h2 id="cardTitle">遊び方</h2><ul>
     <li>かけらをなぞって動かし、割れ目どうしを合わせて、はなすとつながります。</li>
+    <li>かけらを押すと、えらべます。もう一度押すと、右へ45度まわります。</li>
+    <li>ぜんぶつながったら、割れ目を押すと金が流れます。</li>
+  </ul><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">くわしく</summary><ul>
+    <li>つながらないときは、向きがちがうのか、少しずれているのか、となりではないのかが上に出ます。</li>
     <li>「ヒント」は、1回めでどの2つかを見せ、2回めで向きをそろえて、合う所に線を出します。</li>
-    <li>つながらないときは、向きがちがうのか、少しずれているのか、となりではないのかが、上に出ます。</li>
-    <li>かけらを押すと、えらべます。もう一度押すと、右へ45度まわります。左右のボタンでもまわせます。</li>
     <li>かけらが足りない皿は、ほかの割れた皿から、もようを選んで借ります。昔からある直し方で、「呼び継ぎ」といいます。</li>
     <li>左下の小さな皿を押すと、割れる前の皿が見られます。</li>
-    <li>ぜんぶつながったら、割れ目を押すと、金が流れます。</li>
     <li>動かした回数が「手」です。まわすのは数えません。</li>
     <li>キーボード: N 次のかけら／矢印 動かす／R まわす／Enter 置く／H ヒント</li>
-  </ul><button class="btn main" data-close>とじる</button>`);
+  </ul></details><button class="btn main" data-close>とじる</button>`);
 }
 function notes() {
   const i = STAGES.findIndex((_, k) => !cleared(k));
