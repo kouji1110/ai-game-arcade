@@ -1,5 +1,6 @@
-/* 「声で聞く」 on the page of a life: the paragraph being said, and the one bar that holds the voice. */
-.life-go .life-yomi:not(:hover) {
+/* 「声で聞く」 on the page of a life and of 「1編だけ読むなら」: the paragraph being said, and the one bar that holds the voice. */
+.life-go .life-yomi:not(:hover),
+.tp-read .tp-yomi:not(:hover) {
   background: none;
   color: inherit;
   box-shadow: inset 0 0 0 2px currentColor;

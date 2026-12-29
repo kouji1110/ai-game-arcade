@@ -48,5 +48,10 @@
     { "href": "/games/genba-no-mori/", "why": "押した3秒あとに動く人" },
     { "href": "/stories/furigana-wa-boku/", "why": "漢字とふりがなで別の話" },
     { "href": "/games/super-sniper/", "why": "1枚の絵から言葉をさがす" }
+  ],
+  "2026-12-28": [
+    { "href": "/games/kabe-don/", "why": "かべの音だけで、となりと話す" },
+    { "href": "/stories/kamisama-wa-ue-kara/", "why": "絵馬を上からめくると分かる" },
+    { "href": "/games/uchidokoro/", "why": "点を1つ打つと意味が変わる" }
   ]
 }

@@ -1,8 +1,8 @@
-/** 「声で聞く」: reads a life aloud from the year the reader has come to, and shows on the page what is being said (docs/works/lives.md). */
+/** 「声で聞く」: reads a life aloud from the year the reader has come to, or one scene from its first line, and shows on the page what is being said (docs/works/lives.md). */
 import { SPEEDS, sentences, voiceOf } from '../lib/yomiage';
 import { keepAwake } from './awake';
 
-/** One paragraph on the page, or the number of a year, with the sentences said of it. */
+/** One paragraph on the page, or the number of a year, with the sentences said of it. `age` is 0 all through where there are no years. */
 interface Part { at: HTMLElement; age: number; say: string[] }
 
 /** A device that gives no sign for so long has no voice, whatever it says. */
@@ -23,6 +23,8 @@ function partsOf(page: HTMLElement): Part[] {
     add(scene.querySelector<HTMLElement>('.sc-title')!, age, `${scene.querySelector('.sc-title')!.textContent}。`);
     for (const p of scene.querySelectorAll<HTMLElement>('.scene-text p')) add(p, age, p.textContent ?? '');
   }
+  // One scene by itself (/lives/tanpen/…): its title, what one has to know, its words.
+  for (const p of page.querySelectorAll<HTMLElement>('.tp-read .story-title, .tp-before, .tp-text p')) add(p, 0, p.matches('.story-title') ? `${p.textContent}。` : p.textContent ?? '');
   return out;
 }
 
@@ -33,6 +35,7 @@ export function yomiage(page: HTMLElement, from: () => number, signal: AbortSign
   const voices = window.speechSynthesis;
   const $ = (name: string) => bar.querySelector<HTMLElement>(`[data-yomi-${name}]`)!;
 
+  const years = page.querySelector('li[data-age]') !== null;
   let parts: Part[] = [];
   let [part, line, speed] = [0, 0, 1];
   let state: 'off' | 'on' | 'held' = 'off';
@@ -54,7 +57,7 @@ export function yomiage(page: HTMLElement, from: () => number, signal: AbortSign
   const unmark = () => page.querySelector('.is-said')?.classList.remove('is-said');
   const draw = () => {
     bar.hidden = state === 'off';
-    $('age').textContent = parts[part] ? `${parts[part]!.age}歳` : '';
+    $('at').textContent = !parts[part] ? '' : years ? `${parts[part]!.age}歳` : `${part + 1}／${parts.length}`;
     $('hold').textContent = state === 'on' ? '止める' : 'つづける';
     $('speed').textContent = `${SPEEDS[1 - speed]!.say}に`;
     awake.check();

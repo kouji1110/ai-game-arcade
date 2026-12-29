@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import YomiBar from '../../components/YomiBar.astro';
 import LifePicture from '../../components/LifePicture.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FilmLink from '../../components/FilmLink.astro';
@@ -214,14 +215,7 @@ const passers = (e: (typeof entries)[number]) => {
         ))
       }
     </ol>
-    <div class="yomi-bar" role="group" aria-label="声で聞く" data-yomi-bar hidden>
-      <b data-yomi-age></b>
-      <button type="button" data-yomi-hold>止める</button>
-      <button type="button" data-yomi-next>次の年</button>
-      <button type="button" data-yomi-speed>ゆっくりに</button>
-      <button type="button" data-yomi-close>とじる</button>
-      <p role="status" data-yomi-told></p>
-    </div>
+    <YomiBar next="次の年" />
     <KnownOpened />
     <p class="life-end">
       {

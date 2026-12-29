@@ -52,6 +52,10 @@
   width: min(46vw, 62svh * 3 / 4, 400px);
 }
 
+.tp-read .tp-yomi {
+  margin-left: 10px;
+}
+
 .tp-before {
   margin: 28px 0 0;
   padding-left: 18px;
@@ -116,6 +120,11 @@
 }
 
 @media (max-width: 640px) {
+  .tp-read .tp-yomi {
+    width: 100%;
+    margin: 10px 0 0;
+  }
+
   /* The way back is longer here than the room beside the print. */
   .tp-read .bw .story-head {
     margin-top: 8px;

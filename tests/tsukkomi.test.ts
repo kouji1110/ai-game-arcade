@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as logic from '../public/play/tsukkomi/logic.js';
+import * as kotoba from '../public/play/tsukkomi/kotoba.js';
 import { ORDER, TURTLE_AT, hall } from '../public/play/tsukkomi/draw.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -97,5 +98,30 @@ describe('つっこみは1回だけ', () => {
     expect(pressed(NETA[0], PRE)).toMatch(/^話の前につっこんで、\d+人でした$/);
     expect(pressed(NETA[0], 2)).toBe(`2行めでつっこんで、${hit(NETA[0], 2).n}人でした`);
     expect([versus(5, 5), versus(9, 4), versus(4, 9)]).toEqual(['引き分けです。', 'あなたの勝ち、5人ちがいです。', '5人、負けました。']);
+  });
+  it('carries own words to a friend and their laughs back, and nothing broken', () => {
+    const { pack, unpack, clean, fine, LONGEST } = kotoba as Any;
+    for (const words of ['それ、犬！', 'え？', '🐢かよ！', 'あ'.repeat(LONGEST)]) {
+      for (const n of [null, 0, 23, HALL]) {
+        const code = pack(1, 3, words, n);
+        expect(`#jibun-de=${code}`).toMatch(/^#[a-z][a-z-]{2,40}=[0-9a-z-]{4,280}$/);
+        expect(unpack(`#jibun-de=${code}`)).toEqual({ k: 1, b: 3, words, n });
+      }
+    }
+    const good = pack(1, 3, 'それ、犬！');
+    const swapped = good.replace(/^2/, '3');
+    for (const bad of ['', '#jibun-de=203', `#jibun-de=${good.slice(0, -1)}`, `#jibun-de=${swapped}`, `#jibun-de=${pack(1, 99, 'あい')}`, `#jibun-de=${pack(1, 3, 'http://a.b')}`]) expect(unpack(bad)).toBeNull();
+    expect(clean('  なに\nそれ  ')).toBe('なに それ');
+    expect([...clean('🐢'.repeat(30))]).toHaveLength(LONGEST);
+    expect(['！！', '', 'www.a'].map(fine)).toEqual([false, false, false]);
+  });
+  it('lets the partner answer own words with what he says to that line', () => {
+    const { answer, went } = kotoba as Any;
+    expect(answer('犬を、どうしたって？', 1, 3)).toBe('台本、読んだな？');
+    expect(answer('なんでやねん！', 1, 3)).toMatch(/みんなの/);
+    expect(answer('生きてるやつ？', 1, 3)).toBe(NETA[1].beats[2][2]);
+    const after = [0, 1, 2, 3, 4, 5].map((nth) => went('$& 犬だよ！', nth));
+    expect(new Set(after).size).toBe(6);
+    for (const a of after) expect(a).toContain('「$& 犬だよ！」');
   });
 });

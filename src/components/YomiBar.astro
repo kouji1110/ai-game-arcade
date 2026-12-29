@@ -1,0 +1,17 @@
+---
+/** The one bar that holds the voice of 「声で聞く」 (`src/scripts/yomiage.ts`, `lives-yomi.css`). */
+interface Props {
+  /** What the button to the next stretch is called, where there is one. */
+  next?: string;
+}
+const { next } = Astro.props;
+---
+
+<div class="yomi-bar" role="group" aria-label="声で聞く" data-yomi-bar hidden>
+  <b data-yomi-at></b>
+  <button type="button" data-yomi-hold>止める</button>
+  {next && <button type="button" data-yomi-next>{next}</button>}
+  <button type="button" data-yomi-speed>ゆっくりに</button>
+  <button type="button" data-yomi-close>とじる</button>
+  <p role="status" data-yomi-told></p>
+</div>

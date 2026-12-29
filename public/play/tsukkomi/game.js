@@ -1,5 +1,6 @@
 import { HALL, NETA, NEVER, PRE, TOTAL, beatAt, best, ending, endsOf, foundIn, found, fromCode, heard, hit, laughs, letter, pressed, versus, noses, softly, line, open, toCode } from './logic.js';
 import { BOX, HARISEN, MAN, ORDER, TURTLE_AT, hall } from './draw.js';
+import { ownWords } from './own.js';
 import { hush, ready, sfx, sound } from './sound.js';
 
 const SLUG = 'tsukkomi';
@@ -26,6 +27,7 @@ let last = load('last') ?? {}; // ネタの id → さいごにつっこんだ�
 let slow = load('slow') === true;
 let friend = null; // { k, b } 友だちがつっこんだ所
 let replied = false; // とどいた舞台は、開いたときに1回だけ見せる
+let came = null; // 友だちが自分の言葉でつっこんだ舞台、またはその返事
 let now = null; // いまの舞台
 let raf = 0;
 
@@ -70,24 +72,26 @@ const say = (text) => ($('ear').textContent = text);
 function screen(name) {
   app.dataset.screen = name;
 }
-function start(k, dare = null) {
+/** own: 自分の言葉でつっこむ舞台 { b, words, r, n, auto, done }。その行の1つ前から始まる */
+function start(k, dare = null, own = null) {
   close();
   ready();
   screen('play');
   cancelAnimationFrame(raf);
   const neta = NETA[k];
-  now = { k, neta, at: -1, text: HELLO, shown: 0, clock: 0, rest: 0, used: false, busy: false, b: NEVER, soft: new Set(), over: false, after: [], dare, step: 0, again: heard(log, neta.id) };
+  now = { k, neta, at: -1, text: HELLO, shown: 0, clock: 0, rest: 0, used: false, busy: false, b: NEVER, soft: new Set(), over: false, after: [], dare, step: 0, again: !own && heard(log, neta.id), own };
   $('say').classList.toggle('can', now.again);
   $('name').textContent = neta.title;
   $('end').hidden = true;
   $('say').hidden = $('box').hidden = $('man').hidden = false;
   $('shout').hidden = $('soft').hidden = true;
   $('tip').textContent = '笑いそうな人から、こっちを向きます';
-  $('tip').hidden = Object.keys(log).length > 1;
+  $('tip').hidden = !!own || Object.keys(log).length > 1;
   $('swing').setAttribute('hidden', '');
   $('box').classList.remove('is-used');
   $('box').disabled = false;
-  $('boxWord').textContent = 'つっこむ';
+  $('boxWord').textContent = own ? '言う' : 'つっこむ';
+  $('shout').classList.toggle('is-own', !!own);
   $('man').className = '';
   put(HELLO, 0);
   say(HELLO);
@@ -95,6 +99,10 @@ function start(k, dare = null) {
   gaze = 0;
   seats();
   laugh(0);
+  if (own?.b > 1) {
+    now.at = own.b - 3;
+    next();
+  }
   $('box').focus({ preventScroll: true });
   let last = performance.now();
   const loop = (t) => {
@@ -128,7 +136,14 @@ function tick(dt) {
   }
   if (g.rest > 0) {
     g.rest -= dt;
-    if (g.rest <= 0) next();
+    if (g.rest > 0) return;
+    if (!g.own || g.at < g.own.b - 1) next();
+    else if (g.own.auto) press();
+    else {
+      g.rest = Infinity; // 言う人が箱を押すまで、待つ
+      $('tip').textContent = '箱を押すと言います';
+      $('tip').hidden = false;
+    }
     return;
   }
   const dots = g.text[0] === '…';
@@ -170,10 +185,17 @@ function press() {
     whisper(g);
     return;
   }
+  const { own } = g;
+  if (own && beatAt(g.neta, g.at, g.shown) !== own.b) {
+    $('tip').textContent = 'あなたの番は、もう少しあと';
+    $('tip').hidden = false;
+    return;
+  }
   g.used = g.busy = true;
   $('tip').hidden = true;
   const b = (g.b = beatAt(g.neta, g.at, g.shown));
-  const { t, r, n } = hit(g.neta, b);
+  const { t, r, n } = own ? { t: own.words, r: own.r, n: own.n ?? 0 } : hit(g.neta, b);
+  if (own) look(HALL);
   put(g.text, g.shown, g.shown < g.text.length ? '——' : '');
   $('box').classList.add('is-used');
   $('boxWord').textContent = '使用ずみ';
@@ -186,11 +208,13 @@ function press() {
     sfx.pan();
     $('man').className = 'is-hit';
     $('shout').textContent = t;
+    const many = [...t].length;
+    $('shout').style.setProperty('--per', many <= 10 ? many : Math.ceil(many / 2) + 2); // 1行に入る字の数
     $('shout').hidden = false;
     say(`あなた「${t}」`);
   });
   later(430, () => laugh(Math.round(n * 0.45)));
-  if (n < 10) sfx.cough();
+  if (n < 10 && !(own && own.n === null)) sfx.cough();
   const more = slow ? 1.5 : 1;
   later(1650 * more, () => {
     $('swing').setAttribute('hidden', '');
@@ -199,10 +223,18 @@ function press() {
     say(`相方「${r}」`);
     laugh(n);
     if (n >= 10) sfx.claps(n);
-    const go = () => g.busy && onward(g);
+    const go = () => g.busy && (own ? leave(g) : onward(g));
     later((1900 + r.length * 45) * more, go);
     later(700, () => (g.skip = go));
   });
+}
+/** 自分の言葉の舞台は、相方の返しで終わる */
+function leave(g) {
+  g.busy = false;
+  g.over = true;
+  cancelAnimationFrame(raf);
+  for (const id of ['tip', 'shout', 'soft', 'say', 'box', 'man']) $(id).hidden = true;
+  g.own.done();
 }
 /** つっこんだあとも、相方の話はさいごまで続く。箱は、もう、から */
 function onward(g) {
@@ -282,7 +314,8 @@ function finish(b) {
   const marks = rowOf(neta, mine, b, f?.b);
   const go = NETA[k + 1] && !heard(log, NETA[k + 1].id);
   end.innerHTML = `<h2 tabindex="-1">${b === NEVER ? 'つっこめなかった' : `<em>${n}</em>${n === HALL ? '人、全員が笑った' : '人が笑った'}`}</h2><p id="how"></p><p id="duel"></p><small>つっこむ行で、終わりが${endsOf(neta)}とおりに変わる。聞いたのは${foundIn(log, neta)}つ</small><ol id="marks" aria-label="${neta.beats.length}行のうち、つっこんだ行は${b === NEVER ? 'なし' : b || '話の前'}">${marks}</ol>
-<div class="foot"><button class="btn main" id="a"></button><div class="two"><button class="btn" id="c"></button><button class="btn" id="d">台本を見る</button></div></div>`;
+<div class="foot has-own"><button class="btn main" id="a"></button><button class="btn" id="own">自分の言葉でつっこむ</button><div class="two"><button class="btn" id="c"></button><button class="btn" id="d">台本を見る</button></div></div>`;
+  $('own').onclick = () => own.write(k, b === NEVER ? top : b);
   $('how').textContent = note;
   $('duel').textContent = [duel, near, soft].filter(Boolean).join('');
   $('duel').hidden = !$('duel').textContent;
@@ -445,6 +478,18 @@ function title() {
   }
   const some = Object.keys(log).length > 0;
   const k = newest();
+  if (came) {
+    const { open } = came;
+    $('go').firstElementChild.textContent = came.title;
+    $('goNote').textContent = '';
+    $('go').onclick = () => {
+      came = null; // もどったら、いつものはじめの画面
+      open();
+    };
+    $('goList').hidden = true;
+    looks();
+    return;
+  }
   const go = $('go');
   go.firstElementChild.textContent = friend ? '同じネタを聞く' : '舞台に出る';
   $('goNote').textContent = friend ? `「${NETA[friend.k].title}」` : k === null ? '' : `${some ? '次は' : ''}「${NETA[k].title}」`;
@@ -490,6 +535,7 @@ $('box').addEventListener('click', (e) => e.detail === 0 && press());
 $('say').onclick = hurry;
 $('over').onclick = (e) => e.target === $('over') && close();
 addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' && e.target.closest?.('input')) return; // 言葉を書いているとき
   if (e.key === 'Escape') {
     if (!$('over').hidden) close();
     else title();
@@ -500,6 +546,8 @@ addEventListener('keydown', (e) => {
     if (!e.repeat) press();
   }
 });
+const own = ownWords({ $, card, close, start, menu, seats, laugh, look, turtle: look1, load, save, getLog: () => log });
+came = own.came();
 $('man').innerHTML = MAN;
 $('boxArt').innerHTML = BOX;
 $('swing').innerHTML = HARISEN;

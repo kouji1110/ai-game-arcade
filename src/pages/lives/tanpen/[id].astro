@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import YomiBar from '../../../components/YomiBar.astro';
 import LifePicture from '../../../components/LifePicture.astro';
 import { chapterYear, isFuture, lifeHues, publishedPeople } from '../../../lib/lives';
 import { countChars, readingMinutes } from '../../../lib/stories';
@@ -40,6 +41,7 @@ const next = TANPEN[at + 1];
             {year}年{isFuture(year, new Date()) && '（これからの話）'}・{scene.data.place}・<span class="num">{minutes}</span>分
           </p>
           <button type="button" class="btn btn-hi bw-open" data-tanpen-book hidden>本をひらく</button>
+          <button type="button" class="btn tp-yomi" data-yomi hidden>声で聞く</button>
         </div>
       </div>
     </header>
@@ -67,12 +69,14 @@ const next = TANPEN[at + 1];
         <a href={tanpenPath(base)}>{TANPEN.length}編を見る</a>
       </p>
     </footer>
+    <YomiBar />
   </article>
 </BaseLayout>
 
 <script>
   import { onPage } from '../../../lib/page-life';
   import { pressCover } from '../../../scripts/cover-press';
+  import { yomiage } from '../../../scripts/yomiage';
   import { TANPEN_KEY, parseRead } from '../../../lib/tanpen';
 
   /** Read means the end of the text has been on the screen. */
@@ -89,6 +93,7 @@ const next = TANPEN[at + 1];
     });
     seen.observe(end);
 
+    yomiage(page, () => 0, signal);
     const opener = page.querySelector<HTMLButtonElement>('[data-tanpen-book]');
     const words = page.querySelector<HTMLElement>('.tp-text');
     if (!opener || !words) return;
@@ -122,4 +127,5 @@ const next = TANPEN[at + 1];
   @import '../../../styles/tanpen-books.css';
   @import '../../../styles/lives-tanpen.css';
   @import '../../../styles/stories-book.css';
+  @import '../../../styles/lives-yomi.css';
 </style>
