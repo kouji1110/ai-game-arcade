@@ -10,7 +10,10 @@ const L = logic as unknown as {
   stateAt: (r: Room, n: number) => Record<string, { x: number; y: number; r: number; p: string }>;
   tryBack: (r: Room, k: string, n: number) => { how: string; at: number; why?: string };
   clueOf: (r: Room, k: string, n: number) => string;
-  clean: (raw: unknown) => Record<string, { miss: number; ends: number[] }>;
+  clean: (raw: unknown) => Record<string, { miss: number; ends: number[]; sulk: string[] }>;
+  hurts: (t: { how: string; near?: boolean }) => boolean;
+  leaving: (r: Room, i: number, k: string) => Room;
+  sorryRoom: (r: Room, n: number, k: string) => Room;
   stopsOf: (r: Room) => { at: number; touch: string[]; do: string; say: string; end: string; note: string; loud?: boolean; events: { set: Record<string, object>; play: string; snd: string }[] }[];
   handRoom: (r: Room, i: number) => Room;
   idleOf: (r: Room, k: string) => string;
@@ -90,7 +93,29 @@ describe('もとはといえば', () => {
     expect(L.ROOMS[L.nextRoom({ ...all, cake: { miss: 0, ends: [0] } })]!.id).toBe('cake');
   });
   it('keeps only what can be true in a record', () => {
-    expect(L.clean({ mugicha: { miss: 2 }, nobody: { miss: 0 }, noren: { miss: -1 }, cake: { miss: 0, ends: [2, 2, 9, 'x'] } })).toEqual({ mugicha: { miss: 2, ends: [] }, cake: { miss: 0, ends: [2] } });
+    expect(L.clean({ mugicha: { miss: 2 }, nobody: { miss: 0 }, noren: { miss: -1 }, cake: { miss: 0, ends: [2, 2, 9, 'x'] } })).toEqual({ mugicha: { miss: 2, ends: [], sulk: [] }, cake: { miss: 0, ends: [2], sulk: [] } });
+    expect(L.clean({ mugicha: { miss: 1, sulk: ['neko', 'neko', 'toString', 'x', 3] } }).mugicha!.sulk).toEqual(['neko']);
     expect(L.clean('x')).toEqual({});
+  });
+  it('hurts whoever is suspected out of turn or for nothing, never the one whose turn it is', () => {
+    for (const r of L.ROOMS)
+      for (let n = r.events.length; n > 0; n--)
+        for (const k of Object.keys(r.first)) expect(L.hurts(L.tryBack(r, k, n)), `${r.id} ${n} ${k}`).toBe(!Object.keys(r.events[n - 1]!.set).includes(k));
+  });
+  it('lets whoever sulks walk out of a quiet end, and forgive without changing the story', () => {
+    for (const r of L.ROOMS)
+      for (const k of Object.keys(r.first)) {
+        L.stopsOf(r).forEach((s, i) => {
+          if (s.loud) return;
+          const a = L.leaving(r, i, k);
+          const end = L.stateAt(a, a.events.length);
+          expect(end[k]!.x < -400 || end[k]!.x > 800).toBe(true);
+          expect(end.tegami!.p).toBe('on');
+        });
+        for (let n = 0; n < r.events.length; n++) {
+          const a = L.sorryRoom(r, n, k);
+          expect(L.stateAt(a, a.events.length)).toMatchObject(L.stateAt(r, r.events.length));
+        }
+      }
   });
 });

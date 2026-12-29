@@ -307,6 +307,8 @@ export const THINGS = {
   kotatsu: () => line('M-52 -44V0M52 -44V0', 11) + line('M-52 -44V0M52 -44V0', 5, WOOD) + flat('M-40 -43h80l12 40h-104Z', RED, 0.32) + ink(box(-66, -52, 132, 9, 3), WOOD) + ink(box(-14, -43, 28, 8, 2), RED, 2.6),
   juubako: (p) => ink(box(-26, -18, 52, 18, 2), '#8e2f3a') + ink(box(-26, -36, 52, 18, 2), '#8e2f3a') + flat(oval(0, -18, 5), YEL) + (p === 'open' ? ink('M-24 -36q6 -9 14 -2q5 -9 13 0q8 -10 20 2Z', YEL, 2.6) + at(48, -2, ink('M-20 -3h40v6h-40Z', '#8e2f3a', 2.6), 68) : ink(box(-29, -43, 58, 8, 2), '#8e2f3a')),
   jiku: () => ink(box(-20, 0, 40, 104, 1), CREAM) + line('M-24 0h48M-24 104h48', 6, WOOD) + `<text text-anchor="middle" font-size="21" fill="${N}"><tspan x="0" y="25">一</tspan><tspan x="0" y="48">日</tspan><tspan x="0" y="71">一</tspan><tspan x="0" y="94">善</tspan></text>`,
+  // 置き手紙: 出ていった物のいた所に
+  tegami: (p) => (p === 'on' ? at(0, -4, ink('M-26 -44h52v44h-52Z', WHITE, 2.8) + line('M-17 -34h34M-17 -26h30M-17 -18h34', 2.4) + line('M4 -8h14', 2.4, RED), -5) : ''),
   // あなたの手: 下から、そでごと出てくる。(0, 0) が手のひら
   te(p) {
     const arm = line('M0 30L22 420', 46) + line('M0 30L22 420', 39, FATHER.skin) + line('M7 130L22 420', 62) + line('M7 130L22 420', 55, WHITE) + line('M-20 128l54 -4M-17 144l54 -4', 5, RED);

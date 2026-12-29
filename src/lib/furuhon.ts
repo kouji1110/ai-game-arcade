@@ -1,5 +1,5 @@
 /**
- * 古本: three stories whose book had an owner before. The lines are theirs, and who it was can be told from nothing else.
+ * 古本: stories whose book had an owner before. The lines are theirs, and who it was can be told from nothing else.
  * Each wrong answer fits some of the lines; only the right one fits all of them. `at` is copied letter for letter.
  */
 import { NOTES } from './sen';
@@ -63,6 +63,22 @@ export const FURUHON: readonly Furuhon[] = [
     who: ['お寺のおしょうさん', 'みかんを売る八百屋さん', '整骨院の先生'],
     answer: 2,
     why: '重い箱を持たずに一輪車で運んだら花丸、寒い夜に急に走ったらなみだ。腰が心配で、みかんのなぞには1本も線がありません。',
+  },
+  {
+    id: 'matsutake-no-basho',
+    lines: [
+      ['一本は石田さん、一本は寺、', 'hatena'],
+      ['誠が香典帳のうらに尾根、水の音、標高、と書いた。', 'bikkuri'],
+      ['駐車場の領収書だった。', 'maru'],
+      ['古いのは字が消えていた。', 'namida'],
+      ['お寺さんはお布施をまけてくださる。', 'hatena'],
+      ['つけは、三年ぶんで十四万二千円になっていた。', 'bikkuri'],
+      ['一本、八千円だった。', 'hatena'],
+      ['シダと松葉はただでつけてくれた。', 'hatena'],
+    ],
+    who: ['市場のきのこ屋さん', '酒屋さん', '税務署の人'],
+    answer: 2,
+    why: '領収書がたくさん出てきて花丸、その字が消えていてなみだ。松茸の場所より、香典帳のうらに書いたことのほうが気になっています。',
   },
 ];
 export const furuhonOf = (id: string): Furuhon | undefined => FURUHON.find((f) => f.id === id);

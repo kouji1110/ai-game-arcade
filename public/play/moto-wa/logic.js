@@ -29,7 +29,41 @@ export function tryBack(room, thing, n) {
   if (i < 0) return { how: 'same', at: i };
   if (i < n - 1) return { how: 'wait', at: i, why: room.events[i].hold };
   const why = room.events[i].along?.[thing];
-  return why ? { how: 'wait', at: i, why } : { how: 'ok', at: i };
+  // つれていかれただけの物は、順番としては合っている（すねない）
+  return why ? { how: 'wait', at: i, why, near: true } : { how: 'ok', at: i };
+}
+/** 順番をまちがえて押した相手は、うたがわれたと思って、すねる */
+export const hurts = (t) => t.how === 'same' || (t.how === 'wait' && !t.near);
+/** すねている相手には、手を出させてもらえない */
+export const refused = (stop, sulk) => stop.touch.some((k) => sulk.includes(k));
+/** 静かに終わったはずの部屋から、すねていた物が1つ、出ていく */
+export function leaving(room, i, k) {
+  const base = handRoom(room, i);
+  const s = stateAt(base, base.events.length)[k];
+  const x = s.x < 200 ? -520 : 920;
+  return {
+    ...base,
+    events: [...base.events, { set: { [k]: { x, r: 0 }, tegami: { x: s.x, y: s.y, p: 'on' } }, ms: 2600, hop: 9, snd: 'step', play: `${room.names[k]}が、出ていった。` }],
+  };
+}
+/** 手を、あやまるのに使った部屋。話は、もとのまま進む */
+export function sorryRoom(room, n, k) {
+  const s = stateAt(room, n)[k];
+  // 手のひらは、相手のすぐ下。床にいる相手には、少し高く
+  const [x, y] = [s.x, Math.min(s.y + 14, 430)];
+  const name = room.names[k];
+  return {
+    ...room,
+    first: { ...room.first, te: { x, y: 640, p: 'catch' } },
+    names: { ...room.names, te: 'あなたの手' },
+    top: [...(room.top ?? []), 'te'],
+    events: [
+      ...room.events.slice(0, n),
+      { set: { te: { x, y } }, ms: 700, snd: 'put', play: `「うたがって、ごめん」。${name}は、しばらく考えた。` },
+      { set: { te: { y: 640 } }, ms: 700, snd: 'yes', play: `${name}は、ゆるしてくれた。` },
+      ...room.events.slice(n),
+    ],
+  };
 }
 /** 動いているとちゅう。t は 0（起きる前）から 1（起きたあと） */
 export function between(a, b, t, arc = 0) {
@@ -57,8 +91,8 @@ export function handRoom(room, i) {
   const s = stopsOf(room)[i];
   return {
     ...room,
-    first: { ...room.first, ...HANDS[room.id].more, te: { x: s.x, y: 640, p: s.hand } },
-    names: { ...room.names, mizu: '水', te: 'あなたの手' },
+    first: { ...room.first, ...HANDS[room.id].more, te: { x: s.x, y: 640, p: s.hand }, tegami: { x: 200, y: 640 } },
+    names: { ...room.names, mizu: '水', te: 'あなたの手', tegami: '置き手紙' },
     top: [...(room.top ?? []), 'te', ...(s.held ?? [])],
     events: [...room.events.slice(0, s.at), ...s.events],
   };
@@ -70,7 +104,7 @@ export function clean(raw) {
   const out = {};
   for (const r of ROOMS) {
     const v = raw && typeof raw === 'object' ? raw[r.id] : null;
-    if (v && Number.isInteger(v.miss) && v.miss >= 0) out[r.id] = { miss: Math.min(v.miss, 99), ends: Array.isArray(v.ends) ? [...new Set(v.ends)].filter((i) => Number.isInteger(i) && i >= 0 && i < stopsOf(r).length) : [] };
+    if (v && Number.isInteger(v.miss) && v.miss >= 0) out[r.id] = { miss: Math.min(v.miss, 99), ends: Array.isArray(v.ends) ? [...new Set(v.ends)].filter((i) => Number.isInteger(i) && i >= 0 && i < stopsOf(r).length) : [], sulk: Array.isArray(v.sulk) ? [...new Set(v.sulk)].filter((k) => typeof k === 'string' && Object.hasOwn(r.first, k)) : [] };
   }
   return out;
 }
