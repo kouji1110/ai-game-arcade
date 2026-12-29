@@ -8,12 +8,24 @@ export const BACK = 0.18;
 export const EASE = 1.4;
 export const COVER = 1.8;
 export const GLANCE = 0.5;
+/** 水曜の人: 起きる前に「ふがっ」と鳴る秒と、ねむる前にまぶたが下がる秒 */
+export const STIR = 0.9;
+export const DROOP = 1.3;
 
-export const start = (day, slow = false) => ({ day, slow, at: 0, t: 0, sus: 0, shift: false, show: false, hide: 0, caught: 0, secs: 0, met: null, over: false, seen: day.pages.map(() => new Set()), said: null, off: 0, on: 0, still: 0 });
+export const start = (day, slow = false) => ({ day, slow, at: 0, t: 0, sus: 0, shift: false, show: false, hide: 0, caught: 0, secs: 0, met: null, over: false, seen: day.pages.map(() => new Set()), said: null, off: 0, on: 0, still: 0, woke: false });
 export const step = (s) => s.day.order[s.at];
 export const pageOf = (s) => s.day.pages[step(s).p];
 export const long = (s) => (step(s).t ?? s.day.page) * (s.slow ? 1.7 : 1);
-export const dozing = (s) => step(s).doze !== undefined && s.t > step(s).doze * (s.slow ? 1.7 : 1);
+/** 水曜の人のうとうと: '' 起きている、'droop' まぶたが下がる、'nap' 寝ている、'stir' もうすぐ起きる。ページの終わりまで寝る時（deep）は、stir がない */
+export function nap(s) {
+  const k = s.slow ? 1.7 : 1;
+  for (const [from, to] of step(s).naps ?? []) {
+    if (s.t >= from * k && s.t < to * k) return to * k < long(s) && s.t >= (to - STIR) * k ? 'stir' : 'nap';
+    if (s.t < from * k && s.t >= from * k - DROOP) return 'droop';
+  }
+  return '';
+}
+export const dozing = (s) => ['nap', 'stir'].includes(nap(s));
 /** 木曜の「あと五つ」。まだなら null */
 export const countdown = (s) => (step(s).count ? (long(s) - s.t < 6 ? Math.max(0, Math.ceil(long(s) - s.t - 1)) : null) : null);
 /** 金曜の子は、目が合うと、そのページのあいだ親指をどけてくれる */
@@ -25,17 +37,20 @@ export function words(s, before = 0, col = 0) {
   return live(p.alt && s.met ? p.alt : p.cols, { secs: before + s.secs, col, left: countdown(s) });
 }
 /**
- * dt 秒すすめる。looking=横目で見ている。返すのは、起きたこと: 'shift' 'back' 'caught' 'turn' 'station' 'nod' 'meet'
+ * dt 秒すすめる。looking=横目で見ている。返すのは、起きたこと: 'shift' 'back' 'caught' 'turn' 'station' 'nod' 'stir' 'meet'
  */
 export function tick(s, dt, looking) {
   const out = [];
   if (s.over) return out;
-  const nap = dozing(s);
+  const was = nap(s);
+  const slept = dozing(s);
   s.off = looking ? 0 : s.off + dt;
   s.on = looking ? s.on + dt : 0;
   s.t += dt;
   s.still += dt;
-  if (!nap && dozing(s)) out.push('nod');
+  const is = nap(s);
+  if (!slept && dozing(s)) out.push('nod');
+  const woke = slept && !dozing(s) && s.t < long(s);
   if (s.hide > 0) s.hide = Math.max(0, s.hide - dt);
   else if (looking) {
     s.secs += dt;
@@ -50,10 +65,19 @@ export function tick(s, dt, looking) {
       s.shift = false;
       out.push('cover');
     }
-  } else if (!s.shift && (s.sus >= SHIFT || dozing(s))) {
+  } else if (s.day.sleepy) {
+    // いくら見ても動かない。寝ると、親指がすべり落ちる
+    if (s.shift !== dozing(s)) {
+      s.shift = dozing(s);
+      out.push(s.shift ? 'shift' : 'back');
+    }
+    // 起きた拍子に、顔を上げる
+    s.woke = woke && looking && s.hide <= 0;
+    if (s.woke) s.sus = 1;
+  } else if (!s.shift && s.sus >= SHIFT) {
     s.shift = true;
     out.push('shift');
-  } else if (s.shift && s.sus <= BACK && !dozing(s)) {
+  } else if (s.shift && s.sus <= BACK) {
     s.shift = false;
     out.push('back');
   }
@@ -68,7 +92,7 @@ export function tick(s, dt, looking) {
     s.sus = 0.6;
     s.hide = 1.7;
     // 見つかると、そのページはそこでおわり
-    if (!step(s).count && step(s).doze === undefined) s.t = Math.max(s.t, long(s) - 1.7);
+    if (!step(s).count) s.t = Math.max(s.t, long(s) - 1.7);
     out.push('caught');
   }
   const st = step(s);
@@ -92,6 +116,7 @@ export function tick(s, dt, looking) {
     }
   }
   if (out.length) s.still = 0;
+  if (is === 'stir' && was !== 'stir') out.push('stir');
   return out;
 }
 

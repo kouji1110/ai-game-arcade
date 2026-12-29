@@ -327,6 +327,9 @@ button {
 #desk.nod #book {
   transform: translateY(5%) rotate(-7deg);
 }
+#desk.stir #book {
+  transform: translateY(2%) rotate(-2deg);
+}
 #desk.mine #book {
   transform: none;
 }

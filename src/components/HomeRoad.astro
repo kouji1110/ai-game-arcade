@@ -10,7 +10,7 @@ import { FACES, chipOf, faceOf } from '../lib/road-faces';
 const base = import.meta.env.BASE_URL;
 const day = jstDay(new Date());
 const now = faceOf(day) ?? FACES[0]!;
-const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsuhinode'), banzuke: joinBase(base, 'games/banzuke/'), nannin: '#nannin' };
+const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsuhinode'), ichimai: gamePath(base, 'ganjitsu-ichimai'), banzuke: joinBase(base, 'games/banzuke/'), nannin: '#nannin' };
 ---
 
 <div class="road" data-road={joinBase(base, 'play/rakugaki-aruku/nenga-home.js')}>
@@ -31,7 +31,7 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
           <small data-road-chip>{chipOf(f, f === now ? day : f.from)}</small>
           <b>{f.line}</b>
         </a>
-        {f.more && <a class:list={['road-go is-more', f.more.to === 'nannin' && 'is-below']} href={more[f.more.to]}><b>{f.more.text}</b></a>}
+        {[f.more, f.then].map((m) => m && <a class:list={['road-go is-more', m.to === 'nannin' && 'is-below']} href={more[m.to]} data-more={m.to} hidden={m === f.then}><b>{m.text}</b></a>)}
       </p>
     ))}
   </div>
@@ -40,7 +40,7 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
 <script>
   import { jstDay } from '../lib/dates';
   import { onPage } from '../lib/page-life';
-  import { chipOf, faceOf } from '../lib/road-faces';
+  import { chipOf, faceOf, moreAt } from '../lib/road-faces';
   import { hangYear } from '../scripts/road-jump';
 
   onPage('home-road', (signal) => {
@@ -54,6 +54,10 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
     const day = jstDay(new Date(clock()));
     const face = faceOf(day);
     if (face) for (const el of box.querySelectorAll<HTMLElement>('[data-face]')) el.hidden = el.dataset.face !== face.id;
+    if (face?.then) {
+      const now = moreAt(face, Math.floor((clock() / 60_000 + 540) % 1440));
+      for (const a of box.querySelectorAll<HTMLElement>(`[data-face="${face.id}"] [data-more]`)) a.hidden = a.dataset.more !== now?.to;
+    }
     const shown = box.querySelector<HTMLElement>('[data-face]:not([hidden])')!;
     const chip = shown.querySelector('[data-road-chip]')!;
     if (face) chip.textContent = chipOf(face, day);

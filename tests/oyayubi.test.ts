@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DAYS, hidden, live, under } from '../public/play/oyayubi/books.js';
-import { gotUnder, look, peeked, start, thumbOf, tick } from '../public/play/oyayubi/logic.js';
+import { gotUnder, look, nap, peeked, start, thumbOf, tick } from '../public/play/oyayubi/logic.js';
 
 type Page = { no: number; cols: string[]; alt?: string[]; a: [number, number]; b: [number, number] };
 type Day = { id: string; ask?: string; hit?: string; picks?: string[]; pages: Page[]; last?: { cols: string[] }; order: { p: number }[]; key?: [number, number][]; lines?: string[] };
@@ -33,6 +33,10 @@ describe('親指で犯人が見えない', () => {
       if (d.ask) expect(d.picks).toContain(d.hit);
     }
   });
+  it('the answer never stands on the same button on two mornings', () => {
+    const at = days.filter((d) => d.ask).map((d) => d.picks!.indexOf(d.hit!));
+    expect(new Set(at).size).toBe(at.length);
+  });
   it('what settles it lies under the thumb, on the page the neighbour opens with', () => {
     for (const d of days) for (const [p, c] of (d.key ?? []).slice(0, 1)) expect([...d.pages[p]!.cols[c]!].some((_, r) => under(d.pages[p]!.a, c, r)), `${d.id} ${p} ${c}`).toBe(true);
     expect(days.filter((d) => d.ask && !d.key?.length)).toEqual([]);
@@ -46,6 +50,30 @@ describe('親指で犯人が見えない', () => {
     expect(thumbOf(s)).toBe(DAYS[1]!.pages[0]!.b);
     for (let i = 0; i < 20; i += 1) got.push(...tick(s, 0.1, true));
     expect(got).toEqual(['ease', 'cover']);
+  });
+  it('on Wednesday only her own sleep moves the thumb, and whoever still looks when she wakes is seen', () => {
+    const wed = DAYS.find((d) => d.id === 'wed')!;
+    const page = wed.pages[0]!;
+    const until = (looking: (n: string) => boolean) => {
+      const s = start(wed);
+      const got: string[] = [];
+      while (!got.includes('turn')) {
+        const n = nap(s);
+        got.push(...tick(s, 0.1, looking(n)));
+        if (!got.includes('turn')) expect(thumbOf(s)).toBe(['nap', 'stir'].includes(nap(s)) ? page.b : page.a);
+      }
+      return got.filter((e) => e !== 'turn');
+    };
+    const nap1 = ['nod', 'shift', 'stir', 'back'];
+    expect(until(() => false)).toEqual([...nap1, ...nap1]);
+    expect(until((n) => n === 'nap')).toEqual([...nap1, ...nap1]);
+    expect(until((n) => n !== '' && n !== 'droop')).toEqual([...nap1, 'caught']);
+    const s = start(wed);
+    s.at = 1;
+    s.t = 10.9;
+    const deep: string[] = [];
+    while (!deep.includes('turn')) deep.push(...tick(s, 0.1, true));
+    expect(deep).toEqual(['nod', 'shift', 'turn']);
   });
   it('whoever is caught loses the rest of the page', () => {
     const s = start(DAYS[0]!);
@@ -109,6 +137,7 @@ describe('親指で犯人が見えない', () => {
       for (let i = 0; i < 4000 && !s.over; i += 1) {
         if (s.sus > 0.9) on = false;
         if (s.sus < 0.35) on = true;
+        if (nap(s) === 'stir') on = false;
         tick(s, 0.1, on);
         if (on && !s.hide && !s.over) look(s);
       }

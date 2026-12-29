@@ -31,6 +31,7 @@ describe('one person', () => {
     expect(at('2026-12-31', 18)).toEqual(['とくになし、2冊め', '世界でいちばん早い新年', '町の音楽会']);
     expect(at('2026-12-31', 23, 46)).toEqual(['みんなでつく除夜の鐘', '今年さいごの音楽会', '町ごと跳ぶ']);
     expect(at('2027-01-01', 0)[0]).toBe('初日の出を2回見る');
+    expect(at('2027-01-01', 9)[0]).toBe('元日に1枚だけ');
   });
   it('names the hours the town really keeps', () => {
     for (const ymd of ['2026-12-31', '2027-01-01']) {

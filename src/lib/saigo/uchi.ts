@@ -120,19 +120,24 @@ const ring = (n: number) => `<circle cx="200" cy="216" r="146" fill="none" strok
 }).join('') + num(200, 268, 150, PAPER, n);
 const calendar = (n: number) => rect(22, 28, 356, 356, PAPER, 10) + rect(22, 28, 356, 44, '#d8402f', 10) + circ(110, 28, 13, INK) + circ(290, 28, 13, INK) + num(200, 196, 126, INK, n) + pack(n, [36, 214, 328, 160], () => line('M-28-28 28 28M28-28-28 28', '#d8402f', 15), 0.62);
 
+/** In January one's numbers are still those of the year that is over: on New Year's Day 「今年、会えた回数」 would be none for everybody. */
+export const yearWord = (ms: number): '今年' | '去年' => (new Date(ms + 9 * 3_600_000).getUTCMonth() === 0 ? '去年' : '今年');
+let year: '今年' | '去年' = '今年';
+/** The page says at which moment it is read; what is built says 今年. */
+export const readAt = (ms: number): void => void (year = yearWord(ms));
 export const KINDS: readonly Kind[] = [
   { id: 'a', ask: '家族の人数', first: 4, unit: '人', wall: '#b8452c', say: (n) => `うちの家族、${n}人`, art: (n) => over(n, PAPER, pack(n, BOX, slippers)) },
   { id: 'b', ask: '知りあって何年', first: 10, unit: '年', wall: '#6f8f5a', say: (n) => `知りあって、${n}年`, art: rings },
-  { id: 'c', ask: '今年、会えた回数', first: 3, unit: '回', wall: '#7a2f2a', say: (n) => `今年、会えたのは${n}回`, art: (n) => over(n, PAPER, pack(n, BOX, mugs)) },
+  { id: 'c', get ask() { return `${year}、会えた回数`; }, first: 3, unit: '回', wall: '#7a2f2a', say: (n) => `${year}、会えたのは${n}回`, art: (n) => over(n, PAPER, pack(n, BOX, mugs)) },
   { id: 'd', ask: '会わずに何年', first: 4, unit: '年', wall: '#3f7f86', say: (n) => `会わないまま、${n}年`, art: (n) => over(n, PAPER, pack(n, BOX, card)) },
-  { id: 'e', ask: '何歳になった', first: 34, unit: '歳', wall: '#f2b6b0', say: (n) => `今年、${n}歳になった`, art: cake },
+  { id: 'e', ask: '何歳になった', first: 34, unit: '歳', wall: '#f2b6b0', say: (n) => `${year}、${n}歳になった`, art: cake },
   { id: 'f', ask: '結婚して何年', first: 12, unit: '年', wall: '#2c3a63', say: (n) => `結婚して、${n}年`, art: ring },
   { id: 'g', ask: 'ねこの数', first: 1, unit: '匹', wall: '#8a6bb0', say: (n) => `うちのねこ、${n}匹`, art: (n) => over(n, PAPER, pack(n, BOX, cat)) },
   { id: 'h', ask: 'うちは何階', first: 3, unit: '階', wall: '#8db4d6', say: (n) => `うちは${n}階`, art: (n) => tower(n) + num(112, 262, n > 9 ? 176 : 220, '#16243d', n) },
   { id: 'i', ask: '駅から何分', first: 12, unit: '分', wall: '#e6ecf1', say: (n) => `駅から歩いて${n}分`, art: (n) => num(118, 172, 170, '#24384f', n) + steps(n) },
   { id: 'j', ask: 'もちを食べる数', first: 4, unit: '個', wall: '#c8503a', say: (n) => `正月のもち、${n}個`, art: (n) => over(n, PAPER, pack(n, BOX, mochi)) },
-  { id: 'k', ask: '今年、あやまった回数', first: 7, unit: '回', wall: '#d9b44a', say: (n) => `今年、${n}回あやまった`, art: (n) => over(n, INK, pack(n, BOX, bow)) },
-  { id: 'l', ask: '寝ぼうの数', first: 6, unit: '日', wall: '#23345c', say: (n) => `今年の寝ぼう、${n}日`, art: (n) => over(n, PAPER, pack(n, BOX, clock)) },
+  { id: 'k', get ask() { return `${year}、あやまった回数`; }, first: 7, unit: '回', wall: '#d9b44a', say: (n) => `${year}、${n}回あやまった`, art: (n) => over(n, INK, pack(n, BOX, bow)) },
+  { id: 'l', ask: '寝ぼうの数', first: 6, unit: '日', wall: '#23345c', say: (n) => `${year}の寝ぼう、${n}日`, art: (n) => over(n, PAPER, pack(n, BOX, clock)) },
   { id: 'm', ask: '引っこした回数', first: 2, unit: '回', wall: '#4f7a5b', say: (n) => `引っこし、${n}回`, art: (n) => over(n, PAPER, pack(n, BOX, box)) },
   { id: 'n', ask: '日記や運動がつづいた日数', first: 21, unit: '日', wall: '#5b6470', say: (n) => `${n}日、つづいた`, art: calendar },
   { id: 'o', ask: '枯らした植木鉢', first: 2, unit: '鉢', wall: '#a9c4a0', say: (n) => `枯らした植木鉢、${n}つ`, art: (n) => over(n, '#2f4a2c', pack(n, BOX, pot)) },

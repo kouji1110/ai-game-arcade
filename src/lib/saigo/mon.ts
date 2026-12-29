@@ -95,8 +95,8 @@ export function setOfDay(ms: number): number {
 }
 
 /** The words for whoever gets the question: some are about the two of them. */
-const TO_YOU: Record<string, string> = { b: 'あなたと知りあって何年', c: 'あなたと今年、会えた回数', d: 'あなたに会わずに何年' };
-export const askOf = (id: string): string => TO_YOU[id] ?? kindOf(id)!.ask;
+const TO_YOU: Record<string, string> = { b: 'あなたと知りあって何年', d: 'あなたに会わずに何年' };
+export const askOf = (id: string): string => TO_YOU[id] ?? (id === 'c' ? 'あなたと' : '') + kindOf(id)!.ask;
 
 /**
  * Where the count begins for a friend's numbers. They are mostly small (met three times, two cats), and from 60 one waited 50 seconds

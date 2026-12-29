@@ -66,7 +66,8 @@ export const ALONE: readonly Alone[] = [
   { when: '23:45', at: hm(23, 45), len: 15, title: 'みんなでつく除夜の鐘', say: 'つくと、だれかの煩悩が1つ消えます。1回からどうぞ。', href: 'kane/', day: EVE_DAY },
   { when: '23:52', at: hm(23, 52), len: 8, title: '今年さいごの音楽会', say: 'さいごの1音が、0時ちょうどに鳴る予定です。', href: 'radio/ongakukai/', day: EVE_DAY },
   { when: '23:59', at: hm(23, 59), len: 1, title: '町ごと跳ぶ', say: '0時に空中にいれば、その瞬間は地球にいません。', href: '#daily', day: EVE_DAY },
-  { when: 'いま', title: '初日の出を2回見る', say: '寝ころんで見て、立ちあがって、もう1回。', href: 'tools/hatsuhinode/', day: NEW_YEAR },
+  { when: 'いま', at: 0, len: hm(7, 40), title: '初日の出を2回見る', say: '寝ころんで見て、立ちあがって、もう1回。', href: 'tools/hatsuhinode/', day: NEW_YEAR },
+  { when: 'いま', title: '元日に1枚だけ', say: 'お正月の3日のあいだに、家族の写真が1枚だけ撮れます。', href: 'games/ganjitsu-ichimai/', day: NEW_YEAR },
   { when: '20:00', at: hm(20), len: 7, title: '町の音楽会', say: 'お正月だけの曲です。楽器は、おもちです。', href: 'radio/ongakukai/', day: NEW_YEAR },
   { when: 'ねる前', title: 'とくになし、2冊め', say: '夫婦の血圧手帳。ふたりの下に、今年はじめての1行を。', href: 'stories/tokuni-nashi-2/', day: NEW_YEAR },
 ];

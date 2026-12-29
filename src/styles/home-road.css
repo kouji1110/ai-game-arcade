@@ -129,7 +129,8 @@
   gap: 8px;
   margin: 0;
 }
-.road-face[hidden] {
+.road-face[hidden],
+.road-go[hidden] {
   display: none;
 }
 .road-go {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FACES, chipOf, faceOf } from '../src/lib/road-faces';
+import { FACES, chipOf, faceOf, moreAt } from '../src/lib/road-faces';
 
 describe('the road at the top of the home page', () => {
   it('has one face for every day from 24 December to the end of February, and none outside', () => {
@@ -20,5 +20,10 @@ describe('the road at the top of the home page', () => {
   });
   it('fits a phone in one row', () => {
     for (const f of FACES) expect([...f.line].length, f.line).toBeLessThanOrEqual(20);
+  });
+  it('sends nobody to the sunrise once the sun is up', () => {
+    const first = faceOf('2027-01-01')!;
+    expect([0, 6 * 60, 9 * 60].map((m) => moreAt(first, m)?.to)).toEqual(['hatsuhinode', 'hatsuhinode', 'ichimai']);
+    expect(moreAt(faceOf('2026-12-31')!, 600)?.to).toBe('kane');
   });
 });

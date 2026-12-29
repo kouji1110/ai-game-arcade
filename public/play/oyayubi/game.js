@@ -1,7 +1,7 @@
 /* 親指で犯人が見えない: 画面と進みかた。本は books.js、めくる・気づくは logic.js、顔と親指は faces.js */
 import { ADS, COLS, DAYS, live, under } from './books.js';
 import { RED, INK, PAPER, TINT, face, pose, thumb } from './faces.js';
-import { dozing, gotUnder, hurry, long, look, pageOf, peeked, start, step, thumbOf, tick, words } from './logic.js';
+import { dozing, gotUnder, hurry, long, look, nap, pageOf, peeked, start, step, thumbOf, tick, words } from './logic.js';
 import { hush, run, sfx, sound } from './sound.js';
 
 const SLUG = 'oyayubi';
@@ -160,7 +160,9 @@ function eyes(dt) {
   if (mode === 'child') to = { x: 0.5, y: kid.up ? 0.15 : 0.55, o: kid.up ? 1 : 0.86, b: kid.up ? 1 : 0, c: 0 };
   else if (s.show && mode === 'read') to = { x: -0.5, y: 0.2, o: 1, b: 1, c: 0 };
   else if (away > 0) to = { x: 0, y: 0, o: 1, b: 1, c: 0 };
+  else if (mode === 'read' && nap(s) === 'stir') to = { x: 0, y: 0.6, o: 0.16 + 0.12 * Math.sin(performance.now() / 45), b: 1.6, c: 0.6 };
   else if (dozing(s) && mode === 'read') to = { x: 0, y: 1, o: 0, b: -0.3, c: 0 };
+  else if (mode === 'read' && nap(s) === 'droop') to = { x: 0, y: 1, o: 0.2, b: -0.2, c: 0 };
   else to = { x: 0.35 + scan * 0.18 - p * 1.35, y: 0.85 - p * 0.35, o: 0.46 + p * 0.12 + Math.max(0, p - 0.7) * 1.4, b: Math.max(0, p - 0.7) * 3, c: p > 0.25 ? p : 0 };
   if (mode === 'read' && step(s).p === 4 && day === 'tue') to.b = 0.6;
   const k = calm ? 1 : 1 - Math.exp(-dt * (away > 0 ? 22 : 9));
@@ -198,7 +200,7 @@ function frame(t) {
       if (mode !== 'read') return;
     }
     // もうすぐ気づかれる
-    const near1 = looking && s.sus > 0.74 && !s.show && !s.day.kind;
+    const near1 = looking && s.sus > 0.74 && !s.show && !s.day.kind && !nap(s);
     if (near1 && !warned) tell('……？', 1500, true);
     warned = near1;
     if (looking && s.hide <= 0) {
@@ -211,6 +213,7 @@ function frame(t) {
     desk.classList.toggle('look', looking && s.hide <= 0);
     desk.classList.toggle('away', s.hide > 0);
     desk.classList.toggle('nod', dozing(s));
+    desk.classList.toggle('stir', nap(s) === 'stir');
     const nx = $('foot').querySelector('.next');
     if (nx) {
       nx.disabled = s.idle || s.hide > 0 || Boolean(step(s).count) || !s.seen[step(s).p].size;
@@ -236,7 +239,7 @@ function happen(e) {
   if (e === 'shift') {
     putThumb();
     sfx.shift();
-    if (!dozing(s) && (told.shift = (told.shift ?? 0) + 1) < 3) tell(told.shift === 1 ? 'じっと見ていたら、親指がどいた！' : '持ちなおした。親指がどいた！', 2800);
+    if (!s.day.sleepy && (told.shift = (told.shift ?? 0) + 1) < 3) tell(told.shift === 1 ? 'じっと見ていたら、親指がどいた！' : '持ちなおした。親指がどいた！', 2800);
   } else if (e === 'back') putThumb();
   else if (e === 'ease') {
     putThumb();
@@ -249,16 +252,21 @@ function happen(e) {
   }
   else if (e === 'caught') {
     away = 1.5;
+    putThumb();
     holding = key = false;
     sfx.cough();
-    tell(step(s).count || step(s).doze !== undefined ? '目が合った！' : '目が合った！　ページをめくられた', 2400, true);
+    tell(step(s).count ? '目が合った！' : s.woke ? '目をさまして、目が合った！' : '目が合った！　ページをめくられた', 2400, true);
   } else if (e === 'show') {
     sfx.shift();
     putThumb();
     tell(s.caught === 1 ? '目が合った。……親指をどけて、見せてくれた！' : 'また見せてくれた', 3600, true);
   } else if (e === 'nod') {
     sfx.nod();
-    tell('ねむっている。いまなら、じっくり読める', 4000);
+    if ((told.nod = (told.nod ?? 0) + 1) < 3) tell(told.nod === 1 ? 'うとうとして、親指がすべり落ちた！' : 'また、ねむった', 2600);
+  } else if (e === 'stir') {
+    sfx.snort();
+    tell(told.stir ? '……ふがっ' : '……ふがっ　おきそう！', 1100, true);
+    told.stir = 1;
   } else if (e === 'meet') {
     away = 1.6;
     if (s.met) {
@@ -513,7 +521,7 @@ function days() {
   card(`<h2 id="cardTitle">どの朝に乗る？</h2><div class="row">${rows}</div><div class="row two"><button class="btn soft" data-do="slow">${slowText()}</button><button class="btn" data-do="close">とじる</button></div>`);
 }
 function help() {
-  card(`<h2 id="cardTitle">遊び方</h2><p>下の帯か本を押しているあいだだけ、横目で読めます。</p><p>見つづけると、となりの人が気づきはじめます。目が合うと、ページをめくられます。その前にはなして、広告を見るふり。</p><p>気づかれかけると、本を持ちなおします。<b>親指がどくのは、そのときだけ</b>です。</p><p>ただし、となりの人は毎朝ちがいます。じっと見るとかくす人もいます。</p><p>駅に着いたら、犯人と、決め手になった1行を当ててください。</p><p>キーボード：スペースを押しているあいだ見る、N でつぎのページ</p><div class="row two"><button class="btn soft" data-do="slow">${slowText()}</button><button class="btn main" data-do="close">とじる</button></div>`);
+  card(`<h2 id="cardTitle">遊び方</h2><p>下の帯か本を押しているあいだだけ、横目で読めます。</p><p>見つづけると、となりの人が気づきはじめます。目が合うと、ページをめくられます。その前にはなして、広告を見るふり。</p><p>気づかれかけると、本を持ちなおします。<b>親指がどくのは、そのときだけ</b>です。</p><p>ただし、となりの人は毎朝ちがいます。じっと見るとかくす人も、見ていても動かない人もいます。</p><p>駅に着いたら、犯人と、決め手になった1行を当ててください。</p><p>キーボード：スペースを押しているあいだ見る、N でつぎのページ</p><div class="row two"><button class="btn soft" data-do="slow">${slowText()}</button><button class="btn main" data-do="close">とじる</button></div>`);
 }
 function home() {
   timers.forEach(clearTimeout);

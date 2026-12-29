@@ -3,7 +3,7 @@ import { keepAwake } from '../awake';
 import { hand, ownNumbers } from './saigo-uchi';
 import { questions } from './saigo-mon';
 import { catsLeft } from '../../lib/saigo/mon';
-import { THINGS } from '../../lib/saigo/uchi';
+import { KINDS, THINGS, readAt, yearWord } from '../../lib/saigo/uchi';
 
 /** さいごの1分: the clock of the page. The pictures are in the list below the stage; each second its picture is copied up. */
 export function openMinute(signal: AbortSignal): void {
@@ -22,6 +22,10 @@ export function openMinute(signal: AbortSignal): void {
   const asked = new URLSearchParams(location.search);
   const moved = asked.has('at') ? Date.parse(`${asked.get('at')}+09:00`) - Date.now() : 0;
   const now = () => Date.now() + (Number.isFinite(moved) ? moved : 0);
+  // The buttons were built with 今年 on them.
+  readAt(now());
+  for (const b of root.querySelectorAll<HTMLElement>('[data-sg-kind]')) b.querySelector('span')!.textContent = KINDS.find((k) => k.id === b.dataset.sgKind)!.ask;
+  $('mine-lead').textContent = $('mine-lead').textContent!.replace(/^今年/, yearWord(now()));
   const fixed = asked.has('n') ? Number(asked.get('n')) : NaN;
 
   type Mode = 'intro' | 'ready' | 'rehearsal' | 'real' | 'end';

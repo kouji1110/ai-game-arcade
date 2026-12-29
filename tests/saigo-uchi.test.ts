@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readLink } from '../src/lib/saigo/mon';
-import { KINDS, firstFree, hide, ownSeconds, pairSeconds, pairWords, read, tidy, write } from '../src/lib/saigo/uchi';
+import { askOf, readLink } from '../src/lib/saigo/mon';
+import { KINDS, firstFree, hide, ownSeconds, pairSeconds, pairWords, read, readAt, tidy, write, yearWord } from '../src/lib/saigo/uchi';
 
 describe('うちの数字', () => {
   it('goes through a link and back, and takes nothing else out of one', () => {
@@ -46,4 +46,13 @@ describe('うちの数字', () => {
     expect(readLink(`#m=${hide(them)}&w=${hide(me)}`)).toEqual({ own: them, with: me });
     expect(readLink('#m=zz9&w=<b>')).toEqual({});
   });
+});
+
+it('asks about the year that is over for the whole of January', () => {
+  expect(['2026-12-31T23:59:59', '2027-01-01T00:00:00', '2027-01-31T23:59:00', '2027-02-01T00:00:00'].map((t) => yearWord(Date.parse(`${t}+09:00`)))).toEqual(['今年', '去年', '去年', '今年']);
+  readAt(Date.parse('2027-01-02T12:00:00+09:00'));
+  expect(askOf('c')).toBe('あなたと去年、会えた回数');
+  expect(KINDS.find((k) => k.id === 'k')!.say(2)).toBe('去年、2回あやまった');
+  readAt(Date.parse('2026-12-30T12:00:00+09:00'));
+  expect(askOf('c')).toBe('あなたと今年、会えた回数');
 });
