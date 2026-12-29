@@ -162,8 +162,10 @@ export function step(stage, st, dt, want, lift = TOP) {
 export const DRY = 0.25;
 export const SOAKED = 0.7;
 export function marks(stage, r) {
-  if (stage.eyes === 'quarrel') return { kept: r.seen > 0 || r.you < DRY, hid: r.seen > 0 };
-  return { kept: stage.likes ? r.you >= SOAKED : r.you < DRY, hid: stage.blind || r.seen === 0 };
+  // 画面の数字は丸めてある。「25%」と出たら、線の上でもぬらしていない
+  const dry = Math.round(r.you * 100) <= DRY * 100;
+  if (stage.eyes === 'quarrel') return { kept: r.seen > 0 || dry, hid: r.seen > 0 };
+  return { kept: stage.likes ? r.you >= SOAKED : dry, hid: stage.blind || r.seen === 0 };
 }
 /* さいごの1人。傘を持つのは、こっちではない */
 export function beginLast() {

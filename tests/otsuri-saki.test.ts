@@ -8,7 +8,7 @@ type Stop = { name: string; price: number; take?: number[]; back?: number[] | nu
 type Day = { date: string; free?: boolean; best?: number; wallet: number[]; stops: Stop[] };
 let L: any;
 let S: { PIECES: number; pay(p: Stop, w: number[], o: number[]): Pay; ways(p: Stop, w: number[]): Pay[]; solve(s: Stop[], w: number[], at?: number): { best: number; path: number[][] } | null; stuck(p: Stop, w: number[]): boolean };
-let T: { encode(h: number[], c: number): string; decode(t: string | undefined, n: number): { halts: number[]; coins: number } | null; story(h: number[], n: string[]): string };
+let T: { encode(h: number[], c: number): string; decode(t: string | undefined, n: number): { halts: number[]; coins: number } | null; story(h: number[], n: string[]): string; friends(m: string[], n: number): { halts: number[]; coins: number }[]; here(n: number[]): string; both(h: number[], c: number, f: { halts: number[]; coins: number }[]): string };
 let all: Day[];
 let days: Day[];
 let free: Day[];
@@ -93,6 +93,16 @@ describe('財布ひとつで年を越す', () => {
     expect(T.decode(undefined, 4)).toBeNull();
     expect(T.story([0, 1, 0, 3], ['天ぷら屋', 'バス', 'そば屋', '神社'])).toBe('神社の前で3回、バスの前で1回止まって');
     expect(T.story([0, 0], ['花屋', '駅'])).toBe('1回も止まらずに');
+  });
+  it('carries the friend of a friend as well, and no third one', () => {
+    const [one, two] = [T.encode([0, 2, 0, 1], 4), T.encode([3, 0, 0, 1], 12)];
+    expect(parseResultHash({ hash: `#saifu-hitotsu-de=1231-${one}-${two}` })).not.toBe('');
+    expect(T.friends([one, two, one], 4)).toEqual([{ halts: [0, 2, 0, 1], coins: 4 }, { halts: [3, 0, 0, 1], coins: 12 }]);
+    expect(T.friends([one, '12'], 4)).toHaveLength(1);
+    expect(T.friends(['', two], 4)).toEqual([]);
+    expect(T.here([2, 1])).toBe('友だちもここで、2回と1回止まりました。');
+    expect(T.here([0, 3])).toBe('その友だちもここで3回止まりました。');
+    expect(T.both([1, 1], 5, T.friends([one, two], 4))).toBe('止まったのは、あなた2回、送ってくれた人3回、その友だち4回。小銭は、あなた5枚、送ってくれた人4枚、その友だち12枚。');
   });
   it('refuses what a place does not take', () => {
     const one = (i: number, n = 1) => L.DENOMS.map((_: number, k: number) => (k === i ? n : 0));

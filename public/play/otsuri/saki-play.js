@@ -21,7 +21,7 @@
   const save = () => Store.save('saki', { best: rec.best, stuck: rec.stuck });
 
   const piles = [];
-  const st = { day: 0, at: 0, cur: 0, done: [], wallet: [], past: [], order: [], phase: 'pick', hint: 0, token: 0, halts: [], friend: null };
+  const st = { day: 0, at: 0, cur: 0, done: [], wallet: [], past: [], order: [], phase: 'pick', hint: 0, token: 0, halts: [], friends: [] };
   let toastTimer = 0;
 
   const day = () => DAYS[st.day];
@@ -93,13 +93,15 @@
         const tag = tagOf(p);
         if (p.last) tag.textContent = 'おつりなし・さいごに';
         row.append(V.el('b', '', p.name));
-        // 友だちが止まった回数だけ、赤えんぴつの×
-        const n = st.friend ? st.friend.halts[k] : 0;
-        if (n) {
-          const x = V.el('em', '', n > 3 ? '×' + n : '×'.repeat(n));
-          x.setAttribute('aria-label', '友だちは' + n + '回止まった');
+        // 友だちが止まった回数だけ、赤えんぴつの×。そのまた友だちは、青えんぴつ
+        const two = st.friends.length > 1;
+        st.friends.forEach((f, who) => {
+          const n = f.halts[k];
+          if (!n) return;
+          const x = V.el('em', who ? 'blue' : '', n > (two ? 1 : 3) ? '×' + n : '×'.repeat(n));
+          x.setAttribute('aria-label', (who ? 'その友だちは' : two ? '送ってくれた人は' : '友だちは') + n + '回止まった');
           row.append(x);
-        }
+        });
         row.append(tag, V.el('span', '', p.price ? yen(p.price) + '円' : ''));
         return li;
       })
@@ -169,7 +171,12 @@
     b.addEventListener('click', () => remove(idx));
     return b;
   }
-  const friendWord = () => (T.total(st.friend.halts) ? '赤い×は、友だちが止まった所' : '友だちは1回も止まらずに帰った');
+  function friendWord() {
+    const [a, b] = st.friends.map((f) => T.total(f.halts));
+    if (st.friends.length < 2) return a ? '赤い×は、友だちが止まった所' : '友だちは1回も止まらずに帰った';
+    if (!a && !b) return '友だちは2人とも、1回も止まらずに帰った';
+    return [a && '赤い×は送ってくれた人', b && '青い×はその友だち'].filter(Boolean).join('、') + 'が止まった所';
+  }
   function renderTray() {
     const t = $('tray');
     t.textContent = '';
@@ -181,7 +188,7 @@
       return;
     }
     const first = st.day === 0 && !solved(0);
-    if (!st.order.length && st.at === 0 && (first || st.friend)) {
+    if (!st.order.length && st.at === 0 && (first || st.friends.length)) {
       const tip = V.el('span', 'tip');
       tip.appendChild(V.el('span', '', first ? '財布のお金を押して、ここにのせる' : friendWord()));
       t.appendChild(tip);
@@ -340,7 +347,7 @@
       canGo().forEach((k) => st.halts[k]++);
       save();
       Snd.miss();
-      return panel('どこへ行っても払えない', ['残りは、' + names.join('と') + '。回る順番か、払い方をかえると？', ...(st.friend ? [T.total(st.friend.halts) ? '友だちが止まったのは' + T.total(st.friend.halts) + '回。' : '友だちは1回も止まっていません。'] : [])], ['朝から', () => start(st.day, true)], ['1つ前へ', back]);
+      return panel('どこへ行っても払えない', ['残りは、' + names.join('と') + '。回る順番か、払い方をかえると？', ...(st.friends.length ? [T.total(st.friends[0].halts) ? '友だちが止まったのは' + T.total(st.friends[0].halts) + '回。' : '友だちは1回も止まっていません。'] : [])], ['朝から', () => start(st.day, true)], ['1つ前へ', back]);
     }
     rec.stuck[p.name] = (rec.stuck[p.name] || 0) + 1;
     st.halts[st.cur]++;
@@ -349,7 +356,7 @@
     const have = p.only ? st.wallet[p.only[0]] : 0;
     const head = p.only ? V.name(p.only[0]) + 'が' + (have ? 'あと' + (p.only[1] - have) + '枚' : 'ない') : L.total(st.wallet) < p.price ? 'お金が足りない' : 'ぴったり払えない';
     const why = p.only || L.total(st.wallet) < p.price ? '' : 'おつりが出ないので、いまの財布では' + yen(p.price) + '円ちょうどにならない。';
-    panel(head, [why + p.name + 'の前で止まりました。前の店でちがう払い方をすると？', ...(st.friend ? [T.here(st.friend.halts[st.cur])] : [])], ['朝から', () => start(st.day, true)], ['1つ前へ', back]);
+    panel(head, [why + p.name + 'の前で止まりました。前の店でちがう払い方をすると？', ...(st.friends.length ? [T.here(st.friends.map((f) => f.halts[st.cur]))] : [])], ['朝から', () => start(st.day, true)], ['1つ前へ', back]);
   }
   function back() {
     if (st.phase === 'busy' || !st.past.length) return;
@@ -379,15 +386,16 @@
     const last = st.day === DAYS.length - 1;
     panel(
       n ? '小銭' + n + '枚で帰ってきた' : '小銭が1枚もない！',
-      [top ? 'この日はこれがいちばん少ない。' : '1日分の用事がぜんぶすんだ。うまくすれば、小銭は' + best + '枚まで減る。', ...(st.friend ? [T.both(st.halts, n, st.friend)] : [])],
-      ['もう一度', () => start(st.day, false, st.friend)],
+      [top ? 'この日はこれがいちばん少ない。' : '1日分の用事がぜんぶすんだ。うまくすれば、小銭は' + best + '枚まで減る。', ...(st.friends.length ? [T.both(st.halts, n, st.friends)] : [])],
+      ['もう一度', () => start(st.day, false, st.friends)],
       last ? ['来年へのメモ', lastMemo] : ['次の日', () => start(st.day + 1)]
     );
     Store.publishRecord();
     const names = d.stops.map((p) => p.name);
+    const [friend] = st.friends;
     const how = T.story(st.halts, names) + '、小銭' + n + '枚で帰ってきた' + (top ? '（いちばん少ない）' : '');
-    const text = ['「財布ひとつで年を越す」' + d.date, how, ...(st.friend ? ['あなたが止まったのは' + T.total(st.friend.halts) + '回、小銭' + st.friend.coins + '枚でした。'] : []), st.friend ? 'もう一度、同じ朝から出かけますか？' : d.free ? '朝の財布は同じです。あなたなら、どこから回りますか？' : '朝の財布は同じです。あなたは帰ってこられますか？'].join('\n');
-    Store.postResult(text, { memo: { date: d.date, stops: names, n, halts: st.halts } }, '#saifu-hitotsu-de=' + dayCode(d) + '-' + T.encode(st.halts, n));
+    const text = ['「財布ひとつで年を越す」' + d.date, how, ...(friend ? ['あなたが止まったのは' + T.total(friend.halts) + '回、小銭' + friend.coins + '枚でした。'] : []), friend ? 'もう一度、同じ朝から出かけますか？' : d.free ? '朝の財布は同じです。あなたなら、どこから回りますか？' : '朝の財布は同じです。あなたは帰ってこられますか？'].join('\n');
+    Store.postResult(text, { memo: { date: d.date, stops: names, n, halts: st.halts } }, '#saifu-hitotsu-de=' + [dayCode(d), T.encode(st.halts, n), ...(friend ? [T.encode(friend.halts, friend.coins)] : [])].join('-'));
   }
 
   function hintFree(dones) {
@@ -457,12 +465,12 @@
     sheet('来年へのメモ', [box]);
   }
 
-  /** again: 止まって、朝からやりなおすとき（止まった回数は消えない）。friend: 送ってくれた人の回数 */
-  function start(k, again, friend) {
+  /** again: 止まって、朝からやりなおすとき（止まった回数は消えない）。friends: 送ってくれた人と、その友だちの回数 */
+  function start(k, again, friends) {
     st.day = k;
     if (!again) {
       st.halts = DAYS[k].stops.map(() => 0);
-      st.friend = friend || null;
+      st.friends = friends || [];
     }
     st.at = 0;
     st.done = DAYS[k].stops.map(() => 0);
@@ -533,12 +541,12 @@
   });
   soundIcon();
   // 友だちが送ってきた日があれば、そこから
-  const [code, marks] = root.location.hash.slice(1).split('-');
+  const [code, ...marks] = root.location.hash.slice(1).split('-');
   const sent = DAYS.findIndex((d) => dayCode(d) === code);
   const next = DAYS.findIndex((_, k) => !solved(k));
   if (sent < 0) start(next < 0 ? 0 : next);
   else {
-    start(sent, false, T.decode(marks, DAYS[sent].stops.length));
-    if (st.friend) say(friendWord());
+    start(sent, false, T.friends(marks, DAYS[sent].stops.length));
+    if (st.friends.length) say(friendWord());
   }
 })(window);

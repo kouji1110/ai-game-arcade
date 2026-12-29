@@ -315,8 +315,9 @@ html[data-text='large'] .live-next {
 }
 
 @media (max-width: 379px) {
+  /* What is behind a door stays as large as it was: whoever needs larger letters needs these words, too. */
   html[data-text='large'] .doors small {
-    display: none;
+    font-size: calc(var(--fs-2xs) * 0.88);
   }
 }
 

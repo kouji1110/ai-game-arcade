@@ -54,8 +54,15 @@
   color: #d0230f;
   transform: rotate(-5deg);
 }
+.memo em.blue {
+  color: #1f4fa3;
+  transform: rotate(4deg);
+}
 .memo li.now em {
   color: #ff8a70;
+}
+.memo li.now em.blue {
+  color: #9cc4ff;
 }
 .memo li.stop em {
   color: var(--cream);

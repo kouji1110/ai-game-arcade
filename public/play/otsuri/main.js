@@ -497,7 +497,7 @@
 
   // 友だちから「財布ひとつ」の1日がとどいたら、その日へ（#home は、そこから帰ってきたとき）
   try {
-    const sent = root.location.hash === '#home' ? null : /^#saifu-hitotsu-de=(\d{4}(?:-\d+)?)$/.exec(root.location.hash || root.parent.location.hash);
+    const sent = root.location.hash === '#home' ? null : /^#saifu-hitotsu-de=(\d{4}(?:-\d+){0,2})$/.exec(root.location.hash || root.parent.location.hash);
     if (sent) return root.location.replace('saki.html#' + sent[1]);
   } catch (e) {}
 

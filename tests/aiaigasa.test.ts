@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as rules from '../public/play/aiaigasa/rules.js';
-import { WALKS as walks } from '../public/play/aiaigasa/walks.js';
+import { ORDER, WALKS as walks, after } from '../public/play/aiaigasa/walks.js';
 
 const R = rules as any;
 const WALKS = walks as any[];
@@ -84,7 +84,12 @@ describe('相合傘', () => {
   it('keeps the order of the people, for links that were sent', () => {
     expect(WALKS.map((w: any) => w.id)).toEqual(['imouto', 'senpai', 'baachan', 'inu', 'tomodachi', 'buchou', 'ano-hito', 'saigo', 'itoko', 'ani']);
   });
-  it('last of all: she lets the umbrella go to the middle whenever she is looked at, and can be found out at the window', () => {
+  it('brings her fourth, and everybody once', () => {
+    expect([...ORDER].sort((a, b) => a - b)).toEqual(WALKS.map((_: any, i: number) => i));
+    expect(WALKS[ORDER[3]!].last).toBe(true);
+    expect([after(2), after(7), after(9)]).toEqual([7, 3, -1]);
+  });
+  it('she lets the umbrella go to the middle whenever she is looked at, and can be found out at the window', () => {
     const last = WALKS.find((w: any) => w.last);
     const st = R.beginLast();
     let mid = 99;
