@@ -1,5 +1,5 @@
 /** 「その時間、店にいましたよね」 (/mysteries/toda/): one saying and one paper lie open; the button lays the one on the other. */
-import { STONE, begin, hintOf, show, type State } from '../lib/toda';
+import { begin, hintOf, show, stoneOf, type State } from '../lib/toda';
 
 export function todaPage(signal: AbortSignal): void {
   const root = document.querySelector<HTMLElement>('[data-td]');
@@ -29,8 +29,17 @@ export function todaPage(signal: AbortSignal): void {
       }
       root!.querySelectorAll<HTMLElement>(`[data-${kind}]`).forEach((e) => (e.hidden = e.dataset[kind] !== now));
     }
-    stone.replaceChildren(...[STONE, ...s.carved].map((t) => Object.assign(document.createElement('p'), { textContent: t })));
-    stone.setAttribute('aria-label', `銘板。${[STONE, ...s.carved].join('。')}`);
+    // Only what is new is carved before one's eyes: a line that stood there already keeps its element.
+    const lines = stoneOf(s);
+    const old = new Map([...stone.children].map((p) => [p.textContent!, p]));
+    stone.replaceChildren(...lines.map(({ text, off }) => {
+      const p = old.get(text) ?? Object.assign(document.createElement('p'), { textContent: text, className: old.size > 0 && lines.length > 1 ? 'is-cut' : '' });
+      if (old.has(text)) p.classList.remove('is-cut');
+      p.classList.toggle('is-off', off);
+      return p;
+    }));
+    stone.style.setProperty('--n', String(lines.length));
+    stone.setAttribute('aria-label', `銘板。${lines.map(({ text, off }) => (off ? `${text}（線で消してある）` : text)).join('。')}`);
     $('day').textContent = s.end === 'lose' ? '銘板が立ちました' : s.end === 'win' ? '銘板は立ちません' : `銘板が立つまで、あと${s.day}日`;
     $('desk').classList.toggle('is-over', !!s.end);
     end.hidden = !s.end;

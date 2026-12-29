@@ -1,6 +1,7 @@
 import { UCHI_KEY } from '../../lib/storage-keys';
-import { type Mine, MOST, KINDS, firstFree, hide, kindOf, ownSeconds, read, tidy, write } from '../../lib/saigo/uchi';
+import { type Mine, MOST, KINDS, firstFree, hide, kindOf, ownSeconds, pairSeconds, pairWords, read, tidy, write } from '../../lib/saigo/uchi';
 import { askOf, readLink, startOf } from '../../lib/saigo/mon';
+import { num } from '../../lib/saigo/pen';
 import { dayOf } from '../../lib/saigo';
 
 type Shown = { n: number; wall: string; say: string; art: string };
@@ -39,7 +40,12 @@ export async function hand(text: string, url: string, told: HTMLElement): Promis
 export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () => void, look: () => void) {
   const $ = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>(`[data-sg-${name}]`)!;
   let mine = kept();
-  const sent = readLink(location.hash).own ?? [];
+  const link = readLink(location.hash);
+  /** A minute of two that came back: the reader's own numbers and the friend's. */
+  const came = link.with;
+  const sent = came ? [] : (link.own ?? []);
+  /** Whose numbers run together, when two people's do. */
+  let pair: { them: readonly Mine[]; me: readonly Mine[] } | undefined;
   let friend = sent.length > 0 && write(sent) !== write(mine);
   let seconds = ownSeconds(friend ? sent : mine);
   const list = $('own');
@@ -48,6 +54,7 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
   /** From now on the minute holds one's own numbers, not the friend's. */
   const takeMine = () => {
     friend = false;
+    pair = undefined;
     seconds = ownSeconds(mine);
     $('lead').textContent = '60から1まで、1秒に1つ。答えだと思う数字が来たら、押します。1分で8問。';
   };
@@ -65,6 +72,8 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
         <button type="button" class="sg-own-off" data-off aria-label="${k.ask}をやめる">やめる</button></li>`;
     }).join('');
     $('ready').hidden = !mine.length;
+    $('both').hidden = !sent.length;
+    $('look').hidden = sent.length > 0;
     $('letter').hidden = !mine.length;
     $('text').textContent = words();
     $('answers').textContent = `答え（相手には見えません）：${mine.map((m) => `${kindOf(m.id)!.ask} ${m.n}`).join('、')}`;
@@ -137,27 +146,60 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
     takeMine();
     look();
   });
+  /** Two people's numbers in one minute, begun no higher than they need. */
+  const together = (them: readonly Mine[], me: readonly Mine[]) => {
+    friend = false;
+    pair = { them, me };
+    seconds = pairSeconds(them, me);
+    look();
+  };
+  $('both').addEventListener('click', () => together(sent, mine));
   // The same tab may be given another link while the page is open.
   window.addEventListener('hashchange', () => { if (/^#[umq]=/.test(location.hash)) location.reload(); }, { signal });
 
   takeMineOrFriend();
   paint();
+  if (sent.length) {
+    // What the friend put in stands first: the same thing put in by both can be compared.
+    $('kinds').prepend(...sent.map((m) => root.querySelector(`[data-sg-kind="${m.id}"]`)!));
+    $('mine-lead').textContent = '友だちと同じことを入れると、2人をくらべられます。5つまで。';
+    $('post').classList.replace('btn-hi', 'btn-quiet');
+  }
+  if (came) {
+    $('lead').textContent = 'あなたの数字と友だちの数字が、同じ1分に出てきます。';
+    $('two').hidden = false;
+    root.classList.add('is-two');
+    $('two').addEventListener('click', () => together(came, link.own!));
+  }
   function takeMineOrFriend() {
     if (!friend) return takeMine();
     $('lead').textContent = `送ってくれた人のことで、${sent.length}問。${startOf(sent)}から1まで数えるあいだに、答えだと思う数字で押します。`;
     $('to').hidden = true;
   }
 
+  const toChoose = () => document.getElementById('sg-mine-title')!.scrollIntoView({ block: 'start', behavior: 'smooth' });
   return {
     get fromFriend() { return friend; },
     /** The numbers the link brought, whoever they belong to. */
     sent,
-    toMine: () => document.getElementById('sg-mine-title')!.scrollIntoView({ block: 'start', behavior: 'smooth' }),
-    /** What stands at this second instead of a work. A friend's numbers are not shown before the minute begins. */
-    at: (n: number, before: boolean): Shown | undefined => (before && friend ? undefined : seconds.get(n)),
+    /** The number the count begins with when one only looks. */
+    get from() { return pair ? startOf([...pair.them, ...pair.me]) : 60; },
+    get big() { return pair && '2人の1分でした。'; },
+    /** What is sent after the minute of two; nothing at any other time. */
+    get letter() {
+      return pair && { text: 'あなたの数字とわたしの数字を、同じ1分に入れました。', url: `${location.origin}${location.pathname}#m=${hide(pair.them)}&w=${hide(pair.me)}` };
+    },
+    /** Whether this minute of two was made here, and is still to be sent. */
+    get toSend() { return !!pair && !came; },
+    /** After the friend's questions: straight into the minute of two, or to the place where one's own are chosen. */
+    get makeWords() { return !sent.length ? '自分の問題を作る' : mine.length ? '2人の数字をいっしょに見る' : '自分の数字も入れる'; },
+    toMine: () => sent.length && mine.length ? together(sent, mine) : toChoose(),
+    toChoose,
+    /** In the minute of two nothing else is shown: works between them only puzzled a tester. What stands at this second instead of a work. A friend's numbers are not shown before the minute begins. */
+    at: (n: number, before: boolean): Shown | undefined => (before && friend ? undefined : seconds.get(n) ?? (pair && n > 0 ? { n, wall: '#2c3a63', say: '', art: num(200, 280, 230, '#7f8fc0', n) } : undefined)),
     /** It is gone in a second: a small copy stays in the corner. */
     found: (s: Shown) => {
-      if (met.querySelector(`[data-n="${s.n}"]`)) return;
+      if (!s.say || met.querySelector(`[data-n="${s.n}"]`)) return;
       met.hidden = false;
       met.insertAdjacentHTML('beforeend', `<li data-n="${s.n}">${picture(s)}<span>${s.say}</span></li>`);
     },
@@ -166,6 +208,7 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
       met.hidden = true;
     },
     atZero: () => {
+      if (pair) return pairWords(pair.them, pair.me);
       if (!seconds.size) return '';
       return `${[...seconds.values()].sort((a, b) => b.n - a.n).map((s) => s.say).join('。')}。`;
     },

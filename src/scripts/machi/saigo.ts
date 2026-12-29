@@ -123,10 +123,11 @@ export function openMinute(signal: AbortSignal): void {
     // A moment past midnight, so that the date is the new one.
     const words = wordsAtZero(now() + (real ? 500 : 0), real);
     const told = asking ? mon.over() : undefined;
-    $('big').textContent = real ? words.big : (told?.big ?? words.big);
+    $('big').textContent = real ? words.big : (told?.big ?? uchi.big ?? words.big);
     $('small').textContent = told ? (real ? `${words.small}あなたは「${told.big}」。${told.small}` : told.small) : uchi.atZero() || words.small;
     $('sent').textContent = '';
-    $('send').textContent = asking && mon.fromFriend ? '返事を送る' : '友だちに送る';
+    $('send').textContent = asking && mon.fromFriend ? '返事を送る' : !asking && uchi.toSend ? '2人の1分を送る' : '友だちに送る';
+    $('make').textContent = !asking && uchi.toSend ? '自分の数字をかえる' : uchi.makeWords;
     const inside = $('run').contains(document.activeElement);
     turnTo('end');
     if (inside) $('big').focus({ preventScroll: true });
@@ -201,7 +202,7 @@ export function openMinute(signal: AbortSignal): void {
     held = null;
     stopButton.textContent = '止める';
     $('note').textContent = '';
-    ends = performance.now() + (asking ? mon.start : 60) * 1000;
+    ends = performance.now() + (asking ? mon.start : uchi.from) * 1000;
     turnTo('rehearsal');
     shown = -1;
     beat();
@@ -257,9 +258,10 @@ export function openMinute(signal: AbortSignal): void {
       const { text, url } = mon.letter();
       return void hand(text, url, told);
     }
+    if (uchi.toSend) return void hand(uchi.letter!.text, uchi.letter!.url, told);
     return void hand(`${dayOf(now()).m === 12 ? '12月31日' : 'きょう'}の23時59分に、これを開いておいて。60から0まで、いっしょに数えない？`, location.origin + location.pathname, told);
   });
-  $('make').addEventListener('click', uchi.toMine);
+  $('make').addEventListener('click', () => (!asking && uchi.toSend ? uchi.toChoose() : uchi.toMine()));
   const eye = new IntersectionObserver(([entry]) => { seen = !!entry?.isIntersecting; });
   eye.observe(wall);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); }, { signal });

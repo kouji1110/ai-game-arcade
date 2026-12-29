@@ -183,3 +183,32 @@ export function ownSeconds(list: readonly Mine[]): Map<number, Pick<Second, 'n' 
 }
 /** Two in one second: the second one on a sheet of its own colour, a step lower. */
 const half = (k: Kind, n: number, at: 0 | 1) => move(at ? 186 : 0, at ? 186 : 0, (at ? rect(-6, -6, 412, 412, k.wall, 28) : '') + k.art(n), 0.52);
+
+/** Whose number it is, on a black slip in the corner of its picture. */
+const slip = (who: string) => rect(0, 0, who.length * 42 + 26, 62, INK, 10) + `<text x="${who.length * 21 + 13}" y="46" font-size="42" fill="${PAPER}" text-anchor="middle">${who}</text>`;
+/** Two people in one minute: what each of them put in, with whose it is; what falls on the same second stands side by side. */
+export function pairSeconds(them: readonly Mine[], me: readonly Mine[]): ReturnType<typeof ownSeconds> {
+  const all = [...tidy(them).map((m) => ({ ...m, who: '友だち' })), ...tidy(me).map((m) => ({ ...m, who: 'わたし' }))];
+  const out: ReturnType<typeof ownSeconds> = new Map();
+  for (const n of new Set(all.map((m) => m.n))) {
+    const here = all.filter((m) => m.n === n).map((m) => ({ ...m, k: byId.get(m.id)! }));
+    const same = here.length === 2 && here[0]!.id === here[1]!.id;
+    const [w, dy] = here.length > 2 ? [0.48, 0] : [0.49, 102];
+    out.set(n, {
+      n,
+      wall: here[0]!.k.wall,
+      say: same ? `ふたりとも、${here[0]!.k.say(n)}` : here.map((m) => `${m.who}「${m.k.say(n)}」`).join(''),
+      art: here.length === 1 ? here[0]!.k.art(n) + slip(here[0]!.who) : here.map((m, i) => move((i % 2) * 204, dy + Math.floor(i / 2) * 204, rect(0, 0, 400, 400, m.k.wall, 24) + m.k.art(n) + slip(m.who), w)).join(''),
+    });
+  }
+  return out;
+}
+/** After the minute of two: what both of them put in, side by side. */
+export function pairWords(them: readonly Mine[], me: readonly Mine[]): string {
+  const both = tidy(them).flatMap((m) => {
+    const mine = tidy(me).find((x) => x.id === m.id);
+    const k = byId.get(m.id)!;
+    return mine ? [mine.n === m.n ? `${k.ask}は、ふたりとも${m.n}${k.unit}。` : `${k.ask}は、友だち${m.n}${k.unit}、わたし${mine.n}${k.unit}。`] : [];
+  });
+  return both.join('') || '同じことを入れた数字はありませんでした。';
+}

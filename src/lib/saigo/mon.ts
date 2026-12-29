@@ -147,12 +147,17 @@ export const writePresses = (list: Presses): string => list.map((n) => String(n)
 export const readPresses = (text: string): number[] =>
   /^(\d\d){1,8}$/.test(text) ? (text.match(/\d\d/g)!.map(Number).every((n) => n <= 60) ? text.match(/\d\d/g)!.map(Number) : []) : [];
 
-/** What a link carries. `#q=0.1850083627403109`: a set and a friend's presses. `#m=a29b16`: a friend's own numbers; with `&g=0311` the answers to them. */
-export function readLink(hash: string): { set?: number; presses?: number[]; own?: Mine[] } {
+/** What a link carries. `#q=0.1850083627403109`: a set and a friend's presses. `#m=a29b16`: a friend's own numbers; with `&g=0311` the answers to them, with `&w=b10` those of the friend who sends it back: the minute of two (`own` is then the reader's). */
+export function readLink(hash: string): { set?: number; presses?: number[]; own?: Mine[]; with?: Mine[] } {
   const five = /^#q=(\d{1,2})\.(\d{16})$/.exec(hash);
   if (five && SETS[Number(five[1])]) {
     const presses = readPresses(five[2]!);
     return presses.length ? { set: Number(five[1]), presses } : {};
+  }
+  const two = /^#m=([a-z0-9]+)&w=([a-z0-9]+)$/.exec(hash);
+  if (two) {
+    const [own, other] = [unhide(two[1]!), unhide(two[2]!)];
+    return own.length && other.length ? { own, with: other } : {};
   }
   const own = /^#([um])=([a-z0-9]+)(?:&g=(\d+))?$/.exec(hash);
   const mine = own ? (own[1] === 'm' ? unhide : read)(own[2]!) : [];

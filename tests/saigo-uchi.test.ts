@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { KINDS, firstFree, ownSeconds, read, tidy, write } from '../src/lib/saigo/uchi';
+import { readLink } from '../src/lib/saigo/mon';
+import { KINDS, firstFree, hide, ownSeconds, pairSeconds, pairWords, read, tidy, write } from '../src/lib/saigo/uchi';
 
 describe('うちの数字', () => {
   it('goes through a link and back, and takes nothing else out of one', () => {
@@ -30,5 +31,19 @@ describe('うちの数字', () => {
         if (thing[k.id]) expect(art.match(thing[k.id]!), `${k.ask} ${n}`).toHaveLength(n);
       }
     }
+  });
+
+  it('puts two people into one minute, each number with whose it is, and brings both back through a link', () => {
+    const them = [{ id: 'g', n: 2 }, { id: 'a', n: 4 }, { id: 'h', n: 4 }];
+    const me = [{ id: 'g', n: 2 }, { id: 'j', n: 4 }, { id: 'a', n: 5 }];
+    const both = pairSeconds(them, me);
+    expect([...both.keys()].sort()).toEqual([2, 4, 5]);
+    expect(both.get(2)!.say).toBe('ふたりとも、うちのねこ、2匹');
+    expect(both.get(4)!.art.match(/友だち/g)).toHaveLength(2);
+    expect(both.get(4)!.art.match(/わたし/g)).toHaveLength(1);
+    expect(both.get(5)!.say).toBe('わたし「うちの家族、5人」');
+    expect(pairWords(them, me)).toBe('ねこの数は、ふたりとも2匹。家族の人数は、友だち4人、わたし5人。');
+    expect(readLink(`#m=${hide(them)}&w=${hide(me)}`)).toEqual({ own: them, with: me });
+    expect(readLink('#m=zz9&w=<b>')).toEqual({});
   });
 });

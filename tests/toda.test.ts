@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARVES, DODGES, FULL, HITS, PAPERS, SAYS, START, begin, hintOf, show, type State } from '../src/lib/toda';
+import { CARVES, DODGES, FULL, HITS, PAPERS, SAYS, START, begin, hintOf, show, stoneOf, type State } from '../src/lib/toda';
 
 const say = (id: string) => SAYS.find((s) => s.id === id);
 const paper = (id: string) => PAPERS.find((p) => p.id === id);
@@ -22,6 +22,9 @@ describe('その時間、店にいましたよね', () => {
       s = r.state;
     }
     expect(s).toMatchObject({ end: 'win', day: 1, carved: [] });
+    // Nobody missed, and still the stone has filled; what is left standing on it is the one true line.
+    expect(stoneOf(s)).toHaveLength(4);
+    expect(stoneOf(s).filter((l) => !l.off).map((l) => l.text)).toEqual(['119番も かけた']);
   });
   it('answers every pair that can be laid out, never gets stuck, and the stone is full after four misses', () => {
     const seen = new Set<string>();

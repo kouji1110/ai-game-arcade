@@ -32,6 +32,7 @@ const zero = SECONDS.at(-1)!;
           <p data-sg-lead>60から1まで、1秒に1つ。答えだと思う数字が来たら、押します。1分で8問。</p>
           <div class="sg-row">
             <button type="button" class="btn btn-hi" data-sg-go>問題を見る</button>
+            <button type="button" class="btn btn-hi" data-sg-two hidden>2人の1分を見る</button>
             <p class="sg-wait"><span data-sg-when>ほんとうの1分は毎晩23時59分</span><b data-sg-wait></b></p>
           </div>
           <p class="sg-more"><a class="sg-to" href="#uchi" data-sg-to>自分の問題を作って送る</a><button type="button" class="sg-to" data-sg-watch>押さずに見る</button></p>
@@ -64,7 +65,7 @@ const zero = SECONDS.at(-1)!;
 
     <section class="sg-mine" id="uchi" aria-labelledby="sg-mine-title">
       <h2 id="sg-mine-title">自分のことで、問題を作る</h2>
-      <p>今年会えた回数や、あやまった回数。5つまで。相手は、答えだと思う数字が来たときに押します。</p>
+      <p data-sg-mine-lead>今年会えた回数や、あやまった回数。5つまで。相手は、答えだと思う数字が来たときに押します。</p>
       <ul class="sg-own" data-sg-own></ul>
       <div class="sg-kinds" data-sg-kinds role="group" aria-label="まぜる数字">
         {KINDS.map((k) => (
@@ -75,6 +76,7 @@ const zero = SECONDS.at(-1)!;
         ))}
       </div>
       <div class="sg-row" data-sg-ready hidden>
+        <button type="button" class="btn btn-hi" data-sg-both hidden>2人の数字をいっしょに見る</button>
         <button type="button" class="btn btn-hi" data-sg-post>この問題を送る</button>
         <button type="button" class="btn" data-sg-look>先に見てみる</button>
       </div>

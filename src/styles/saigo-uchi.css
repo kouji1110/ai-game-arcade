@@ -23,6 +23,28 @@
   display: none;
 }
 
+/* Two people's numbers: up to ten small copies, in two columns. */
+.sg-found:has(li:nth-child(6)) {
+  grid-template: repeat(5, auto) / auto-flow auto;
+}
+
+/* The copy comes when its second is over, so that it does not lie on the picture itself; at the end they stand in rows. */
+.sg-found li {
+  animation: sg-copy 0.2s 1s both;
+}
+
+@keyframes sg-copy {
+  from { opacity: 0; }
+}
+
+.sg.is-over .sg-found {
+  grid-template: none / repeat(5, auto);
+}
+
+.sg.is-two [data-sg-go] {
+  display: none;
+}
+
 .sg-found svg {
   display: block;
   width: clamp(44px, 9svh, 76px);
