@@ -1,6 +1,6 @@
 ---
 /** 「木戸さんの席」: what was said at each meeting, and the seating plan drawn anew. Whoever changes places walks there when the plan comes into the window. */
-import { moveText, parseSeats, planOf } from '../lib/seats';
+import { isPhoto, moveText, parseSeats, planOf } from '../lib/seats';
 
 const { body } = Astro.props as { body: string };
 const drafts = parseSeats(body);
@@ -11,8 +11,8 @@ const drafts = parseSeats(body);
     <section class="sk-draft">
       <div class="sk-talk">
         <h2>{d.no}</h2>
-        <p class="sk-when"><b>{d.day}</b><span>打ち合わせ <b>{d.took}</b></span></p>
-        <p class="sk-came"><small>来た人</small>{d.came}</p>
+        <p class="sk-when"><b>{d.day}</b><span>{d.no.startsWith('第') && '打ち合わせ '}<b>{d.took}</b></span></p>
+        {d.came && <p class="sk-came"><small>来た人</small>{d.came}</p>}
         <dl>
           {d.said.map((s) => (
             <div class:list={{ 'is-staff': s.who === '係' }}><dt>{s.who}</dt><dd>{s.text}</dd></div>
@@ -21,7 +21,7 @@ const drafts = parseSeats(body);
       </div>
       <figure class="sk-sheet">
         <svg viewBox="-10 0 380 482" role="img" aria-label={`${d.no}の席の図`} data-seat-plan><Fragment set:html={planOf(d)} /></svg>
-        <figcaption>{d.moves.map((m) => <span><b>{d.names.get(m.who)}</b>{moveText(m)}</span>)}</figcaption>
+        <figcaption>{isPhoto(d) ? <span><b>{d.moves.length}人</b>出口のわき</span> : d.moves.map((m) => <span><b>{d.names.get(m.who)}</b>{moveText(m)}</span>)}</figcaption>
       </figure>
     </section>
   ))}
