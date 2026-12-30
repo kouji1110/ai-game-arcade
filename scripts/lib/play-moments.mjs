@@ -15,6 +15,8 @@ const animal = [
 ];
 
 export const MOMENTS = {
+  // The evening of the 29th: the weather after the news, a pair no wish of this evening asks for.
+  terebi: { store: { 'terebi:yoru': { night: 3, tries: [], airs: ['ryouri', 'tenki', 'news', 'taisou', 'jidai'], ends: [] } }, moves: [['start'], ['wait', 400], ['css', '[data-ch="news"]'], ['wait', 3500], ['css', '[data-ch="tenki"]'], ['wait', 6500]] },
   // The first day: the customer has got a chair out of an ice cream; the egg is chosen, its letters stand in the sights.
   // Tuesday: the goldfish has just become the manager, as the description says.
   'suberu-koto-ni': { store: { 'suberu-koto-ni:kami': { s: { day: 1, put: { inai: 'T' }, gone: [], sold: {}, week: [{ boss: null, away: true, trick: 'inai', put: { inai: 'T' } }] }, seen: [], slips: 0, ended: 0 } }, moves: [['start'], ['wait', 500], ['css', '.words [data-w=tencho]'], ['wait', 200], ['css', '#kamiTap [data-k=K]'], ['wait', 500]] },

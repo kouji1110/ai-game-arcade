@@ -193,17 +193,23 @@ const half = (k: Kind, n: number, at: 0 | 1) => move(at ? 186 : 0, at ? 186 : 0,
 const slip = (who: string) => rect(0, 0, who.length * 42 + 26, 62, INK, 10) + `<text x="${who.length * 21 + 13}" y="46" font-size="42" fill="${PAPER}" text-anchor="middle">${who}</text>`;
 /** Two people in one minute: what each of them put in, with whose it is; what falls on the same second stands side by side. */
 export function pairSeconds(them: readonly Mine[], me: readonly Mine[]): ReturnType<typeof ownSeconds> {
-  const all = [...tidy(them).map((m) => ({ ...m, who: '友だち' })), ...tidy(me).map((m) => ({ ...m, who: 'わたし' }))];
+  return together([{ who: '友だち', list: them }, { who: 'わたし', list: me }]);
+}
+interface Person { who: string; list: readonly Mine[] }
+function together(people: readonly Person[]): ReturnType<typeof ownSeconds> {
+  const all = people.flatMap(({ who, list }) => tidy(list).map((m) => ({ ...m, who })));
   const out: ReturnType<typeof ownSeconds> = new Map();
   for (const n of new Set(all.map((m) => m.n))) {
     const here = all.filter((m) => m.n === n).map((m) => ({ ...m, k: byId.get(m.id)! }));
-    const same = here.length === 2 && here[0]!.id === here[1]!.id;
-    const [w, dy] = here.length > 2 ? [0.48, 0] : [0.49, 102];
+    const same = here.length === people.length && here.every((m) => m.id === here[0]!.id);
+    const cols = here.length > 4 ? 3 : 2;
+    const cell = 408 / cols;
+    const [w, dy] = cols > 2 ? [0.32, (400 - Math.ceil(here.length / cols) * cell) / 2] : here.length > 2 ? [0.48, 0] : [0.49, 102];
     out.set(n, {
       n,
       wall: here[0]!.k.wall,
-      say: same ? `ふたりとも、${here[0]!.k.say(n)}` : here.map((m) => `${m.who}「${m.k.say(n)}」`).join(''),
-      art: here.length === 1 ? here[0]!.k.art(n) + slip(here[0]!.who) : here.map((m, i) => move((i % 2) * 204, dy + Math.floor(i / 2) * 204, rect(0, 0, 400, 400, m.k.wall, 24) + m.k.art(n) + slip(m.who), w)).join(''),
+      say: same ? `${people.length === 2 ? 'ふたりとも' : 'みんな'}、${here[0]!.k.say(n)}` : here.length > 2 && people.length > 2 ? `${[...new Set(here.map((m) => m.who))].join('、')}が、${n}` : here.map((m) => `${m.who}「${m.k.say(n)}」`).join(''),
+      art: here.length === 1 ? here[0]!.k.art(n) + slip(here[0]!.who) : here.map((m, i) => move((i % cols) * cell, dy + Math.floor(i / cols) * cell, rect(0, 0, 400, 400, m.k.wall, 24) + m.k.art(n) + slip(m.who), w)).join(''),
     });
   }
   return out;
@@ -216,4 +222,17 @@ export function pairWords(them: readonly Mine[], me: readonly Mine[]): string {
     return mine ? [mine.n === m.n ? `${k.ask}は、ふたりとも${m.n}${k.unit}。` : `${k.ask}は、友だち${m.n}${k.unit}、わたし${mine.n}${k.unit}。`] : [];
   });
   return both.join('') || '同じことを入れた数字はありませんでした。';
+}
+
+/** A minute that goes from hand to hand (`#g=`): everybody who gets it adds numbers of their own. No names, only the order. */
+export const PEOPLE = 5;
+/** `me`: which of them is reading, -1 when none is. */
+export const named = (round: readonly (readonly Mine[])[], me: number): Person[] => round.map((list, i) => ({ who: i === me ? 'わたし' : `${i + 1}人め`, list }));
+export const roundSeconds = (round: readonly (readonly Mine[])[], me: number) => together(named(round, me));
+/** What two or more of them put in, the numbers in order; three lines at most. */
+export function roundWords(round: readonly (readonly Mine[])[], me: number): string {
+  const people = named(round, me);
+  const rows = KINDS.map((k) => ({ k, who: people.flatMap(({ who, list }) => list.filter((m) => m.id === k.id).map((m) => ({ who, n: m.n }))) })).filter((r) => r.who.length > 1);
+  rows.sort((a, b) => b.who.length - a.who.length);
+  return rows.slice(0, 3).map(({ k, who }) => (who.every((w) => w.n === who[0]!.n) ? `${k.ask}は、${who.length === people.length ? '全員' : who.map((w) => w.who).join('と')}${who[0]!.n}${k.unit}。` : `${k.ask}は、${who.map((w) => `${w.who}${w.n}${k.unit}`).join('、')}。`)).join('') || '同じことを入れた人は、いませんでした。';
 }

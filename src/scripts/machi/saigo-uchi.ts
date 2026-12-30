@@ -1,5 +1,5 @@
 import { UCHI_KEY } from '../../lib/storage-keys';
-import { type Mine, MOST, KINDS, firstFree, hide, kindOf, ownSeconds, pairSeconds, pairWords, read, tidy, write } from '../../lib/saigo/uchi';
+import { type Mine, MOST, KINDS, PEOPLE, firstFree, hide, kindOf, ownSeconds, pairSeconds, pairWords, read, roundSeconds, roundWords, tidy, write } from '../../lib/saigo/uchi';
 import { askOf, readLink, startOf } from '../../lib/saigo/mon';
 import { num } from '../../lib/saigo/pen';
 import { dayOf } from '../../lib/saigo';
@@ -44,6 +44,14 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
   /** A minute of two that came back: the reader's own numbers and the friend's. */
   const came = link.with;
   const sent = came ? [] : (link.own ?? []);
+  /** A minute that goes from hand to hand: everybody who had it before. */
+  const round = link.round ?? [];
+  /** Which of them the reader already is; -1 for somebody new. */
+  const myPlace = () => round.findIndex((p) => write(p) === write(mine));
+  const mayJoin = () => round.length > 0 && round.length < PEOPLE && myPlace() < 0;
+  /** What runs, when it is a minute of all of them. */
+  let hands: { all: readonly (readonly Mine[])[]; me: number; mine: boolean } | undefined;
+  const roundUrl = (all: readonly (readonly Mine[])[]) => `${location.origin}${location.pathname}#g=${all.map(hide).join('.')}`;
   /** Whose numbers run together, when two people's do. */
   let pair: { them: readonly Mine[]; me: readonly Mine[] } | undefined;
   let friend = sent.length > 0 && write(sent) !== write(mine);
@@ -55,6 +63,7 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
   const takeMine = () => {
     friend = false;
     pair = undefined;
+    hands = undefined;
     seconds = ownSeconds(mine);
     $('lead').textContent = '60から1まで、1秒に1つ。答えだと思う数字が来たら、押します。1分で8問。';
   };
@@ -72,9 +81,11 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
         <button type="button" class="sg-own-off" data-off aria-label="${k.ask}をやめる">やめる</button></li>`;
     }).join('');
     $('ready').hidden = !mine.length;
-    $('both').hidden = !sent.length;
-    $('look').hidden = sent.length > 0;
-    $('letter').hidden = !mine.length;
+    $('both').hidden = !sent.length && !mayJoin();
+    $('look').hidden = sent.length > 0 || round.length > 0;
+    $('pass').hidden = sent.length > 0 || round.length > 0;
+    $('post').hidden = round.length > 0;
+    $('letter').hidden = !mine.length || round.length > 0;
     $('text').textContent = words();
     $('answers').textContent = `答え（相手には見えません）：${mine.map((m) => `${kindOf(m.id)!.ask} ${m.n}`).join('、')}`;
     for (const b of root.querySelectorAll<HTMLButtonElement>('[data-sg-kind]')) b.hidden = mine.some((m) => m.id === b.dataset.sgKind);
@@ -149,13 +160,26 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
   /** Two people's numbers in one minute, begun no higher than they need. */
   const together = (them: readonly Mine[], me: readonly Mine[]) => {
     friend = false;
+    hands = undefined;
     pair = { them, me };
     seconds = pairSeconds(them, me);
     look();
   };
-  $('both').addEventListener('click', () => together(sent, mine));
+  /** The minute of everybody so far, with the reader's own when they are new and have put some in. */
+  const everybody = () => {
+    const add = mayJoin() && mine.length > 0;
+    const all = add ? [...round, mine] : round;
+    const me = add ? round.length : myPlace();
+    friend = false;
+    pair = undefined;
+    hands = { all, me, mine: add };
+    seconds = roundSeconds(all, me);
+    look();
+  };
+  $('both').addEventListener('click', () => (round.length ? everybody() : together(sent, mine)));
+  $('pass').addEventListener('click', () => void hand(`わたしの数字を${mine.length}つ入れました。あなたの数字も足して、つぎの人に回してください。${PEOPLE}人まで、同じ1分の中に出てきます。`, roundUrl([mine]), $('told')));
   // The same tab may be given another link while the page is open.
-  window.addEventListener('hashchange', () => { if (/^#[umq]=/.test(location.hash)) location.reload(); }, { signal });
+  window.addEventListener('hashchange', () => { if (/^#[umqg]=/.test(location.hash)) location.reload(); }, { signal });
 
   takeMineOrFriend();
   paint();
@@ -171,6 +195,23 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
     root.classList.add('is-two');
     $('two').addEventListener('click', () => together(came, link.own!));
   }
+  if (round.length) {
+    const many = round.length;
+    $('lead').textContent = many === 1 ? '回ってきた1分です。あなたの数字を足して、つぎの人へ。' : `${many}人の数字が入った、回ってきた1分です。だれの数字か、分かりますか。`;
+    $('two').hidden = false;
+    $('two').textContent = many === 1 ? 'まず見てみる' : `${many}人の1分を見る`;
+    $('both').textContent = `${many + 1}人の1分を見る`;
+    root.classList.add('is-two');
+    $('two').addEventListener('click', everybody);
+    $('to').hidden = !mayJoin();
+    if (mayJoin()) {
+      $('to').textContent = 'わたしの数字も入れる';
+      const had = [...new Set(round.flat().map((m) => m.id))];
+      $('kinds').prepend(...had.map((id) => root.querySelector(`[data-sg-kind="${id}"]`)!));
+      $('mine-title').textContent = `${many + 1}人めの数字を入れる`;
+      $('mine-lead').textContent = '前の人と同じことを入れると、くらべられます。5つまで。';
+    }
+  }
   function takeMineOrFriend() {
     if (!friend) return takeMine();
     $('lead').textContent = `送ってくれた人のことで、${sent.length}問。${startOf(sent)}から1まで数えるあいだに、答えだと思う数字で押します。`;
@@ -183,20 +224,24 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
     /** The numbers the link brought, whoever they belong to. */
     sent,
     /** The number the count begins with when one only looks. */
-    get from() { return pair ? startOf([...pair.them, ...pair.me]) : 60; },
-    get big() { return pair && '2人の1分でした。'; },
+    get from() { return pair ? startOf([...pair.them, ...pair.me]) : hands ? startOf(hands.all.flat()) : 60; },
+    get big() { return pair ? '2人の1分でした。' : hands && `${hands.all.length}人の1分でした。`; },
     /** What is sent after the minute of two; nothing at any other time. */
     get letter() {
+      if (hands) return { text: hands.all.length < PEOPLE ? `${hands.all.length}人の数字が入りました。つぎは、あなたの番です。` : `${PEOPLE}人の数字が、同じ1分に入りました。`, url: roundUrl(hands.all) };
       return pair && { text: 'あなたの数字とわたしの数字を、同じ1分に入れました。', url: `${location.origin}${location.pathname}#m=${hide(pair.them)}&w=${hide(pair.me)}` };
     },
     /** Whether this minute of two was made here, and is still to be sent. */
-    get toSend() { return !!pair && !came; },
+    get toSend() { return (!!pair && !came) || !!hands; },
+    /** The minute that runs holds the reader's own numbers. */
+    get within() { return !hands || hands.me >= 0; },
+    get sendWords() { return hands ? (hands.all.length < PEOPLE ? 'つぎの人に回す' : 'みんなに送る') : '2人の1分を送る'; },
     /** After the friend's questions: straight into the minute of two, or to the place where one's own are chosen. */
-    get makeWords() { return !sent.length ? '自分の問題を作る' : mine.length ? '2人の数字をいっしょに見る' : '自分の数字も入れる'; },
+    get makeWords() { return mayJoin() ? 'わたしの数字も入れる' : !sent.length ? '自分の問題を作る' : mine.length ? '2人の数字をいっしょに見る' : '自分の数字も入れる'; },
     toMine: () => sent.length && mine.length ? together(sent, mine) : toChoose(),
     toChoose,
     /** In the minute of two nothing else is shown: works between them only puzzled a tester. What stands at this second instead of a work. A friend's numbers are not shown before the minute begins. */
-    at: (n: number, before: boolean): Shown | undefined => (before && friend ? undefined : seconds.get(n) ?? (pair && n > 0 ? { n, wall: '#2c3a63', say: '', art: num(200, 280, 230, '#7f8fc0', n) } : undefined)),
+    at: (n: number, before: boolean): Shown | undefined => (before && friend ? undefined : seconds.get(n) ?? ((pair || hands) && n > 0 ? { n, wall: '#2c3a63', say: '', art: num(200, 280, 230, '#7f8fc0', n) } : undefined)),
     /** It is gone in a second: a small copy stays in the corner. */
     found: (s: Shown) => {
       if (!s.say || met.querySelector(`[data-n="${s.n}"]`)) return;
@@ -209,6 +254,7 @@ export function ownNumbers(root: HTMLElement, signal: AbortSignal, changed: () =
     },
     atZero: () => {
       if (pair) return pairWords(pair.them, pair.me);
+      if (hands) return roundWords(hands.all, hands.me);
       if (!seconds.size) return '';
       return `${[...seconds.values()].sort((a, b) => b.n - a.n).map((s) => s.say).join('。')}。`;
     },

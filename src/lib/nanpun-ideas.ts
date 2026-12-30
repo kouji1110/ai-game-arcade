@@ -134,7 +134,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:suberu-koto-ni', min: 5, feel: 'think', laugh: true, say: { hitori: '「この金魚は店長」と紙を貼ると、みんなが金魚にあいさつします。', kodomo: 'かんばんをおくと、あるいている人がすべったり、はねたりします。', futari: '1人が紙を貼り、1人が何が起きるかを先に言います。' } },
   { ref: 'game:makura-nage', min: 10, feel: 'think', laugh: true, say: { hitori: '旅館のまくら投げ。次の部屋の相手は、さっきのあなたのまねをします。', futari: '1人が1つの部屋で勝ち、もう1人がその動きと戦う。', kodomo: 'こけしに、まくらをぽんと当てます。つぎのこけしは、まねっこです。' } },
   { ref: 'game:mou-nai-mise', min: 5, feel: 'think', say: { hitori: 'おばあちゃんの電話の道案内。目印の店は、もう1つもありません。', futari: '1枚の町をのぞきこんで、「ここ、昔は何屋だった？」を言いあう。' } },
-  { ref: 'game:terebi', min: 5, feel: 'action', laugh: true, say: { hitori: 'テレビを切ると、出ている人が休みはじめます。急につけて見つけます。', kodomo: 'テレビをけして、「もぐもぐ」ときこえたら、いそいでつけます。', futari: '1人が「いま！」と言い、1人がボタンを押します。' } },
+  { ref: 'game:terebi', min: 10, feel: 'think', laugh: true, say: { hitori: '時代劇のあとの天気予報は雨雲を斬ります。見る順番で、番組が変わります。', kodomo: 'テレビをけして、「もぐもぐ」ときこえたら、いそいでつけます。', futari: 'つぎに何を見るか、2人で決めます。家族の願いを見る順番でかなえます。' } },
   { ref: 'game:oyayubi', min: 6, feel: 'think', laugh: true, say: { hitori: '電車でとなりの人の推理小説を横目で読みます。大事な言葉は、いつも親指の下。', futari: '1人が横目で読み、もう1人は広告を見ているふり。駅に着いたら犯人を言いあって。' } },
   { ref: 'game:super-sniper', min: 6, feel: 'think', laugh: true, say: { hitori: 'アイスの「ア」をうつと、イスになる。困った人に、足りない物を作ります。', kodomo: 'カタカナの読める子と。どの字をうてば何になるか、言いあって。', futari: 'おなじ画面をのぞきこんで、うつ字を2人で決めます。' } },
   { ref: 'game:sawaranaide', min: 5, feel: 'think', laugh: true, say: { hitori: '「ねこを起こさないでください」。貼り紙の禁止を、1回さわってぜんぶやぶれるか。', kodomo: 'さわってはいけない物を、ぜんぶさわっていい美術館です。', futari: '3回だけさわって、館長に何枚貼らせるか。かわりばんこに。' } },

@@ -64,7 +64,7 @@ const zero = SECONDS.at(-1)!;
     </section>
 
     <section class="sg-mine" id="uchi" aria-labelledby="sg-mine-title">
-      <h2 id="sg-mine-title">自分のことで、問題を作る</h2>
+      <h2 id="sg-mine-title" data-sg-mine-title>自分のことで、問題を作る</h2>
       <p data-sg-mine-lead>今年会えた回数や、あやまった回数。5つまで。相手は、答えだと思う数字が来たときに押します。</p>
       <ul class="sg-own" data-sg-own></ul>
       <div class="sg-kinds" data-sg-kinds role="group" aria-label="まぜる数字">
@@ -78,6 +78,7 @@ const zero = SECONDS.at(-1)!;
       <div class="sg-row" data-sg-ready hidden>
         <button type="button" class="btn btn-hi" data-sg-both hidden>2人の数字をいっしょに見る</button>
         <button type="button" class="btn btn-hi" data-sg-post>この問題を送る</button>
+        <button type="button" class="btn" data-sg-pass>家族で回す</button>
         <button type="button" class="btn" data-sg-look>先に見てみる</button>
       </div>
       <div class="sg-letter" data-sg-letter hidden>

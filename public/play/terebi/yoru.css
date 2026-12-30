@@ -1,0 +1,268 @@
+/* みんなで見る6晩: 同じテレビの前面にチャンネル、下に家族 */
+#remote,
+#family {
+  display: none;
+}
+#play[data-mode='yoru'] #front,
+#play[data-mode='yoru'] #found,
+#play[data-mode='yoru'] #ears {
+  display: none;
+}
+#play[data-mode='yoru'] #remote {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  min-height: 112px;
+  align-content: center;
+  padding-top: calc(var(--w) * 0.03);
+}
+#play[data-mode='yoru'] #remote[data-n='2'],
+#play[data-mode='yoru'] #remote[data-n='4'] {
+  grid-template-columns: repeat(2, 1fr);
+}
+#play[data-mode='yoru'] #remote[data-n='1'] {
+  grid-template-columns: 1fr;
+}
+#remote button {
+  display: grid;
+  align-content: center;
+  min-height: 50px;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: var(--ink);
+  font-family: var(--telop);
+  line-height: 1.25;
+  box-shadow: 0 4px 0 var(--body2);
+}
+#remote b {
+  font-size: 18px;
+}
+#remote small {
+  font-size: 13px;
+}
+#remote button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--body2);
+}
+#remote button:disabled {
+  background: #e6cb98;
+  color: #6b5140;
+  box-shadow: none;
+}
+#remote .is-now:disabled {
+  background: var(--ink);
+  color: #fff1cf;
+}
+#remote .is-off:not(:disabled) {
+  background: var(--red);
+  color: #fff6e0;
+  box-shadow: 0 4px 0 #97291a;
+}
+#remote .is-again {
+  background: #ffe066;
+}
+#app[data-screen='play'] #play[data-mode='yoru'] {
+  grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+#play[data-mode='yoru'] #set {
+  --w: min(100vw - 20px, (100svh - 432px) * 1.28, 620px);
+  width: max(var(--w), min(100vw - 20px, 340px));
+}
+#play[data-mode='yoru'] #tube {
+  width: calc(var(--w) * 0.92);
+  margin: auto;
+}
+#play[data-mode='yoru'] #hint {
+  min-height: 3em;
+  margin-top: 10px;
+}
+#play[data-mode='yoru'] #family {
+  display: grid;
+  align-self: start;
+  align-content: start;
+  gap: 6px;
+  width: min(100%, 620px);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+#play[data-mode='yoru'] #family[data-n='4'],
+#play[data-mode='yoru'] #family[data-n='3'] {
+  grid-template-columns: 1fr 1fr;
+}
+#family li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 6px;
+  align-items: center;
+  min-height: 62px;
+  overflow: hidden;
+  padding: 5px 8px 0 5px;
+  border-radius: 14px;
+  background: #644258;
+  color: #fff1cf;
+}
+#family svg {
+  display: block;
+  align-self: end;
+  width: 44px;
+}
+#family p {
+  margin: 0 0 5px;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+#family i {
+  display: block;
+  font-size: 12px;
+  font-style: normal;
+  opacity: 0.85;
+}
+#family .is-no {
+  background: #2f2036;
+}
+#family .is-met {
+  background: #ffe066;
+  color: var(--ink);
+}
+#family .is-new {
+  animation: tomaru 0.5s ease-out;
+}
+.tv-log {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.tv-log svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+}
+.tv-log b {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--telop);
+  font-size: 13px;
+  line-height: 1.3;
+}
+#card p:empty {
+  display: none;
+}
+@media (max-height: 660px) and (max-aspect-ratio: 1/1) {
+  #app[data-screen='play'] #play[data-mode='yoru'] {
+    gap: 4px;
+  }
+  #play[data-mode='yoru'] #set {
+    --w: min(100vw - 20px, (100svh - 372px) * 1.28);
+    padding: 8px 10px;
+  }
+  #play[data-mode='yoru'] #hint {
+    min-height: 2.6em;
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  #family li {
+    min-height: 54px;
+    grid-template-columns: 34px 1fr;
+  }
+  #family svg {
+    width: 34px;
+  }
+  #family p {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+}
+/* 横長: 左にテレビ、右に家族 */
+@media (min-aspect-ratio: 1/1) {
+  #app[data-screen='play'] #play[data-mode='yoru'] {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.7fr) minmax(200px, 1fr);
+  }
+  #play[data-mode='yoru'] #set {
+    --w: min((100svh - 270px) * 1.25, 60vw - 40px, 760px);
+    width: var(--w);
+  }
+  #play[data-mode='yoru'] #family,
+  #play[data-mode='yoru'] #family[data-n] {
+    grid-area: 2 / 2 / 4 / 3;
+    grid-template-columns: 1fr;
+    align-self: center;
+    gap: 10px;
+  }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  #family li {
+    grid-template-columns: 72px 1fr;
+    gap: 12px;
+    padding: 10px 14px 0;
+  }
+  #family svg {
+    width: 72px;
+  }
+  #family p {
+    font-size: 17px;
+  }
+  #family i {
+    font-size: 14px;
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  #play[data-mode='yoru'] #set {
+    --w: min((100svh - 92px) * 1.25, 34vw);
+    width: auto;
+    grid-template-columns: calc(var(--w) * 0.92) minmax(150px, 1fr);
+  }
+  #play[data-mode='yoru'] #remote,
+  #play[data-mode='yoru'] #remote[data-n] {
+    grid-template-columns: 1fr 1fr;
+    padding: 0;
+  }
+  #play[data-mode='yoru'] #hint {
+    min-height: 0;
+    margin: 0;
+  }
+  #family li {
+    min-height: 48px;
+    padding: 3px 8px 0 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #family .is-new {
+    animation: none;
+  }
+}
+#title.poster #goKiru {
+  background: var(--world);
+  color: var(--world-ink);
+}
+#play[data-mode='yoru'] #where {
+  text-align: left;
+}
+#redo {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: #644258;
+  font-size: 14px;
+  font-weight: 700;
+}
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 1/1) {
+  #app[data-screen='play'] #play[data-mode='yoru'] {
+    grid-template-columns: auto minmax(300px, 460px);
+    justify-content: center;
+    column-gap: 40px;
+  }
+  #play[data-mode='yoru'] #hint {
+    width: 0;
+    min-width: 100%;
+  }
+  #play[data-mode='yoru'] #bar {
+    width: 100%;
+  }
+}

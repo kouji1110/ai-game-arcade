@@ -29,6 +29,11 @@ const WHO = {
   umamae: { skin: '#f3c9a0', top: '#f4dcae', leg: '#a8683a', eye: [9, -36], look: (x, y) => o(x, y, 3, INK, 5), head: (s) => o(0, -34, 23, s, 23) + p('M-26 -16Q-32 -62 0 -62Q32 -62 26 -16L19 -18V-44Q0 -40 -19 -44V-18Z', '#2a1f2d'), nose: l('M-2 -30Q2 -27 4 -31', '#c5865c', 2.6) },
   umaato: { skin: '#e2ab82', top: '#8bb7c9', leg: '#a8683a', eye: [8, -34], look: (x, y) => l(`M${x - 4} ${y + 1}Q${x} ${y - 4} ${x + 4} ${y + 1}`, INK, 2.8), head: (s) => o(0, -34, 22, s, 27) + o(-21, -40, 6, '#e9e4dd', 11) + o(21, -40, 6, '#e9e4dd', 11) + l('M-6 -58Q0 -68 7 -61', '#e9e4dd', 3), nose: o(0, -27, 6, '#c98a62', 4.5) + l('M-13 -19Q-6 -25 0 -19Q6 -25 13 -19', '#e9e4dd', 5) },
   yuki: { skin: '#dba27a', top: '#34507c', leg: '#30435c', eye: [10, -30], look: (x, y) => o(x, y, 6, '#fff', 6) + o(x, y + 2, 2.6, INK), head: (s) => p('M-14 -54Q0 -62 14 -54L27 -24Q30 -8 0 -8Q-30 -8 -27 -24Z', s) + p('M-17 -48Q0 -68 17 -48L20 -42H-20Z', '#e2573d') + o(17, -52, 6, '#e2573d'), nose: l('M0 -26v4', '#a86a42', 5), body: () => collar('#fff1cf') },
+  /* 居間でテレビを見ている4人（yoru） */
+  baa: { skin: '#f0c7a0', top: '#8c5a7e', leg: '#4a3550', eye: [9, -32], head: (s) => o(0, -66, 12, '#ddd6d2', 10) + o(0, -34, 25, '#ddd6d2', 27) + o(0, -28, 21, s, 20) + l('M-13 -20l-5 3M13 -20l5 3', '#c99a74', 2.2), nose: o(0, -25, 3.6, '#d99c74') },
+  haha: { skin: '#f3c9a0', top: '#3f8f8a', leg: '#30435c', eye: [9, -36], head: (s) => p('M-29 -8Q-34 -66 0 -68Q34 -66 29 -8Q22 -2 16 -10H-16Q-22 -2 -29 -8Z', '#4b2f2a') + o(0, -32, 20, s, 23) + p('M-21 -38Q-14 -58 4 -56Q20 -54 21 -38Q8 -44 2 -52Q-6 -40 -21 -38Z', '#4b2f2a'), nose: l('M-2 -29Q1 -26 3 -30', '#c5865c', 2.6) },
+  chichi: { skin: '#e2ab82', top: '#d9a441', leg: '#30435c', eye: [10, -36], head: (s) => r(-25, -58, 50, 50, s, 20) + p('M-26 -36Q-30 -68 0 -68Q30 -68 26 -36Q22 -52 0 -52Q-22 -52 -26 -36Z', '#2a1f2d') + o(0, -15, 14, '#c4906c', 6), nose: o(0, -28, 6, '#c98a62', 5) },
+  imouto: { skin: '#f7d2ac', top: '#e2573d', leg: '#30435c', eye: [8, -27], head: (s) => o(-29, -34, 10, '#3a2a3a', 13) + o(29, -34, 10, '#3a2a3a', 13) + o(0, -28, 22, s) + p('M-23 -28Q-24 -54 0 -53Q24 -54 23 -28Q12 -42 -23 -28Z', '#3a2a3a') + o(-21, -44, 4, '#f2c230') + o(21, -44, 4, '#f2c230'), nose: o(0, -22, 2.2, '#dfa077') },
 };
 function eyes(kind, [dx, y], look) {
   if (look && (kind === 'air' || kind === 'side' || kind === 'see')) return [-dx, dx].map((x) => (kind === 'see' ? o(x, y, 6.6, '#fff', 7.4) + o(x, y, 2.6, INK, 3) + l(`M${x - 5} ${y - 13}Q${x} ${y - 16} ${x + 5} ${y - 13}`, INK, 2.4) : look(x + (kind === 'side' ? 2 : 0), y))).join('');
@@ -259,3 +264,5 @@ export function living(k, talk, eat = true) {
 /** 手がのびてきて、切る */
 export const handOff = (k) => living(k, null, false) + p('M150 320Q138 250 156 214H250Q286 236 300 320Z', '#34507c') + p('M152 238Q146 196 170 186H226Q256 192 252 238Z', '#fff') + p('M150 222Q136 176 168 164H232Q262 172 252 222Q200 240 150 222Z', '#e2ab82') + l('M178 200Q174 214 180 224M226 200Q232 212 226 224', '#c5865c', 3) + r(170, 104, 60, 100, '#e2ab82', 30) + r(182, 110, 36, 34, '#f6d3b6', 16) + l('M180 160Q200 168 220 160', '#c5865c', 3);
 export const wrap = (inner, more = '') => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" ${more}>${inner}</svg>`;
+/** みんなで見る6晩（yoru-draw.js）で使う部品 */
+export const kit = { r, o, p, l, g, text, sweat, INK, CREAM, kitchen, counter, pot, imo, carrot, daikon, ladle, SIGN, land, wall, skyline, desk, paper, kuma, gym, grand, stand, wideLegs, bridge, snowfall, sword, apart, feet, flake, negi, cabbage, cup };

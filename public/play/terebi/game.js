@@ -3,6 +3,9 @@ import { SCENE, handOff, living, wrap } from './draw.js';
 import { EACH, SHOWS, TOTAL, at, bests, clean, firstOf, fresh, heardAt, nextShow, plan, seenOf, showDone, turnOn, verdict } from './logic.js';
 import { hush, noise, sfx, sound } from './sound.js';
 import { SHOW, lastWords } from './words.js';
+import { yoru } from './yoru-game.js';
+import { AIRINGS, NIGHTS } from './yoru.js';
+import { stillOf } from './yoru-draw.js';
 
 const SLUG = 'terebi';
 const $ = (id) => document.getElementById(id);
@@ -29,12 +32,18 @@ const was = load(`${SLUG}:kiroku`) ?? {};
 const save = { all: EVERY.filter((id) => Array.isArray(was.all) && was.all.includes(id)), best: Number.isInteger(was.best5) ? was.best5 : null, now: was.now ? clean(was.now, hour()) : null };
 sound.on = load(`${SLUG}:muted`) !== true;
 let run = fresh(hour());
+let nights = null;
 function keep(over = false) {
   for (const id of run.seen) if (!save.all.includes(id)) save.all.push(id);
   save.now = over ? null : run;
   // best5 は番組が5つになってからの回数。4つのころの best は、くらべられないので持ちこさない
   write(`${SLUG}:kiroku`, { all: save.all, best5: save.best, now: save.now });
-  if (save.all.length) write(`arcade:record:${SLUG}`, { label: save.best === null ? `休みを ${TOTAL}のうち ${save.all.length}見つけた` : `${TOTAL}の休みを ${save.best}回で見つけた`, updatedAt: Date.now() });
+  record();
+}
+/** 2つの遊びの記録を、1行に。6晩のほうを先に言う */
+function record(y = nights?.save) {
+  const label = y?.night ? (y.night >= NIGHTS.length ? `6晩ぜんぶ見た・番組を ${AIRINGS.length}のうち ${y.airs.length}` : `6晩のうち ${y.night}晩`) : !save.all.length ? '' : save.best === null ? `休みを ${TOTAL}のうち ${save.all.length}見つけた` : `${TOTAL}の休みを ${save.best}回で見つけた`;
+  if (label) write(`arcade:record:${SLUG}`, { label, updatedAt: Date.now() });
 }
 const restOf = (id) => {
   const [s, i] = id.split(':');
@@ -69,7 +78,7 @@ function air(idle = false) {
 }
 /** 0.55秒ごとの2こま */
 setInterval(() => {
-  if (app.dataset.screen !== 'play' || state !== 'on' || (hold && hold !== 'line') || !$('over').hidden) return;
+  if (app.dataset.screen !== 'play' || play.dataset.mode === 'yoru' || state !== 'on' || (hold && hold !== 'line') || !$('over').hidden) return;
   frame += 1;
   if (frame % 6 === 0) said += 1;
   air();
@@ -93,6 +102,10 @@ function begin(again = false) {
   if (again || !save.now) run = fresh(hour());
   else run = save.now;
   missed = new Set();
+  play.dataset.mode = 'kiru';
+  $('redo').hidden = true;
+  $('family').innerHTML = '';
+  $('remote').innerHTML = '';
   app.dataset.screen = 'play';
   tune();
 }
@@ -325,7 +338,10 @@ function result() {
     ['はじめの画面へ', title],
   ]);
   const text = `「テレビを切ると、休む人たち」\n25の休みを、${run.presses}回つけて見つけた\n${verdict(run)}・いちばん早かったのは「${restOf(bests(run).sort((a, b) => run.quick[a] - run.quick[b])[0]).name}」`;
-  photo(run).catch(() => null).then((image) => {
+  send(text, bests(run).map((id) => still(id, true)));
+}
+function send(text, four) {
+  photo(four).catch(() => null).then((image) => {
     try {
       parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}) }, location.origin);
     } catch {
@@ -335,14 +351,14 @@ function result() {
 }
 const result2 = () => card(`<h2 id="cardTitle">${verdict(run)}</h2><p class="big">${TOTAL}の休みを、${run.presses}回つけて見つけました。</p>`, [['見つけた休みをながめる', () => album(result2)], ['もう一度、はじめから', () => begin(true), true], ['はじめの画面へ', title]]);
 /** 送る絵: 番組ごとに、いちばん早く見つけた4枚。この人の回だけの組み合わせになる */
-async function photo(r) {
+async function photo(four) {
   const c = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
   const x = c.getContext('2d');
   x.fillStyle = '#4b2f45';
   x.fillRect(0, 0, 1280, 800);
-  for (const [i, id] of bests(r).entries()) {
+  for (const [i, svg] of four.entries()) {
     const img = new Image();
-    img.src = `data:image/svg+xml,${encodeURIComponent(still(id, true).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" '))}`;
+    img.src = `data:image/svg+xml,${encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" '))}`;
     await img.decode();
     const [px, py] = [130 + (i % 2) * 520, 16 + (i > 1 ? 390 : 0)];
     x.fillStyle = '#f4dcae';
@@ -377,17 +393,19 @@ function album(back) {
 }
 function title() {
   quiet();
+  nights.leave();
   state = 'on';
   $('over').hidden = true;
   app.dataset.screen = 'title';
   const at = save.now?.seen.length ? save.now : null;
-  $('go').querySelector('b').textContent = at ? 'つづきを見る' : 'テレビをつける';
-  $('goNote').textContent = at ? `あと${TOTAL - at.seen.length}` : `いまは「${SHOW[firstOf(hour())].name}」`;
-  $('goAlbum').hidden = !save.all.length;
+  const y = nights.save;
+  $('goNote').textContent = y.night >= NIGHTS.length ? '大みそかを、もう一度' : `12月${NIGHTS[y.night].day}日の晩`;
+  $('goKiruNote').textContent = at ? `あと${TOTAL - at.seen.length}` : '';
+  $('goAlbum').hidden = !save.all.length && !y.airs.length;
   $('go').focus({ preventScroll: true });
 }
 function help() {
-  card('<h2 id="cardTitle">遊び方</h2><p>テレビを切っているあいだ、出ている人たちは休んでいます。</p><p>1. テレビを切る。<br>2. まっくらな画面から「もぐもぐ」のような音がする。<br>3. 音がしているうちに、つける。</p><p>音の文字は画面にも出るので、音を消していても遊べます。番組は5つ、休みは5つずつ。はじめの番組は、いまの時刻で決まります。</p><p>キーボードは、スペースで切る・つける、M で音、Esc ではじめの画面。</p>', [['とじる', title, true]]);
+  card('<h2 id="cardTitle">遊び方</h2><p><b>みんなで見る6晩</b><br>見る番組を1つずつ選びます。前の番組の言葉がのこって、つぎの番組が変わります。家族の願いが、ぜんぶかなう順番をさがします。</p><p><b>切って、つける</b><br>テレビを切ると、出ている人たちが休みます。まっくらな画面から音がしたら、すぐにつけます。</p><p>キーボードは、数字で番組、スペースで切る・つける、M で音、Esc ではじめの画面。</p>', [['とじる', title, true]]);
 }
 function mute() {
   hush(sound.on);
@@ -400,10 +418,17 @@ function sounds() {
   for (const id of ['titleSound', 'sound']) $(id).setAttribute('aria-pressed', String(sound.on));
 }
 
-$('go').addEventListener('click', () => begin());
+nights = yoru({ calm, card, hint, word, title, record, send: (text, log) => send(text, log.slice(-4).map(stillOf)) });
+$('go').addEventListener('click', () => (sfx.wake(), nights.begin()));
+$('goKiru').addEventListener('click', () => begin());
 // ポスターのボタンを押しても、つく
-document.querySelector('.poster-art').addEventListener('click', () => begin());
-$('goAlbum').addEventListener('click', () => album(title));
+document.querySelector('.poster-art').addEventListener('click', () => $('go').click());
+$('goAlbum').addEventListener('click', () => {
+  if (!save.all.length) return nights.album(title);
+  if (!nights.save.airs.length) return album(title);
+  const both = () => card('<h2 id="cardTitle">見つけたもの</h2>', [['みんなで見た番組', () => nights.album(both), true], ['休んでいる人たち', () => album(both), true], ['もどる', title]]);
+  return both();
+});
 $('goHelp').addEventListener('click', help);
 $('titleSound').addEventListener('click', mute);
 $('sound').addEventListener('click', mute);
@@ -420,6 +445,10 @@ addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'm' || e.key === 'M') return mute();
   if (e.key === 'Escape') return title();
+  if (play.dataset.mode === 'yoru') {
+    if (app.dataset.screen === 'play' && $('over').hidden && /^[1-6]$/.test(e.key) && !e.repeat) nights.key(e.key);
+    return;
+  }
   if (e.key === ' ' && app.dataset.screen === 'play' && $('over').hidden) {
     e.preventDefault();
     if (!e.repeat) press();

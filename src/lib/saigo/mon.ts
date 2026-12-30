@@ -2,7 +2,7 @@
  * The five questions of さいごの1分: every answer is a number from 60 to 1, and one answers by pressing in the second when the
  * count comes to it. Things seen every day that nobody counts. Every answer can be counted or looked up. Pure; tests/saigo-mon.test.ts.
  */
-import { type Mine, THINGS, kindOf, pack, read, tidy, unhide } from './uchi';
+import { PEOPLE, type Mine, THINGS, kindOf, pack, read, tidy, unhide } from './uchi';
 import { PAPER, move, num, times, turn } from './pen';
 import { dayOf } from './index';
 
@@ -192,8 +192,13 @@ export const writePresses = (list: Presses): string => list.map((n) => String(n)
 export const readPresses = (text: string): number[] =>
   /^(\d\d){1,8}$/.test(text) ? (text.match(/\d\d/g)!.map(Number).every((n) => n <= 60) ? text.match(/\d\d/g)!.map(Number) : []) : [];
 
-/** What a link carries. `#q=0.1850083627403109`: a set and a friend's presses. `#m=a29b16`: a friend's own numbers; with `&g=0311` the answers to them, with `&w=b10` those of the friend who sends it back: the minute of two (`own` is then the reader's). */
-export function readLink(hash: string): { set?: number; presses?: number[]; own?: Mine[]; with?: Mine[] } {
+/** What a link carries. `#q=0.1850083627403109`: a set and a friend's presses. `#m=a29b16`: a friend's own numbers; with `&g=0311` the answers to them, with `&w=b10` those of the friend who sends it back: the minute of two (`own` is then the reader's). `#g=g46.a29g07`: one after another, the numbers of everybody who had it. */
+export function readLink(hash: string): { set?: number; presses?: number[]; own?: Mine[]; with?: Mine[]; round?: Mine[][] } {
+  const hands = /^#g=([a-z0-9]+(?:\.[a-z0-9]+)*)$/.exec(hash);
+  if (hands) {
+    const round = hands[1]!.split('.').slice(0, PEOPLE).map(unhide).filter((p) => p.length);
+    return round.length ? { round } : {};
+  }
   const five = /^#q=(\d{1,2})\.(\d{16})$/.exec(hash);
   if (five && SETS[Number(five[1])]) {
     const presses = readPresses(five[2]!);

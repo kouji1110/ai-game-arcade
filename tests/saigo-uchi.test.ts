@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { askOf, readLink } from '../src/lib/saigo/mon';
-import { KINDS, firstFree, hide, ownSeconds, pairSeconds, pairWords, read, readAt, tidy, write, yearWord } from '../src/lib/saigo/uchi';
+import { KINDS, firstFree, hide, named, ownSeconds, pairSeconds, pairWords, read, readAt, roundSeconds, roundWords, tidy, write, yearWord } from '../src/lib/saigo/uchi';
 
 describe('うちの数字', () => {
   it('goes through a link and back, and takes nothing else out of one', () => {
@@ -45,6 +45,20 @@ describe('うちの数字', () => {
     expect(pairWords(them, me)).toBe('ねこの数は、ふたりとも2匹。家族の人数は、友だち4人、わたし5人。');
     expect(readLink(`#m=${hide(them)}&w=${hide(me)}`)).toEqual({ own: them, with: me });
     expect(readLink('#m=zz9&w=<b>')).toEqual({});
+  });
+
+  it('goes from hand to hand: up to five people in one minute, told apart by their order', () => {
+    const round = [[{ id: 'g', n: 2 }], [{ id: 'g', n: 3 }, { id: 'a', n: 2 }], [{ id: 'g', n: 2 }]];
+    expect(readLink(`#g=${round.map(hide).join('.')}`)).toEqual({ round });
+    expect(readLink(`#g=${Array(7).fill(hide(round[0]!)).join('.')}`).round).toHaveLength(5);
+    expect(readLink('#g=<b>.zz')).toEqual({});
+    expect(named(round, 2).map((p) => p.who)).toEqual(['1人め', '2人め', 'わたし']);
+    expect(roundSeconds(round, 2).get(2)!.say).toBe('1人め、2人め、わたしが、2');
+    expect(roundWords(round, 2)).toBe('ねこの数は、1人め2匹、2人め3匹、わたし2匹。');
+    const same = Array(5).fill([{ id: 'j', n: 4 }]);
+    expect(roundSeconds(same, -1).get(4)!.say).toBe('みんな、正月のもち、4個');
+    expect(roundSeconds(same, -1).get(4)!.art).not.toMatch(/NaN|undefined/);
+    expect(roundWords(same, -1)).toBe('もちを食べる数は、全員4個。');
   });
 });
 

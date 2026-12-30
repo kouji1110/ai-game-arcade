@@ -133,8 +133,8 @@ export function openMinute(signal: AbortSignal): void {
     $('big').textContent = real ? words.big : (told?.big ?? uchi.big ?? words.big);
     $('small').textContent = told ? (real ? `${words.small}あなたは「${told.big}」。${told.small}` : told.small) : uchi.atZero() || words.small;
     $('sent').textContent = '';
-    $('send').textContent = asking && mon.fromFriend ? '返事を送る' : !asking && uchi.toSend ? '2人の1分を送る' : '友だちに送る';
-    $('make').textContent = !asking && uchi.toSend ? '自分の数字をかえる' : uchi.makeWords;
+    $('send').textContent = asking && mon.fromFriend ? '返事を送る' : !asking && uchi.toSend ? uchi.sendWords : '友だちに送る';
+    $('make').textContent = !asking && uchi.toSend && uchi.within ? '自分の数字をかえる' : uchi.makeWords;
     const inside = $('run').contains(document.activeElement);
     turnTo('end');
     if (inside) $('big').focus({ preventScroll: true });
