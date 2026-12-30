@@ -1,3 +1,4 @@
+import { DAYS, ORDER, SAY, allowed, begin, guests, open, restore, targets, tryAll, used, wantOf } from '../public/play/suberu-koto-ni/kami.js';
 import { answers, fromHash, toHash } from '../public/play/suberu-koto-ni/mise.js';
 import { describe, expect, it } from 'vitest';
 import { WORDS, run, solve } from '../public/play/suberu-koto-ni/sim.js';
@@ -53,5 +54,54 @@ describe('この床はすべることにします', () => {
     expect(fromHash(h)).toEqual(signs);
     expect(answers(signs)).toEqual(answers(fromHash(h)!));
     for (const bad of [h.slice(0, -1), `${h}b`, toHash({}), toHash({ '0:0': ['omoi'], '0:1': ['omoi'], '0:2': ['omoi'] })]) expect(fromHash(bad)).toBeNull();
+  });
+});
+
+describe('貼り紙の1週間', () => {
+  type State = ReturnType<typeof begin>;
+  const key = (s: State) => JSON.stringify([ORDER.map((w) => (s.put as Record<string, string>)[w] ?? 0), [...s.gone].sort(), s.sold, (s.week as { trick?: string }[]).at(-1)?.trick]);
+
+  it('has a way through every day, whatever was posted the days before, and guessing seldom finds it', () => {
+    let states: State[] = [begin()];
+    for (let day = 0; day < DAYS.length; day += 1) {
+      const next = new Map<string, State>();
+      const rates: number[] = [];
+      for (const s of states) {
+        const { all, wins } = tryAll(s);
+        for (const k of guests(s)) expect(wantOf(s, k), `${DAYS[day]!.t} ${k}`).toBeTruthy();
+        expect(wins.length, `${DAYS[day]!.t} ${key(s)}`).toBeGreaterThan(0);
+        rates.push(wins.length / all);
+        for (const w of wins) next.set(key(w.next as State), w.next as State);
+      }
+      if (day > 1 && day < 6) expect(rates.sort((a, b) => a - b)[rates.length >> 1]).toBeLessThan(0.2);
+      const list = [...next.values()];
+      states = list.filter((_, i) => i % Math.ceil(list.length / 300) === 0);
+    }
+    for (const s of states) expect(s.week).toHaveLength(7);
+  });
+  it('says something for every paper that can be put up, every day', () => {
+    for (let day = 0; day < 6; day += 1) {
+      const s = { ...begin(), day };
+      for (const w of ORDER.slice(0, DAYS[day]!.words)) for (const k of targets(s)) if (allowed(w, k)) expect((SAY as Record<string, Record<string, string>>)[w]![k], `${w} ${k}`).toBeTruthy();
+    }
+  });
+  it('does not let 田所さん be sent home the same way two days running', () => {
+    const s = open({ ...begin(), put: { inai: 'T' } }).next!;
+    const tue = open({ ...s, put: { inai: 'T', tencho: 'K' } }).next!;
+    expect(open({ ...tue, put: { inai: 'T', tencho: 'K', wazato: 'A' } }).scenes.at(-1)).toMatchObject({ k: 'D', ok: false });
+    expect(open({ ...tue, put: { inai: 'T', tencho: 'A', wazato: 'W' } }).ok).toBe(true);
+  });
+  it('leaves one paper up on Sunday: taking all of them down closes the shop', () => {
+    const s = { ...begin(), day: 6, put: { inai: 'T', tencho: 'K', wazato: 'N' } };
+    expect(open(s).ok).toBe(false);
+    expect(open({ ...s, put: {} }).ok).toBe(false);
+    expect(open({ ...s, put: { wazato: 'N' } }).ok).toBe(true);
+  });
+  it('counts new papers only, and reads back only a week that can be', () => {
+    expect(used({ inai: 'T' }, { inai: 'T', tencho: 'K' })).toBe(1);
+    expect(used({ inai: 'T' }, {})).toBe(0);
+    const s = open({ ...begin(), put: { inai: 'T' } }).next!;
+    expect(restore(structuredClone(s))).toEqual(s);
+    for (const bad of [null, 3, {}, { ...s, day: 9 }, { ...s, week: [] }, { ...s, put: { inai: 'X' } }]) expect(restore(bad)).toBeNull();
   });
 });

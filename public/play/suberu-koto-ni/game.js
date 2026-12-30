@@ -4,6 +4,7 @@ import { PLACES } from './places.js';
 import { FIVE, HASH, answers, arrived, fromHash, toHash } from './mise.js';
 import { paint, person, size, spotAt } from './draw.js';
 import { play, sound } from './sound.js';
+import { connect, noteOf, snap, week } from './kami-game.js';
 
 const SLUG = 'suberu-koto-ni';
 const KEY = `${SLUG}:kiroku`;
@@ -313,10 +314,10 @@ function arriveByLink() {
   friend = fromHash(h);
   if (!friend) return sheet('<h2>リンクが、とちゅうで切れています</h2><p>もう一度、送ってもらってください。ひとりでも遊べます。</p><button class="btn main" data-close>わかった</button>');
   $('goFriend').hidden = false;
-  $('go').before($('goFriend'));
+  $('goKami').before($('goFriend'));
   // 届いたばかりのときは、友だちのほうが主役
   $('goFriend').classList.add('main');
-  $('go').classList.remove('main');
+  $('goKami').classList.remove('main');
 }
 function edit() {
   mode = 'edit';
@@ -539,10 +540,10 @@ function photo() {
   paint(p, y, still, { now: 0, bad: L.guests.includes('doro'), place: placeOf(n), plain: y.y < 160 });
   return c.toDataURL('image/jpeg', 0.84);
 }
-function send(text) {
-  let image;
+function send(text, ready) {
+  let image = ready;
   try {
-    image = photo();
+    image ??= photo();
   } catch {
     /* 絵なしで送る */
   }
@@ -592,6 +593,7 @@ function home() {
   notes();
 }
 function notes() {
+  $('kamiNote').textContent = noteOf();
   $('goNote').textContent = roadDone() === ROUTE.length ? `${ROUTE.length}軒、ぜんぶ通した` : `${ROUTE.indexOf(nextShop()) + 1}軒め・${LEVELS[nextShop()].name}`;
 }
 function mute() {
@@ -600,6 +602,9 @@ function mute() {
   $('titleSound').textContent = sound.on ? '音 入' : '音 切';
 }
 $('go').addEventListener('click', () => begin(nextShop()));
+$('goKami').addEventListener('click', () => week());
+connect({ send, home });
+snap();
 $('goFriend').addEventListener('click', visit);
 $('goFree').addEventListener('click', () => begin(-1));
 $('goList').addEventListener('click', showList);

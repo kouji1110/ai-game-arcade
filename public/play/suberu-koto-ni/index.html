@@ -6,6 +6,7 @@
     <title>この床はすべることにします</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="title.css" />
+    <link rel="stylesheet" href="kami.css" />
     <script src="phrase.js" defer></script>
   </head>
   <body>
@@ -13,14 +14,15 @@
       <section class="screen poster hung on-right own-letters wide" id="title" aria-label="はじめの画面" style="--sheet: #2458e6; --sheet-ink: #ffffff">
         <div class="poster-head">
           <h1>この床はすべることにします</h1>
-          <p>看板を置くと、本当にそうなる。</p>
+          <p>書いたとおりに、本当になる。</p>
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
           <button class="poster-btn" id="goFriend" hidden><b>友だちの店</b><span>何人が出口に着く？</span></button>
-          <button class="poster-btn main" id="go"><b>店をあける</b><span id="goNote"></span></button>
-          <button class="poster-btn" id="goFree"><b>好きに置いてながめる</b><span>友だちにも送れる</span></button>
+          <button class="poster-btn main" id="goKami"><b>貼り紙の1週間</b><span id="kamiNote"></span></button>
+          <button class="poster-btn" id="go"><b>床に置く看板</b><span id="goNote"></span></button>
           <div class="poster-row">
+            <button class="poster-link" id="goFree">好きに置く</button>
             <button class="poster-link" id="goList">店をえらぶ</button>
             <button class="poster-link" id="goHelp">遊び方</button>
             <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
@@ -45,6 +47,17 @@
           <div id="signs"></div>
           <div id="acts"></div>
         </div>
+      </main>
+      <main id="kami" aria-label="貼り紙の1週間">
+        <header id="kamiBar">
+          <button class="icon" id="kamiBack" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <strong id="kamiDay"></strong>
+        </header>
+        <div id="kamiShop">
+          <div id="kamiScene"><div id="kamiArt"></div><div id="kamiTap"></div></div>
+          <p id="kamiSay" role="status"></p>
+        </div>
+        <div id="kamiDesk"></div>
       </main>
       <p id="live" role="status" aria-live="polite"></p>
       <div id="over" hidden><div id="paper" role="dialog" aria-modal="true"></div></div>
