@@ -201,9 +201,9 @@ function title(/** @type {string} */ slug, /** @type {string} */ font, /** @type
 /** さわらないでください: the signs, the diary, headings and buttons; everything else is in the plain face. */
 function museum() {
   const read = (/** @type {string} */ f) => readFileSync(join('public/play/sawaranaide', f), 'utf8');
-  const signs = [...(read('logic.js') + read('nights.js')).matchAll(/(?:text: |diary: )('[^']*'|\[[^\]]*\])/g)].map((m) => m[1]).join('') + read('boss.js').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
-  const js = read('game.js') + read('boss-play.js').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
-  const put = [...js.matchAll(/<(h2|b|button|strong)\b.*?<\/\1>|\$\('count'\).*|sign\('.*|const \[head[\s\S]*?;\n|cleared\(i\) .*|.*firstElementChild.textContent = .*|const sec .*|const ask = .*|const kinds = .*|textContent = (?:planning|'1|'元|'帰).*|report\(.*/g)].map((m) => m[0]).join('');
+  const signs = [...(read('logic.js') + read('nights.js')).matchAll(/(?:text: |diary: )('[^']*'|\[[^\]]*\])/g)].map((m) => m[1]).join('') + read('boss.js').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '') + read('rope.js').split('export const ROPED')[1].replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+  const js = read('game.js') + read('rope-play.js').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '') + read('boss-play.js').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+  const put = [...js.matchAll(/<(h2|b|button|strong)\b.*?<\/\1>|\$\('count'\).*|sign\('.*|const \[head[\s\S]*?;\n|cleared\(i\) .*|.*firstElementChild.textContent = .*|const sec .*|const ask = .*|const kinds = .*|textContent = (?:planning|'1|'元|'帰).*|report\(.*|const name = .*/g)].map((m) => m[0]).join('');
   const page = read('index.html').replace(/<!--.*?-->|aria-label="[^"]*"|<p>.*?<\/p>/g, '');
   return [...new Set(`${signs}${put}${page}`.match(/[\u3001-\u30ff\u4e00-\u9fff々！？…]/g))].sort().join('') + '0123456789.—〜〇○';
 }

@@ -184,8 +184,8 @@ export function act(before, item) {
 /** さわれる物 */
 export const THINGS = ['button', 'cat', 'vase', 'pic', 'win', 'fire', 'cards', 'ball', 'man'];
 const present = (s, k) => (k === 'man' ? s.man === 'out' : !!s[k]);
-/** まだの貼り紙を全部やぶる、いちばん少ないさわりかた。できなければ null */
-export function best(s0, left, limit = 6) {
+/** まだの貼り紙を全部やぶる、いちばん少ないさわりかた。できなければ null。roped は、ロープがあってさわれない物 */
+export function best(s0, left, limit = 6, roped = []) {
   if (!left.length) return [];
   const key = (s, l) => `${Object.values(s).join()}|${l.join()}`;
   let now = [{ s: s0, left, way: [] }];
@@ -194,7 +194,7 @@ export function best(s0, left, limit = 6) {
     const next = [];
     for (const q of now)
       for (const k of THINGS) {
-        if (!present(q.s, k)) continue;
+        if (!present(q.s, k) || roped.includes(k)) continue;
         const r = act(q.s, k);
         const rest = q.left.filter((id) => !r.log.some((e) => e.id === id));
         const way = [...q.way, k];

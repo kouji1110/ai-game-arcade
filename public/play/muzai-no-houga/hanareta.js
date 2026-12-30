@@ -1,6 +1,6 @@
 // はなれた人と裁判: 被告人が事件を見て、いいわけを書いて送る → 受けとった人が証拠を見て裁く → 判決がリンクで帰ってくる。
 import { CASES, QUESTIONS } from './cases.js';
-import { KEY, TURN, excuseIn, fromHash, heard, looked, message, toCode } from './hanareta-code.js';
+import { KEY, REMARKS, TURN, excuseIn, fromHash, heard, looked, message, toCode } from './hanareta-code.js';
 import { ending, pickCase, shuffle } from './logic.js';
 
 export function hanareta({ show, go, esc, shoji, scene, bearer, seat, judge, svg, picture, gavel, home, start, seen, proofs, slide, open, count }) {
@@ -21,7 +21,7 @@ export function hanareta({ show, go, esc, shoji, scene, bearer, seat, judge, svg
     try { localStorage.setItem(MINE, JSON.stringify(Object.fromEntries([...Object.entries(others), [nameOf(), said]].slice(-8)))); } catch { /* 覚えられなくても送れる */ }
   };
   const link = (code) => new URL('../../games/muzai-no-houga/', location.href).href.replace(/[?#].*$/, '') + KEY + code;
-  const setUp = ({ no, did, salt }) => { t = { case: CASES[no], no, did, salt, who: salt % 8, eyes: null }; start(t); };
+  const setUp = ({ no, did, salt }) => { t = { case: CASES[no], no, did, salt, who: salt % 8, eyes: null, say: 0 }; start(t); };
 
   /** スマホでは送る画面、パソコンではコピー。どちらもだめなら、文を出して選べるようにする */
   async function send(text, code, done) {
@@ -183,9 +183,15 @@ export function hanareta({ show, go, esc, shoji, scene, bearer, seat, judge, svg
     show({
       bar: 'ほんとうのこと',
       stage: shoji({ shadow: scene(c.id, 'shadow', who), inside: scene(c.id, did ? 'guilty' : 'innocent', who), extra: `<div class="bubble">${esc(c.say[did ? 0 : 1])}</div>`, label: did ? c.guilty : c.innocent }),
-      words: `<h2>${e.head}</h2><p>${esc(did ? c.guilty : `${c.innocent}${c.really}`)}</p><p class="do"><b>${esc(e.tail)}${vote === 'yuzai' && did ? FILM : ''}</b></p>${quote('被告人はこう言っていた')}${HAND}`,
+      words: `<h2>${e.head}</h2><p>${esc(did ? c.guilty : `${c.innocent}${c.really}`)}</p><p class="do"><b>${esc(e.tail)}${vote === 'yuzai' && did ? FILM : ''}</b></p>${quote('被告人はこう言っていた')}<button class="ask" data-act="say">裁判官のひとことを付ける</button>${HAND}`,
       foot: go('send', '判決を送る') + go('me', 'こんどは自分が被告人', 'sub'),
       on: {
+        // 押すたびに、つぎのひとこと。さいごまで行くと「なし」にもどる
+        say: (b) => {
+          const all = REMARKS[`${vote}-${did}`];
+          t.say = (t.say + 1) % (all.length + 1);
+          b.innerHTML = t.say ? `<small>ひとこと（押すと変わる）</small>「${esc(all[t.say - 1])}」` : '裁判官のひとことを付ける';
+        },
         send: () => send(`「${c.crime}」の判決が出ました。被告人は開いてください。`, toCode(t), (how) => { document.querySelector('#view [data-act="send"]').textContent = how === '送りました' ? how : `${how}。送ってください`; }),
         me: accused,
       },
@@ -198,7 +204,7 @@ export function hanareta({ show, go, esc, shoji, scene, bearer, seat, judge, svg
   const listen = () => {
     const h = heard(t.vote, t.did, t.case.sentence);
     t.over = true;
-    gavel(t.vote, h.head, `${t.eyes ? looked(t.eyes, t.vote) : ''}${h.tail}`, 'こんどは相手を被告人にする', () => send('【裁判】こんどは、あなたが被告人です。自分がやったのかを見て、いいわけを送ってください。', TURN, (how) => { document.querySelector('#view .go').textContent = how; }), HAND);
+    gavel(t.vote, h.head, `${t.eyes ? looked(t.eyes, t.vote) : ''}${h.tail}`, 'こんどは相手を被告人にする', () => send('【裁判】こんどは、あなたが被告人です。自分がやったのかを見て、いいわけを送ってください。', TURN, (how) => { document.querySelector('#view .go').textContent = how; }), `${t.say ? `<p class="talk plea"><small>裁判官のひとこと</small>「${esc(REMARKS[`${t.vote}-${t.did}`][t.say - 1])}」</p>` : ''}${HAND}`);
   };
   /** 判決の前に、裁判官がどんな顔で証拠を見ていたかを、1つずつ */
   function look(i) {
@@ -229,6 +235,7 @@ export function hanareta({ show, go, esc, shoji, scene, bearer, seat, judge, svg
     setUp(got);
     t.vote = got.vote;
     t.eyes = got.eyes;
+    t.say = got.say;
     (got.vote ? verdictCame : arrived)();
   }
   return { accused };

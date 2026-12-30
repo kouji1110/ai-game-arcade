@@ -932,3 +932,60 @@ button:focus-visible {
     transition-delay: 0s !important;
   }
 }
+
+/* ツボの中のねこは、出ている頭だけが、ねこ。胴を押したらツボ */
+[data-cat='vase'] .catman .hit {
+  transform: translateY(-71px) scaleY(0.49);
+}
+
+/* ロープの週 */
+.ahead {
+  flex: 1 0 100%;
+  max-width: 620px;
+  margin-inline: max(0px, calc(50% - 310px)) !important;
+  margin: 0;
+  padding: 6px 10px;
+  background: var(--ink);
+  list-style: none;
+}
+.ahead li {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+.ahead b {
+  flex: none;
+  width: 3.2em;
+  color: var(--mustard);
+}
+.ropes {
+  pointer-events: none;
+}
+.rope > g {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.rope.is-new > g {
+  animation: slap 0.3s;
+}
+.rope.is-shaken > g {
+  animation: shaken 0.34s;
+}
+@keyframes shaken {
+  25% {
+    transform: translateY(6px);
+  }
+  60% {
+    transform: translateY(-4px);
+  }
+}
+.fell .rope > g {
+  transform: translateY(260px) rotate(14deg);
+  opacity: 0;
+  transition: transform 0.7s cubic-bezier(0.5, 0, 0.9, 0.6), opacity 0.3s 0.4s;
+}
+.fell [data-k='rope'] {
+  pointer-events: none;
+}

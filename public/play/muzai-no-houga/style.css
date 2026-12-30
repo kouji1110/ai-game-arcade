@@ -138,6 +138,7 @@ b.nb { font-weight: 800; white-space: nowrap; }
 .iiwake:focus { outline: 3px solid var(--ink); }
 .hand { font-size: 16px; }
 .ask { margin-top: 8px; min-height: 44px; padding: 8px 14px; border-radius: 3px; background: var(--deep); font-size: 15px; font-weight: 700; text-align: left; }
+.ask small { display: block; font-weight: 600; }
 .eyes { margin-top: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; list-style: none; font-size: 13px; line-height: 1.35; text-align: center; }
 .eyes li { padding: 4px 2px; background: var(--washi); }
 .eyes b { display: block; font: 400 18px/1.3 var(--fude); white-space: nowrap; }
