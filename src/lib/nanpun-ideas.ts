@@ -136,7 +136,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:mou-nai-mise', min: 5, feel: 'think', say: { hitori: 'おばあちゃんの電話の道案内。目印の店は、もう1つもありません。', futari: '1枚の町をのぞきこんで、「ここ、昔は何屋だった？」を言いあう。' } },
   { ref: 'game:terebi', min: 5, feel: 'action', laugh: true, say: { hitori: 'テレビを切ると、出ている人が休みはじめます。急につけて見つけます。', kodomo: 'テレビをけして、「もぐもぐ」ときこえたら、いそいでつけます。', futari: '1人が「いま！」と言い、1人がボタンを押します。' } },
   { ref: 'game:oyayubi', min: 6, feel: 'think', laugh: true, say: { hitori: '電車でとなりの人の推理小説を横目で読みます。大事な言葉は、いつも親指の下。', futari: '1人が横目で読み、もう1人は広告を見ているふり。駅に着いたら犯人を言いあって。' } },
-  { ref: 'game:super-sniper', min: 5, feel: 'think', laugh: true, say: { hitori: '「ス○○○ー」。その形の物が、絵の中に2ついます。', kodomo: 'カタカナの読める子と。絵の中の物の名前を言いあって当てます。', futari: 'おなじ絵をのぞきこんで、先に名前を言えたほうの勝ち。' } },
+  { ref: 'game:super-sniper', min: 6, feel: 'think', laugh: true, say: { hitori: 'アイスの「ア」をうつと、イスになる。困った人に、足りない物を作ります。', kodomo: 'カタカナの読める子と。どの字をうてば何になるか、言いあって。', futari: 'おなじ画面をのぞきこんで、うつ字を2人で決めます。' } },
   { ref: 'game:sawaranaide', min: 5, feel: 'think', laugh: true, say: { hitori: '「ねこを起こさないでください」。貼り紙の禁止を、1回さわってぜんぶやぶれるか。', kodomo: 'さわってはいけない物を、ぜんぶさわっていい美術館です。', futari: '3回だけさわって、館長に何枚貼らせるか。かわりばんこに。' } },
   { ref: 'game:ore-nara', min: 4, feel: 'think', laugh: true, say: { hitori: '文句を言ったら、運営をまかされます。1つの現場が4分。', futari: '1人が案を出し、1人が係を走らせます。負けたら、言った人のせい。' } },
   { ref: 'game:kono-ashi', min: 4, feel: 'think', say: { hitori: '何本いっしょにくすぐるかをよく考えて。', kodomo: 'はじめの2つは小学生でも。だれが動くか、先に言いあって。', futari: 'どの足にするか、2人で決めます。' } },

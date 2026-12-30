@@ -19,6 +19,7 @@ const L = logic as unknown as {
   handRoom: (r: Room, i: number) => Room;
   idleOf: (r: Room, k: string) => string;
   reach: (r: Room, k: string, n: number) => { how: string; i?: number };
+  whenOf: (r: Room, k: string, n: number) => string;
 };
 const G = guest as unknown as {
   SPOTS: Record<string, { x: number; y: number }>;
@@ -94,6 +95,20 @@ describe('もとはといえば', () => {
       for (let n = 0; n <= a.events.length; n++) for (const [k, v] of Object.entries(L.stateAt(a, n))) expect(paint[k]!(v.p), `${s.do} ${k}`).not.toMatch(/undefined|NaN/);
       for (const e of s.events) for (const k of Object.keys(e.set)) expect(Object.keys(a.first), s.do).toContain(k);
     });
+  });
+  it('says after which event, or before which, the hand would have worked', () => {
+    for (const r of L.ROOMS)
+      L.stopsOf(r).forEach((s) => {
+        for (const k of s.touch)
+          for (let n = 0; n < r.events.length; n++) {
+            const { how } = L.reach(r, k, n);
+            if (how === 'early') expect(L.whenOf(r, k, n), `${r.name} ${k} ${n}`).toMatch(/^「[^」]+.*」のすぐあとなら、/);
+            if (how === 'late') expect(L.whenOf(r, k, n), `${r.name} ${k} ${n}`).toMatch(/^「[^」]+.*」の前なら、/);
+          }
+      });
+    const mugicha = L.ROOMS[0]!;
+    expect(L.whenOf(mugicha, 'neko', 0)).toBe('「父が、くしゃみをした」のすぐあとなら、できることがある。');
+    expect(L.whenOf(mugicha, 'neko', 3)).toBe('「ねこが棚までとびあがった」の前なら、できることがあった。');
   });
   it('sends whoever has solved everything to a room whose quiet end is not found', () => {
     const all = Object.fromEntries(L.ROOMS.map((r) => [r.id, { miss: 0, ends: L.stopsOf(r).map((_, i) => i) }]));

@@ -3,6 +3,7 @@ import { judge, mask, shape, tray } from './logic.js';
 import { DEFS } from './pen.js';
 import { SCENES } from './scenes.js';
 import { hush, sfx, sound } from './sound.js';
+import { openUchi, uchiNote } from './uchi-play.js';
 
 const SLUG = 'super-sniper';
 const $ = (id) => document.getElementById(id);
@@ -346,20 +347,19 @@ function shut() {
   from?.focus?.({ preventScroll: true });
 }
 function list() {
-  sheet(`<h2 id="cardTitle">絵をえらぶ</h2>${SCENES.map((s) => `<button class="pick" data-id="${s.id}"><svg viewBox="0 0 800 760" aria-hidden="true">${isDone(s) ? s.svg : `<rect width="800" height="760" fill="#1d6f70"/><text class="n" x="400" y="490" font-size="${s.mark ? 180 : s.open.length > 1 ? 300 : 400}" text-anchor="middle" fill="#fcf3df">${s.mark ?? s.open.join('')}</text>`}</svg><span><b>${s.name}</b><small>${s.about ?? `「${s.open.join('」「')}」の入った言葉`}${isDone(s) ? `・見つけた${save.done[s.id] ? `（教わった字 ${save.done[s.id]}）` : '（教わらずに）'}` : ''}</small></span></button>`).join('')}<button class="btn" id="shut">とじる</button>`);
+  sheet(`<h2 id="cardTitle">絵をえらぶ</h2><p>字のたりないカードを、絵の中にいる物の名前でうめます。</p>${SCENES.map((s) => `<button class="pick" data-id="${s.id}"><svg viewBox="0 0 800 760" aria-hidden="true">${isDone(s) ? s.svg : `<rect width="800" height="760" fill="#1d6f70"/><text class="n" x="400" y="490" font-size="${s.mark ? 180 : s.open.length > 1 ? 300 : 400}" text-anchor="middle" fill="#fcf3df">${s.mark ?? s.open.join('')}</text>`}</svg><span><b>${s.name}</b><small>${s.about ?? `「${s.open.join('」「')}」の入った言葉`}${isDone(s) ? `・見つけた${save.done[s.id] ? `（教わった字 ${save.done[s.id]}）` : '（教わらずに）'}` : ''}</small></span></button>`).join('')}<button class="btn" id="shut">とじる</button>`);
   $('card').querySelectorAll('.pick').forEach((b) => (b.onclick = () => begin(SCENES.find((s) => s.id === b.dataset.id), true)));
   $('shut').onclick = shut;
 }
 function help() {
-  sheet('<h2 id="cardTitle">遊び方</h2><p>カードには、いくつかの字だけが見えています。その名前の物がかならず絵の中にいます。</p><p>下の字を押して、カードをうめてください。字は1回ずつしか使いません。絵の中の物を押すと、ひとこと教えてくれます。</p><p>ぜんぶうめると、字が少しだけのこります。それがさいごの1つです。</p><button class="btn" id="shut">とじる</button>');
+  sheet('<h2 id="cardTitle">遊び方</h2><p>棚の品を押して、名前の字を1つうつと、のこった字の物に変わります。</p><p>品を押してから人を押すと、わたせます。わたした物も、うった字も、もどりません。</p><details class="more"><summary>絵からさがす</summary><p>カードのあいた所を、絵の中にいる物の名前でうめます。字は1回ずつ。絵の中の物を押すと、ひとこと教えてくれます。</p></details><button class="btn" id="shut">とじる</button>');
   $('shut').onclick = shut;
 }
 function title() {
   timers.forEach(clearTimeout);
   timers = [];
   app.dataset.screen = 'title';
-  const s = nextScene();
-  $('goNote').textContent = save.now?.found.length ? `つづき・${s.name}` : s.name;
+  $('goNote').textContent = uchiNote();
   marks();
 }
 function marks() {
@@ -378,8 +378,9 @@ svg.addEventListener('click', (e) => {
   const el = e.target.closest?.('.o');
   if (el) look(el.dataset.id);
 });
-$('go').onclick = () => (sfx.wake(), begin(nextScene(), true));
-$('goList').onclick = list;
+$('go').onclick = () => (sfx.wake(), openUchi());
+$('goSagasu').onclick = () => (sfx.wake(), list());
+$('uHome').onclick = title;
 $('goHelp').onclick = help;
 $('titleSound').onclick = toggle;
 $('sound').onclick = toggle;
@@ -388,7 +389,8 @@ $('back').onclick = back;
 $('hint').onclick = hint;
 $('over').onclick = (e) => e.target === $('over') && shut();
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') return $('over').hidden ? app.dataset.screen === 'play' && title() : shut();
+  if (e.key === 'Escape') return $('over').hidden ? app.dataset.screen !== 'title' && title() : shut();
+  if ((e.key === 'm' || e.key === 'M') && app.dataset.screen === 'uchi' && !e.ctrlKey && !e.metaKey) return toggle();
   if (!$('over').hidden || app.dataset.screen !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
   if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('.o')) {
     e.preventDefault();

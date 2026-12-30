@@ -1,0 +1,513 @@
+/* 字をうつ: 上に店と客、下に棚とまと */
+#uchi {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: var(--paper);
+}
+#app[data-screen='uchi'] #uchi {
+  display: flex;
+  flex-direction: column;
+}
+#uBar {
+  flex: none;
+  min-height: 46px;
+  padding: max(1px, env(safe-area-inset-top, 0px)) 6px 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--board);
+  color: #fff;
+}
+#uDay {
+  font: 400 17px/1.2 'Moji', sans-serif;
+}
+#uTama {
+  flex: 1;
+  font: 900 15px/1 'Kana', sans-serif;
+}
+#uTama b {
+  margin: 0 3px;
+  font-size: 24px;
+}
+#uRe {
+  padding: 0 12px;
+}
+#uKanban {
+  flex: none;
+  height: 46px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  background: var(--red);
+  border-bottom: 9px solid;
+  border-image: repeating-linear-gradient(90deg, #fcf3df 0 26px, #a32413 26px 52px) 9;
+}
+#uKanban.is-on {
+  background: var(--ink);
+}
+#uKanban i {
+  font: 400 24px/1 'Moji', sans-serif;
+}
+#uKyaku {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 8px;
+  display: grid;
+  grid-auto-rows: minmax(44px, 84px);
+  align-content: center;
+  gap: 4px;
+}
+.hito {
+  min-height: 0;
+  padding: 0 8px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  background: #f0dfb8;
+  overflow: hidden;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.hito .kao {
+  flex: none;
+  align-self: stretch;
+  width: 58px;
+  height: auto;
+  max-height: 100%;
+}
+.hito span {
+  flex: 1;
+}
+.hito:disabled {
+  cursor: default;
+}
+.hito.is-ok {
+  background: #cfe5c0;
+  color: inherit;
+}
+.hito.is-iya {
+  background: #dcd5c8;
+  color: inherit;
+}
+.hito em {
+  flex: none;
+  width: 58px;
+  display: grid;
+  justify-items: center;
+  font: 900 12px/1.1 'Kana', sans-serif;
+}
+.hito em svg {
+  width: 32px;
+}
+#uDesk {
+  flex: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--board);
+  color: #fff;
+}
+#uSay {
+  min-height: 40px;
+  margin: 0;
+  padding: 4px 10px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+#uTana {
+  padding: 0 8px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 128px);
+  justify-content: center;
+  gap: 6px;
+}
+.shina {
+  height: 88px;
+  padding: 3px 0 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.shina svg {
+  flex: 1;
+  min-height: 0;
+}
+.shina b {
+  font: 900 16px/1.2 'Kana', sans-serif;
+}
+.shina.is-on {
+  box-shadow: 0 0 0 4px #f2b233;
+}
+.shina.is-gone {
+  justify-content: center;
+  background: #17595a;
+  color: #fff;
+}
+.shina.is-new svg,
+#uMato .is-new svg {
+  animation: hit 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transform-origin: 50% 100%;
+}
+#uMato {
+  height: 84px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+#uMato .e {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  background: var(--paper);
+}
+#uMato .ji {
+  display: flex;
+  gap: 5px;
+}
+.tama {
+  position: relative;
+  width: clamp(44px, 14.4vw, 64px);
+  height: 64px;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: 900 34px/1 'Kana', sans-serif;
+}
+.tama i {
+  font-style: normal;
+}
+/* ねらいの丸 */
+.tama.can::after {
+  content: '';
+  position: absolute;
+  inset: 6px 50% auto auto;
+  width: 52px;
+  height: 52px;
+  translate: 50% 0;
+  border: 2.5px solid #e8452f;
+  border-radius: 50%;
+  background:
+    linear-gradient(#e8452f, #e8452f) 50% 0 / 2.5px 9px no-repeat,
+    linear-gradient(#e8452f, #e8452f) 50% 100% / 2.5px 9px no-repeat,
+    linear-gradient(#e8452f, #e8452f) 0 50% / 9px 2.5px no-repeat,
+    linear-gradient(#e8452f, #e8452f) 100% 50% / 9px 2.5px no-repeat;
+  opacity: 0.55;
+}
+.tama.can:hover::after,
+.tama.can:focus-visible::after,
+.tama.is-hit::after {
+  opacity: 1;
+}
+.tama.is-hit {
+  background: #ffd9cf;
+}
+.tama.is-hit i {
+  display: block;
+  animation: ochiru 0.33s ease-in forwards;
+}
+@keyframes ochiru {
+  25% {
+    transform: translateY(-10px) rotate(-12deg);
+  }
+  100% {
+    transform: translateY(74px) rotate(70deg);
+    opacity: 0.4;
+  }
+}
+#uMato.is-yuka .tama {
+  background: #f6e7c4;
+}
+#uYuka {
+  min-height: 52px;
+  padding: 0 8px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: #17595a;
+}
+#uYuka span {
+  margin-right: 6px;
+  font-size: 13px;
+}
+.ochi {
+  width: 44px;
+  height: 44px;
+  font: 900 26px/1 'Kana', sans-serif;
+  color: #ffe08a;
+  rotate: var(--r);
+}
+.ochi.is-out {
+  visibility: hidden;
+}
+
+/* おわり */
+#uchi.is-end #uDesk {
+  display: none;
+}
+#uEnd {
+  flex: none;
+  padding: 14px 14px max(16px, env(safe-area-inset-bottom, 0px));
+  background: var(--board);
+  color: #fff;
+  text-align: center;
+}
+#uEnd h2 {
+  margin: 0 0 10px;
+  font: 400 22px/1.3 'Moji', sans-serif;
+}
+#uEnd p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.sorry {
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.sorry figure {
+  flex: 0 1 150px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 2px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.sorry svg {
+  width: 48%;
+  max-width: 58px;
+}
+.sorry figcaption {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+#uEnd.is-spa {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.furo {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  max-height: 62%;
+  margin-bottom: 14px;
+}
+.yuge {
+  opacity: 0.8;
+  animation: yuge 2.6s calc(var(--i) * -0.7s) ease-in-out infinite alternate;
+}
+@keyframes yuge {
+  to {
+    transform: translateY(-24px);
+    opacity: 0.25;
+  }
+}
+.hi {
+  margin-bottom: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.hi .btn {
+  min-height: 54px;
+  padding: 0;
+}
+.hi small {
+  display: block;
+  font-size: 13px;
+}
+.mono-all {
+  margin-bottom: 14px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.mono-all b {
+  display: block;
+  font: 900 10px/1.2 'Kana', sans-serif;
+}
+.mono-all .mada {
+  align-self: center;
+  color: #756a52;
+}
+
+@media (max-height: 600px) and (max-aspect-ratio: 11/10) {
+  #uKanban {
+    height: 44px;
+    border-bottom-width: 7px;
+  }
+  .hito {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .hito .kao {
+    width: 46px;
+  }
+  #uKyaku {
+    gap: 3px;
+    padding-block: 3px;
+  }
+  #uSay {
+    min-height: 36px;
+    font-size: 13px;
+  }
+  .shina {
+    height: 70px;
+  }
+  #uMato {
+    height: 68px;
+  }
+  .tama,
+  #uMato .e {
+    height: 58px;
+  }
+  .tama.can::after {
+    top: 3px;
+  }
+  #uYuka {
+    min-height: 50px;
+    padding-block: 1px 5px;
+  }
+}
+/* 横長: 左に店と客、右に棚 */
+@media (min-aspect-ratio: 11/10) {
+  #app[data-screen='uchi'] #uchi {
+    display: grid;
+    grid-template: 46px minmax(0, 1fr) / minmax(0, 1fr) clamp(330px, 42vw, 620px);
+  }
+  #uBar {
+    grid-area: 1 / 2;
+  }
+  #uKanban {
+    grid-area: 1 / 1;
+  }
+  #uKyaku {
+    grid-area: 2 / 1;
+  }
+  #uDesk,
+  #uEnd {
+    grid-area: 2 / 2;
+  }
+  #uDesk {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(2px, 2vh, 20px);
+  }
+  #uEnd:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #uYuka {
+    background: none;
+  }
+  #uEnd.is-spa {
+    grid-area: 1 / 1 / 3 / 3;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 480px) {
+  .shina {
+    height: 78px;
+  }
+  .hito {
+    font-size: 13px;
+  }
+  .hito .kao {
+    width: 48px;
+  }
+}
+@media (min-width: 1000px) and (min-height: 600px) {
+  #uKyaku {
+    grid-auto-rows: minmax(60px, 124px);
+    gap: 10px;
+    padding: 12px 20px;
+  }
+  .hito {
+    gap: 16px;
+    font-size: 20px;
+  }
+  .hito .kao {
+    width: 104px;
+  }
+  .hito em {
+    width: 84px;
+    font-size: 15px;
+  }
+  .hito em svg {
+    width: 64px;
+  }
+  #uSay {
+    min-height: 60px;
+    font-size: 19px;
+  }
+  .shina {
+    height: 142px;
+  }
+  .shina b {
+    font-size: 21px;
+  }
+  #uMato {
+    height: 124px;
+  }
+  .tama {
+    width: 78px;
+    height: 88px;
+    font-size: 48px;
+  }
+  .tama.can::after {
+    inset: 8px 50% auto auto;
+    width: 70px;
+    height: 70px;
+  }
+  #uMato .e {
+    width: 88px;
+    height: 88px;
+  }
+  #uYuka span {
+    font-size: 16px;
+  }
+  #uEnd h2 {
+    font-size: 30px;
+  }
+  .mono-all b {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shina svg,
+  .e svg,
+  .yuge {
+    animation: none !important;
+  }
+}
+#card {
+  max-height: 100%;
+  overflow-y: auto;
+}
+.is-spa .row {
+  flex-wrap: wrap;
+}

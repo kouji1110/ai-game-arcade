@@ -86,6 +86,14 @@ export function reach(room, thing, n) {
   if (!mine.length) return { how: 'none' };
   return { how: mine.some((s) => s.at > n) ? 'early' : 'late' };
 }
+/** まだ早い・もうおそいとき、いつならよいか。いちばん近い時を、出来事の名前で言う */
+export function whenOf(room, thing, n) {
+  const ats = stopsOf(room).filter((s) => s.touch.includes(thing)).map((s) => s.at);
+  const later = ats.filter((a) => a > n);
+  const what = (i) => `「${room.events[i].play.replace(/。$/, '').replaceAll('「', '『').replaceAll('」', '』')}」`;
+  if (later.length) return `${what(Math.min(...later) - 1)}のすぐあとなら、できることがある。`;
+  return ats.length ? `${what(Math.max(...ats))}の前なら、できることがあった。` : '';
+}
 /** i 番めの所で手を出した部屋。前半は同じ、そのあとは別の話。手（te）は、画面の下で待っている */
 export function handRoom(room, i) {
   const s = stopsOf(room)[i];

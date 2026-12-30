@@ -1,4 +1,4 @@
-import { ENDS, ROOMS, between, calm, clean, clueOf, countDone, countEnds, handRoom, hintOf, hurts, idleOf, leaving, nextRoom, reach, refused, sorryRoom, stateAt, stopsOf, tryBack } from './logic.js';
+import { ENDS, ROOMS, between, calm, clean, clueOf, countDone, countEnds, handRoom, hintOf, hurts, idleOf, leaving, nextRoom, reach, refused, sorryRoom, stateAt, stopsOf, tryBack, whenOf } from './logic.js';
 import { PEOPLE, ROOMS as WALLS, THINGS } from './draw.js';
 import { SAYS, SPOTS, guestIn, innocents } from './guest.js';
 import { hush, sfx, sound } from './sound.js';
@@ -441,8 +441,10 @@ function touch() {
   tries++;
   sfx.no();
   const why = { early: 'まだ、早い。もう少しあとなら、できることがある。', late: 'もう、おそい。もっと前なら、できることがあった。', none: idleOf(room(), on) || 'これにさわっても、話は変わらない。' };
+  // 1回めは自分で考える。2回めからは、いつならよいかを出来事で言う
+  const when = tries > 1 && how !== 'none' ? `${how === 'early' ? 'まだ、早い。' : 'もう、おそい。'}${whenOf(room(), on, n)}` : why[how];
   choose0();
-  tell(`${name}に、手をのばした。`, why[how]);
+  tell(`${name}に、手をのばした。`, when);
   keys();
 }
 function list4() {

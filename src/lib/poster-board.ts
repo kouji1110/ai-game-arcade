@@ -95,7 +95,7 @@ export function foldAt(count: number, want: number, must: readonly number[] = []
  */
 export const FIRST = ['kabe-don', 'uchidokoro', 'oyayubi'] as const;
 /** Who hangs there once one of the three has been opened: best first, by hand, liked by strangers as well. */
-export const FIRST_NEXT = ['otta-dake', 'hatsuyume', 'hiza-neko', 'ore-kantoku', 'futon-made'] as const;
+export const FIRST_NEXT = ['super-sniper', 'otta-dake', 'hatsuyume', 'hiza-neko', 'ore-kantoku', 'futon-made'] as const;
 /** Who hangs in the three large places for this visitor: an opened one gives way to the next not yet opened, the others stay where they are. */
 export function firstFor(opened: (slug: string) => boolean): string[] {
   const waiting = FIRST_NEXT.filter((slug) => !opened(slug));

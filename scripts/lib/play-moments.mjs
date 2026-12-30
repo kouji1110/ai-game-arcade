@@ -15,6 +15,8 @@ const animal = [
 ];
 
 export const MOMENTS = {
+  // The first day: the customer has got a chair out of an ice cream; the egg is chosen, its letters stand in the sights.
+  'super-sniper': { moves: [['start'], ['wait', 400], ['css', '#uTana .shina:nth-child(1)'], ['css', '.tama:nth-child(1)'], ['wait', 500], ['css', '.hito:nth-child(1)'], ['wait', 300], ['css', '#uTana .shina:nth-child(2)'], ['wait', 300]] },
   // The rehearsal of the first talk is over; its script stands there with the answer that belongs to another question.
   'genba-no-mori': { store: { 'genba-no-mori:kiroku': { asks: {}, best: 0, shade: false, talk: { calls: { 0: 0 }, heard: ['0:20'] } } }, moves: [['start'], ['wait', 800]] },
   // Noon of the first day: 弟 has left a step in the tape, and it is just being pulled past it.
