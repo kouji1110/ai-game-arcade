@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>3分が、はかれない</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="folk.css" />
     <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
   </head>
@@ -13,11 +14,12 @@
       <section class="screen poster hung on-right own-letters" id="title" aria-label="はじめの画面" style="--sheet: #1d1830; --sheet-ink: #ffffff">
         <div class="poster-head">
           <h1>3分が、はかれない</h1>
-          <p id="lead">停電の大みそか。家にあるのは4分と7分の砂時計だけ。<br />カップめんの3分を、どうはかる？</p>
+          <p id="lead">停電の大みそか。動く時計が1つもない。<br />カップめんの3分を、どうはかる？</p>
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
-          <button class="poster-btn main" id="go"><b id="goName">台所へ行く</b><span id="goNote"></span></button>
+          <button class="poster-btn main" id="goFolk"><b>家の人ではかる</b><span id="folkNote"></span></button>
+          <button class="poster-btn" id="go"><b id="goName">台所へ行く</b><span id="goNote"></span></button>
           <button class="poster-btn" id="goMore" hidden><b>もう1品</b><span>毎回ちがう注文</span></button>
           <button class="poster-btn" id="goBox" hidden><b>シールのはがれた箱</b><span>何分か当てる</span></button>
           <div class="poster-row">
@@ -42,6 +44,20 @@
           </div>
           <button id="wait"><b>待つ</b><span id="waitNote"></span></button>
           <button id="know" hidden><b>何分か、分かった</b></button>
+        </div>
+      </main>
+      <main id="folk" aria-label="家の人ではかる">
+        <header class="folk-bar">
+          <button class="icon" id="folkHome" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <p id="folkWhere"></p>
+        </header>
+        <div id="folkKitchen"><svg id="folkRoom" viewBox="0 0 400 268" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg><p id="folkSay" role="status" aria-live="polite"></p></div>
+        <div id="folkRows"></div>
+        <div id="folkHand">
+          <div id="folkDishes"></div>
+          <button id="folkWait"><b>待つ</b><span>だれかが終わるまで</span></button>
+          <button class="folk-tool" id="folkAgain">はじめから</button>
+          <button class="folk-tool" id="folkHint">ヒント</button>
         </div>
       </main>
       <div id="over" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>

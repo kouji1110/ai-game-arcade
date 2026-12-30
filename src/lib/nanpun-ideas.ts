@@ -44,7 +44,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:kousui-kakuritsu', min: 5, feel: 'think', say: { hitori: '「50%」は0点です。空を見て、どこまで言い切りますか。', futari: '雨か晴れかで意見が割れたら、あいだの数字にします。', minna: '全員が数字を言ってから、まん中の人の数字にします。' } },
   { ref: 'game:kotei-yukigassen', min: 4, feel: 'action', say: { hitori: 'はずれた雪は相手の壁に。相手が立つのを待って投げます。', futari: '1試合ずつ交代。見ている人は「いま立った！」と教える係です。' } },
   { ref: 'game:juubyou-damatte', min: 2, feel: 'action', laugh: true, say: { hitori: '10秒を数えるだけ。でも、ばあちゃんが買い物の数を言ってきます。', kodomo: '数えるあいだ、ねこがボタンで寝たり、校長先生がじゃまをしたり。', futari: '1人が数えて、もう1人も横から数字を言ってじゃまします。' } },
-  { ref: 'game:sanpun-hakarenai', min: 5, feel: 'think', say: { hitori: '3分の砂時計だけがありません。4分と7分で、カップめんを作ります。', futari: '「ここで返す」を、1回ずつ交代で決めます。', kodomo: '砂時計を押すと、くるっと返ります。砂が落ちるのを見ているだけでも。' } },
+  { ref: 'game:sanpun-hakarenai', min: 5, feel: 'think', say: { hitori: '動く時計が1つもありません。家族の長話と歌で、カップめんの3分をはかります。', futari: '「だれを動かすか」を、1回ずつ交代で決めます。', kodomo: '押すと妹が歌いだして、お父さんは神社へ歩いていきます。' } },
   { ref: 'game:aiaigasa', min: 5, feel: 'action', say: { hitori: '小さい傘で、相手をぬらさずに送ります。自分の肩は、ないしょで。', futari: '1人が傘を動かし、もう1人が「いま見る！」と教えます。', kodomo: '指でなぞって傘を動かすだけ。犬もカメも入ります。' } },
   { ref: 'game:tsukkomi', min: 3, feel: 'read', laugh: true, say: { hitori: '漫才の相方に1回だけつっこみます。1本1分。待つほど話がおかしくなります。', futari: '同じネタを順番に。どこでつっこむかが、人によってちがいます。' } },
   { ref: 'game:kabe-don', min: 15, feel: 'think', laugh: true, say: { hitori: 'となりの人と、かべをたたく音だけで話します。返事しだいで大根がとどきます。', futari: '聞こえた音の意味を、先に1人ずつ言ってから返事をします。' } },

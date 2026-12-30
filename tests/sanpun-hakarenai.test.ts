@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EXTRA, LEVELS, extra } from '../public/play/sanpun-hakarenai/levels.js';
 import { BOXES, another } from '../public/play/sanpun-hakarenai/boxes.js';
 import { begin, look, plan, split, stay, turnAll } from '../public/play/sanpun-hakarenai/fuda.js';
 import { cold, done, flip, fresh, pass, solve, touch, until } from '../public/play/sanpun-hakarenai/logic.js';
+
+import { act, begin as open, can, pass as go, solve as bySomebody, until as next } from '../public/play/sanpun-hakarenai/hito.js';
 
 const walk = (lv: any, path: [string, number][]) => {
   let s = fresh(lv);
@@ -114,5 +117,37 @@ describe('3分が、はかれない', () => {
       expect(EXTRA.some(([name]) => name === lv.dishes[0].name)).toBe(true);
     }
     expect(solve({ glasses: [4], dishes: [{ min: 3 }] })).toBeNull();
+  });
+});
+
+describe('人ではかる', () => {
+  const jii = ['jii', 7], imouto = ['imouto', 4], chichi = ['chichi', 12];
+  const night = readFileSync('public/play/sanpun-hakarenai/folk.js', 'utf8');
+  const orders = [...night.matchAll(/folk: HOME(\.slice\(0, 2\))?, dishes: \[(.*)\], best: (\d+)/g)].map((m) => ({ folk: m[1] ? [jii, imouto] : [jii, imouto, chichi], dishes: [...m[2]!.matchAll(/pot\('([^']+)', (\d+)/g)].map((d) => ({ name: d[1], min: Number(d[2]) })), best: Number(m[3]) }));
+  it('sends the father home in the time he has walked', () => {
+    let s = act(open({ folk: [imouto, chichi], dishes: [] }), 0);
+    s = go(act(s, 1), next(s));
+    expect(s.time).toBe(4);
+    s = act(s, 1);
+    expect(next(s)).toBe(4);
+    expect(can(s.p[1])).toBe(null);
+    expect(can(s.p[0])).toBe(null); // she sings once only
+  });
+  it('lets the grandfather begin again, whether he ends or is stopped', () => {
+    let s = act(open({ folk: [jii, imouto], dishes: [] }), 1);
+    s = act(go(s, next(s)), 0);
+    expect(s.p[0]).toMatchObject({ left: 7, gone: 0 });
+    s = go(s, 7);
+    expect([s.time, s.p[0].left]).toEqual([11, 7]);
+  });
+  it('has seven orders, each done no faster than `best`', () => {
+    expect(orders).toHaveLength(7);
+    for (const o of orders) expect([o.dishes, bySomebody(o)?.time]).toEqual([o.dishes, o.best]);
+    // the last one cannot be done without calling him back, nor without stopping the story
+    expect(bySomebody(orders[6]!, undefined, 'call')).toBeNull();
+    expect(bySomebody(orders[6]!, undefined, 'stop')).toBeNull();
+  });
+  it('can measure every minute from 1 to 16', () => {
+    for (let min = 1; min <= 16; min++) expect(bySomebody({ folk: [jii, imouto, chichi], dishes: [{ min }] })).not.toBeNull();
   });
 });

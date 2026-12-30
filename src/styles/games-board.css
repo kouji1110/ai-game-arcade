@@ -603,6 +603,10 @@ html:has(.gf:not([hidden])) {
   margin-top: 56px;
 }
 
+.games-away {
+  margin-top: 28px;
+}
+
 .pb.is-few .pb-end.pb-end {
   --span: var(--e4);
 }

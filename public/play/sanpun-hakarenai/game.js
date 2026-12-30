@@ -3,6 +3,7 @@ import { FROM, LEVELS, extra } from './levels.js';
 import { BOXES, another } from './boxes.js';
 import { begin, moving, plan, stay, turnAll } from './fuda.js';
 import { LOOK, dish, glass, paintGlass, room, sizeOf } from './draw.js';
+import { folk } from './folk.js';
 import { hush, sandFor, sfx, sound } from './sound.js';
 
 const SLUG = 'sanpun-hakarenai';
@@ -161,6 +162,7 @@ function open(i, made = null) {
   missed = asked = false;
   waits = 0;
   app.dataset.screen = 'play';
+  $('folkRoom').innerHTML = '';
   $('over').hidden = true;
   start();
 }
@@ -377,6 +379,11 @@ function card(html, on) {
   ($('card').querySelector('.main') ?? $('card').querySelector('button'))?.focus({ preventScroll: true });
 }
 const shut = () => ($('over').hidden = true);
+function tell(text) {
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin);
+  } catch { /* ひとりで開いている */ }
+}
 function win() {
   busy = true;
   const best = s.time <= (lv.best ?? 99) && !lv.quiz ? 2 : 1;
@@ -394,9 +401,7 @@ function win() {
   const set = joined(lv.glasses.flat()).map(nameOf).join('と');
   const seen = lv.glasses.flat().filter((t) => t).map(nameOf).join('と');
   const ask = lv.quiz ? `シールのはがれた砂時計は、${lv.cases.map(minutes).join('か、')}。\n${seen ? `${seen}の砂時計とくらべて` : 'はがれた砂時計どうしをくらべて'}、${waits}回待って当てました${asked ? '（ヒントあり）' : ''}。\nあてずっぽうは、かならずはずれます。どうくらべる？` : last ? '停電の大みそか。4分と7分の砂時計だけで、年明けをちょうどに言えました。' : `${set}の砂時計だけで、${lv.dishes.map((x) => `${x.name}の${x.min}分`).join('と')}をはかれました。どうやるか、分かりますか？`;
-  try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: ask }, location.origin);
-  } catch { /* ひとりで開いている */ }
+  tell(ask);
   const how = lv.quiz ? `${minutes(all[0].c)}でした。${waits}回待って、1つに決まりました。${waits > lv.best ? `${lv.best}回で決まるやり方もあります。` : asked ? '' : 'いちばん少ない回数です。'}` : best === 2 ? `${s.time}分でできました。いちばん早いやり方です。` : `${s.time}分でできました。${lv.best}分でできるやり方もあります。`;
   const boxed = inBox();
   const rest = boxed && BOXES.findIndex((_, i) => !kept.box[i]);
@@ -448,8 +453,11 @@ function title() {
   shut();
   const n = next();
   const any = Object.keys(kept.done).length > 0;
+  const f = kept.folk ?? { got: {} };
+  const [k, all] = [Object.keys(f.got).length, 7];
+  $('folkNote').textContent = f.end ? '1分から16分まで' : k ? `${Math.min(k + 1, all)}品め` : '';
   $('goName').textContent = !any ? '台所へ行く' : n < 0 ? 'もう1品' : 'つづき';
-  $('goNote').textContent = !any ? '' : n < 0 ? '毎回ちがう注文' : `${n + 1}品め`;
+  $('goNote').textContent = !any ? '13品のパズル' : n < 0 ? '毎回ちがう注文' : `${n + 1}品め`;
   $('goMore').hidden = !any || n < 0;
   $('goBox').hidden = !any;
   if (kept.box[9] && !kept.box[10]) $('goBox').lastElementChild.textContent = 'もう1つある';
@@ -463,6 +471,8 @@ const mute = () => {
 };
 const swap = () => ((kept.mute = !kept.mute), keep(), mute());
 
+const people = folk({ app, card, shut, title, kept, keep, tell, still, sand: () => open(Math.max(0, next())) });
+$('goFolk').addEventListener('click', people.go);
 $('go').addEventListener('click', () => (next() < 0 ? more() : open(next())));
 $('goMore').addEventListener('click', () => more());
 $('goBox').addEventListener('click', boxList);
@@ -490,6 +500,7 @@ addEventListener('keydown', (e) => {
     if (k === 'escape' && $('card').querySelector('[data-do=shut]')) shut();
     return;
   }
+  if (app.dataset.screen === 'folk') return void (document.getElementById('folk').classList.contains('is-end') || (people.key(k) && e.preventDefault()));
   if (app.dataset.screen !== 'play') return;
   if (k === 'escape') return title();
   if (/^[1-9]$/.test(k) && units[k - 1]) turn(k - 1);
