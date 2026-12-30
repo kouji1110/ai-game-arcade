@@ -7,6 +7,13 @@ import {
 } from '../../lib/kanransha-mawasu';
 
 const WHEEL = { x: 200, y: 178, r: 130 };
+/** Where in the town the lost thing hangs, by day and search: middle and width of the piece shown. Father walks about: no picture of him. */
+const SPOTS: Record<string, readonly [number, number, number]> = {
+  '0-0': [1712, 150, 230], '0-1': [2244, 104, 230], '0-3': [1400, 322, 190],
+  '1-0': [1318, 86, 230], '1-1': [752, 286, 190], '1-3': [1902, 272, 190],
+};
+/** What it was found on or among. */
+const SETTING: readonly string[] = ['antenna', 'oshibori', 'oke'];
 type Mode = 'play' | 'found' | 'ask' | 'ride' | 'over';
 
 export function openBooth(signal: AbortSignal): void {
@@ -148,7 +155,7 @@ export function openBooth(signal: AbortSignal): void {
     next.hidden = mode === 'play' || mode === 'over' || mode === 'ask';
     el('choices').hidden = mode !== 'ask';
     hint.hidden = mode === 'ride' || mode === 'ask';
-    el('gift').toggleAttribute('hidden', mode !== 'found' || asked);
+    for (const g of ['gift', 'spot']) el(g).toggleAttribute('hidden', mode !== 'found' || asked);
     leftLabel.textContent = mode === 'play' ? (e.left ? `暗くなるまで\nあと${e.left}回止められる` : '暗くなりました') : '';
     night.setAttribute('opacity', String(mode === 'play' ? 1 - e.left / s.stops : 0));
     if (mode === 'ride' || mode === 'ask') return;
@@ -212,6 +219,34 @@ export function openBooth(signal: AbortSignal): void {
 
   /* ---------- the wheel ---------- */
   const busy = () => held() || moving() || Math.abs(swing) > 0.05 || Math.abs(spin) > 0.2;
+  /** Whoever found it sees the place itself. Of the town only that much, and nothing that somebody still looks for. */
+  const showSpot = (id: ThingId) => {
+    const at = e.home === null ? SPOTS[`${day}-${e.search}`] : undefined;
+    const box = el('spot');
+    box.replaceChildren();
+    el('gift-road').toggleAttribute('display', false);
+    el('gift-what').toggleAttribute('display', false);
+    // On foot beside what was taken home; from the shoulders up, looking, where the place itself is shown.
+    el('gift-body').setAttribute('transform', at ? 'translate(4 98)' : 'translate(34 62)');
+    if (!at) return;
+    const [x, y, size] = at;
+    // Its own names for clip paths: those of the hidden town cannot be used from here.
+    box.innerHTML = town.outerHTML.replaceAll('mwt-', 'mws-').replaceAll('mws-turn', 'mwt-turn').replaceAll('mws-cat', 'mwt-cat').replaceAll('mws-lamp', 'mwt-lamp');
+    const gone: readonly string[] = goneFrom(past(), day);
+    const piece = box.querySelector('svg')!;
+    piece.removeAttribute('data-mw-town');
+    piece.setAttribute('aria-hidden', 'true');
+    piece.setAttribute('viewBox', `${x - size / 2} ${y - size / 2} ${size} ${size}`);
+    piece.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    for (const t of piece.querySelectorAll<SVGGElement>('[data-mw-thing], [data-mw-day]')) {
+      const other = t.dataset.mwDay !== undefined && t.dataset.mwDay !== String(day);
+      const thing = t.dataset.mwThing;
+      t.style.display = other || (thing !== undefined && thing !== id && (gone.includes(thing) || !SETTING.includes(thing))) ? 'none' : '';
+      t.removeAttribute('data-mw-thing');
+      t.removeAttribute('data-mw-day');
+    }
+    for (const g of ['gift-road', 'gift-what']) el(g).setAttribute('display', 'none');
+  };
   const stopped = () => {
     finger = key = latched = false;
     auto = null;
@@ -223,7 +258,8 @@ export function openBooth(signal: AbortSignal): void {
       const home = homeWith(e);
       el('gift-who').innerHTML = FACES[SEEKERS[e.search]!];
       el('gift-what').innerHTML = THINGS[home.id];
-      el('gift').setAttribute('aria-label', `${search().who}が、${home.name}と帰っていく絵`);
+      el('gift').setAttribute('aria-label', e.home === null ? `${search().who}が、${home.name}を見つけた絵` : `${search().who}が、${home.name}と帰っていく絵`);
+      showSpot(home.id);
       if (byKeys) requestAnimationFrame(() => next.focus({ preventScroll: true }));
     }
     speak();

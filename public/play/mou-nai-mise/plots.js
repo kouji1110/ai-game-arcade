@@ -2,13 +2,13 @@
 import { at, box, circ, cls, down, hisashi, hito, kawara, line, mado, noren, poly, ring, row, word } from './pen.js';
 
 /* いまの色 */
-const G = { wall: '#cfd5d5', pale: '#e1e4e1', mid: '#aeb9bd', dark: '#63727b', deep: '#3e4b54', glass: '#a3b9c3', shine: '#bfd0d6', white: '#f0f2ef' };
+export const G = { wall: '#cfd5d5', pale: '#e1e4e1', mid: '#aeb9bd', dark: '#63727b', deep: '#3e4b54', glass: '#a3b9c3', shine: '#bfd0d6', white: '#f0f2ef' };
 /* むかしの色 */
-const O = { wood: '#8f4c33', dark: '#4b2a2c', cream: '#f4d398', lit: '#ffdb7a', red: '#d6432e', green: '#2e7d64', navy: '#2c3763', brick: '#b65b3c', tile: '#4f5674', tile2: '#363c58', ink: '#3a2028' };
+export const O = { wood: '#8f4c33', dark: '#4b2a2c', cream: '#f4d398', lit: '#ffdb7a', red: '#d6432e', green: '#2e7d64', navy: '#2c3763', brick: '#b65b3c', tile: '#4f5674', tile2: '#363c58', ink: '#3a2028' };
 /** 昼のガラス戸 */
-const door = (x, w, h, c = G.dark) => box(x, 0, w, h, c) + box(x + 5, 5, w - 10, h - 10, G.glass) + box(x + w / 2 - 1.5, 0, 3, h, c);
+export const door = (x, w, h, c = G.dark) => box(x, 0, w, h, c) + box(x + 5, 5, w - 10, h - 10, G.glass) + box(x + w / 2 - 1.5, 0, 3, h, c);
 const shoji = (x, w, h, a = 4, b = 4) => mado(x, 0, w, h, O.lit, O.dark, a, b);
-const bulb = (x, e) => line(O.ink, 2, x, e + 16, x, e) + circ(x, e - 5, 6, '#fff3c4') + circ(x, e - 5, 17, '#ffdb7a55');
+export const bulb = (x, e) => line(O.ink, 2, x, e + 16, x, e) + circ(x, e - 5, 6, '#fff3c4') + circ(x, e - 5, 17, '#ffdb7a55');
 const dog = (c, c2) => `<path fill="${c}" d="M-44 -50Q-46 -62 -30 -62L12 -62L22 -84L30 -76L36 -88L42 -76Q58 -74 60 -64Q58 -56 44 -56L34 -40L34 0L24 0L22 -28L-22 -28L-26 0L-36 0L-36 -34Z"/><circle cx="42" cy="-69" r="2.6" fill="${c2}"/><circle cx="59" cy="-66" r="3.6" fill="${c2}"/><path class="tail" d="M-42 -56Q-62 -66 -58 -86" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round"/>`;
 /** 柿の木。葉はなく、枝だけ */
 const kaki = (c) => poly(c, -13, 0, 13, 0, 8, 90, -7, 90) + line(c, 13, 0, 84, -8, 150, 4, 214, -4, 268) + line(c, 8, -5, 120, -52, 168, -92, 176) + line(c, 7, -6, 158, 46, 208, 84, 214) + line(c, 6, 0, 206, -40, 244, -58, 246) + line(c, 5, -42, 162, -58, 206) + line(c, 5, 36, 200, 44, 242) + line(c, 4, -2, 250, 22, 284) + line(c, 4, -84, 176, -112, 162) + line(c, 4, 74, 213, 104, 200) + line(c, 4, -2, 262, -16, 296);

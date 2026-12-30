@@ -113,6 +113,7 @@ export const GAME_LETTERS = [
   { slug: 'ato-go-miri', file: 'lip', font: 'yusei-magic', weight: 400, more: said('ato-go-miri', ['index.html', 'game.js', 'stages.js']) + '.。、（）「」！' },
   { slug: 'mou-nai-mise', file: 'decol', font: 'kaisei-decol', weight: 700, more: shopSigns() },
   { slug: 'mou-nai-mise', file: 'koe', licence: 'decol', font: 'kaisei-decol', weight: 700, more: grannyOnly() },
+  { slug: 'mou-nai-mise', file: 'shimai', licence: 'decol', font: 'kaisei-decol', weight: 700, more: sistersOnly() },
   // Three files, because one would be 68KB. Never game-letters-fill.py: it takes out what upright type needs.
   { slug: 'oyayubi', file: 'hon', font: 'zen-antique', weight: 400, more: peeked(0) },
   { slug: 'oyayubi', file: 'hon2', licence: 'hon', font: 'zen-antique', weight: 400, more: peeked(1) },
@@ -250,6 +251,11 @@ function shopSigns() {
 function grannyOnly() {
   const have = shopSigns();
   return [...said('mou-nai-mise', ['streets.js', 'kaeri.js'])].filter((c) => !have.includes(c)).join('');
+}
+/** the walk with two sisters: only what the two other cuts lack */
+function sistersOnly() {
+  const have = shopSigns() + grannyOnly();
+  return [...`${said('mou-nai-mise', ['shimai.js', 'shimai-plots.js'])}ATM`].filter((c) => !have.includes(c)).join('');
 }
 /** 落とし物係 (予測変換しか使えない): the faces are made of letters; names, headings and buttons wear them too. */
 function otoshi() {
