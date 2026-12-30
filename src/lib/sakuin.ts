@@ -64,7 +64,7 @@ const TEXT = `
 たぬき|たぬき|通ると「た」がぬける>games/tanuki-ga-tooru; 宴会に2匹まざっている>games/yoyaku-gomei
 てがみ|手紙|本音をたてにかくす>tools/tegami; かくれた本音を読む>games/tateyomi; 折って「会いたい」にする>games/otta-dake; ドアに貼ってやりとりする>stories/fuzaihyou-no-ura
 てぶくろ|手袋|左だけが2つ見つかる>mysteries/uso/tebukuro; 毎週木曜にとどく>stories/shuuten-no-wasuremono-01
-てれび|テレビ|切っているあいだ中の人が休む>games/terebi; 文句を言うと監督が帰ってしまう>games/ore-kantoku; 3秒おくれて声がとどく>games/genba-no-mori
+てれび|テレビ|切っているあいだ中の人が休む>games/terebi; 文句を言うと監督が帰ってしまう>games/ore-kantoku; 返事が1問おくれてとどく>games/genba-no-mori
 てん|点「、」|1つ打って貼り紙の意味を変える>games/uchidokoro
 でんしゃ|電車|1本の線路ですれちがう>games/daiya; となりの人の本を横目で読む>games/oyayubi|駅
 でんわ|電話|解約した母の番号からかかってくる>stories/haha-chigau-hito; トミさんに相づちを打つ>games/nagadenwa; 毎晩8時にまちがえる>mysteries/uso/hachiji; 住所を言えない>stories/tabakoya-no-kado

@@ -2,6 +2,7 @@ import { DT, ask, grow, later, plan, start, step, why } from './sim.js';
 import { LIVE, SPOTS } from './spots.js';
 import { flowers, label, paint, size } from './draw.js';
 import { play, sound } from './sound.js';
+import { interviews } from './talk-play.js';
 
 const SLUG = 'genba-no-mori';
 const KEY = `${SLUG}:kiroku`;
@@ -13,10 +14,10 @@ const pen = view.getContext('2d');
 const REPLY = { jump: 'はい、とびます！', duck: 'はい、ふせます！', stop: 'はい、とまります！', go: 'はい、すすみます！', busy: 'いま、手がはなせません！' };
 const DOWN = { jump: 'はい、とびます！', duck: 'はい、ふせています！', stop: 'はい、とまっています！' };
 
-let kept = { asks: {}, best: 0, shade: false };
+let kept = { asks: {}, best: 0, shade: false, talk: {} };
 try {
   const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-  if (raw && typeof raw === 'object') kept = { asks: raw.asks && typeof raw.asks === 'object' ? raw.asks : {}, best: Number(raw.best) || 0, shade: raw.shade === true };
+  if (raw && typeof raw === 'object') kept = { asks: raw.asks && typeof raw.asks === 'object' ? raw.asks : {}, best: Number(raw.best) || 0, shade: raw.shade === true, talk: raw.talk && typeof raw.talk === 'object' ? raw.talk : {} };
 } catch {
   /* はじめての人 */
 }
@@ -24,7 +25,8 @@ const save = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(kept));
     const n = SPOTS.filter((_, i) => kept.asks[i]).length;
-    const bits = [n ? `中継 ${n}/${SPOTS.length}` : '', kept.best ? `生中継 ${kept.best}m` : ''].filter(Boolean);
+    const t = Object.keys(kept.talk.done ?? {}).length;
+    const bits = [t ? `インタビュー ${t}/7` : '', n ? `中継 ${n}/${SPOTS.length}` : '', kept.best ? `生中継 ${kept.best}m` : ''].filter(Boolean);
     if (bits.length) localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: bits.join('・'), updatedAt: Date.now() }));
   } catch {
     /* 残せなくても遊べる */
@@ -250,8 +252,11 @@ function report(text, big) {
   } catch {
     /* 絵なしで送る */
   }
+  post(text, image);
+}
+function post(text, image, hash) {
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `現場の森さん、とんで！\n${text}`, ...(image ? { image } : {}) }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `現場の森さん、とんで！\n${text}`, ...(image ? { image } : {}), ...(hash ? { hash } : {}) }, location.origin);
   } catch {
     /* ひとりで開いている */
   }
@@ -275,7 +280,7 @@ function showList() {
   sheet(`<h2>中継先</h2><div class="list">${SPOTS.map((p, i) => `<button data-i="${i}" ${all || kept.asks[i] || i === upto ? '' : 'disabled'}>${p.name}<small>${p.delay}秒おくれ${kept.asks[i] ? `・お願い${kept.asks[i]}回` : ''}</small></button>`).join('')}</div><button class="btn" data-close>とじる</button>`);
 }
 function showHelp() {
-  sheet(`<h2>遊び方</h2><p>あなたはテレビのスタジオにいます。現場の森さんは、歩きながら中継しています。</p><p>穴の前で「とんで」、低い看板の前で「ふせて」。声は衛星をまわって、決まった秒数だけおくれてとどきます。取り消しは、できません。</p><p>ぬかるみではゆっくり、犬がいるとはやく歩きます。踏切は、丸が緑のあいだだけ通れます。「とまれ」と「すすめ」で待てます。</p><p>黒い影が出る中継先では、影が「おくれてとどいた時の森さん」です。</p><button class="btn main" data-close>とじる</button>`);
+  sheet(`<h2>遊び方</h2><p>「インタビュー」は、質問の順をならべかえます。返事が1問おくれて聞こえても、話が合う順に。さいごの質問の返事は放送されません。</p><p>「とんで！ ふせて！」は、穴の前で「とんで」、低い看板の前で「ふせて」。声は決まった秒数だけおくれてとどき、取り消せません。</p><p>ぬかるみではゆっくり、犬がいるとはやく歩きます。踏切は、丸が緑のあいだだけ通れます。</p><button class="btn main" data-close>とじる</button>`);
 }
 $('over').addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -284,10 +289,13 @@ $('over').addEventListener('click', (e) => {
 });
 function home() {
   mode = 'off';
+  talk.stop();
   app.dataset.screen = 'title';
   notes();
 }
+const talk = interviews({ app, kept, save, report: post, sheet, closeSheet, home });
 function notes() {
+  $('talkNote').textContent = talk.note();
   const i = nextSpot();
   const all = SPOTS.every((_, k) => kept.asks[k]);
   $('goNote').textContent = all ? `${SPOTS.length}か所、ぜんぶ中継ずみ` : `${i + 1}か所め・${SPOTS[i].name}`;
@@ -298,7 +306,8 @@ function mute() {
   for (const id of ['sound', 'titleSound']) $(id).setAttribute('aria-pressed', String(sound.on));
   $('titleSound').textContent = sound.on ? '音 入' : '音 切';
 }
-$('go').addEventListener('click', () => begin(nextSpot()));
+$('go').addEventListener('click', () => talk.begin());
+$('goWalk').addEventListener('click', () => begin(nextSpot()));
 $('goLive').addEventListener('click', () => begin(-1));
 $('goList').addEventListener('click', showList);
 $('goHelp').addEventListener('click', showHelp);
@@ -306,8 +315,12 @@ $('home').addEventListener('click', home);
 $('sound').addEventListener('click', mute);
 $('titleSound').addEventListener('click', mute);
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') return $('over').hidden ? home() : closeSheet();
+  if (e.key === 'Escape') return !$('over').hidden ? closeSheet() : app.dataset.screen === 'talk' && talk.unhold() ? undefined : home();
   if (e.key === 'm' || e.key === 'M') return mute();
+  if (app.dataset.screen === 'talk' && talk.waiting() && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    return talk.skip();
+  }
   if (app.dataset.screen !== 'play' || !$('over').hidden) return;
   const onButton = document.activeElement?.closest?.('button');
   const k = { ArrowUp: 'jump', w: 'jump', ArrowDown: 'duck', s: 'duck', ArrowLeft: 'stop', ArrowRight: 'stop' }[e.key] ?? (!onButton && { ' ': 'jump', Enter: 'stop' }[e.key]);
@@ -319,4 +332,5 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('resize', () => app.dataset.screen === 'play' && fit());
 notes();
+talk.arrived();
 requestAnimationFrame(frame);

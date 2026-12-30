@@ -40,6 +40,12 @@ export const play = {
   fall: () => tone(620, 70, 0.75, 0.2, 'triangle'),
   bump: () => tone(160, 60, 0.18, 0.4, 'square'),
   off: () => tone(1000, 1000, 0.5, 0.06),
+  ring() {
+    for (let i = 0; i < 10; i += 1) tone(i % 2 ? 1320 : 1580, i % 2 ? 1320 : 1580, 0.05, 0.09, 'square', i * 0.055);
+  },
+  knock() {
+    for (const d of [0, 0.24, 0.48]) tone(190, 90, 0.09, 0.5, 'triangle', d);
+  },
   done() {
     [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.2, 0.14, 'triangle', i * 0.11));
   },

@@ -130,7 +130,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:oriru-eki', min: 6, feel: 'think', say: { hitori: '毎朝の電車です。降りる駅を覚えていって。', kodomo: '持っている物で、降りる駅が分かることも。', futari: 'どの人が次に降りるか、1人ずつ予想して。' } },
   { ref: 'game:ore-nara-mahjong', min: 4, feel: 'think', laugh: true, say: { hitori: 'テレビのプロに文句を言ったら、席をかわらされます。1局4分。麻雀を知らなくても大丈夫。', futari: '1人がプロの味方、1人が「俺なら」の人。1000回やって、どっちが正しかったか。' } },
   { ref: 'game:ore-kantoku', min: 5, feel: 'think', laugh: true, say: { hitori: 'テレビの監督に文句を言ったら、残り30分をまかされます。1試合5分。', futari: '1人が選手を置き、1人が文句を言います。500回やって、どっちが正しかったか。' } },
-  { ref: 'game:genba-no-mori', min: 3, feel: 'action', laugh: true, say: { hitori: '声が3秒おくれてとどく人を穴の前でとばせます。', futari: '1人が目をつぶって「とんで」と言い、1人がボタンを押す。', kodomo: 'あかいかっぱの人に「とんで」とたのみます。落ちても、へんじをします。' } },
+  { ref: 'game:genba-no-mori', min: 6, feel: 'think', laugh: true, say: { hitori: '中継の返事が1問おくれます。「店長さんはどんな人ですか」「はい。まだあたたかいです」。', futari: '1人が質問を、1人が森さんの返事を声に出して読みます。', kodomo: 'あかいかっぱの人に「とんで」とたのみます。落ちても、へんじをします。' } },
   { ref: 'game:suberu-koto-ni', min: 5, feel: 'think', laugh: true, say: { hitori: '「すべる」の看板を置くと、床が本当にすべります。', kodomo: 'かんばんをおくと、あるいている人がすべったり、はねたりします。', futari: '1人が看板を置き、1人が何が起きるかを先に言います。' } },
   { ref: 'game:makura-nage', min: 10, feel: 'think', laugh: true, say: { hitori: '旅館のまくら投げ。次の部屋の相手は、さっきのあなたのまねをします。', futari: '1人が1つの部屋で勝ち、もう1人がその動きと戦う。', kodomo: 'こけしに、まくらをぽんと当てます。つぎのこけしは、まねっこです。' } },
   { ref: 'game:mou-nai-mise', min: 5, feel: 'think', say: { hitori: 'おばあちゃんの電話の道案内。目印の店は、もう1つもありません。', futari: '1枚の町をのぞきこんで、「ここ、昔は何屋だった？」を言いあう。' } },

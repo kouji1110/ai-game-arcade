@@ -358,7 +358,7 @@ export function paint(c, z, s, v) {
   }
   man(s, z.left, false);
   c.restore();
-  satellite(c, z);
+  if (!v.plain) satellite(c, z);
   for (const q of v.call ? [v.call] : s.queue) {
     const wait = q.at - (v.call ? v.now : s.t);
     if (q.echo && wait > s.spot.echo) continue;
@@ -446,4 +446,22 @@ export function flowers(c, W, H) {
     for (let k = 0; k < 5; k += 1) dot(c, x + Math.cos(k * 1.257) * r, y + Math.sin(k * 1.257) * r, r * 0.62, i % 2 ? CREAM : '#f6c9b4');
     dot(c, x, y, r * 0.5, '#f7c52d');
   }
+}
+/** スタジオのドアがあいて、森さんが立っている */
+export function doorway(c, z) {
+  const { W, H } = z;
+  const h = Math.min(H * 0.62, W * 1.1);
+  const w = h * 0.52;
+  const x = (W - w) / 2;
+  const y = H * 0.94 - h;
+  c.fillStyle = '#100e1a';
+  c.fillRect(0, 0, W, H);
+  poly(c, [[x, y + h], [x + w, y + h], [x + w * 1.5, H], [x - w * 0.5, H]], '#6a6458');
+  c.fillStyle = CREAM;
+  c.fillRect(x, y, w, h);
+  c.save();
+  c.translate(W / 2 - w * 0.04, y + h);
+  c.scale(h / 2.5, h / 2.5);
+  mori(c, 'stand', 0);
+  c.restore();
 }

@@ -15,6 +15,8 @@ const animal = [
 ];
 
 export const MOMENTS = {
+  // The rehearsal of the first talk is over; its script stands there with the answer that belongs to another question.
+  'genba-no-mori': { store: { 'genba-no-mori:kiroku': { asks: {}, best: 0, shade: false, talk: { calls: { 0: 0 }, heard: ['0:20'] } } }, moves: [['start'], ['wait', 800]] },
   // Noon of the first day: 弟 has left a step in the tape, and it is just being pulled past it.
   'tape-no-hashi': { store: { 'tape-no-hashi:ie': { now: { day: 0, cast: ['otouto', 'baba', 'neko', 'chichi'], i: 1, log: [{ id: 'otouto', who: '弟', how: 'half', ok: true, end: '' }], long: 105, e: Array.from({ length: 40 }, (_, k) => (k < 16 ? 16 : 11)), fold: [16, 40], marks: [] } } }, moves: [['start'], ['wait', 600], ['drag', [[215, 385], [215, 420], [215, 470], [215, 540]], 700], ['wait', 300]] },
   // The third order: the song has ended, the father is walking to the shrine.
