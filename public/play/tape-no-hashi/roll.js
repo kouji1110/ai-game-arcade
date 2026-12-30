@@ -23,13 +23,13 @@ export function make(shape = () => 0, more = {}) {
 export const copy = (r) => ({ ...r, e: [...r.e], lift: [...r.lift], fold: r.fold && [...r.fold], marks: r.marks.map((m) => ({ ...m })) });
 
 /** つめで横にこする。p = 1周の中の場所、c0〜c1 = 列。返すのは、かかった列の数 */
-export function rub(r, p, c0, c1) {
+export function rub(r, p, c0, c1, by = 0.5) {
   const [a, b] = [Math.max(0, Math.floor(Math.min(c0, c1))), Math.min(K - 1, Math.floor(Math.max(c0, c1)))];
   let hit = 0;
   for (let k = a; k <= b; k++) {
     if (Math.abs(gap(p, r.e[k])) > NAIL) continue;
     hit++;
-    r.lift[k] = Math.min(1, r.lift[k] + 0.5);
+    r.lift[k] = Math.min(1, r.lift[k] + by);
   }
   return hit;
 }
@@ -111,6 +111,7 @@ export function pull(r, t, cm, steer = 0, speed = 0) {
     const fast = Math.max(0, speed - 30 / r.soft) * 0.07;
     const side = Math.max(0, Math.abs(steer) - 0.6) * 2.2;
     t.worn = Math.max(0, t.worn + h * (fast + side * r.soft - 0.25));
+    if (fast || side) t.why = fast > side * r.soft ? 'fast' : 'side';
     if (t.worn > 1) {
       t.worn = 0;
       if (steer > 0 || (steer === 0 && t.from % 1 > 0.5)) t.a += 2.2;
@@ -127,6 +128,8 @@ export function pull(r, t, cm, steer = 0, speed = 0) {
       seen.add('snap');
     }
   }
+  // さけて残ったところは、また貼りつく
+  for (let k = 0; k < K; k++) if (k + 0.5 < t.a || k + 0.5 > t.b) r.lift[k] = 0;
   r.fold = null;
   wipe(r);
   return seen;

@@ -121,7 +121,7 @@ export const GAME_LETTERS = [
   { slug: 'terebi', file: 'telop', font: 'rocknroll-one', weight: 400, more: said('terebi', ['index.html', 'game.js', 'words.js', 'draw.js', 'logic.js']) + '0123456789/NEWS。、？！…「」' },
   { slug: 'tsukkomi', file: 'box', font: 'dela-gothic-one', weight: 400, more: said('tsukkomi', ['index.html', 'game.js', 'own.js']) + shouts() + '0123456789。、？！：／「」' },
   { slug: 'kabe-don', file: 'reggae', font: 'reggae-one', weight: 400, more: said('kabe-don', ['index.html', 'game.js', 'logic.js', 'draw.js']) + '0123456789。、？！：／「」' },
-  { slug: 'tape-no-hashi', file: 'hashi', font: 'dela-gothic-one', weight: 400, more: said('tape-no-hashi', ['index.html', 'game.js', 'scene.js']) + '.:+cm' + tapeUsers() },
+  { slug: 'tape-no-hashi', file: 'hashi', font: 'dela-gothic-one', weight: 400, more: said('tape-no-hashi', ['index.html', 'game.js', 'scene.js', 'ie.js']) + '.:+cm' + tapeUsers() },
   { slug: 'aiaigasa', file: 'kasa', font: 'kaisei-opti', weight: 700, more: said('aiaigasa', ['index.html', 'game.js']) + umbrellaTalk() + '0123456789%。、？！…「」' },
   { slug: 'moto-wa', file: 'label', font: 'yusei-magic', weight: 400, more: tapeLabels() },
   { slug: 'uchidokoro', file: 'fude', font: 'yuji-boku', weight: 400, more: (signsWithoutCommas() + streetsOfSigns()).replace(/[一-龥]/g, '') },

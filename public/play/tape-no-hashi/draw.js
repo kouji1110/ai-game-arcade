@@ -16,7 +16,7 @@ const BUBBLES = Array.from({ length: 34 }, (_, i) => ({ p: noise(i) * TURN, k: 1
 export function layout(w, h) {
   const R = Math.min(h * 0.33, w * 0.4, 210);
   const W = Math.min(w * 0.66, R * 1.75);
-  return { w, h, R, W, rx: R * 0.2, cx: w / 2 - R * 0.02, cy: Math.max(R + 30, h * 0.43), px: R / RCM };
+  return { w, h, R, W, rx: R * 0.2, cx: w / 2 - R * 0.02, cy: Math.max(R + 46, h * 0.43), px: R / RCM };
 }
 export const yOf = (g, th) => g.cy - g.R * Math.sin(th);
 export const xOf = (g, c, th) => g.cx + (c / K - 0.5) * g.W - g.rx * Math.cos(th);
@@ -212,7 +212,8 @@ function strip(ctx, g, s) {
     ctx.fillStyle = fill;
     ctx.fill();
     ctx.lineWidth = 1.6;
-    ctx.strokeStyle = 'rgba(255, 252, 236, 0.95)';
+    ctx.strokeStyle = t.worn > 0.3 ? '#ff5a4a' : 'rgba(255, 252, 236, 0.95)'; // さけそうなとき、ふちが赤くなる
+    if (t.worn > 0.3) ctx.lineWidth = 4;
     for (const side of [0, 1]) {
       ctx.beginPath();
       is.forEach((i, j) => (j ? ctx.lineTo(...at(i, side)) : ctx.moveTo(...at(i, side))));
@@ -239,7 +240,7 @@ function strip(ctx, g, s) {
   ctx.stroke();
 }
 /** マウスとキーボードのときだけ出る、赤いつめの指 */
-function nail(ctx, { x, y, rub }) {
+function nail(ctx, { x, y, rub, skin = '#f2b48c', tip = '#e5352b' }) {
   ctx.save();
   ctx.translate(x, y + (rub ? 0 : 3));
   ctx.rotate(-0.16);
@@ -249,7 +250,7 @@ function nail(ctx, { x, y, rub }) {
   ctx.quadraticCurveTo(-27, 8, 0, 6);
   ctx.quadraticCurveTo(27, 8, 27, 34);
   ctx.lineTo(29, 1500);
-  ctx.fillStyle = '#f2b48c';
+  ctx.fillStyle = skin;
   ctx.fill();
   ctx.lineWidth = 3.5;
   ctx.strokeStyle = '#17142b';
@@ -259,7 +260,7 @@ function nail(ctx, { x, y, rub }) {
   ctx.quadraticCurveTo(-19, 1, 0, 0);
   ctx.quadraticCurveTo(19, 1, 18, 34);
   ctx.quadraticCurveTo(0, 48, -18, 34);
-  ctx.fillStyle = '#e5352b';
+  ctx.fillStyle = tip;
   ctx.fill();
   ctx.stroke();
   ctx.strokeStyle = '#ffd9cc';

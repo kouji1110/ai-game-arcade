@@ -15,6 +15,8 @@ const animal = [
 ];
 
 export const MOMENTS = {
+  // Noon of the first day: 弟 has left a step in the tape, and it is just being pulled past it.
+  'tape-no-hashi': { store: { 'tape-no-hashi:ie': { now: { day: 0, cast: ['otouto', 'baba', 'neko', 'chichi'], i: 1, log: [{ id: 'otouto', who: '弟', how: 'half', ok: true, end: '' }], long: 105, e: Array.from({ length: 40 }, (_, k) => (k < 16 ? 16 : 11)), fold: [16, 40], marks: [] } } }, moves: [['start'], ['wait', 600], ['drag', [[215, 385], [215, 420], [215, 470], [215, 540]], 700], ['wait', 300]] },
   // The first street, with a comma set where it does not help: socks over the boots.
   uchidokoro: { moves: [['start'], ['wait', 500], ['press', '通りへ出る'], ['wait', 600], ['css', '.gap[data-at="5"]'], ['wait', 300], ['press', '歩かせる'], ['wait', 200], ['press', '歩かせる'], ['wait', 2200]] },
   'ichiman-nen': { moves: [['start'], ['wait', 1500], ...animal, ['wait', 600]] },

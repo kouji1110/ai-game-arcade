@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as logic from '../public/play/tape-no-hashi/roll.js';
+import * as home from '../public/play/tape-no-hashi/ie.js';
 import * as jobs from '../public/play/tape-no-hashi/rolls.js';
 
 const { K, KEY, copy, cutOff, foldEnd, fromHash, goal, grab, lengthOf, make, pull, rub, scratch, tipNear, toCode, unfold, usable } = logic as any;
@@ -115,5 +116,34 @@ describe('テープのはしが、見つからない', () => {
     expect(JOBS).toHaveLength(10);
     expect(JOBS.flatMap((j: any, i: number) => (j.added ? [i] : []))).toEqual([7, 8]);
     expect(new Set([60, 120, 200, 400, 999].map(titleOf)).size).toBe(5);
+  });
+  it('lasts a day of the family when each is met by the right way of leaving it, and never by one way for all', () => {
+    const { DAYS, FAMILY, HOWS, act, castOf, even, every, fresh, jobsOf, leftOf, longFor, put } = home as any;
+    for (const [day, cast] of DAYS.entries()) {
+      const ways = every(cast, longFor(cast));
+      const full = ways.filter((v: any) => v.ok === 4);
+      expect(full.length, `day ${day}`).toBeGreaterThan(0);
+      expect(full.length, `day ${day}`).toBeLessThan(30);
+      for (const how of HOWS) if (day < 2 || how !== 'all') expect(full.some((v: any) => v.hows.every((h: string) => h === how)), `${day} ${how}`).toBe(false);
+      expect(jobsOf(day).map((j: any) => j.need)).toEqual([5, 6, 6, 7, 8]);
+    }
+    // Every later day has a way as well, whoever comes.
+    for (let i = 0; i < 12; i++) {
+      const cast = castOf(3 + i, () => ((i * 7919 + 13) % 101) / 101);
+      expect(new Set(cast).size).toBe(4);
+      expect(every(cast, longFor(cast)).some((v: any) => v.ok === 4)).toBe(true);
+    }
+    // Trimming straightens any roll and costs five.
+    const torn = act('otouto', put(fresh(), [0, K], 'half'), [0, K]).roll;
+    const had = leftOf(torn);
+    even(torn);
+    expect(new Set(torn.e).size).toBe(1);
+    expect(had - leftOf(torn)).toBeCloseTo(5);
+    // Same person, same way, same shape: no lot is drawn.
+    for (const id of Object.keys(FAMILY)) for (const how of HOWS) {
+      const once = () => act(id, put(fresh(), [0, K], how), [0, K]);
+      expect(once(), `${id} ${how}`).toEqual(once());
+      expect(leftOf(once().roll)).toBeGreaterThan(100);
+    }
   });
 });
