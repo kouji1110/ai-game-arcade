@@ -9,7 +9,7 @@ import { RECENT_KEY, SHOW, parseLast } from '../lib/last-seen';
 import { MACHI_KEY, parseBeen } from '../lib/machi-been';
 import { joinBase } from '../lib/paths';
 import { SHIORI_KEY, parseShiori, resumePosition } from '../lib/shiori';
-import { ANA_KEY, HEARD_KEY, KASA_KEY, KUMA_KEY, NIKKI_KEY, NOTES_KEY, OTOSHI_KEY, RELAY_KEY, SEN_KEY, SHINBUN_KEY, TECHO_KEY, VOTER_KEY } from '../lib/storage-keys';
+import { ANA_KEY, HEARD_KEY, ITTE_KEY, KASA_KEY, KUMA_KEY, NIKKI_KEY, NOTES_KEY, OTOSHI_KEY, RELAY_KEY, SEN_KEY, SHINBUN_KEY, TECHO_KEY, VOTER_KEY } from '../lib/storage-keys';
 import { YOU_HIDE_KEY, anyDays, lastWeek, lifeToRead, runWords, type LifeInfo } from '../lib/streak';
 
 interface Data {
@@ -98,6 +98,14 @@ async function news(data: Data, told: readonly string[], signal: AbortSignal): P
       import('../lib/techo').then(({ techoRow }) => {
         const row = techoRow(techo, Date.now());
         return row && { about: 'techo', kind: 'とくになし、2冊め', line: row.line, more: row.more, href: joinBase(import.meta.env.BASE_URL, `stories/tokuni-nashi-2/#d-${row.day}`), paint: words('血圧') };
+      }),
+    );
+  const board = read(here, ITTE_KEY);
+  if (board)
+    jobs.push(
+      import('../lib/shogi-itte').then(({ itteRow }) => {
+        const row = itteRow(board, Date.now(), told);
+        return row && { about: 'itte', kind: '正月に1手だけ', ...row, href: joinBase(import.meta.env.BASE_URL, 'stories/shogatsu-ni-itte/#ban'), paint: words('1手') };
       }),
     );
   const faces = read(here, 'tool:kao-hanbun:books');

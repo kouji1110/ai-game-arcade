@@ -341,7 +341,7 @@ function tapeUsers() {
 }
 /** 左の肩だけ、ぬれている: who they are and what they say aloud; what stands on the card at the end is in the ordinary type. */
 function umbrellaTalk() {
-  return readFileSync('public/play/aiaigasa/walks.js', 'utf8').split('\n').filter((l) => /^    (id|talk|caught|sorry|afterCar|asked|found):/.test(l)).join('').replace(/[^\u3001-\u9fff！？…]/g, '');
+  return readFileSync('public/play/aiaigasa/kaeri.js', 'utf8').replace(/\/\*[^]*?\*\/|\/\/.*/g, '').replace(/[^\u3001-\u9fff！？…]/g, '') + readFileSync('public/play/aiaigasa/walks.js', 'utf8').split('\n').filter((l) => /^    (id|talk|caught|sorry|afterCar|asked|found):/.test(l)).join('').replace(/[^\u3001-\u9fff！？…]/g, '');
 }
 /** もとはといえば: names of rooms and things, who blames whom, what it came from, buttons and headings; clues are in the ordinary type. */
 function tapeLabels() {

@@ -31,21 +31,31 @@ const STEPS: Readonly<Record<string, readonly (readonly number[])[]>> = {
   銀: [[-1, 1], [0, 1], [1, 1], [-1, -1], [1, -1]],
   金: GOLD,
   玉: [...GOLD, [-1, -1], [1, -1]],
+  桂: [[-1, 2], [1, 2]],
+};
+/** Those that slide: any number of squares, until something stands in the way. */
+const SLIDES: Readonly<Record<string, readonly (readonly number[])[]>> = {
+  角: [[-1, 1], [1, 1], [-1, -1], [1, -1]],
+  飛: [[0, 1], [0, -1], [1, 0], [-1, 0]],
+  香: [[0, 1]],
 };
 
-/** Whether this piece may go there (`ahead` = towards the other side). Rook, lance and knight never move in the story. */
+/** Whether this piece may go there (`ahead` = towards the other side). Rook, lance and knight never move in the story, only in the reader's hand (`shogi-itte.ts`). */
 export function mayGo(p: Piece, to: readonly [number, number], board: readonly Piece[]): boolean {
   const dir = p.side === 'sente' ? -1 : 1;
   const [df, ahead] = [to[0] - p.file, (to[1] - p.rank) * dir];
   if (board.some((q) => q.file === to[0] && q.rank === to[1])) return false;
-  if (p.kind === '角') {
-    if (df === 0 || Math.abs(df) !== Math.abs(ahead)) return false;
-    return Array.from({ length: Math.abs(df) - 1 }, (_, i) => i + 1).every((i) => !board.some((q) => q.file === p.file + Math.sign(df) * i && q.rank === p.rank + Math.sign(ahead) * dir * i));
+  const slides = SLIDES[p.kind];
+  if (slides) {
+    const far = Math.max(Math.abs(df), Math.abs(ahead));
+    if (!slides.some(([f, a]) => f! * far === df && a! * far === ahead)) return false;
+    return Array.from({ length: far - 1 }, (_, i) => i + 1).every((i) => !board.some((q) => q.file === p.file + Math.sign(df) * i && q.rank === p.rank + Math.sign(ahead) * dir * i));
   }
   return (STEPS[p.kind === '王' ? '玉' : p.kind] ?? []).some(([f, a]) => f === df && a === ahead);
 }
 
 const KANJI = '一二三四五六七八九';
+export const nameOfMove = (side: Side, file: number, rank: number, kind: string): string => `${side === 'sente' ? '▲' : '△'}${file}${KANJI[rank - 1]}${kind}`;
 
 export function parseShogi(body: string): Year[] {
   const board = startBoard();
@@ -62,7 +72,7 @@ export function parseShogi(body: string): Year[] {
     if (!p || (p.kind !== step[6] && !(p.kind === '王' && step[6] === '玉'))) throw new Error(`${at.year}: no ${step[6]} on ${f1}${r1}`);
     if (!mayGo(p, [f2, r2], board)) throw new Error(`${at.year}: ${block} cannot be`);
     at.step = { id: p.id, from: [f1, r1], to: [f2, r2], slipped: step[1] === 'ずれ' };
-    if (!at.step.slipped) at.move = `${p.side === 'sente' ? '▲' : '△'}${f2}${KANJI[r2 - 1]}${step[6]}`;
+    if (!at.step.slipped) at.move = nameOfMove(p.side, f2, r2, step[6]!);
     [p.file, p.rank] = [f2, r2];
   }
   return years;

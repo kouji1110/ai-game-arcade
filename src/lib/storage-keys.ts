@@ -36,6 +36,8 @@ export const HEN_KEY = 'aga-hen';
 export const NANNIN_KEY = 'aga-nannin';
 /** 「とくになし、2冊め」: the last day read and the reader's own lines (src/lib/techo.ts). */
 export const TECHO_KEY = 'aga-techo';
+/** 「正月に1手だけ」: when its end was first read, and the one move made in the mother's place (src/lib/shogi-itte.ts). */
+export const ITTE_KEY = 'aga-itte';
 /** 「線を引いて、貸す」: the pencil lines in the stories, mine and a friend's (src/lib/sen.ts). */
 export const SEN_KEY = 'aga-sen';
 /** 「うちの数字」 in さいごの1分: "a5b23" (src/lib/saigo/uchi.ts). */

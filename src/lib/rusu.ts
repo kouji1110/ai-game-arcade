@@ -15,7 +15,7 @@ export { RUSU_BASE_KEY, RUSU_KEY } from './storage-keys';
 
 export interface Row {
   /** What it is about: also picks the picture. */
-  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island' | 'lost' | 'relay' | 'kuma' | 'kanji' | 'reiji' | 'techo' | 'kome' | 'sen' | 'kao';
+  about: 'note' | 'diary' | 'paper' | 'promise' | 'phone' | 'life' | 'uwasa' | 'card' | 'island' | 'lost' | 'relay' | 'kuma' | 'kanji' | 'reiji' | 'techo' | 'itte' | 'kome' | 'sen' | 'kao';
   kind: string;
   line: string;
   more: string;

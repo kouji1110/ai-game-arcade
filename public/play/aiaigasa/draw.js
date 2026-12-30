@@ -15,6 +15,7 @@ export const LOOKS = {
   'ano-hito': { sky: '#4a3560', far: '#5d4474', wall: '#372649', wall2: '#2d1f3d', road: '#271b36', walk: '#4c3a60', light: '#ffb36b', rain: '#e8d7f5', umb: '#e8e2f0', umb2: '#cbbfd8', coat: '#e9a0a0' },
   itoko: { sky: '#d9a79a', far: '#b78489', wall: '#875c6b', wall2: '#744d5d', road: '#4f3848', walk: '#8e6c79', light: '#ffe7a6', rain: '#fff3ee', umb: '#2e8a7a', umb2: '#1f6a5e', coat: '#e8c14a' },
   ani: { sky: '#aebfd4', far: '#8a9dbb', wall: '#62759a', wall2: '#55678a', road: '#3d4b68', walk: '#7688a8', light: '#fff1b5', rain: '#f1f6ff', umb: '#e06a8a', umb2: '#bd4c6c', coat: '#3f9a86' },
+  kaeri: { sky: '#35525c', far: '#46666f', wall: '#263f49', wall2: '#1f353e', road: '#1a2d35', walk: '#3d5c65', light: '#ffd27a', rain: '#dcecef', umb: '#c9362c', umb2: '#a72a22', coat: '#c98d4a' },
   saigo: { sky: '#33506b', far: '#43627e', wall: '#263d54', wall2: '#1e3347', road: '#1b2d40', walk: '#38556e', light: '#ffc861', rain: '#d8e8f5', umb: '#c9362c', umb2: '#a72a22', coat: '#f0c23a' },
 };
 const poly = (c, pts, color) => {
@@ -216,7 +217,9 @@ const PEOPLE = {
     line(c, `M0 ${-p.h + 6} V-48`, '#7d735f', 2.4);
     line(c, `M${-p.w * 0.9} ${-84} H${p.w * 0.9}`, '#7d735f', 6);
     stain(c, b, p, p.wet, -1);
-    head(c, -p.h - 20, 14.5, p.turn, '#1b1c26', '#d9a27c', (c, r, k, hair, skin) => {
+    // 左を見るときは、頭ごと裏がえす
+    if (p.turn < 0) c.scale(-1, 1);
+    head(c, -p.h - 20, 14.5, Math.abs(p.turn), '#1b1c26', '#d9a27c', (c, r, k, hair, skin) => {
       if (k > 0.05) c.save(), c.scale(-1, 1), face(c, r, k, skin), c.restore();
       shape(c, `M${-r} ${r * 0.5} Q${-r * 1.25} ${-r * 1.2} 0 ${-r * 1.22} Q${r * 1.25} ${-r * 1.2} ${r * (1 - 0.5 * k)} ${r * 0.5} L${r * 0.55 * (1 - k)} ${r * 0.72} L0 ${r * 0.55} L${-r * 0.6} ${r * 0.74}Z`, hair);
     });
@@ -560,7 +563,7 @@ export function rainStep(r, dt, wind, u, bodies, half, high, rim = TOP) {
   r.bits = r.bits.filter((b) => b.life > 0 && b.y > -2).slice(-160);
   return onUmb;
 }
-function rain(c, v, r, wind, k) {
+function rain(c, v, r, wind, k, dry = () => false) {
   const { s, cx, gy } = v;
   c.lineCap = 'butt';
   for (const far of [true, false]) {
@@ -569,7 +572,7 @@ function rain(c, v, r, wind, k) {
     c.lineWidth = far ? 1 : Math.max(1.4, s * 0.62);
     c.beginPath();
     for (const d of r.drops) {
-      if (d.far !== far) continue;
+      if (d.far !== far || dry(cx + d.x * s, gy - d.y * s)) continue;
       const l = far ? 12 : 17;
       c.moveTo(cx + d.x * s, gy - d.y * s);
       c.lineTo(cx + (d.x - wind * l) * s, gy - (d.y + l) * s);
@@ -676,3 +679,52 @@ function wave(c, v, st, at, k) {
   c.globalAlpha = 1;
 }
 export const xAt = (stage, t) => along(stage.x, t);
+
+/* ---- 10人の傘 ---- */
+/** kaeri.js の1こま。人は { kind, x, h, w, row, came 0〜1, lean 0〜1, wet, rim }。奥の列（row 1）は小さく、すこし上に。 */
+export const rowOf = (v, row) => (row ? { ...v, s: v.s * 0.84, gy: v.gy - 60 * v.s } : v);
+export const roofAt = (p) => p.x * (1 - (p.row ? 0.42 : 0.3) * p.lean);
+export function crowd(c, v, all, me, r, t) {
+  const k = LOOKS.kaeri;
+  street(c, v, k, {}, { t: 0 });
+  const roofs = [];
+  const put = (p) => {
+    if (!p.came) return;
+    const q = rowOf(v, p.row);
+    // 来るときは、横から歩いてくる
+    const x = p.x + Math.sign(p.x) * (1 - p.came) * 190;
+    const step = p.came < 1 ? t : 0;
+    // しみは外がわの肩に。左に立つ人は、裏がえしてこっちを向かせる
+    c.save();
+    if (x < 0) c.translate(q.cx * 2, 0), c.scale(-1, 1);
+    person(c, q, p.kind, { ...p, x: Math.abs(x), turn: p.came < 1 ? 0 : 0.8, soft: true }, step);
+    c.restore();
+    const y = q.gy;
+    if (p.kind === 'inu') {
+      // くわえてきた傘。ひらき方は知らない
+      const [hx, hy] = [q.cx + (x + 30) * q.s, y - 50 * q.s];
+      c.save(), c.translate(hx, hy), c.scale(q.s, q.s), c.rotate(-0.1);
+      shape(c, 'M-26 -3 L22 -6 L30 0 L22 6 L-26 3Z', '#c9362c');
+      line(c, 'M-26 0 H-38 q-7 0 -6 7', '#f4ead6', 3);
+      c.restore();
+      return;
+    }
+    const u = x === p.x ? roofAt(p) : x;
+    const look = LOOKS[p.kind === 'mother' ? 'saigo' : p.kind];
+    umbrella(c, q, u, { ...p, x, sleeve: SLEEVES[p.kind] }, look, x < 0 ? 1 : -1, 0, p.rim);
+    roofs.push([q.cx + (u - RIM) * q.s, q.cx + (u + RIM) * q.s, y - p.rim * q.s]);
+  };
+  for (const p of all) if (p.row) put(p);
+  person(c, v, 'me', { ...me, x: 0 }, 0);
+  for (const p of all) if (!p.row) put(p);
+  rain(c, v, r, 0.08, k, (x, y) => roofs.some(([a, b, top]) => x > a && x < b && y > top - 24 * v.s));
+  // 傘と傘のすき間から、左の肩へ
+  if (me.drip !== null) {
+    const [x, y] = [v.cx - 15 * v.s, v.gy - (TOP + 6 - (TOP - me.h + 6) * Math.min(1, me.drip * 1.25) ** 2) * v.s];
+    const q = 3.4 * v.s;
+    if (me.drip < 0.8) shape(c, `M${x} ${y - q * 2.6} Q${x + q * 1.5} ${y - q * 0.2} ${x} ${y + q} Q${x - q * 1.5} ${y - q * 0.2} ${x} ${y - q * 2.6}Z`, '#8fd0f2');
+    // 肩ではねる
+    else line(c, `M${x - q} ${y - q} l${-q * 2} ${-q * 2} M${x} ${y - q * 1.6} v${-q * 2.4} M${x + q} ${y - q} l${q * 2} ${-q * 2}`, '#8fd0f2', q * 0.6);
+  }
+}
+const SLEEVES = { imouto: '#d8cfba', senpai: '#5b6c93', baachan: '#6b4a74', tomodachi: '#c25f3b', buchou: '#6f8f52', 'ano-hito': '#b55f5b', itoko: '#284478', ani: '#253f74', mother: '#7d9f97' };

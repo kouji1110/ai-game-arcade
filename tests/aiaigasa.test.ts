@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import * as rules from '../public/play/aiaigasa/rules.js';
+import * as kaeri from '../public/play/aiaigasa/kaeri.js';
 import { ORDER, WALKS as walks, after } from '../public/play/aiaigasa/walks.js';
 
 const R = rules as any;
+const K = kaeri as any;
 const WALKS = walks as any[];
 
 /** Plays one walk: `brain` says where the finger wants the umbrella, thirty times a second and `late` seconds late. */
@@ -103,5 +105,31 @@ describe('相合傘', () => {
     expect(seen).toContain('found');
     expect(st.me).toBeGreaterThan(0.45);
     expect(st.you).toBeLessThan(0.12);
+  });
+});
+
+describe('傘を忘れた日', () => {
+  const run = (st: any, seconds: number) => { const out: any[] = []; for (let i = 0; i < seconds * 60; i++) out.push(...K.stepKaeri(st, 1 / 60)); return out; };
+  it('brings all ten by themselves, sooner when asked, and ends only when each was looked at', () => {
+    const st = K.gather();
+    expect(K.lookAt(st, 0)).toBe(false);
+    run(st, 24);
+    expect(K.here(st)).toBe(true);
+    expect(st.all.map((p: any) => p.kind).toSorted()).toEqual(WALKS.map((w: any) => (w.last ? 'mother' : w.id)).toSorted());
+    expect(run(st, 30).some(([what]) => what === 'end')).toBe(false);
+    const after: any[] = [];
+    for (let i = 0; i < 10; i++) {
+      expect(st.all[i].lean).toBe(1);
+      K.lookAt(st, i);
+      run(st, 0.5);
+      // Caught looking, everybody holds the umbrella upright over themselves.
+      expect(st.all[i].lean).toBe(0);
+      after.push(...run(st, i < 9 ? 2 : 6));
+    }
+    expect(after.filter(([what]) => what === 'end')).toHaveLength(1);
+    expect(st.all.every((p: any) => p.wet > 0.3)).toBe(true);
+    const quick = K.gather();
+    for (let i = 0; i < 40; i++) { K.hurry(quick); run(quick, 0.2); }
+    expect(K.here(quick)).toBe(true);
   });
 });

@@ -1,7 +1,8 @@
 /* 画面と指。計算は rules.js、人は walks.js、絵は draw.js */
 import { CHILD, HIGH, ME, MOTHER, LETTERS, DRY, SOAKED, TOP, begin, beginLast, marks, partnerAt, step, stepLast, windAt } from './rules.js';
 import { ORDER, WALKS, after, pct } from './walks.js';
-import { layout, makeRain, rainStep, scene, shiftOf, LOOKS } from './draw.js';
+import { crowd, layout, makeRain, rainStep, rowOf, scene, shiftOf, LOOKS } from './draw.js';
+import { gather, here, hurry, lookAt, stepKaeri } from './kaeri.js';
 import { hush, pour, sfx, sound } from './sound.js';
 
 const SLUG = 'aiaigasa';
@@ -38,6 +39,8 @@ let rain = makeRain();
 let want = 0;
 let lift = TOP; // 傘を持ちたい高さ。背の高い人にだけ使う
 let running = false;
+let all = null; // 10人がむかえに来る場面
+const everybody = () => WALKS.every((w) => done[w.id]);
 let guest = -1; // リンクでとどいた相手
 let said = { text: '', from: 0, mine: false, shown: -1, until: 0, look: false };
 let teach = 0;
@@ -47,6 +50,7 @@ let from = null;
 
 /** 背の高い人の道は、上まで入るように少し小さく描く。 */
 const upOf = (s) => (s?.eyes === 'tall' ? 256 : 232);
+const wide = (W, H, deck) => ({ ...layout(W, H, deck), s: Math.min(W / 330, ((H - deck) * 0.72) / 262) });
 function fit() {
   const box = view.getBoundingClientRect();
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -54,12 +58,13 @@ function fit() {
   view.width = Math.round(box.width * dpr);
   view.height = Math.round(box.height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  v = layout(box.width, box.height, $('deck').offsetHeight, stage ? shiftOf(stage) : 0, upOf(stage));
+  v = all ? wide(box.width, box.height, $('deck').offsetHeight) : layout(box.width, box.height, $('deck').offsetHeight, stage ? shiftOf(stage) : 0, upOf(stage));
 }
 new ResizeObserver(() => (fit(), st && paint())).observe(view);
 
 /* ---- 歩く ---- */
 function start(i) {
+  all = null;
   at = i;
   stage = { ...WALKS[i], me: ME, mother: MOTHER, child: CHILD };
   st = stage.last ? beginLast() : begin(stage);
@@ -89,6 +94,66 @@ function start(i) {
   prev = 0;
   pour(0.32);
 }
+/** 10人と歩いたあとの、傘をわすれた日。 */
+function startAll() {
+  all = gather();
+  stage = { id: 'kaeri', len: 1 };
+  st = { t: 0 };
+  rain = makeRain(calm ? 110 : 260);
+  said = { text: '', from: 0, mine: false, shown: -1, until: 0, look: false };
+  held.clear();
+  app.dataset.screen = 'play';
+  $('over').hidden = true;
+  $('who').textContent = '傘をわすれた日';
+  $('talk').hidden = $('wetMe').hidden = $('wetYou').hidden = true;
+  $('road').firstElementChild.style.width = '0';
+  tip('きょうは、傘をわすれた。');
+  view.setAttribute('aria-label', '雨やどり。みんなが来たら、左右の矢印でひとりずつ見る');
+  fit();
+  view.focus({ preventScroll: true });
+  running = true;
+  pour(0.32);
+}
+function frameAll(dt) {
+  st.t += dt;
+  rainStep(rain, dt, 0.08, 9999, [], v.W / v.s / 2, (v.gy + 20) / v.s);
+  for (const [what, i] of stepKaeri(all, dt)) {
+    if (what === 'come') say(all.all[i].come, { mine: all.all[i].x < 0, stay: 1.1 }), sfx.soon(), tip('');
+    if (what === 'here') tip('みんなの肩を見る。押すと、その人を見る');
+    if (what === 'end') return endAll();
+  }
+  bubble();
+  drawAll(ctx, v);
+}
+const drawAll = (c, q) => crowd(c, q, all.all, { ...ME, wet: all.wet, turn: all.turn, drip: all.drip }, rain, st.t);
+function see(i) {
+  if (!lookAt(all, i)) return;
+  sfx.look();
+  say(all.all[i].dry, { mine: all.all[i].x < 0, stay: 1.6, isLook: true });
+  const seen = all.all.filter((p) => p.seen).length;
+  $('road').firstElementChild.style.width = pct(seen / all.all.length);
+  if (here(all)) tip(seen < all.all.length ? `見ると、傘をまん中にもどす。あと${all.all.length - seen}人` : 'だれも、ぬれているとは言わない');
+}
+/** 押した所にいちばん近い人。 */
+function pressAll(x, y) {
+  if (!here(all)) return hurry(all);
+  let best = [Infinity, -1];
+  all.all.forEach((p, i) => {
+    const q = rowOf(v, p.row);
+    const d = Math.hypot(q.cx + p.x * q.s - x, (q.gy - p.h * (p.row ? 0.95 : 0.6) * q.s - y) * 0.7);
+    if (d < best[0]) best = [d, i];
+  });
+  if (best[0] < 60 * v.s) see(best[1]);
+}
+function endAll() {
+  running = false;
+  pour(0);
+  sfx.arrive();
+  tip('');
+  $('talk').hidden = true;
+  save('kaeri', true);
+  card('<h2 id="cardTitle">左の肩だけ、ぬれている</h2><dl><dt>来てくれた人</dt><dd>10人</dd><dt>肩がぬれた人</dt><dd>11人</dd></dl><p>ひらいた傘は9本。すきまのしずくが、あなたの左の肩にだけ当たる。</p><p class="habit">だれも「ぬれている」とは言わなかった。</p><div class="row"><button class="btn main" data-do="pick">いっしょに歩く人をえらぶ</button><button class="btn" data-do="all">もう一度</button><button class="btn" data-do="home">おわる</button></div>', 'end');
+}
 const tip = (t) => $('tip').textContent !== t && ($('tip').textContent = t);
 function say(text, { mine = false, stay = 1.4, isLook = false } = {}) {
   said = { text, from: st.t, mine, shown: 0, until: st.t + text.length / LETTERS + stay, look: isLook };
@@ -113,6 +178,7 @@ function frame(now) {
   if (!running) return (prev = now);
   let dt = Math.min(0.05, (now - prev) / 1000 || 0);
   prev = now;
+  if (all) return frameAll(dt);
   // はじめての「？」だけ、ゆっくり
   if (teach === 2 && !st.looking && Math.abs(st.u) > 12) dt *= 0.25;
   keys(dt);
@@ -137,6 +203,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 function paint() {
   if (app.dataset.screen !== 'play' || running) return;
+  if (all) return drawAll(ctx, v);
   scene(ctx, v, stage, st, rain, windAt(stage, st.t), { you: stage.last ? CHILD : partnerAt(stage, st) });
 }
 function react(e) {
@@ -260,6 +327,7 @@ view.addEventListener('pointerdown', (e) => {
     /* つかまえられなくても動く */
   }
   if (!running) return;
+  if (all) return pressAll(e.clientX - view.getBoundingClientRect().left, e.clientY - view.getBoundingClientRect().top);
   if (stage.last && !st.asked) return void (look = true);
   grip = { id: e.pointerId, x: e.clientX, y: e.clientY, u: st.u, rim: st.rim, touch: e.pointerType !== 'mouse' };
   if (!grip.touch) {
@@ -268,7 +336,7 @@ view.addEventListener('pointerdown', (e) => {
   }
 });
 view.addEventListener('pointermove', (e) => {
-  if (!running || (stage.last && !st.asked)) return;
+  if (!running || all || (stage.last && !st.asked)) return;
   if (e.pointerType === 'mouse') {
     want = reach((e.clientX - view.getBoundingClientRect().left - v.cx) / v.s);
     lift = pointed(e);
@@ -293,6 +361,13 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape') return !$('over').hidden && $('card').dataset.kind !== 'end' ? shut() : home();
   if (app.dataset.screen !== 'play' || !running || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key) || e.target.closest?.('button')) return;
   e.preventDefault();
+  if (all) {
+    if (!here(all)) return hurry(all);
+    const row = all.all.map((p, i) => [p.x, i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
+    const d = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+    turnTo = turnTo < 0 ? (d > 0 ? 0 : row.length - 1) : (turnTo + d + row.length) % row.length;
+    return see(row[turnTo]);
+  }
   held.add(e.key);
 });
 addEventListener('keyup', (e) => {
@@ -300,6 +375,7 @@ addEventListener('keyup', (e) => {
   if (stage?.last && st?.asked && !held.size && !grip) want = null;
 });
 addEventListener('blur', () => (held.clear(), (look = false)));
+let turnTo = -1;
 let spaced = false;
 function keys(dt) {
   if (stage.last && !st.asked) {
@@ -351,7 +427,8 @@ function finish() {
     const title = full ? (stage.likes ? '部長はごきげんです' : quarrel ? '仲なおりした' : '気づかれずに着いた') : m.kept ? (quarrel ? 'しゃべらないまま、着いた' : stage.likes ? 'ぬれた。でも、気をつかわせた' : 'ぬらさなかった。でも、気づかれた') : stage.likes ? '部長がかわいている' : `${stage.who}がぬれた`;
     const hint = quarrel && !m.hid ? 'この人にだけは、気づかれたほうがいいのかもしれない。' : `くせ：${stage.habit}`;
     const onward = next >= 0;
-    card(`<h2 id="cardTitle">${title}</h2><dl><dt>${stage.who}</dt><dd>${pct(r.you)}</dd><dt>あなた</dt><dd>${pct(r.me)}</dd>${stage.blind ? '' : `<dt>気づかれた</dt><dd>${r.seen}回</dd>`}</dl><p>${m.kept && (m.hid || !quarrel) ? (!m.hid && stage.known) || stage.good : stage.bad}</p><p class="habit">${hint}</p><div class="row">${!onward ? '<button class="btn main" data-do="again">もう一度</button>' : full || ahead || next === LAST ? `<button class="btn main" data-do="next">つぎは${next === LAST ? '……' : `、${WALKS[next].who}`}</button><button class="btn" data-do="again">もう一度</button>` : `<button class="btn main" data-do="again">もう一度、歩く</button><button class="btn" data-do="next">つぎの人へ</button>`}<button class="btn" data-do="pick">えらぶ</button></div>`, 'end');
+    const fetched = everybody() && !load('kaeri');
+    card(`<h2 id="cardTitle">${title}</h2><dl><dt>${stage.who}</dt><dd>${pct(r.you)}</dd><dt>あなた</dt><dd>${pct(r.me)}</dd>${stage.blind ? '' : `<dt>気づかれた</dt><dd>${r.seen}回</dd>`}</dl><p>${m.kept && (m.hid || !quarrel) ? (!m.hid && stage.known) || stage.good : stage.bad}</p><p class="habit">${hint}</p><div class="row">${fetched ? '<button class="btn main" data-do="all">つぎは、傘をわすれた日</button><button class="btn" data-do="again">もう一度</button>' : !onward ? '<button class="btn main" data-do="again">もう一度</button>' : full || ahead || next === LAST ? `<button class="btn main" data-do="next">つぎは${next === LAST ? '……' : `、${WALKS[next].who}`}</button><button class="btn" data-do="again">もう一度</button>` : `<button class="btn main" data-do="again">もう一度、歩く</button><button class="btn" data-do="next">つぎの人へ</button>`}<button class="btn" data-do="pick">えらぶ</button></div>`, 'end');
   }
   try {
     const n = count();
@@ -407,6 +484,7 @@ function photo() {
 /* ---- ボタン ---- */
 function home() {
   running = false;
+  all = null;
   pour(0);
   $('over').hidden = true;
   app.dataset.screen = 'title';
@@ -431,7 +509,8 @@ function pick() {
     const note = !open(i) && i !== guest ? 'まだ' : !d ? w.last ? '4人め' : w.from : w.last ? (d.found ? 'ぬれてないよ' : '着いた') : d.kept && d.hid ? (w.likes ? 'ごきげん' : w.eyes === 'quarrel' ? '仲なおり' : '気づかれずに歩いた') : d.kept ? (w.eyes === 'quarrel' ? 'けんか中のまま' : '気づかれた') : w.likes ? 'かわいていた' : 'ぬらした';
     return `<li><button data-walk="${i}" class="${d && (w.last || (d.kept && d.hid)) ? 'is-done' : ''}" ${open(i) || i === guest ? '' : 'disabled'}>${name}<small>${note}</small></button></li>`;
   }).join('');
-  card(`<h2 id="cardTitle">いっしょに歩く人</h2><ol>${li}</ol><div class="row"><button class="btn" data-do="${app.dataset.screen === 'play' ? 'home' : 'shut'}">とじる</button></div>`, 'pick');
+  const day = everybody() ? '<li><button data-do="all">傘をわすれた日<small>10人と歩いたあと</small></button></li>' : '';
+  card(`<h2 id="cardTitle">いっしょに歩く人</h2><ol>${li}${day}</ol><div class="row"><button class="btn" data-do="${app.dataset.screen === 'play' ? 'home' : 'shut'}">とじる</button></div>`, 'pick');
 }
 function help() {
   card(`<h2 id="cardTitle">遊び方</h2><p>右の人がぬれないように傘を左右に動かします。雨がななめのときは、傘も風の来るほうへ。</p><p>ときどき相手がこっちを見ます。そのとき傘がまん中になければ、あなたの肩がぬれているのに気づかれて、傘を押しかえされます。</p><p>いつ見るかは人によってちがいます。せりふと、しぐさを見てください。</p><p>相手のぬれが、白い線をこえないうちに着けば上出来です。</p><div class="row"><button class="btn main" data-do="shut">とじる</button></div>`);
@@ -461,7 +540,7 @@ $('card').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.walk) return start(+b.dataset.walk);
-  ({ again: () => start(at), next: () => start(Math.max(0, after(at))), pick, home, shut })[b.dataset.do]?.();
+  ({ again: () => start(at), next: () => start(Math.max(0, after(at))), pick, home, shut, all: startAll })[b.dataset.do]?.();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pour(0);
