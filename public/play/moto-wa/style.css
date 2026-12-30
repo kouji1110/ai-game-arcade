@@ -42,6 +42,12 @@ button:focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow
 #huffs { pointer-events: none; }
 #huffs path { fill: #fff; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
 #huffs text { font: 400 17px/1 var(--label); fill: #17161c; }
+/* 家出した物。よその部屋のすみで、ときどき、そわそわする */
+#awayArt { pointer-events: none; }
+#away { animation: soso 4s ease-in-out infinite; }
+#away:focus-visible rect { stroke: var(--ink); stroke-width: 4; stroke-dasharray: 2 9; stroke-linecap: round; }
+@keyframes soso { 0%, 82%, 100% { translate: 0 0; } 86%, 94% { translate: -2px 0; } 90%, 98% { translate: 2px 0; } }
+@media (prefers-reduced-motion: reduce) { #away { animation: none; } }
 #dark { opacity: 0; transition: opacity 0.2s; }
 #room.is-dark #dark { opacity: 0.42; }
 
@@ -88,7 +94,7 @@ button:focus-visible { outline: 3px solid #14181a; outline-offset: 0; box-shadow
 .hands small { display: block; font-size: 13px; color: #c9c4cf; }
 .btn.main small { display: block; font-size: 13px; }
 .btn.step { flex: 0 0 52px; padding: 0; font-family: sans-serif; }
-.btn[data-do='rest'] { flex-basis: 70px; font: 400 15px/1.2 var(--label); }
+.btn[data-do='rest'], .btn[data-do='leave'] { flex-basis: 70px; font: 400 15px/1.2 var(--label); }
 .btn[data-do='back'] { padding-inline: 6px; }
 @media (max-width: 420px) { .btn[data-do='back'] { font-size: 17px; } }
 #count { flex: none; display: grid; align-content: center; min-width: 74px; padding: 0 10px; border-radius: 12px; background: #0d0d12; text-align: center; font: 400 13px/1.3 var(--label); }

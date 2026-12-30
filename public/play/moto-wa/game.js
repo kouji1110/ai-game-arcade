@@ -1,5 +1,6 @@
 import { ENDS, ROOMS, between, calm, clean, clueOf, countDone, countEnds, handRoom, hintOf, hurts, idleOf, leaving, nextRoom, reach, refused, sorryRoom, stateAt, stopsOf, tryBack } from './logic.js';
 import { PEOPLE, ROOMS as WALLS, THINGS } from './draw.js';
+import { SAYS, SPOTS, guestIn, innocents } from './guest.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -77,7 +78,7 @@ function huffs() {
       let y = Math.min(440, Math.max(78, p.y + 4));
       while (put.some((q) => Math.abs(q.x - x) < 56 && Math.abs(q.y - y) < 30)) y += 31;
       put.push({ x, y });
-      return `<g transform="translate(${x} ${y})"><path d="M-25 -34h50v24h-19l-6 10l-6 -10h-19Z"/><text y="-16" text-anchor="middle">ふん</text></g>`;
+      return `<g data-k="${k}" transform="translate(${x} ${y})"><path d="M-25 -34h50v24h-19l-6 10l-6 -10h-19Z"/><text y="-16" text-anchor="middle">ふん</text></g>`;
     })
     .join('');
 }
@@ -90,7 +91,75 @@ function build() {
   shown = Object.fromEntries([...$('things').children].map((el) => [el.dataset.k, { el, art: el.querySelector('.art'), rects: el.querySelectorAll('rect'), p: null }]));
   drawAll();
 }
+/* ---- 家出した物 ---- よその部屋のすみに、小さくなっている */
+let guest = null; // { home, k, name }
+let held = null; // 話しかけているあいだ、とっておく言葉とボタン
+const BUNDLE = '<g transform="translate(25 -2)"><path d="M-11 0q-4 -15 6 -17l-5 -7l10 5l10 -5l-5 7q10 2 6 17Z" fill="#3f9e98" stroke="#23264f" stroke-width="2.6" stroke-linejoin="round"/></g>';
+function seat() {
+  const g = $('guest');
+  held = null;
+  g.innerHTML = '';
+  if (!guest) return;
+  const { x, y, plank } = SPOTS[ROOMS[at].id];
+  // 立っている姿がない物（まだ出ていない、こぼれたあとだけの物）は、出ていった時の姿で
+  const home = ROOMS.find((r) => r.id === guest.home);
+  const art = [home.first[guest.k].p ?? '', stateAt(home, home.events.length)[guest.k].p].map(DRAW[guest.k]).find(Boolean) ?? '';
+  g.innerHTML = `${plank ? `<path d="M${x - 36} ${y}h76v7h-76Z" fill="#c98a55" stroke="#23264f" stroke-width="2.6" stroke-linejoin="round"/>` : ''}<g class="thing" id="away" role="button" tabindex="0" aria-label="家出した${guest.name}"><rect x="${x - 30}" y="${y - 58}" width="68" height="62" fill="transparent"/><g id="awayArt">${art}</g><g transform="translate(${x} ${y})">${BUNDLE}</g></g>`;
+  const b = $('awayArt').getBBox();
+  const z = Math.min(0.62, 50 / b.height, 46 / b.width);
+  $('awayArt').setAttribute('transform', `translate(${x - 6 - (b.x + b.width / 2) * z} ${y - (b.y + b.height) * z}) scale(${z})`);
+}
+/** 話しかける。もう1回押すか「あとで」で、もとの言葉へ */
+function meet() {
+  if (busy || !guest || phase === 'film' || phase === 'moto') return;
+  if (held) return letBe();
+  if (phase === 'back' || phase === 'hand') choose0();
+  delete $('keys').dataset.list;
+  held = { say: $('say').textContent, sub: $('sub').textContent, big: $('say').classList.contains('is-big'), keys: $('keys').innerHTML };
+  sfx.put();
+  tell(`家出した${guest.name}が、いた。`, SAYS[guest.k]);
+  $('keys').innerHTML = `${phase === 'back' ? '<button class="btn" data-do="ask">見たことを聞く</button>' : ''}<button class="btn main" data-do="bring">いっしょに帰る</button><button class="btn step ask" data-do="leave">あとで</button>`;
+}
+function letBe() {
+  const h = held;
+  held = null;
+  if (phase === 'back' || phase === 'hand') {
+    tell(phase === 'back' ? '最後に起きたのは？' : `手を出せるのは、1回だけ。`);
+    return keys();
+  }
+  tell(h.say, h.sub, h.big);
+  if (h.keys) $('keys').innerHTML = h.keys;
+  else keys();
+}
+/** うたがわれた物は、うたがわれそうな物をかばう。話したら、また別の部屋へ */
+function ask() {
+  const r = room();
+  const s = stateAt(r, n);
+  const names = innocents(r, n, (k) => DRAW[k](s[k].p)).map((k) => r.names[k]);
+  const who = guest.name;
+  guest = null;
+  seat();
+  sfx.step();
+  tell(names.length ? `「${names.join('と')}は、いま、うたがわないで」` : '「もう、すぐそこだよ」', `そう言って、${who}は、また別の部屋へ行ってしまった。`);
+  keys();
+}
+/** 連れて帰ると、うちのみんなの「ふん」もおさまる */
+function bring() {
+  const { home, name } = guest;
+  const h = held;
+  const { away: _, ...rest } = log[home];
+  log[home] = { ...rest, sulk: [] };
+  save(LOG, log);
+  guest = null;
+  seat();
+  sfx.yes();
+  const back = ROOMS.find((r) => r.id === home);
+  tell(`「うたがって、ごめん」。${name}は、帰っていった。`, `「${back.name}」では、もう、だれもすねていません。`);
+  if (phase === 'back' || phase === 'hand' || !h?.keys) keys();
+  else $('keys').innerHTML = h.keys;
+}
 function choose(k) {
+  held = null;
   if (busy || !(phase === 'back' || phase === 'hand')) return;
   // えらんである物をもう1回押すと、もどす
   // もどすのは、下のボタンだけ。重なった物を2回押して、うたがったことにならないように
@@ -152,8 +221,10 @@ function start(i) {
   $('off').hidden = true;
   $('stage').classList.remove('is-back');
   $('where').textContent = `${at + 1}. ${room().name}`;
+  guest = guestIn(room().id, log);
   build();
-  tell(`${room().who}「${room().blame}」`, room().lead ?? '押すと手がかり。最後に起きたことからもどします。まちがえると、うたがわれた相手がすねます。', true);
+  seat();
+  tell(`${room().who}「${room().blame}」`, guest ? `すみに、前の部屋の${guest.name}がいます。家出してきたようです。` : (room().lead ?? '押すと手がかり。最後に起きたことからもどします。まちがえると、うたがわれた相手がすねます。'), true);
   keys();
 }
 /** 別の話の跡を消す */
@@ -170,7 +241,13 @@ function enter(i) {
   phase = 'end';
   sulk = [...log[room().id].sulk];
   huffs();
-  tell(`もとはといえば、${room().moto}。`, sulkLine() || seenLine(), true);
+  const gone = log[room().id].away;
+  if (gone) {
+    // うちには、いない。どこかの部屋で見つけるか、時間をもどすか
+    shown[gone].el.style.display = 'none';
+    [...$('huffs').children].forEach((g) => g.dataset.k === gone && g.remove());
+  }
+  tell(`もとはといえば、${room().moto}。`, gone ? `${room().names[gone]}は、家出したまま。ほかの部屋に、いるかもしれません。` : sulkLine() || seenLine(), true);
   $('keys').innerHTML = '<button class="btn" data-do="redo">巻きもどす</button><button class="btn main" data-do="hands">1回だけ、手を出す</button>';
 }
 /* ---- 動かす ---- */
@@ -430,8 +507,10 @@ async function sign(name, small, calmly) {
 function lost(k) {
   sfx.jam();
   const name = ROOMS[at].names[k];
+  log[ROOMS[at].id].away = k;
+  save(LOG, log);
   const end = { do: `うたがったのに、${name}にあやまらないまま`, say: `「さがさないでください。${name}より」` };
-  tell(end.say, `だれも、どならなかったのに。うたがわれた${name}が、まだすねていました。`, true);
+  tell(end.say, `うたがわれた${name}が、まだすねていました。どこかの部屋に、いるかもしれません。`, true);
   send(end);
   sign('家出', 'あと少しで、静かな終わり', false);
 }
@@ -452,7 +531,8 @@ async function sorry(k) {
     if (i === from + 1) {
       // 1回で、みんながゆるす。1人ずつだと、そのたびに始めから見ることになる
       sulk = [];
-      log[base.id].sulk = [...sulk];
+      log[base.id].sulk = [];
+      delete log[base.id].away;
       save(LOG, log);
       huffs();
     }
@@ -524,7 +604,7 @@ function list() {
   const rows = ROOMS.map((r, i) => {
     const v = log[r.id];
     const can = v || i <= openTo();
-    const note = v ? `${v.miss ? `順番のまちがい ${v.miss}回` : 'まちがいなし'}・終わり ${v.ends.length}/${stopsOf(r).length}${calm(r, log) ? '（静かな終わりも）' : ''}` : can ? 'まだ' : '前の部屋のあとで';
+    const note = v ? `${v.miss ? `順番のまちがい ${v.miss}回` : 'まちがいなし'}・終わり ${v.ends.length}/${stopsOf(r).length}${calm(r, log) ? '（静かな終わりも）' : ''}${v.away ? `・${r.names[v.away]}が家出中` : ''}` : can ? 'まだ' : '前の部屋のあとで';
     return `<button data-room="${i}" ${can ? '' : 'disabled'}><svg viewBox="0 150 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${can ? picture(r, r.events.length) : '<path d="M0 0H400V480H0Z" fill="#23264f"/>'}</svg><span><b>${can ? r.name : 'まだ見えない部屋'}</b>${note}</span></button>`;
   });
   card(`<h2 id="cardTitle">部屋をえらぶ</h2><div class="rooms">${rows.join('')}</div><div class="row"><button class="btn" data-do="shut">とじる</button></div>`);
@@ -536,7 +616,18 @@ const skip = () => {
   hurry = true;
   $('keys').innerHTML = '';
 };
-const DO = { back, rest, touch, list: list4, earlier: () => shift(-1), later: () => shift(1), film, skip, shut, hands, on: () => go?.(), redo: () => start(at), next: () => (after() < ROOMS.length ? enter(after()) : list()) };
+/** あやまらないまま次へ行くと、すねていた物も、ついてくる */
+function next() {
+  const mine = log[ROOMS[at].id];
+  const k = sulk.find((x) => SAYS[x]);
+  if (mine && k && !mine.away) {
+    mine.away = k;
+    save(LOG, log);
+  }
+  if (after() < ROOMS.length) enter(after());
+  else list();
+}
+const DO = { ask, bring, leave: letBe, back, rest, touch, list: list4, earlier: () => shift(-1), later: () => shift(1), film, skip, shut, hands, on: () => go?.(), redo: () => start(at), next };
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (b?.dataset.do) return DO[b.dataset.do]();
@@ -544,7 +635,7 @@ document.addEventListener('click', (e) => {
   if (b?.dataset.room) return shut(), enter(Number(b.dataset.room));
   if (e.target === $('over')) return shut();
   const g = e.target.closest?.('.thing');
-  if (g) choose(g.dataset.k);
+  if (g) g.id === 'away' ? meet() : choose(g.dataset.k);
 });
 $('things').addEventListener('focusin', (e) => {
   const g = e.target.closest('.thing');
@@ -567,6 +658,9 @@ addEventListener('keydown', (e) => {
     const k = ks[(ks.indexOf(on) + d + ks.length) % ks.length];
     choose(k);
     shown[k].el.focus({ preventScroll: true });
+  } else if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('#away')) {
+    e.preventDefault();
+    meet();
   } else if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) {
     e.preventDefault();
     $('keys').querySelector('.main:not(:disabled)')?.click();

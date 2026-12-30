@@ -99,12 +99,17 @@ export function handRoom(room, i) {
 }
 export const ENDS = ROOMS.reduce((a, r) => a + stopsOf(r).length, 0);
 export const countEnds = (log) => ROOMS.reduce((a, r) => a + (log[r.id]?.ends?.length ?? 0), 0);
+/** 家出している物は、まだすねている物。ゆるしてもらったら、もう家出ではない */
+const awayOf = (v, sulk) => (sulk.includes(v.away) ? { away: v.away } : {});
 /** 覚えていたものから、ありえるものだけを残す */
 export function clean(raw) {
   const out = {};
   for (const r of ROOMS) {
     const v = raw && typeof raw === 'object' ? raw[r.id] : null;
-    if (v && Number.isInteger(v.miss) && v.miss >= 0) out[r.id] = { miss: Math.min(v.miss, 99), ends: Array.isArray(v.ends) ? [...new Set(v.ends)].filter((i) => Number.isInteger(i) && i >= 0 && i < stopsOf(r).length) : [], sulk: Array.isArray(v.sulk) ? [...new Set(v.sulk)].filter((k) => typeof k === 'string' && Object.hasOwn(r.first, k)) : [] };
+    if (!v || !Number.isInteger(v.miss) || v.miss < 0) continue;
+    const sulk = Array.isArray(v.sulk) ? [...new Set(v.sulk)].filter((k) => typeof k === 'string' && Object.hasOwn(r.first, k)) : [];
+    const ends = Array.isArray(v.ends) ? [...new Set(v.ends)].filter((i) => Number.isInteger(i) && i >= 0 && i < stopsOf(r).length) : [];
+    out[r.id] = { miss: Math.min(v.miss, 99), ends, sulk, ...awayOf(v, sulk) };
   }
   return out;
 }

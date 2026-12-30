@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as draw from '../public/play/moto-wa/draw.js';
+import * as guest from '../public/play/moto-wa/guest.js';
 import * as logic from '../public/play/moto-wa/logic.js';
 
 type Event = { set: Record<string, { p?: string }>; clue: string | Record<string, string>; hold: string; back: string; play: string; snd: string };
@@ -18,6 +19,12 @@ const L = logic as unknown as {
   handRoom: (r: Room, i: number) => Room;
   idleOf: (r: Room, k: string) => string;
   reach: (r: Room, k: string, n: number) => { how: string; i?: number };
+};
+const G = guest as unknown as {
+  SPOTS: Record<string, { x: number; y: number }>;
+  SAYS: Record<string, string>;
+  guestIn: (id: string, log: Record<string, unknown>) => { home: string; k: string; name: string } | null;
+  innocents: (r: Room, n: number, seen: (k: string) => boolean) => string[];
 };
 const D = draw as unknown as { PEOPLE: Record<string, (p: string) => string>; THINGS: Record<string, (p: string) => string>; ROOMS: Record<string, () => string> };
 const paint: Record<string, (p: string) => string> = { ...D.PEOPLE, ...D.THINGS };
@@ -117,6 +124,31 @@ describe('もとはといえば', () => {
           const a = L.sorryRoom(r, n, k);
           expect(L.stateAt(a, a.events.length)).toMatchObject(L.stateAt(r, r.events.length));
         }
+      }
+  });
+  it('has a place in every room, and a word, for whoever can walk out', () => {
+    for (const r of L.ROOMS) {
+      expect(G.SPOTS[r.id], r.id).toBeDefined();
+      L.stopsOf(r).forEach((s, i) => {
+        if (s.loud) return;
+        const h = L.handRoom(r, i);
+        const end = L.stateAt(h, h.events.length);
+        for (const k of Object.keys(r.first)) if (paint[k]!(end[k]!.p)) expect(G.SAYS[k], `${r.id} ${k}`).toMatch(/\S/);
+      });
+    }
+  });
+  it('lets whoever walked out be found in any room but their own, until forgiven', () => {
+    const log = L.clean({ mugicha: { miss: 1, sulk: ['neko'], away: 'neko' } });
+    expect(G.guestIn('noren', log)).toEqual({ home: 'mugicha', k: 'neko', name: 'ねこ' });
+    expect(G.guestIn('mugicha', log)).toBeNull();
+    expect(G.guestIn('noren', L.clean({ mugicha: { miss: 1, sulk: [], away: 'neko' } }))).toBeNull();
+  });
+  it('never has the one who is found speak for the thing whose turn it is', () => {
+    for (const r of L.ROOMS)
+      for (let n = r.events.length; n > 0; n--) {
+        const s = L.stateAt(r, n);
+        const said = G.innocents(r, n, (k) => !!paint[k]!(s[k]!.p));
+        for (const k of said) expect(L.hurts(L.tryBack(r, k, n)), `${r.id} ${n} ${k}`).toBe(true);
       }
   });
 });
