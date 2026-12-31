@@ -7,6 +7,9 @@ import { compress } from 'hono/compress';
 import { createApi, type ApiRoute } from './api.ts';
 import { createRateLimiter, type RateLimiter } from './guard.ts';
 
+/** The public address; the same as `site` in astro.config.mjs. */
+const SITE = 'https://ai.degucha.com';
+
 export interface AppOptions {
   /** The built site (`dist/`). */
   readonly staticRoot: string;
@@ -106,6 +109,14 @@ export function createApp(options: AppOptions): Hono {
       return c.redirect(`${to}${query}`, 301);
     }
     await next();
+  });
+
+  // A game or an artwork by itself is the same work as its page: search engines are to show the page.
+  app.use('*', async (c, next) => {
+    await next();
+    const [, kind, slug] = /^\/(play|art)\/([a-z0-9-]+)\/(?:index\.html)?$/.exec(c.req.path) ?? [];
+    const page = `/${kind === 'play' ? 'games' : 'gallery'}/${slug}/`;
+    if (slug && c.res.status === 200 && existsSync(join(staticRoot, page, 'index.html'))) c.res.headers.append('Link', `<${SITE}${page}>; rel="canonical"`);
   });
 
   // Pictures go out as AVIF, a tenth of the bytes, to every browser that takes it; the others get the JPEG.

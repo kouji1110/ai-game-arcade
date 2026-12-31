@@ -35,7 +35,7 @@ const part = (h: CollectionEntry<'handouts'>) => splitHandoutId(h.id).part;
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} search={`${players}人用の無料マーダーミステリー`} description={description}>
   <header class={`my-wall on-${inkOn(mysteryWall(mystery.id))}`} style={`--g: ${mysteryWall(mystery.id)}`}>
   <p class="back"><a href={mysteriesPath(base)}>&larr; ミステリー</a></p>
   <div class="case-hero">

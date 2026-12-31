@@ -28,7 +28,7 @@ const end = tag === 'kodomo'
   : { href: joinBase(base, 'games/'), title: 'ゲームぜんぶ', text: `${all.length}本の壁へ` };
 ---
 
-<BaseLayout title={name}>
+<BaseLayout title={name} search="登録なし・無料でブラウザから" description={`${name}を${games.length}本。${games.slice(0, 3).map((g) => `「${g.data.title}」`).join('')}${games.length > 3 ? 'など。' : '。'}登録なしで、スマホでもPCでもすぐに遊べます。`}>
   <div class="board is-only">
     <PosterBoard games={games} end={end}>
       <Fragment slot="title">

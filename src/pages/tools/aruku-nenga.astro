@@ -5,6 +5,7 @@
  * walking they use. The letter is in the address behind the #, so no server ever sees it.
  */
 import DisplayFont from '../../components/DisplayFont.astro';
+import { TOOL_SEARCH } from '../../lib/tool-search';
 import { SITE_NAME } from '../../lib/site';
 import { joinBase } from '../../lib/paths';
 import { TOOLS } from '../../lib/tools';
@@ -21,7 +22,7 @@ const script = joinBase(base, 'play/rakugaki-aruku/nenga.js');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{tool.title} | {SITE_NAME}</title>
+    <title>{tool.title}｜{TOOL_SEARCH['aruku-nenga']} | {SITE_NAME}</title>
     <meta name="description" content={tool.summary} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
     <meta property="og:type" content="website" />

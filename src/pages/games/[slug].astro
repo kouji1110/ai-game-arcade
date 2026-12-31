@@ -17,6 +17,7 @@ import { WISHES } from '../../lib/album';
 import { firstSentence, publishedGames, tagLabel } from '../../lib/games';
 import { gamesPath, joinBase, playPath, tagPath, thumbnailPath } from '../../lib/paths';
 import { pic } from '../../lib/pic';
+import { gameSearch } from '../../lib/search-words';
 
 export const getStaticPaths = (async () => {
   const games = publishedGames(await getCollection('games'));
@@ -57,7 +58,7 @@ const wishes = WISHES.filter((w) => w.slug === game.id).map(({ id, say }) => ({ 
 const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
 ---
 
-<BaseLayout title={title} description={description} image={ogImage}>
+<BaseLayout title={title} search={gameSearch(tags, players)} description={description} image={ogImage} work={{ type: 'VideoGame', published: publishedAt, genre: tagLabel(tags[0]!), players }}>
   {game.id in CUPS && <TomoBoard slug={game.id} />}
   <div class="stage" id="stage">
   <div class="player" id="player" data-wide={String(isWide)} data-fill={fill ? 'true' : undefined} data-zoom={zoom ? 'true' : undefined} style={`view-transition-name: game-${game.id}; --ar: ${w} / ${h}; --arw: ${w}; --arh: ${h}`}>

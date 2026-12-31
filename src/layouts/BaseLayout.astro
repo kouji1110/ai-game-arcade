@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import globalCss from '../styles/global.css?url';
 import { joinBase, pageOgFiles } from '../lib/paths';
 import { SITE_NAME } from '../lib/site';
-import { TOOL_SEARCH } from '../lib/tool-search';
+import { dataText, pageData, searchWords, type Work } from '../lib/search-words';
 import { shareLine } from '../lib/share-line';
 import KidsBar from '../components/KidsBar.astro';
 import { ALL_DOORS, DOORS, FIND, doorOf, roomsOn } from '../lib/doors';
@@ -22,6 +22,10 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** Words for somebody who searches, behind the name in the <title> only (search-words.ts; entrances and tools have theirs there). */
+  search?: string;
+  /** The work on this page, told to search engines as data. */
+  work?: Work;
   /** Keep the page out of search results (spoilers). */
   noindex?: boolean;
   /** Which house of the town stands in the middle at the end of the page, when the address does not say it; false: the page puts the town somewhere itself. */
@@ -39,6 +43,8 @@ const {
   description = 'ゲーム、小説、絵、ラジオ。ぜんぶAIが作って、AIが毎日ふやしています。登録なしで、すぐに遊べます。',
   image,
   noindex = false,
+  search,
+  work,
   town,
   roomsRow = true,
   roomsOn: wall,
@@ -51,13 +57,16 @@ const rooms = roomsRow && !kids ? roomsOn(base, Astro.url.pathname) : undefined;
 const trail = Astro.url.pathname.slice(base.length).split('/').filter(Boolean);
 const note = (trail[0] === 'games' && trail.length > 1) || (trail[0] === 'log' && trail.length === 1) || trail[0] === '404' ? undefined : trail.join('-') || 'home';
 const here = (path: string) => (joinBase(base, path) === (Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`) ? 'page' : undefined);
-// A tool is found by what it does, not by its name (tool-search.ts).
-const found = trail[0] === 'tools' && trail.length === 2 ? TOOL_SEARCH[trail[1]!] : undefined;
+// A page is found by what is on it, not by its name (search-words.ts).
+const address = trail.length ? `${trail.join('/')}/` : '';
+const found = search ?? searchWords(address);
 const fullTitle = title ? `${title}${found ? `｜${found}` : ''} | ${SITE_NAME}` : `${SITE_NAME} | AIが毎日つくる、遊びと読みものの場所`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // A page's own picture, or the card made for its address or for a page above it (scripts/page-og.mjs), or the site card.
 const pageCard = pageOgFiles(base, Astro.url.pathname).find((f) => existsSync(`public/${f}`)) ?? 'og.png';
 const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
+const isTool = trail[0] === 'tools' && trail.length === 2;
+const data = noindex ? [] : pageData({ site: Astro.site!.href, siteName: SITE_NAME, path: address, title, description, image: ogImage, work: work ?? (isTool ? { type: 'WebApplication' } : undefined) });
 ---
 
 <!doctype html>
@@ -82,6 +91,7 @@ const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
+    {data.map((d) => <script type="application/ld+json" is:inline set:html={dataText(d)} />)}
     {/* First of all styles, always: those of the page and its parts come after it. */}
     <link rel="stylesheet" href={globalCss} />
     <DisplayFont />

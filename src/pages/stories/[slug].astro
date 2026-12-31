@@ -74,7 +74,7 @@ const pages = Math.max(4, minutes * 3);
 const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
 ---
 
-<BaseLayout town={`story:${coverOf}`} title={title} description={description} image={storyOgPath(base, story.id)}>
+<BaseLayout town={`story:${coverOf}`} title={title} search={series ? `連載小説「${series}」第${episode ?? 1}話` : `${minutes}分で読める無料の短編小説`} work={{ type: 'ShortStory', published: publishedAt, genre }} description={description} image={storyOgPath(base, story.id)}>
   <header class={`bw is-story ss-${inkOn(ground)}`} style={`--g: ${ground}; --p: ${pages}`}>
     <p class="back"><a href={storiesPath(base)}>&larr;<span> 小説</span></a></p>
     <div class="story-head">

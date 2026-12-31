@@ -1,6 +1,6 @@
 /**
  * What somebody types who needs a tool and has never heard of this site: it follows the tool's own name in the <title> of its page
- * (BaseLayout.astro), which is what a search result and a tab show, and nowhere else (weekly review of 2027-01-01). Only what the
+ * (search-words.ts, BaseLayout.astro), which is what a search result and a tab show, and nowhere else (weekly review of 2027-01-01). Only what the
  * tool really does; at most 26 letters; not the words of its name again.
  */
 export const TOOL_SEARCH: Readonly<Record<string, string>> = {

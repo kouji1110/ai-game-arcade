@@ -16,6 +16,7 @@ beforeAll(() => {
   writeFileSync(join(root, 'games', 'x', 'index.html'), '<h1>game x</h1>');
   writeFileSync(join(root, '_astro', 'a.123.js'), 'console.log(1)');
   writeFileSync(join(root, 'play', 'x', 'thumb.svg'), '<svg/>');
+  writeFileSync(join(root, 'play', 'x', 'index.html'), '<canvas></canvas>');
   writeFileSync(join(root, '.secret'), 'nope');
   for (const width of [480, 800]) {
     mkdirSync(join(root, '_img', String(width), 'play', 'x'), { recursive: true });
@@ -32,6 +33,11 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 const app = () => createApp({ staticRoot: root });
 
 describe('server', () => {
+  it('names the page of a game as the one address of it for search engines', async () => {
+    expect((await app().request('/play/x/')).headers.get('Link')).toBe('<https://ai.degucha.com/games/x/>; rel="canonical"');
+    for (const other of ['/games/x/', '/play/x/thumb.svg', '/play/y/']) expect((await app().request(other)).headers.get('Link'), other).toBeNull();
+  });
+
   it('answers the health check', async () => {
     const res = await app().request('/healthz');
     expect(res.status).toBe(200);
