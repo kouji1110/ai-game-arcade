@@ -91,3 +91,5 @@ export const ANA_KEY = 'aga-ana';
 export const MAWASU_KEY = 'aga-mawasu';
 /** sessionStorage: the half somebody went to read from 「あなただけが知っていること」, and the thing it belongs to. */
 export const KNOWN_ASKED = 'aga-known-asked';
+/** 「トークテーマのガチャ」: the capsules that came in each scene, the visitor's own topics and the scene chosen last (src/lib/wadai.ts). */
+export const WADAI_KEY = 'tool:wadai:kept';

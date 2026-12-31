@@ -273,6 +273,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:kagu', min: 3, feel: 'talk', say: { hitori: 'ほしいソファの大きさを入れて、廊下の角をまがれるか見ます。', futari: '1人がメジャーで廊下をはかり、1人が数字を入れます。' } },
   { ref: 'tool:kakizome', newYear: true, min: 4, feel: 'touch', say: { hitori: '「未来」を1枚。迷ったところは、にじんで残ります。', kodomo: 'お手本は「もち」が5画で書きやすいです。', futari: '同じ字を1枚ずつ書いて、送りあいます。', minna: '1人1枚。いちばん迷った人が次の字を決めます。' } },
   { ref: 'tool:kagi', min: 2, feel: 'talk', say: { hitori: '出かける前に。今日の留守番の名前を言いながら、鍵をしめます。', kodomo: '「よろしくね」を言う係は子ども。鍵は大人がしめます。' } },
+  { ref: 'tool:wadai', min: 5, feel: 'talk', say: { futari: '回して出たお題で話します。「ふたりで」の場面があります。', minna: '親せきや飲み会で、回して出たお題を順番に話します。', kodomo: '「子どもと」を選ぶと、小さい子も答えられるお題が出ます。' } },
   { ref: 'tool:atete', min: 1, feel: 'talk', say: { hitori: '答えを1つかくして、離れている人に送ります。', futari: '1台を手わたして、相手の答えを当てあいます。', kodomo: '子どもの答えを大人が当てます。外れたら、わけを聞きます。' } },
   { ref: 'tool:riseki', min: 1, feel: 'watch', say: { hitori: '席を立つ前に押すと、カメが戻る時刻まで歩いています。', kodomo: '「カメが着いたらおしまい」と決めて、かたづけやはみがきをします。' } },
   { ref: 'tool:fukubukuro', newYear: true, min: 4, feel: 'word', laugh: true, say: { hitori: 'だれかの顔を思いうかべて3つ選びます。いらないものは店が足します。', futari: '同じときに1つずつ詰めて、せーので送りあいます。', minna: '右どなりの人に送ります。いらないものが1周するまで。' } },

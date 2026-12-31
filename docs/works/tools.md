@@ -17,3 +17,4 @@
 - `kao-hanbun` (半分ずつの顔) has its own notes: `docs/works/tools/kao-hanbun.md`.
 - `.btn-hi` turns dark only under a mouse (`ui.css`): a rule of a tool that sets its colour must leave the hover alone, or the words vanish on black (第594回: three tools did).
 - What `ToolSheet` says lies behind 「使い方としくみ」 (owner request 39); `open` only where the words are part of the answer. A link to an id inside opens it.
+- `wadai` (トークテーマのガチャ, asked for by the owner) has its own notes: `docs/works/tools/wadai.md`.

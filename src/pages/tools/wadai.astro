@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import ToolSheet from '../../components/ToolSheet.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { LONGEST, SCENES } from '../../lib/wadai';
+
+const tool = TOOLS.find((t) => t.slug === 'wadai')!;
+const base = import.meta.env.BASE_URL;
+const INK = '#1d1c2a';
+---
+
+<BaseLayout title={tool.title} description={tool.summary}>
+  <div class="wd" data-wadai>
+    <section class="wd-stage" data-wd-stage data-state="ready" data-ink="dark" style={`--wall:${SCENES[0]!.wall}`}>
+      <div class="wd-head">
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1>{tool.title}</h1>
+      </div>
+
+      <div class="wd-mid">
+        <svg class="wd-machine" viewBox="0 0 320 400" aria-hidden="true">
+          <path d="M104 24Q104 6 160 6T216 24V34H104z" fill="#cf3f2b" stroke={INK} stroke-width="5" stroke-linejoin="round"></path>
+          <circle cx="160" cy="144" r="126" fill="#f3fbff" stroke={INK} stroke-width="6"></circle>
+          <g transform="translate(160 144)" data-wd-heap></g>
+          <path d="M66 108Q82 62 124 46" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"></path>
+          <path d="M52 236H268L286 388H34z" fill="#fff3dc" stroke={INK} stroke-width="6" stroke-linejoin="round"></path>
+          <path d="M40 224H280V250H40z" fill="#cf3f2b" stroke={INK} stroke-width="6" stroke-linejoin="round"></path>
+          <rect x="174" y="292" width="86" height="80" rx="14" fill={INK}></rect>
+          <g class="wd-knob" data-wd-knob>
+            <circle cx="106" cy="322" r="46" fill="#ffd21f" stroke={INK} stroke-width="6"></circle>
+            <g class="wd-turn"><rect x="69" y="311" width="74" height="22" rx="11" fill={INK}></rect><circle cx="132" cy="322" r="5" fill="#ffd21f"></circle></g>
+          </g>
+          <g transform="translate(217 344)"><g class="wd-drop" data-wd-drop></g></g>
+        </svg>
+        <div class="wd-paper" data-wd-paper tabindex="-1" role="region" aria-label="出たお題" aria-live="polite" hidden>
+          <p class="wd-from" data-wd-from></p>
+          <h2 data-wd-topic></h2>
+          <p class="wd-who">話すのは<b data-wd-who></b>から</p>
+          <p class="wd-more" data-wd-more hidden></p>
+          <div class="wd-acts">
+            <button type="button" data-wd-push>話が止まったら</button>
+            <button type="button" data-wd-send>お題を送る</button>
+            <span data-wd-said role="status"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wd-panel">
+        <div class="wd-scenes" role="group" aria-label="だれと話すか">
+          {SCENES.map((s, i) => <button type="button" data-wd-scene={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>{s.name}</button>)}
+        </div>
+        <button type="button" class="wd-go" data-wd-go>回す</button>
+        <p class="wd-left" data-wd-left></p>
+      </div>
+    </section>
+
+    <section class="wd-own">
+      <h2>自分のお題も入れる</h2>
+      <form data-wd-form>
+        <input type="text" data-wd-field maxlength={LONGEST} aria-label="自分のお題" placeholder="例: 去年の旅行の、裏話" autocomplete="off" />
+        <button type="submit" class="btn">入れる</button>
+      </form>
+      <p data-wd-added role="status"></p>
+      <ul data-wd-mine></ul>
+    </section>
+
+    <ToolSheet slug="wadai">
+      <h2>使い方</h2>
+      <p>だれと話すかを選んで回します。1台に20個。同じお題は、ぜんぶ出るまで出ません。</p>
+      <p>「お題を送る」のリンクを開いた人にも、同じお題が出ます。離れていても、同じ話ができます。</p>
+      <p>自分のお題は、どの場面の機械にも入ります。このブラウザにだけ残り、どこにも送られません。このツールは{tool.aiTools.join('と')}が作りました。</p>
+    </ToolSheet>
+  </div>
+
+  <NextPicks current="tool:wadai" />
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { initWadai } from '../../scripts/wadai';
+
+  onPage('tool-wadai', initWadai);
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-wadai.css';
+</style>
