@@ -11,7 +11,10 @@ const L = logic as unknown as {
   stateAt: (r: Room, n: number) => Record<string, { x: number; y: number; r: number; p: string }>;
   tryBack: (r: Room, k: string, n: number) => { how: string; at: number; why?: string };
   clueOf: (r: Room, k: string, n: number) => string;
-  clean: (raw: unknown) => Record<string, { miss: number; ends: number[]; sulk: string[] }>;
+  clean: (raw: unknown) => Record<string, { miss: number; ends: number[]; sulk: string[]; guess?: string }>;
+  roomHash: (r: Room, guess?: string) => string;
+  fromHash: (hash: string) => { i: number; guess: string } | null;
+  against: (r: Room, mine: string, theirs: string) => string;
   hurts: (t: { how: string; near?: boolean }) => boolean;
   leaving: (r: Room, i: number, k: string) => Room;
   sorryRoom: (r: Room, n: number, k: string) => Room;
@@ -165,5 +168,22 @@ describe('もとはといえば', () => {
         const said = G.innocents(r, n, (k) => !!paint[k]!(s[k]!.p));
         for (const k of said) expect(L.hurts(L.tryBack(r, k, n)), `${r.id} ${n} ${k}`).toBe(true);
       }
+  });
+  it('sends a room with the first suspect, never the last room', () => {
+    for (const [i, r] of L.ROOMS.entries())
+      for (const k of Object.keys(r.first)) {
+        const hash = L.roomHash(r, k);
+        expect(hash === '').toBe(!!r.you);
+        if (hash) expect(L.fromHash(hash)).toEqual({ i, guess: k });
+      }
+    const [mugicha, video] = [L.ROOMS[0]!, L.ROOMS.at(-1)!];
+    expect(L.roomHash(mugicha, 'inu') + L.roomHash(mugicha)).toBe('');
+    for (const bad of ['', '#saigo=mugicha-inu', '#saigo=dare-neko', `#saigo=${video.id}-${Object.keys(video.first)[0]}`, '#saigo=mugicha-constructor']) expect(L.fromHash(bad)).toBeNull();
+    expect(L.against(mugicha, 'cup', 'neko')).toContain('ねこ');
+    expect(L.against(mugicha, 'neko', 'neko')).toContain('同じ');
+    // Who missed is not told the answer by a friend who found it.
+    expect(L.against(mugicha, 'neko', 'cup')).not.toContain('コップ');
+    expect(L.clean({ mugicha: { miss: 1, guess: 'neko' } }).mugicha!.guess).toBe('neko');
+    expect(L.clean({ mugicha: { miss: 1, guess: 'inu' } }).mugicha!.guess).toBeUndefined();
   });
 });

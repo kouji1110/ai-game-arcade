@@ -34,6 +34,7 @@ const INK = '#1d1c2a';
           </g>
           <g transform="translate(217 344)"><g class="wd-drop" data-wd-drop></g></g>
         </svg>
+        <p class="wd-tag" data-wd-tag hidden></p>
         <div class="wd-paper" data-wd-paper tabindex="-1" role="region" aria-label="出たお題" aria-live="polite" hidden>
           <p class="wd-from" data-wd-from></p>
           <h2 data-wd-topic></h2>
@@ -51,9 +52,23 @@ const INK = '#1d1c2a';
         <div class="wd-scenes" role="group" aria-label="だれと話すか">
           {SCENES.map((s, i) => <button type="button" data-wd-scene={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>{s.name}</button>)}
         </div>
-        <button type="button" class="wd-go" data-wd-go>回す</button>
+        <div class="wd-row">
+          <button type="button" class="wd-good" data-wd-good aria-pressed="false" hidden>盛り上がった</button>
+          <button type="button" class="wd-go" data-wd-go>回す</button>
+        </div>
         <p class="wd-left" data-wd-left></p>
       </div>
+    </section>
+
+    <section class="wd-own wd-past wd-best" data-wd-best hidden>
+      <h2>盛り上がったお題<small data-wd-best-n></small></h2>
+      <ol data-wd-best-list></ol>
+      <button type="button" class="btn btn-quiet" data-wd-best-all hidden></button>
+      <div class="wd-best-do">
+        <button type="button" class="btn btn-hi" data-wd-best-go>これだけで回す</button>
+        <button type="button" class="btn btn-quiet" data-wd-best-send>まとめて友だちに送る</button>
+      </div>
+      <p data-wd-best-said role="status"></p>
     </section>
 
     <section class="wd-own wd-past" data-wd-past hidden>
@@ -75,7 +90,7 @@ const INK = '#1d1c2a';
     <ToolSheet slug="wadai">
       <h2>使い方</h2>
       <p>だれと話すかを選んで回します。1台に40個。同じお題は、ぜんぶ出るまで出ません。</p>
-      <p>「お題を送る」のリンクを開いた人にも、同じお題が出ます。離れていても、同じ話ができます。</p>
+      <p>「お題を送る」のリンクを開いた人にも、同じお題が出ます。離れていても、同じ話ができます。盛り上がったお題に印を付けると、それだけを入れた機械を回したり、送ったりできます。</p>
       <p>自分のお題は、どの場面の機械にも入ります。このブラウザにだけ残り、どこにも送られません。このツールは{tool.aiTools.join('と')}が作りました。</p>
     </ToolSheet>
   </div>

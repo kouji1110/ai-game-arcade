@@ -1,5 +1,5 @@
 import { WADAI_KEY } from '../lib/storage-keys';
-import { MOST, OWN, SCENES, addMine, clean, dropMine, fromHash, hashOf, inside, left, read, sceneOf, seasonOf, turn, type Kept, type Scene } from '../lib/wadai';
+import { MOST, OWN, SCENES, addMine, bestHash, bestScene, clean, dropMine, fromBestHash, fromHash, inside, left, markOf, read, sceneOf, seasonOf, toggleGood, turn, type Kept, type Scene } from '../lib/wadai';
 
 const INK = '#1d1c2a';
 const COLOURS = ['#cf3f2b', '#2f7a5f', '#3f7fae', '#e2813a', '#a85a86'];
@@ -36,9 +36,14 @@ export function initWadai(signal: AbortSignal): void {
   let scene: Scene = sceneOf(kept.scene) ?? SCENES[0]!;
   let now = -1;
   let busy = false;
+  /** The machine of what went well, while it is in use: its marks, and what came out of it (forgotten with the page). */
+  let best: { marks: string[]; kept: Kept; theirs: boolean } | null = null;
+  /** What the machine in front goes by. */
+  const store = (): Kept => best?.kept ?? kept;
+  const markNow = () => (best ? best.marks[now] : markOf(scene, kept, now));
 
   const heap = (jolt = false) => {
-    const n = Math.min(17, Math.ceil((left(scene, kept).length / inside(scene, kept).length) * 17));
+    const n = Math.min(17, Math.ceil((left(scene, store()).length / inside(scene, store()).length) * 17));
     // Rows from the bottom of the globe, as they would lie.
     const spots = [[-60, 82], [-20, 90], [22, 90], [62, 80], [-88, 46], [-42, 46], [2, 50], [46, 46], [90, 42], [-66, 8], [-22, 8], [24, 8], [70, 6], [-46, -28], [0, -30], [46, -30], [0, -68]] as const;
     $<SVGGElement>('heap').innerHTML = spots
@@ -50,23 +55,22 @@ export function initWadai(signal: AbortSignal): void {
       .join('');
   };
   const count = () => {
-    const n = left(scene, kept).length;
-    $('left').textContent = n ? `のこり${n}個` : 'からっぽ。つぎで、また満タン';
+    const n = left(scene, store()).length;
+    $('left').textContent = `${best ? `${scene.name}　` : ''}${n ? `のこり${n}個` : 'からっぽ。つぎで、また満タン'}`;
   };
   /** What came out of this machine, the last one first. Pressing one opens it again. */
   let all = false;
   const past = () => {
-    const came = [...(kept.came[scene.id] ?? [])].reverse();
+    const came = [...(store().came[scene.id] ?? [])].reverse();
     $('past').hidden = !came.length;
     $('past-name').textContent = scene.name;
     $('past-list').replaceChildren(
       ...(all ? came : came.slice(0, 5)).map((at) => {
-        const b = Object.assign(document.createElement('button'), { type: 'button', textContent: read(scene, kept, at)?.topic ?? '' });
+        const b = Object.assign(document.createElement('button'), { type: 'button', textContent: read(scene, store(), at)?.topic ?? '' });
         b.addEventListener('click', () => {
           if (busy) return;
           open(at);
-          stage.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
-          $('paper').focus({ preventScroll: true });
+          toStage();
         });
         const li = document.createElement('li');
         li.append(b);
@@ -76,12 +80,53 @@ export function initWadai(signal: AbortSignal): void {
     $('past-all').hidden = all || came.length <= 5;
     $('past-all').textContent = `${came.length}個ぜんぶ見る`;
   };
+  /** What went well, the last one first. Pressing one opens it. */
+  let allBest = false;
+  const praised = () => {
+    $('best').hidden = !kept.good.length;
+    $('best-n').textContent = `${kept.good.length}個`;
+    const marks = [...kept.good].reverse();
+    $('best-list').replaceChildren(
+      ...(allBest ? marks : marks.slice(0, 5)).map((mark) => {
+        const b = Object.assign(document.createElement('button'), { type: 'button', textContent: bestScene([mark], kept.mine, '').topics[0]?.split('|')[0] ?? '' });
+        b.addEventListener('click', () => {
+          if (busy) return;
+          fill(kept.good, false);
+          open(kept.good.indexOf(mark));
+          toStage();
+        });
+        const li = document.createElement('li');
+        li.append(b);
+        return li;
+      }),
+    );
+    $('best-all').hidden = allBest || marks.length <= 5;
+    $('best-all').textContent = `${marks.length}個ぜんぶ見る`;
+    $('best-go').hidden = kept.good.length < 2;
+    $('best-send').hidden = !kept.good.some((m) => !m.startsWith('='));
+  };
+  const toStage = () => {
+    stage.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
+    $('paper').focus({ preventScroll: true });
+  };
+  /** Only these in the machine: one's own, or those of a friend. */
+  const fill = (marks: readonly string[], theirs: boolean) => {
+    best = { marks: [...marks], kept: { came: {}, mine: [], scene: 'best', good: [] }, theirs };
+    close();
+    paint(bestScene(best.marks, kept.mine, theirs ? '友だちが盛り上がったお題' : '盛り上がったお題'));
+  };
   const show = (id: string) => {
+    best = null;
+    kept = { ...kept, scene: sceneOf(id)?.id ?? kept.scene };
+    paint(sceneOf(id) ?? scene);
+  };
+  const paint = (next: Scene) => {
     all = false;
-    scene = sceneOf(id) ?? scene;
-    kept = { ...kept, scene: scene.id };
+    scene = next;
+    $('tag').hidden = !best;
+    if (best) $('tag').replaceChildren(...[best.theirs ? '友だちが' : '', '盛り上がったお題', `${best.marks.length}個だけ`].filter(Boolean).map((t) => Object.assign(document.createElement('span'), { textContent: t })));
     stage.style.setProperty('--wall', scene.wall);
-    stage.dataset.ink = ['#20325c', '#cf3f2b', '#2f7a5f', '#5b2a4e'].includes(scene.wall) ? 'light' : 'dark';
+    stage.dataset.ink = ['#20325c', '#cf3f2b', '#2f7a5f', '#5b2a4e', '#3d2b1f'].includes(scene.wall) ? 'light' : 'dark';
     root.querySelectorAll<HTMLButtonElement>('[data-wd-scene]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wdScene === scene.id)));
     heap();
     count();
@@ -91,12 +136,15 @@ export function initWadai(signal: AbortSignal): void {
     stage.dataset.state = 'ready';
     $('paper').hidden = true;
     go.textContent = '回す';
+    $('good').hidden = true;
     now = -1;
   };
   const open = (at: number) => {
-    const t = read(scene, kept, at);
+    const t = read(scene, store(), at);
     if (!t) return;
     now = at;
+    $('good').hidden = false;
+    $('good').setAttribute('aria-pressed', String(kept.good.includes(markNow()!)));
     $('from').textContent = scene.name;
     $('topic').textContent = t.topic;
     $('who').textContent = pick(scene.who);
@@ -113,9 +161,10 @@ export function initWadai(signal: AbortSignal): void {
     if (busy) return;
     busy = true;
     close();
-    const drawn = turn(scene, kept);
-    if (left(scene, kept).length === 0) {
-      kept = { ...kept, came: { ...kept.came, [scene.id]: [] } };
+    const drawn = turn(scene, store());
+    const keep = (next: Kept) => { if (best) best.kept = next; else kept = next; };
+    if (left(scene, store()).length === 0) {
+      keep({ ...store(), came: { ...store().came, [scene.id]: [] } });
       heap();
     }
     if (!calm.matches) {
@@ -133,8 +182,8 @@ export function initWadai(signal: AbortSignal): void {
     }
     busy = false;
     if (signal.aborted) return;
-    kept = drawn.kept;
-    save();
+    keep(drawn.kept);
+    if (!best) save();
     heap();
     count();
     past();
@@ -150,9 +199,11 @@ export function initWadai(signal: AbortSignal): void {
         b.setAttribute('aria-label', `「${text}」を取り出す`);
         b.addEventListener('click', () => {
           kept = dropMine(kept, i);
-          if (now >= OWN) close();
+          // The machine of what went well may have held it.
+          if (best && !best.theirs) { close(); show(kept.scene); } else if (now >= OWN) close();
           save();
           mine();
+          praised();
           heap();
           count();
           past();
@@ -173,6 +224,28 @@ export function initWadai(signal: AbortSignal): void {
       save();
     }),
   );
+  $('good').addEventListener('click', () => {
+    kept = toggleGood(kept, markNow()!);
+    $('good').setAttribute('aria-pressed', String(kept.good.includes(markNow()!)));
+    save();
+    praised();
+    if (kept.good.includes(markNow()!)) $('left').textContent = '下の「盛り上がったお題」に入れました';
+    else count();
+  });
+  $('best-all').addEventListener('click', () => {
+    allBest = true;
+    praised();
+  });
+  $('best-go').addEventListener('click', () => {
+    if (busy) return;
+    fill(kept.good, false);
+    toStage();
+    go.focus({ preventScroll: true });
+  });
+  $('best-send').addEventListener('click', () => {
+    const n = kept.good.filter((m) => !m.startsWith('=')).length;
+    void send(`盛り上がったお題${n}個のガチャ`, bestHash(kept.good), $('best-said'));
+  });
   $('push').addEventListener('click', () => {
     $('more').hidden = false;
     $('push').hidden = true;
@@ -181,18 +254,20 @@ export function initWadai(signal: AbortSignal): void {
     all = true;
     past();
   });
-  $('send').addEventListener('click', async () => {
-    const t = read(scene, kept, now);
-    if (!t) return;
-    const url = location.origin + location.pathname + (now < OWN ? hashOf(scene, now) : '');
-    const text = `お題「${t.topic}」`;
+  const send = async (text: string, hash: string, said: HTMLElement) => {
+    const url = location.origin + location.pathname + hash;
     try {
       if (matchMedia('(pointer: coarse)').matches && navigator.share) return void (await navigator.share({ text, url }));
       await navigator.clipboard.writeText(`${text}\n${url}`);
-      $('said').textContent = 'コピーしました';
+      said.textContent = 'コピーしました';
     } catch (error) {
-      if ((error as Error).name !== 'AbortError') $('said').textContent = 'コピーできませんでした';
+      if ((error as Error).name !== 'AbortError') said.textContent = 'コピーできませんでした';
     }
+  };
+  $('send').addEventListener('click', () => {
+    const t = read(scene, store(), now);
+    const mark = markNow();
+    if (t && mark) void send(`お題「${t.topic}」`, mark.startsWith('=') ? '' : `#${mark}`, $('said'));
   });
   $<HTMLFormElement>('form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -212,5 +287,8 @@ export function initWadai(signal: AbortSignal): void {
   const sent = fromHash(location.hash);
   show(sent?.scene.id ?? kept.scene);
   mine();
+  praised();
   if (sent) open(sent.at);
+  const theirs = fromBestHash(location.hash);
+  if (theirs.length) fill(theirs, true);
 }

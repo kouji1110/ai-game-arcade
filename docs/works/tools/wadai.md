@@ -9,3 +9,4 @@
 - From 30 December to 7 January somebody who has never been here begins with お正月 (`seasonOf`).
 - Under the machine stands what came out of it, the last first; pressing one opens it again. When the machine is filled again the list begins anew.
 - A reader who knew nothing (第649回) stopped at topics that are answered with one word or a number, that need an experience few have, and that sound like asking who is to blame. Read a new topic against these three.
+- **What went well** (第650回): while a topic is open 「盛り上がった」 stands beside the big button (in the panel, not on the paper: the paper has no room on a low phone). The marks (`good`: `nomi-12`, one's own as `=words`) fill a machine of their own (`bestScene`), which can be sent as `#best=nomi-12.kazoku-3`; one's own words are never in the link. What came out of that machine is forgotten with the page, because its places are places among the marks and move when one is taken off.

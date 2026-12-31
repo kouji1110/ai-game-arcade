@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LONGEST, OWN, SCENES, addMine, clean, dropMine, fromHash, hashOf, inside, left, read, sceneOf, seasonOf, topicAt, turn } from '../src/lib/wadai';
+import { LONGEST, OWN, SCENES, addMine, bestHash, bestScene, clean, dropMine, fromBestHash, fromHash, hashOf, inside, left, markOf, read, sceneOf, seasonOf, toggleGood, topicAt, turn } from '../src/lib/wadai';
 
 const nomi = sceneOf('nomi')!;
 
@@ -38,7 +38,20 @@ describe('トークテーマのガチャ', () => {
   it('opens the same topic from a link, and mends what is broken', () => {
     expect(fromHash(hashOf(nomi, 0))).toEqual({ scene: nomi, at: 0 });
     for (const bad of ['', '#nomi', '#nomi-0', '#nomi-999', '#dare-3']) expect(fromHash(bad)).toBeNull();
-    expect(clean('{"came":{"nomi":[1,1,"x",500]},"mine":[3,"ある"],"scene":"dare"}')).toEqual({ came: { nomi: [1] }, mine: ['ある'], scene: 'hajimete' });
-    expect(clean('{{')).toEqual({ came: {}, mine: [], scene: 'hajimete' });
+    expect(clean('{"came":{"nomi":[1,1,"x",500]},"mine":[3,"ある"],"scene":"dare"}')).toEqual({ came: { nomi: [1] }, mine: ['ある'], scene: 'hajimete', good: [] });
+    expect(clean('{{')).toEqual({ came: {}, mine: [], scene: 'hajimete', good: [] });
+  });
+  it('fills a machine with what went well, and sends it without one’s own words', () => {
+    let kept = addMine(clean(null), 'うちだけの話');
+    for (const mark of [markOf(nomi, kept, 11), markOf(nomi, kept, OWN), 'kazoku-3', 'kazoku-4', 'kazoku-4']) kept = toggleGood(kept, mark);
+    expect(kept.good).toEqual(['nomi-12', '=うちだけの話', 'kazoku-3']);
+    const best = bestScene(kept.good, kept.mine, 'x');
+    expect(best.topics).toEqual([nomi.topics[11], 'うちだけの話|', sceneOf('kazoku')!.topics[2]]);
+    expect(bestHash(kept.good)).toBe('#best=nomi-12.kazoku-3');
+    expect(fromBestHash('#best=nomi-12.kazoku-3.nomi-12.nomi-999.dare-1.=x')).toEqual(['nomi-12', 'kazoku-3']);
+    expect(fromBestHash('#nomi-12')).toEqual([]);
+    expect(clean(JSON.stringify(kept)).good).toEqual(kept.good);
+    expect(clean('{"good":["nomi-12",4,"=ない","nomi-0"]}').good).toEqual(['nomi-12']);
+    expect(dropMine(kept, 0).good).toEqual(['nomi-12', 'kazoku-3']);
   });
 });

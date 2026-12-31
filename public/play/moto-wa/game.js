@@ -1,4 +1,4 @@
-import { ENDS, ROOMS, between, calm, clean, clueOf, countDone, countEnds, handRoom, hintOf, hurts, idleOf, leaving, nextRoom, reach, refused, sorryRoom, stateAt, stopsOf, tryBack, whenOf } from './logic.js';
+import { ENDS, ROOMS, against, between, calm, clean, clueOf, countDone, countEnds, fromHash, handRoom, hintOf, hurts, idleOf, leaving, nextRoom, reach, refused, roomHash, sorryRoom, stateAt, stopsOf, tryBack, whenOf } from './logic.js';
 import { PEOPLE, ROOMS as WALLS, THINGS } from './draw.js';
 import { SAYS, SPOTS, guestIn, innocents } from './guest.js';
 import { hush, sfx, sound } from './sound.js';
@@ -30,11 +30,20 @@ let phase = 'title'; // back もどす / moto もとが分かった / film 通�
 let on = ''; // 選んでいる物
 let miss = 0; // この部屋で、順番をまちがえた回数
 let sulk = []; // まちがえてうたがったので、すねている物
+let guess = ''; // この部屋で、最初にうたがった物
 let busy = false;
 let hurry = false; // 通して見るのをとばす
 let run = 0; // 動いている場面の番号。部屋を出たら変わる
 let alt = null; // 手を出したあとの、別の話
 const room = () => alt ?? ROOMS[at];
+/** 友だちが送ってきた部屋と、その人が最初にうたがった物 */
+let dare = fromHash(location.hash);
+try {
+  dare ??= fromHash(parent.location.hash);
+} catch {
+  /* 1つだけで開いているとき */
+}
+let versus = '';
 
 /* ---- 部屋の絵 ---- */
 let shown = {};
@@ -216,7 +225,8 @@ function start(i) {
   at = i;
   tidy();
   n = room().events.length;
-  [on, miss, busy, phase, sulk] = ['', 0, false, 'back', []];
+  [on, miss, busy, phase, sulk, guess, versus] = ['', 0, false, 'back', [], '', dare?.i === i ? dare.guess : ''];
+  if (versus) dare = null;
   app.dataset.screen = 'play';
   $('off').hidden = true;
   $('stage').classList.remove('is-back');
@@ -224,7 +234,7 @@ function start(i) {
   guest = guestIn(room().id, log);
   build();
   seat();
-  tell(`${room().who}「${room().blame}」`, guest ? `すみに、前の部屋の${guest.name}がいます。家出してきたようです。` : (room().lead ?? '押すと手がかり。最後に起きたことからもどします。まちがえると、うたがわれた相手がすねます。'), true);
+  tell(`${room().who}「${room().blame}」`, versus ? '友だちが送った部屋です。押すと手がかり。最後に起きたのは、どれ？' : guest ? `すみに、前の部屋の${guest.name}がいます。家出してきたようです。` : (room().lead ?? '押すと手がかり。最後に起きたことからもどします。まちがえると、うたがわれた相手がすねます。'), true);
   keys();
 }
 /** 別の話の跡を消す */
@@ -301,6 +311,9 @@ async function back() {
   const k = on;
   const t = tryBack(r, k, n);
   const { how, at: i, why } = t;
+  const first = !guess;
+  guess ||= k;
+  const vs = first && versus ? against(r, k, versus) : '';
   if (how === 'ok') {
     busy = true;
     shown[k].el.classList.remove('is-on');
@@ -308,7 +321,7 @@ async function back() {
     busy = false;
     on = '';
     if (!n) return found();
-    tell(r.events[i].back);
+    tell(r.events[i].back, vs);
     return keys();
   }
   miss++;
@@ -320,7 +333,7 @@ async function back() {
   const new1 = hurts(t) && !sulk.includes(k);
   if (new1) sulk.push(k);
   huffs();
-  tell(how === 'same' ? `${name}は、何もしていない。` : `まだ。${why}`, new1 ? `うたがわれた${name}は、すねてしまった。` : hurts(t) ? `${name}は、もっとすねた。` : '');
+  tell(how === 'same' ? `${name}は、何もしていない。` : `まだ。${why}`, vs ? `${new1 ? `${name}は、すねてしまった。` : ''}${vs}` : new1 ? `うたがわれた${name}は、すねてしまった。` : hurts(t) ? `${name}は、もっとすねた。` : '');
   keys();
 }
 /** 考えずに、さいごまで巻きもどす */
@@ -345,7 +358,7 @@ function found(lazy = false) {
   if (room().you) $('off').hidden = false;
   const id = room().id;
   const old = log[id];
-  log[id] = { ends: old?.ends ?? [], miss: Math.min(miss, old?.miss ?? 99), sulk: [...sulk] };
+  log[id] = { ends: old?.ends ?? [], miss: Math.min(miss, old?.miss ?? 99), sulk: [...sulk], guess: old?.guess ?? guess };
   save(LOG, log);
   save('arcade:record:moto-wa', { label: `もとが分かった部屋 ${countDone(log)}/${ROOMS.length}`, updatedAt: Date.now() });
   tell(`もとはといえば、${room().moto}。`, sulkLine() || room().after + (lazy || miss ? '' : '（だれも、うたがいませんでした）'), true);
@@ -554,6 +567,13 @@ async function sorry(k) {
 async function send(end = null) {
   const r = room();
   const msg = { type: 'arcade:result', slug: 'moto-wa', text: `「${r.name}」\n${r.who}「${r.blame}」\nちがいます。もとは、その${r.events.length - 1}つ前にありました。` };
+  // 開いた友だちも、同じ部屋から。最初にうたがった相手を、くらべられる
+  const mine = log[r.id]?.guess;
+  const hash = roomHash(r, mine);
+  if (hash) {
+    msg.hash = hash;
+    msg.text += tryBack(r, mine, r.events.length).how === 'ok' ? '\n最後に起きたことは、1回で当てた。' : `\n最初にうたがった${r.names[mine]}は、ちがった。`;
+  }
   if (end) msg.text = `「${r.name}」に、1回だけ手を出した。\n${end.do}。すると、\n${end.say}\n${end.end ? 'べつの所にすればよかった。' : 'うたがう相手は、えらんで。'}`;
   try {
     msg.image = await photo(r, end?.say);
@@ -673,7 +693,8 @@ addEventListener('keydown', (e) => {
 /* ---- はじめの画面 ---- */
 function title() {
   const d = countDone(log);
-  $('goNote').textContent = d ? (d < ROOMS.length ? `つづき ${openTo() + 1}つめの部屋` : `見た終わり ${countEnds(log)}/${ENDS}`) : '1つめは、こぼれた麦茶';
+  $('go').querySelector('b').textContent = dare ? '友だちの部屋へ' : '巻きもどす';
+  $('goNote').textContent = dare ? ROOMS[dare.i].name : d ? (d < ROOMS.length ? `つづき ${openTo() + 1}つめの部屋` : `見た終わり ${countEnds(log)}/${ENDS}`) : '1つめは、こぼれた麦茶';
   $('goList').hidden = !d;
   $('listNote').textContent = `${d}/${ROOMS.length}`;
 }
@@ -699,7 +720,7 @@ function showSound() {
 if (load(SOUND) === false) hush(true);
 showSound();
 title();
-$('go').onclick = () => enter(openTo());
+$('go').onclick = () => (dare ? start(dare.i) : enter(openTo()));
 $('goList').onclick = list;
 $('goHelp').onclick = help;
 $('home').onclick = home;

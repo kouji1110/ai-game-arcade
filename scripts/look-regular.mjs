@@ -2,6 +2,7 @@
 // Usage: npm run build && npm start, then: node scripts/look-regular.mjs [--view 390] [--new] [--shots dir] [all | /games/ ...]
 //   --view   how it is looked at: a width, then d for dark and l for large letters: 390 (the default), 390d, 390l, 820, 1440d …
 //   --new    a first visit: nothing played, nothing kept
+//   --at     another moment in Japan: --at 2027-01-08T09:00 (the clock of the browser only; what the build and the server write stays today's)
 // The site as somebody sees it who has been here for weeks: every game played, stories half read, favourites, marks.
 // (On 2026-12-23 a record of four lines pushed the posters of /games/ apart, and only people who had played saw it.)
 // Opens a page of every kind (all: every page), as a browser that knows no auto-phrase (Safari), and lists what looks broken (scripts/lib/look-page.mjs):
@@ -31,6 +32,8 @@ if (shots) mkdirSync(shots, { recursive: true });
 const viewAt = args.indexOf('--view');
 const view = viewAt < 0 ? '390' : args.splice(viewAt, 2)[1];
 const fresh = args.includes('--new') && args.splice(args.indexOf('--new'), 1).length > 0;
+const whenAt = args.indexOf('--at');
+const ahead = whenAt < 0 ? 0 : Date.parse(`${args.splice(whenAt, 2)[1]}+09:00`) - Date.now();
 const site = process.env.OG_SITE ?? 'http://localhost:3000';
 const width = parseInt(view, 10);
 /** The page for a wrong address too. */
@@ -42,8 +45,8 @@ const pages = args[0] === 'all' ? every() : args.length ? args : [...new Set(som
 
 const names = (dir) => readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
 const games = readdirSync('public/play').map((slug) => ({ slug, ...JSON.parse(readFileSync(join('public/play', slug, 'game.json'), 'utf8')) }));
-const day = (n) => new Date(Date.now() + 9 * 3600e3 - n * 86400e3).toISOString().slice(0, 10);
-const now = Date.now();
+const day = (n) => new Date(Date.now() + ahead + 9 * 3600e3 - n * 86400e3).toISOString().slice(0, 10);
+const now = Date.now() + ahead;
 const LONG = '伝わった 5 / 5・結末 12 / 14・いちばん長く続いた日 120日です';
 /** What a regular's browser holds. The forms are those of src/lib (records, daily, favorites, shiori, …). */
 const memory = {
@@ -80,6 +83,13 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     const forget = (rules) => { for (const r of rules) { if (r.style?.wordBreak === 'auto-phrase') r.style.wordBreak = ''; if (r.cssRules) forget(r.cssRules); } };
     document.addEventListener('DOMContentLoaded', () => { for (const s of document.styleSheets) forget(s.cssRules); });
   });
+  if (ahead) await context.addInitScript((ms) => {
+    const Real = Date;
+    globalThis.Date = class extends Real {
+      constructor(...a) { if (a.length) super(...a); else super(Real.now() + ms); }
+      static now() { return Real.now() + ms; }
+    };
+  }, ahead);
   if (view.includes('l')) await context.addInitScript(() => localStorage.setItem('aga-textsize', 'large'));
   if (!fresh) await context.addInitScript((m) => { for (const [k, v] of Object.entries(m)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, memory);
   while (queue.length) {

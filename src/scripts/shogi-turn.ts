@@ -7,7 +7,7 @@ interface Board { hold: (on: boolean) => void; add: (year: HTMLElement) => void 
 
 export function openTurn(root: HTMLElement, signal: AbortSignal, board: Board): void {
   const pick = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-shogi-${name}]`)!;
-  const [box, tip, go, back, wood] = [pick('turn'), pick('tip'), pick<HTMLButtonElement>('go'), pick<HTMLButtonElement>('back'), pick('board')];
+  const [box, tip, go, back, send, wood] = [pick('turn'), pick('tip'), pick<HTMLButtonElement>('go'), pick<HTMLButtonElement>('back'), pick<HTMLButtonElement>('send'), pick('board')];
   const list = root.querySelector<HTMLElement>('.sg-years')!;
   const els = [...root.querySelectorAll<HTMLElement>('.sg-piece')];
   const read = () => { try { return parseKept(localStorage.getItem(ITTE_KEY)); } catch { return undefined; } };
@@ -46,10 +46,37 @@ export function openTurn(root: HTMLElement, signal: AbortSignal, board: Board): 
     board.add(li);
     return li;
   }
+  /** Her move as a picture to send, drawn at once: a phone opens its share sheet only right after a tap. */
+  function offer(e: Entry) {
+    const board = pieces.map((p) => ({ ...p }));
+    const file = import('./shogi-picture')
+      .then(({ movePicture }) => movePicture(e, board, getComputedStyle(root).backgroundColor))
+      .then((blob) => blob && new File([blob], 'shogatsu-ni-itte.png', { type: 'image/png' }))
+      .catch(() => null);
+    send.hidden = false;
+    send.addEventListener('click', async () => {
+      const made = await file;
+      if (signal.aborted) return;
+      if (!made) return void (send.textContent = '絵を作れませんでした');
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [made] })) {
+        try {
+          return void (await navigator.share({ files: [made], text: `1年に1手だけの将棋で、母のかわりに1手指しました。\n${location.origin}${location.pathname}` }));
+        } catch (error) {
+          if ((error as Error).name === 'AbortError') return;
+        }
+      }
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(made), download: made.name });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      send.textContent = '保存しました';
+    }, { signal });
+  }
   function settled(): HTMLElement | undefined {
     if (!kept?.move || !kept.at) return undefined;
     const k = kept as Required<Kept>;
-    const mine = enter(motherEntry(on(Number(k.move[0]), Number(k.move[1])).kind.replace('王', '玉'), k));
+    const entry = motherEntry(on(Number(k.move[0]), Number(k.move[1])).kind.replace('王', '玉'), k);
+    const mine = enter(entry);
+    offer(entry);
     const his = fatherEntry(k, Date.now());
     if (his) enter(his);
     go.hidden = back.hidden = true;

@@ -109,6 +109,22 @@ export const ENDS = ROOMS.reduce((a, r) => a + stopsOf(r).length, 0);
 export const countEnds = (log) => ROOMS.reduce((a, r) => a + (log[r.id]?.ends?.length ?? 0), 0);
 /** 家出している物は、まだすねている物。ゆるしてもらったら、もう家出ではない */
 const awayOf = (v, sulk) => (sulk.includes(v.away) ? { away: v.away } : {});
+const known = (r, k) => typeof k === 'string' && Object.hasOwn(r.first, k);
+/** 友だちに送る部屋: `#saigo=noren-kame`。部屋と、送る人が最初にうたがった物。さいごの部屋は、先に見せない */
+export const roomHash = (room, guess) => (known(room, guess) && !room.you ? `#saigo=${room.id}-${guess}` : '');
+export function fromHash(hash) {
+  const m = /^#saigo=([a-z]+)-([a-zA-Z0-9]+)$/.exec(hash);
+  const i = m ? ROOMS.findIndex((r) => r.id === m[1]) : -1;
+  return i >= 0 && !ROOMS[i].you && known(ROOMS[i], m[2]) ? { i, guess: m[2] } : null;
+}
+/** 最初の1回を、友だちとくらべる */
+export function against(room, mine, theirs) {
+  const hit = (k) => tryBack(room, k, room.events.length).how === 'ok';
+  const name = room.names[theirs];
+  if (hit(mine)) return hit(theirs) ? '1回で当たり。友だちも、1回で当てました。' : `1回で当たり。友だちが最初にうたがったのは、${name}でした。`;
+  if (hit(theirs)) return '友だちは、1回で当てました。';
+  return mine === theirs ? '友だちも、最初に同じ相手をうたがいました。' : `友だちが最初にうたがったのは、${name}。それも、ちがいます。`;
+}
 /** 覚えていたものから、ありえるものだけを残す */
 export function clean(raw) {
   const out = {};
@@ -117,7 +133,7 @@ export function clean(raw) {
     if (!v || !Number.isInteger(v.miss) || v.miss < 0) continue;
     const sulk = Array.isArray(v.sulk) ? [...new Set(v.sulk)].filter((k) => typeof k === 'string' && Object.hasOwn(r.first, k)) : [];
     const ends = Array.isArray(v.ends) ? [...new Set(v.ends)].filter((i) => Number.isInteger(i) && i >= 0 && i < stopsOf(r).length) : [];
-    out[r.id] = { miss: Math.min(v.miss, 99), ends, sulk, ...awayOf(v, sulk) };
+    out[r.id] = { miss: Math.min(v.miss, 99), ends, sulk, ...awayOf(v, sulk), ...(known(r, v.guess) ? { guess: v.guess } : {}) };
   }
   return out;
 }

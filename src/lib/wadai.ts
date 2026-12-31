@@ -590,6 +590,8 @@ export interface Kept {
   came: Record<string, number[]>;
   mine: string[];
   scene: string;
+  /** The topics that went well, in the order they were marked: `nomi-12` as in a link, or the visitor's own as `=words`. */
+  good: string[];
 }
 export const OWN = 1000;
 export const MOST = 30;
@@ -623,7 +625,7 @@ export function addMine(kept: Kept, text: string): Kept {
 export function dropMine(kept: Kept, i: number): Kept {
   const gone = OWN + i;
   const came = Object.fromEntries(Object.entries(kept.came).map(([id, list]) => [id, list.filter((n) => n !== gone).map((n) => (n > gone ? n - 1 : n))]));
-  return { ...kept, came, mine: kept.mine.filter((_, k) => k !== i) };
+  return { ...kept, came, mine: kept.mine.filter((_, k) => k !== i), good: kept.good.filter((g) => g !== `=${kept.mine[i]}`) };
 }
 
 export function clean(raw: string | null): Kept {
@@ -634,7 +636,8 @@ export function clean(raw: string | null): Kept {
     /* broken: begin again */
   }
   const mine = (Array.isArray(x?.mine) ? x.mine : []).filter((t): t is string => typeof t === 'string').map(tidy).filter(Boolean).slice(0, MOST);
-  const kept: Kept = { came: {}, mine, scene: sceneOf(String(x?.scene))?.id ?? SCENES[0]!.id };
+  const kept: Kept = { came: {}, mine, scene: sceneOf(String(x?.scene))?.id ?? SCENES[0]!.id, good: [] };
+  kept.good = [...new Set(Array.isArray(x?.good) ? x.good : [])].filter((g) => typeof g === 'string' && goodTopic(g, mine) !== null).slice(0, BEST);
   for (const s of SCENES) {
     const list = x?.came?.[s.id];
     if (Array.isArray(list)) kept.came[s.id] = [...new Set(list)].filter((n) => inside(s, kept).includes(n));
@@ -648,4 +651,26 @@ export function fromHash(hash: string): { scene: Scene; at: number } | null {
   const m = /^#([a-z]+)-(\d{1,3})$/.exec(hash);
   const scene = m && sceneOf(m[1]!);
   return scene && topicAt(scene, Number(m[2]) - 1) ? { scene, at: Number(m[2]) - 1 } : null;
+}
+
+/* ---------- the machine of what went well ---------- */
+export const BEST = 60;
+/** The mark of a capsule. */
+export const markOf = (scene: Scene, kept: Kept, at: number): string => (at < OWN ? hashOf(scene, at).slice(1) : `=${kept.mine[at - OWN] ?? ''}`);
+function goodTopic(mark: string, mine: readonly string[]): string | null {
+  if (mark.startsWith('=')) return mine.includes(mark.slice(1)) ? `${mark.slice(1)}|` : null;
+  const found = fromHash(`#${mark}`);
+  return found && found.scene.topics[found.at]!;
+}
+export const toggleGood = (kept: Kept, mark: string): Kept =>
+  ({ ...kept, good: kept.good.includes(mark) ? kept.good.filter((g) => g !== mark) : [...kept.good, mark].slice(-BEST) });
+/** A thirteenth machine, holding only these. Its places are those in `marks`. */
+export function bestScene(marks: readonly string[], mine: readonly string[], name: string): Scene {
+  return { id: 'best', name, wall: '#3d2b1f', who: ['これを回した人', '回した人の左の人', '回した人の右の人', 'いちばん最近笑った人', 'まだ話していない人'], topics: marks.flatMap((m) => goodTopic(m, mine) ?? []) };
+}
+/** The machine in a link: `#best=nomi-12.kazoku-3`. The visitor's own words are never in it. */
+export const bestHash = (marks: readonly string[]): string => `#best=${marks.filter((m) => !m.startsWith('=')).join('.')}`;
+export function fromBestHash(hash: string): string[] {
+  if (!hash.startsWith('#best=')) return [];
+  return [...new Set(hash.slice(6).split('.'))].filter((m) => !m.startsWith('=') && goodTopic(m, []) !== null).slice(0, BEST);
 }
