@@ -4,9 +4,9 @@ import { LONGEST, OWN, SCENES, addMine, clean, dropMine, fromHash, hashOf, insid
 const nomi = sceneOf('nomi')!;
 
 describe('トークテーマのガチャ', () => {
-  it('has twenty short topics for each scene, every one with a push and none twice', () => {
+  it('has forty short topics for each scene, every one with a push and none twice', () => {
     const all = SCENES.flatMap((s) => s.topics.map((_, i) => topicAt(s, i)!));
-    expect(SCENES.every((s) => s.topics.length >= 20 && s.who.length >= 5)).toBe(true);
+    expect(SCENES.every((s) => s.topics.length >= 40 && s.who.length >= 5)).toBe(true);
     expect(all.filter((t) => !t.more || t.topic.length > 26 || t.more.length > 26)).toEqual([]);
     expect(new Set(all.map((t) => t.topic)).size).toBe(all.length);
   });
