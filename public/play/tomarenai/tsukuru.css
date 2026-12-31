@@ -1,0 +1,66 @@
+/* 面をつくる */
+#app[data-screen='make'] #make { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); background: linear-gradient(#263c76 2px, transparent 2px) 0 0 / 44px 44px, linear-gradient(90deg, #263c76 2px, transparent 2px) 0 0 / 44px 44px; }
+#make header { display: flex; align-items: center; gap: 6px; padding: max(4px, env(safe-area-inset-top, 0px)) 14px 0 6px; }
+#make h2 { font-weight: 800; font-size: 18px; white-space: nowrap; }
+#mLen { margin-left: auto; font-size: 13px; font-weight: 700; white-space: nowrap; }
+#mLen b { font-family: Stamp, sans-serif; font-weight: 400; font-size: 28px; margin: 0 2px 0 6px; color: #ffcf2e; }
+#mRoom { min-height: 0; padding: 2px 8px; }
+#mSvg { display: block; width: 100%; height: 100%; cursor: pointer; }
+#mSvg .num { font-family: Stamp, sans-serif; }
+#mFoot { display: grid; gap: 7px; width: min(560px, 100%); margin-inline: auto; padding: 0 12px max(10px, env(safe-area-inset-bottom, 0px)); }
+#mSay { min-height: 45px; display: grid; place-items: center; font-size: 15px; line-height: 1.45; font-weight: 700; text-align: center; text-wrap: balance; white-space: pre-line; }
+#mThings { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+#mThings button { min-height: 56px; padding: 2px 0 4px; border-radius: 12px; background: #34508f; display: grid; justify-items: center; align-content: center; }
+#mThings svg { width: 32px; height: 32px; }
+#mThings span { font-size: 13px; line-height: 1.2; font-weight: 700; white-space: nowrap; }
+#mThings [aria-pressed='true'] { background: var(--ivory); color: #16244a; }
+#mThings [aria-pressed='true'] path[stroke='#fff3dc'] { stroke: #16244a; }
+#mThings .no { opacity: 0.4; }
+#mKind { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border-radius: 16px; background: #16244a; }
+#mKind button { min-height: 44px; padding: 2px; border-radius: 13px; font-size: 13px; font-weight: 700; }
+#mKind [aria-pressed='true'] { background: var(--ivory); color: #16244a; }
+#mDo { display: grid; grid-template-columns: 0.7fr 1.2fr 1.1fr; gap: 6px; }
+#mTry:disabled { opacity: 0.5; }
+#mPieces { display: grid; gap: 6px; }
+#mPieces button { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; min-height: 48px; padding: 3px; border-radius: 16px; background: #e9dfc8; color: #16244a; font-size: 14px; line-height: 1.35; font-weight: 700; text-align: left; }
+#mPieces b { display: grid; place-items: center; height: 42px; border-radius: 13px; background: var(--h); font-size: 20px; opacity: 0.45; }
+#mPieces [aria-pressed='true'] { background: #16244a; color: var(--ivory); }
+#mPieces [aria-pressed='true'] b { opacity: 1; color: #101b3a; }
+#mUrl { width: 100%; border: 2px solid #16244a; border-radius: 12px; padding: 8px; font-size: 16px; }
+
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) {
+  #mThings { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #mThings button { min-height: 46px; padding: 2px 0; }
+  #mThings svg { width: 25px; height: 25px; }
+}
+@media (max-height: 660px) and (max-aspect-ratio: 1/1) {
+  #mSay { min-height: 41px; font-size: 14px; }
+  #mFoot { gap: 5px; }
+  #mDo .tool, #mDo .btn { min-height: 46px; }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  #mSay { font-size: 18px; min-height: 56px; }
+  #make h2 { font-size: 26px; }
+  #mLen { font-size: 16px; }
+}
+/* 横長: 盤の横に、道具 */
+@media (min-aspect-ratio: 1/1) {
+  #app[data-screen='make'] #make { grid-template: auto minmax(0, 1fr) / minmax(0, 1.5fr) minmax(300px, 1fr); }
+  #make header { grid-area: 1 / 2; }
+  #mRoom { grid-area: 1 / 1 / 3 / 2; padding: 14px; }
+  #mFoot { grid-area: 2 / 2; align-content: center; padding-right: 20px; }
+  #mThings { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  #mFoot { gap: 4px; padding-bottom: 6px; }
+  #mSay { font-size: 13px; min-height: 38px; }
+  #mThings button { min-height: 44px; padding: 1px 0; }
+  #mThings svg { width: 24px; height: 24px; }
+  #mPieces { grid-template-columns: 1fr 1fr; }
+  #card:has(#mPieces) { width: min(680px, 100%); }
+  #mPieces button { font-size: 13px; }
+  #mDo > * { font-size: 13px; padding-inline: 2px; }
+}
+/* 4つを1行に */
+#title .poster-row { gap: 6px; }
+#title .poster-link { padding: 0 11px; }

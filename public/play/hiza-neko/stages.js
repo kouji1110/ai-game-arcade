@@ -61,7 +61,7 @@ export const STAGES = [
   },
   {
     id: 'neko', time: '5時30分', name: 'トイレ', want: 'neko', sky: 1, cat: true, spot: { x: 264, y: 374, r: 26 },
-    say: 'もう限界。', got: 'もどったら、ねこは、わたしのざぶとんに移っていた。',
+    say: 'もう限界。', got: 'もどったら、ねこはわたしのざぶとんに移っていた。',
     hint: 'ひざかけのはしをゆっくりゆっくり。通り道の鈴は先にどける。',
     things: [{ k: 'hizakake', x: 180, y: 446, a: 0 }, { k: 'neko', x: 180, y: 446 }, { k: 'suzu', x: 246, y: 402 }, { k: 'can', x: 204, y: 352 }],
     fixed: [{ k: 'stove', x: 318, y: 268 }],

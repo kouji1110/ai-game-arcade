@@ -18,3 +18,8 @@
 - White labels name a thing where it first stands (`tags()` in `draw.js`, `save.seen`), until the first slide. Without them the tub was taken for the drain, and nobody knew that a large soap may stand on a drain.
 - `?at=2027-01-03T09:00:00%2B09:00` opens another day (only at `/play/tomarenai/`). A sent result carries `#onaji-men=<day>`; its picture shows the week's pieces, never the way.
 - It is in `DAILY_GAMES` (the yellow wall), not in `DAILY_FACES`.
+- **「面を作る」 (第652回)**: a board of 7×7 of one's own. `made.js` = the face and its link (pure, tested), `judge.js` = a worker that counts, `tsukuru.js` = the screen. The shortest way is counted and drawn after every change: seeing the dotted way turn when one bucket moves is the game of it. 「おまかせで長く」 (`longest`) puts the held thing where the way grows longest, then two of them, then another thing: with one thing only it stood still at 4 moves. A face is sent only after its maker has arrived in it.
+  - The link `#tsukutta-men=<28 letters>` carries places, the kind of soap, the number of moves of whoever sends and whether it is an answer; never words. The order of `KINDS` and the bases in `pack` never change, or links already sent show another board; anything new goes behind another name. Whoever opens it is counted again (`solve`), so a changed link cannot promise a wrong number.
+  - The picture that goes with an answer shows the board before the first move, never the way.
+  - `tomarenai:tsukuru` keeps the last 40 steps, so 「もどす」 also brings back one's own board after somebody's was opened with 「この面を作りかえる」.
+  - A piece-of-the-week board has no foam (`glide` knows none) and a large soap is `big` 1 to 6.

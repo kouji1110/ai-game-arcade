@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as daily from '../public/play/tomarenai/kyou.js';
 import { WEEKS as weekRows } from '../public/play/tomarenai/daily.js';
 import * as data from '../public/play/tomarenai/levels.js';
+import * as made from '../public/play/tomarenai/made.js';
 import * as rules from '../public/play/tomarenai/rules.js';
 
 type Level = { rows: string[]; big?: number; kit?: number; was?: number; par: number };
@@ -206,6 +207,57 @@ describe('石けんは止まれない', () => {
           if (!seen.has(k)) { seen.add(k); q.push(r.next); }
         }
       }
+    }
+  });
+});
+
+describe('石けんは止まれない: 面を作る', () => {
+  type Face = { cells: string; s: number; g: number; big: number; kit: number | null };
+  const { FIRST, judge, longest, pack, put, rowsOf, unpack } = made as unknown as {
+    FIRST: Face;
+    judge: (f: Face, limit?: number) => { len: number; cut?: boolean; p?: string };
+    longest: (f: Face, c: string) => { f: Face; len: number } | null;
+    pack: (f: Face, n?: number, reply?: boolean) => string;
+    put: (f: Face, p: number, c: string) => Face | string;
+    rowsOf: (f: Face) => string[];
+    unpack: (s: string) => { f: Face; n: number; reply: boolean } | null;
+  };
+  const faces = [FIRST, { ...FIRST, big: 6 }, { ...FIRST, kit: 63 }];
+
+  it('carries a face, its moves and whether it is an answer in a short link', () => {
+    for (const f of faces) {
+      const code = pack(f, 12, true);
+      expect(code.length).toBeLessThan(31);
+      expect(unpack(code)).toEqual({ f, n: 12, reply: true });
+      expect(unpack(code.slice(0, -1))).toBeNull();
+    }
+    for (const bad of ['', 'x', '-'.repeat(28), 'あ'.repeat(28)]) expect(unpack(bad)).toBeNull();
+  });
+
+  it('puts, takes away and refuses', () => {
+    const one = put(FIRST, 0, 'm') as Face;
+    expect(rowsOf(one)[1]).toBe('#m......#');
+    expect(put(one, 0, 'm')).toEqual(FIRST);
+    expect((put(one, 0, 'S') as Face).cells[0]).toBe('.');
+    for (const [p, c] of [[FIRST.s, 'o'], [FIRST.g, '.'], [FIRST.g, 'S']] as const) expect(typeof put(FIRST, p, c)).toBe('string');
+    expect(typeof put({ ...FIRST, kit: 1 }, 0, '*')).toBe('string');
+    const full = [0, 1, 2].reduce((f, p) => put(f, p, 'b') as Face, FIRST);
+    expect(typeof put(full, 3, 'b')).toBe('string');
+  });
+
+  it('counts the shortest way, and says when it gave up counting', () => {
+    expect(judge(FIRST).len).toBe(3);
+    expect(judge({ ...FIRST, kit: 9 }, 5)).toEqual({ len: 0, cut: true });
+    expect(judge({ ...FIRST, cells: '.'.repeat(49) }).cut).toBe(false);
+  });
+
+  it('always makes the way longer when it is asked to', () => {
+    let f = FIRST;
+    for (const c of ['o', 'x', 'm']) {
+      const next = longest(f, c)!;
+      expect(next.len).toBeGreaterThan(judge(f).len);
+      expect(judge(next.f).len).toBe(next.len);
+      f = next.f;
     }
   });
 });

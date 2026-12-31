@@ -331,7 +331,7 @@ function finish() {
     keep();
     $('endTitle').textContent = `${g.rolls}本めでそっくり`;
     g.stage.after.forEach((s) => say(`「${s}」`));
-    $('on').textContent = no + 1 < STAGES.length ? '次の注文' : '好きな顔を巻く';
+    $('on').textContent = no + 1 < STAGES.length ? '次の注文' : '好きに巻く';
     $('again').textContent = 'もう一度';
     sfx.win();
   } else {

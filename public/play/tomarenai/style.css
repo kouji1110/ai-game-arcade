@@ -37,7 +37,7 @@ button {
 p, h2 { margin: 0; }
 [hidden] { display: none !important; }
 #app, .screen, #play { position: absolute; inset: 0; }
-#play, #list, #week { display: none; }
+#play, #list, #week, #make { display: none; }
 #app[data-screen='title'] #title { display: block; }
 #app:not([data-screen='title']) #title { display: none; }
 button:focus-visible, #room:focus-visible {

@@ -224,8 +224,8 @@ const keyOf = (L, s) => `${s.y * L.w + s.x},${s.mask},${Math.min(s.n, L.big)},${
 export const moveOf = (m) => [m % 4, Math.floor(m / 4) - 1];
 const same = (a, b) => a && a.res === b.res && a.next.x === b.next.x && a.next.y === b.next.y && a.next.crates.join() === b.next.crates.join() && a.next.plugs.length === b.next.plugs.length && a.next.gone.length === b.next.gone.length;
 
-/** いちばん短い道。moves は moveOf で読む番号。ways: その長さの道が何通りあるか。states: 通れる形の数。見つからなければ null。 */
-export function solve(L, from = begin(L), limit = 12000) {
+/** いちばん短い道。moves は moveOf で読む番号。ways: その長さの道が何通りあるか。states: 通れる形の数。見つからなければ null（形が limit をこえてやめたときは、note.cut が true）。 */
+export function solve(L, from = begin(L), limit = 12000, note = {}) {
   const seen = new Map([[keyOf(L, from), { ways: 1, depth: 0, prev: null, d: -1 }]]);
   const tries = L.kit ? 28 : 4;
   const bare = [null, null, null, null];
@@ -263,5 +263,6 @@ export function solve(L, from = begin(L), limit = 12000) {
     }
     q = next;
   }
+  note.cut = q.length > 0;
   return null;
 }

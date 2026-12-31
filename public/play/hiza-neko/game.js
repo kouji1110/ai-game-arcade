@@ -211,7 +211,7 @@ function ended() {
     write(`arcade:record:${SLUG}`, { label: k ? `子ねこも乗せて ${k}つ取れた` : n === STAGES.length ? '8つとも取れた' : `8つのうち ${n}つ取れた`, updatedAt: Date.now() });
     sfx.got();
     $('endTitle').textContent = s.cat ? '立てた。' : '取れた。';
-    $('endLine').textContent = `${s.got}\nねこは${sleepOf(g.most)}。${g.most >= 0.25 && CAUSE[g.mostBy] ? `\n${CAUSE[g.mostBy]}のせい。` : backs ? `\nもどした ${backs}回。` : ''}`;
+    $('endLine').textContent = `${s.got}\nねこは${sleepOf(g.most)}。${g.most >= 0.25 && CAUSE[g.mostBy] ? `${s.cat ? '' : '\n'}${CAUSE[g.mostBy]}のせい。` : backs ? `\nもどした ${backs}回。` : ''}`;
   } else {
     tries++;
     if (g.over === 'awake') sfx.meow();

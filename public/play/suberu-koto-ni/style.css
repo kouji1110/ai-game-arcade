@@ -299,7 +299,7 @@ button {
 }
 #acts {
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(max-content, 1fr);
   grid-auto-flow: column;
   gap: 10px;
 }

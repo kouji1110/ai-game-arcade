@@ -1,8 +1,10 @@
 import { at, board, dish, drain, dressed, foam, kakera, karui, soap, striped, stuck, tags, wall } from './draw.js';
 import { DOW, FROM, HUES, POWER, SHORT, dow, lent, label, levelOf, monday, pieces, readDays, retrace, shift, today } from './kyou.js';
 import { CHAPTERS } from './levels.js';
+import { levelFrom, pack, unpack } from './made.js';
 import { DIRS, begin, isBig, isOpen, moveOf, parse, slide, solve, trail } from './rules.js';
 import { sfx, sound } from './sound.js';
+import { maker } from './tsukuru.js';
 
 const $ = (id) => document.getElementById(id);
 const SLUG = 'tomarenai';
@@ -129,14 +131,15 @@ function start(next) {
   if (lv.day) {
     const old = save.days[lv.day];
     if (old) ghost = retrace(lv, old.p);
-  } else save.at = lv.id;
+  } else if (!lv.made) save.at = lv.id;
   keep();
   L = parse(lv.rows, lv.big, lv.kit ?? null);
   app.dataset.screen = 'play';
-  $('where').innerHTML = lv.day ? `${label(lv.day)}<b>${DOW[lv.d]}曜の面</b>` : `${CHAPTERS[lv.c].name}<b>${lv.i + 1}</b>`;
+  $('where').innerHTML = lv.made ? (lv.mine ? 'あなたの面' : '友だちが作った面') : lv.day ? `${label(lv.day)}<b>${DOW[lv.d]}曜の面</b>` : `${CHAPTERS[lv.c].name}<b>${lv.i + 1}</b>`;
   helped = false; // 「はじめから」では消えない。答えを見たあとだから
   $('par').textContent = `最短 ${lv.par}手`;
   restart();
+  if (lv.made) return say(lv.mine ? '自分で着けたら、友だちに送れる' : `${lv.reply ? 'この面を、友だちは' : '作った人は'}${lv.n}手で着いた。\n${lv.kit ? HOW : count() ? '' : 'なぞると、石けんは何かに当たるまですべる'}`);
   if (lv.day) {
     const old = save.days[lv.day];
     if (!old && lv.sunday && pieces(save.days, monday(lv.day)).length < 6) return say('かけらを押してから、なぞる。\n白は借りもの。その曜日を解くともらえる');
@@ -196,7 +199,7 @@ function paint() {
     if (p >= 0) h += `<g data-crate="${i}" transform="${mid(p % L.w, Math.floor(p / L.w))}">${karui}</g>`;
   });
   if (s.twin) h += `<g class="soap" id="soap2" transform="${mid(...s.twin)}">${soap(false)}</g>`;
-  h += `<g class="soap" id="soap" transform="${mid(s.x, s.y)}">${face()}</g><g id="over">${lv.day && !lv.sunday && !past.length ? tags(L, save.seen) : ''}</g>`;
+  h += `<g class="soap" id="soap" transform="${mid(s.x, s.y)}">${face()}</g><g id="over">${!past.length && ((lv.day && !lv.sunday) || (lv.made && !lv.mine)) ? tags(L, lv.made && count() > 4 ? 'Gomx*=b' : save.seen) : ''}</g>`;
   svg.innerHTML = h;
 }
 const line = (ways) => ways.map((w) => w.map((p, i) => (p ? `${i && w[i - 1] ? 'L' : 'M'}${p[0] * 100 + 50} ${p[1] * 100 + 50}` : '')).join('')).join('');
@@ -552,6 +555,7 @@ async function finish(el) {
   await tween(300, (u) => el.setAttribute('transform', `${mid(gx, gy - 0.04)} scale(${(1 + Math.sin(u * Math.PI) * 0.3) * (1 - (1 - k) * u)})`));
   const n = past.length;
   $('moves').textContent = n;
+  if (lv.made) return finishMade(n);
   if (lv.day) return finishDay(n);
   const was = save.best[lv.id];
   const before = count();
@@ -565,11 +569,29 @@ async function finish(el) {
   const chapter = ALL.filter((l) => l.c === lv.c);
   const all = chapter.every(won);
   $('head').textContent = n === lv.par ? `${n}手。いちばん短い道` : `${n}手で着いた`;
+  $('again').textContent = 'もう一度';
   $('sub').textContent = count() === ALL.length && before < ALL.length ? `${ALL.length}面、ぜんぶ解いた。石けんは、もうほとんど残っていない。` : all && !was ? `「${CHAPTERS[lv.c].name}」の${chapter.length}面、ぜんぶ解いた。` : remark(n);
   $('next').textContent = after() ? 'つぎの面へ' : '面をえらぶ';
   $('done').hidden = false;
   say('');
   send(n);
+}
+/** 自分で作った面と、友だちにもらった面 */
+function finishMade(n) {
+  $('prize').toggleAttribute('hidden', true);
+  if (!lv.mine) for (const c of new Set(lv.rows.join(''))) if (!'.#'.includes(c) && !save.seen.includes(c)) save.seen += c;
+  keep();
+  $('head').textContent = n === lv.par ? `${n}手。いちばん短い道` : `${n}手で着いた`;
+  const gap = lv.n - n;
+  const who = lv.reply ? '友だち' : '作った人';
+  $('sub').textContent = lv.mine
+    ? n > lv.par ? `いちばん短い道は${lv.par}手。` : helped ? remark(n) : 'これで、友だちに送れる。'
+    : `${gap > 0 ? `${who}より、${gap}手短い。` : gap < 0 ? `${who}は${lv.n}手だった。` : `${who}と同じ手数。`}${n > lv.par ? `\nいちばん短い道は${lv.par}手。` : ''}`;
+  $('again').textContent = lv.mine ? '面を直す' : 'もう一度';
+  $('next').textContent = lv.mine ? '友だちに送る' : 'この面を作りかえる';
+  $('done').hidden = false;
+  say('');
+  if (!lv.mine) send(n);
 }
 function finishDay(n) {
   const old = save.days[lv.day];
@@ -601,6 +623,7 @@ function finishDay(n) {
   const mine = pieces(save.days, monday(lv.day));
   $('prize').innerHTML = mine.length ? striped(mine.map((i) => HUES[i])) : soap(false);
   $('prize').toggleAttribute('hidden', false);
+  $('again').textContent = 'もう一度';
   $('next').textContent = '今週の棚へ';
   $('done').hidden = false;
   say('');
@@ -651,7 +674,7 @@ function after() {
 }
 async function send(n) {
   if (parent === window) return;
-  const text = `石けんは止まれない${lv.day ? ` ${label(lv.day)}（${DOW[lv.d]}）の面` : `「${CHAPTERS[lv.c].name} ${lv.i + 1}」`}\n${n === lv.par ? `${n}手。いちばん短い道` : `${n}手で着いた（最短 ${lv.par}手）`}${lv.sunday && lent(s.used, pieces(save.days, monday(lv.day))) ? `\n${lent(s.used, pieces(save.days, monday(lv.day)))}個は、借りたかけら` : ''}`;
+  const text = lv.made ? `石けんは止まれない\nもらった面に、${n}手で着いた（${lv.reply ? '友だち' : '作った人'}は${lv.n}手）` : `石けんは止まれない${lv.day ? ` ${label(lv.day)}（${DOW[lv.d]}）の面` : `「${CHAPTERS[lv.c].name} ${lv.i + 1}」`}\n${n === lv.par ? `${n}手。いちばん短い道` : `${n}手で着いた（最短 ${lv.par}手）`}${lv.sunday && lent(s.used, pieces(save.days, monday(lv.day))) ? `\n${lent(s.used, pieces(save.days, monday(lv.day)))}個は、借りたかけら` : ''}`;
   let image;
   try {
     image = await photo(n);
@@ -659,7 +682,7 @@ async function send(n) {
     /* 絵が作れなくても、文は送る */
   }
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image, ...(lv.day ? { hash: `#onaji-men=${lv.day}` } : {}) }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image, ...(lv.made ? { hash: linkOf(lv.f, n, true) } : lv.day ? { hash: `#onaji-men=${lv.day}` } : {}) }, location.origin);
   } catch {
     /* サイトの外 */
   }
@@ -669,9 +692,17 @@ async function photo(n) {
   // 日がわりの面は、道を見せると答えになる。かわりに、今週のかけら
   const got = lv.day ? pieces(save.days, monday(lv.day)) : [];
   const [w, h] = lv.day ? [560, 560] : [(L.w - 2) * 100 + 60, (L.h - 2) * 100 + 72];
+  if (lv.made) {
+    const fresh = begin(L); // 友だちが、これから解く。道は見せない
+    const way0 = `${board(L)}${at(...L.goal, dish(!L.foam.length))}${L.foam.map((p) => at(p % L.w, Math.floor(p / L.w), foam)).join('')}${L.crates.map((p) => at(p % L.w, Math.floor(p / L.w), karui)).join('')}${at(fresh.x, fresh.y, soap(isBig(L, fresh), L.big))}`;
+    return print(n, w, h, way0);
+  }
   const body = `${board(L, s.plugs, s.gone)}${at(...L.goal, dish(true))}<path d="${line([way, way2])}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>${s.crates.map((p) => (p < 0 ? '' : at(p % L.w, Math.floor(p / L.w), karui))).join('')}${at(...L.goal, L.twin ? stuck() : soap(false))}`;
   const rack = `<g transform="translate(350 200) scale(3)">${got.length ? striped(got.map((i) => HUES[i])) : soap(false)}</g>${HUES.map((hue, i) => `<g transform="translate(${170 + (i % 3) * 180} ${430 + Math.floor(i / 3) * 120}) scale(2.3)">${got.includes(i) ? kakera(hue) : '<rect x="-26" y="-17" width="52" height="34" rx="16" fill="none" stroke="#6f86bd" stroke-width="3" stroke-dasharray="7 6"/>'}</g>`).join('')}`;
-  const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="70 70 ${w} ${h}">${lv.day ? rack : body}</svg>`)}`;
+  return print(n, w, h, lv.day ? rack : body);
+}
+async function print(n, w, h, inside) {
+  const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="70 70 ${w} ${h}">${inside}</svg>`)}`;
   const img = new Image();
   img.src = src;
   await img.decode();
@@ -763,12 +794,39 @@ function help() {
   $('sheet').hidden = false;
   $('card').querySelector('button').focus({ preventScroll: true });
 }
+const closeSheet = () => {
+  $('sheet').hidden = true;
+  make.closed();
+};
 $('sheet').addEventListener('click', (e) => {
-  if (e.target === $('sheet') || e.target.closest('button')) $('sheet').hidden = true;
+  if (make.pressed(e.target.closest('button'))) return;
+  if (e.target === $('sheet') || e.target.closest('button')) closeSheet();
 });
+
+/* ---- 面を作る ---- */
+const LINK = '#tsukutta-men=';
+const linkOf = (f, n, reply) => `${LINK}${pack(f, n, reply)}`;
+const make = maker({
+  app,
+  play: start,
+  letters: linkOf,
+  openSheet: (html) => {
+    $('card').innerHTML = html;
+    $('sheet').hidden = false;
+    $('card').querySelector('button').focus({ preventScroll: true });
+  },
+});
+function edit(f) {
+  run++;
+  busy = false;
+  make.open(f);
+}
+$('goMake').addEventListener('click', () => edit());
+$('mBack').addEventListener('click', home);
 
 /** 盤から、来た画面へ */
 function leave() {
+  if (lv.made) return lv.mine ? edit() : home();
   if (!lv.day) return list(lv.c);
   shelf(Math.round((Date.parse(monday(now())) - Date.parse(monday(lv.day))) / 6048e5));
 }
@@ -815,7 +873,7 @@ addEventListener('pointerup', (e) => {
 addEventListener('pointercancel', () => (from = null));
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (!$('sheet').hidden) $('sheet').hidden = true;
+    if (!$('sheet').hidden) closeSheet();
     else if (app.dataset.screen === 'play') leave();
     else home();
     return;
@@ -845,8 +903,10 @@ $('listBack').addEventListener('click', home);
 $('undo').addEventListener('click', undo);
 $('reset').addEventListener('click', () => { restart(); say(L.kit !== null ? HOW : ''); });
 $('hint').addEventListener('click', hint);
-$('again').addEventListener('click', restart);
+$('again').addEventListener('click', () => (lv.mine ? edit() : restart()));
 $('next').addEventListener('click', () => {
+  if (lv.mine) return void make.pass(lv.f, past.length, false, `「石けんは止まれない」の面を作った。\nわたしは${past.length}手で着いた。`, $('next'), (t) => ($('sub').textContent = t));
+  if (lv.made) return edit(lv.f);
   if (lv.day) return leave();
   const n = after();
   if (n) start(n);
@@ -856,14 +916,21 @@ addEventListener('resize', () => {
   if (app.dataset.screen === 'play' && !busy && !ended) paint();
 });
 home();
-// 友だちが送ってくれた、同じ日の面
-const same = (() => {
-  const of = (hash) => /^#onaji-men=(\d{4}-\d{2}-\d{2})$/.exec(hash)?.[1];
+// 友だちが送ってくれたもの
+const hash = (() => {
+  if (location.hash) return location.hash;
   try {
-    return of(location.hash) ?? of(parent.location.hash);
+    return parent.location.hash;
   } catch {
-    return undefined; // サイトの外に置かれたとき
+    return ''; // サイトの外に置かれたとき
   }
 })();
+const same = /^#onaji-men=(\d{4}-\d{2}-\d{2})$/.exec(hash)?.[1];
 if (same && same <= now() && same >= FROM) start(levelOf(same));
+if (hash.startsWith(LINK)) {
+  const got = unpack(hash.slice(LINK.length));
+  const best = got?.n && solve(parse(levelFrom(got.f).rows, got.f.big, got.f.kit), undefined, 60000);
+  if (best && got.n >= best.len) start(levelFrom(got.f, best.len, { n: got.n, reply: got.reply }));
+  else $('title').querySelector('.poster-head p').textContent = '友だちの面が読めません。リンクが切れているようです。';
+}
 globalThis.tomarenai = { go, start, ALL, state: () => ({ s, lv, L, busy, ended, past }) };

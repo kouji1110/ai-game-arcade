@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>石けんは止まれない</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="tsukuru.css" />
     <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
   </head>
@@ -21,6 +22,7 @@
           <button class="poster-btn" id="goDaily"><b>きょうの1面</b><span id="dailyNote"></span></button>
           <div class="poster-row">
             <button class="poster-link" id="goList">面をえらぶ</button>
+            <button class="poster-link" id="goMake">面を作る</button>
             <button class="poster-link" id="goHelp">遊び方</button>
             <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
           </div>
@@ -71,6 +73,28 @@
         <p id="weekAbout" aria-live="polite"></p>
         <div id="days"></div>
         <button class="tool" id="weekTurn"></button>
+      </section>
+      <section class="screen" id="make" aria-label="面を作る">
+        <header>
+          <button class="icon" id="mBack" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+          <h2>面を作る</h2>
+          <p id="mLen"></p>
+        </header>
+        <div id="mRoom" tabindex="0" role="application" aria-label="盤。矢印キーでますを選び、Enter で置く"><svg id="mSvg" aria-hidden="true"></svg></div>
+        <div id="mFoot">
+          <p id="mSay" role="status" aria-live="polite"></p>
+          <div id="mThings" role="group" aria-label="置く物"></div>
+          <div id="mKind" role="group" aria-label="石けんの種類">
+            <button id="mSmall" aria-pressed="true">ずっと小さい</button>
+            <button id="mBig" aria-pressed="false"></button>
+            <button id="mKit" aria-pressed="false"></button>
+          </div>
+          <div id="mDo">
+            <button class="tool" id="mUndo">もどす</button>
+            <button class="tool" id="mHelp">おまかせで長く</button>
+            <button class="btn main" id="mTry">遊んでみる</button>
+          </div>
+        </div>
       </section>
       <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
     </div>
