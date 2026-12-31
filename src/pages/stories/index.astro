@@ -10,6 +10,7 @@ import { inkOn } from '../../lib/openings';
 import { pic } from '../../lib/pic';
 import { groundOf } from '../../lib/story-shelves';
 import StoryShelves from '../../components/StoryShelves.astro';
+import StoryTen from '../../components/StoryTen.astro';
 import StoryCase from '../../components/StoryCase.astro';
 import StoryStand from '../../components/StoryStand.astro';
 import HonDoor from '../../components/HonDoor.astro';
@@ -56,9 +57,13 @@ const shelfData = shelf.flatMap((entry) =>
       </div>
     )
   }
+  <div class="st-all is-shut" data-tana>
   <div class="st-wall">
     <StoryStand shelf={shelf} />
-    <StoryCase shelf={shelf} />
+    <div class="st-side">
+      <StoryTen shorts={shorts.map((e) => e.story)} />
+      <StoryCase shelf={shelf} />
+    </div>
   </div>
   {stories.length === 0 && <p class="empty">まだ作品はありません。</p>}
   {shorts.length > 0 && (
@@ -67,6 +72,7 @@ const shelfData = shelf.flatMap((entry) =>
       <p class="sv-ask"><a href={joinBase(base, 'nanpun/?min=5')}>決められないときは、5分で読めるものを代わりにえらびます →</a></p>
     </Fragment>
   )}
+  </div>
   <HonDoor />
   {
     serials.length > 0 && (
@@ -188,6 +194,7 @@ const shelfData = shelf.flatMap((entry) =>
   @import '../../styles/stories-stand.css';
   @import '../../styles/stories-moods.css';
   @import '../../styles/stories-case.css';
+  @import '../../styles/stories-ten.css';
   @import '../../styles/stories-serials.css';
   @import '../../styles/stories-hon.css';
 </style>

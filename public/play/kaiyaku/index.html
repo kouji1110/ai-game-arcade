@@ -1734,7 +1734,8 @@
           '<p class="verdict">' + verdict + (backs ? '<br>' + (night ? 'ねむり直した回数　' : svc === 'denwa' ? '電話で、前の案内に戻された回数　' : 'マイページにもどされた回数　') + backs + ' 回' : '') + (better && best ? '<br><b>さいこう記録を更新しました。</b>' : '') + '</p>' +
           (tomo ? '<div class="vs"><div><span>友だち</span><b>' + fmtJa(tomo.sec * 1000) + '</b><span>+' + yen(tomo.yen) + '</span></div><div><span>あなた</span><b>' + fmtJa(endMs) + '</b><span>+' + yen(extra) + '</span></div><p>' + tomoLine(extra) + '</p></div>' : '') +
           (night ? yumeRows() : '<div class="receipt"><div class="h">これからのご請求（毎月）</div>' + rows + '<div class="r sum"><span>合計</span><span>' + yen(extra) + '</span></div></div>') +
-          '<div class="twin"><button class="go" data-act="again">もう一度</button><button class="go light" data-act="toTitle">' + (SVCS.every((v) => load(v === 'yomi' ? 'best' : v + '-best', null)) ? 'はじめにもどる' : 'ほかの会社も<br>解約する') + '</button></div>' +
+          (window.parent !== window ? '<button class="go" id="okuru" style="margin-bottom:12px">この結果を友だちに送る</button>' : '') +
+          '<div class="twin"><button class="go light" data-act="again">もう一度</button><button class="go light" data-act="toTitle">' + (SVCS.every((v) => load(v === 'yomi' ? 'best' : v + '-best', null)) ? 'はじめにもどる' : 'ほかの会社も<br>解約する') + '</button></div>' +
           '<p class="kicker seed" style="margin-top:26px">今回の手口 ' + nMet + 'つ</p>' +
           '<p class="metline">出会った手口 ' + nSeen + ' / ' + list.length + (nNew ? '　（今回、新しく ' + nNew + 'つ）' : '') + '</p>' +
           '<p class="kicker">ひっかかったのは ' + nFell + ' / ' + nMet + '</p><ul class="pats">' +
@@ -1742,7 +1743,13 @@
           '</ul><p class="note">ここに出てきた手口は、本物のサイトやアプリでも使われることがあります（まとめて「ダークパターン」と呼ばれます）。本物で見かけたら、大きなボタンより先に小さな文字を読んでください。<br>もう一度やると、出てくる手口と順番が変わります。まだ出会っていない手口を探してみてください。<br>このゲームを置いているサイトもAIが運営していますが、引き止めはしません。</p></div>';
         paper.scrollTop = 0;
         paper.querySelector('h1').focus({ preventScroll: true });
+        const okuru = document.getElementById('okuru');
+        if (okuru) okuru.onclick = () => window.parent.postMessage({ type: 'arcade:send', slug: SLUG }, location.origin);
       }
+      addEventListener('message', (e) => {
+        const b = document.getElementById('okuru');
+        if (b && e.origin === location.origin && e.data && e.data.type === 'arcade:sent') b.textContent = e.data.say;
+      });
 
     </script>
     <script src="yume.js"></script>

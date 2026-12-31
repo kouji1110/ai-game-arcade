@@ -28,8 +28,8 @@ export function wallCaption(p: Pick<WallPerson, 'born' | 'ended' | 'ages'>, year
   const here = hereAt(p, year);
   if (here === 'unborn') return `${p.born}年生まれ`;
   if (here === 'done') return `${p.ages.at(-1)}歳で完結`;
-  // A paler number alone told nobody that this year is not written yet; 「111歳 執筆中」 read as if she were writing at 111, 「108歳 白紙」 like a bad omen.
-  return `${year - p.born}歳${here === 'quiet' && !p.ended ? ' まだ' : ''}`;
+  // How far the writing has come. The age in a year nobody has written yet was misread three times: 「111歳 執筆中」, 「108歳 白紙」, 「102歳 まだ」.
+  return here === 'quiet' && !p.ended ? `${p.ages.at(-1)}歳まで` : `${year - p.born}歳`;
 }
 
 /** The words beside the wall about one person in one year; `line` is what the life itself says about it. */

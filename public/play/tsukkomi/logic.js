@@ -65,8 +65,10 @@ export const found = (log) => NETA.reduce((n, x) => n + foundIn(log, x), 0);
 export function letter(k, b) {
   const x = NETA[k];
   if (b === NEVER) return `漫才「${x.title}」。つっこみそこねて、さいごまで聞いた。\n${ending(x, b)}`;
-  const where = b === PRE ? '話が始まる前に' : `${b}行めで`;
-  return `漫才「${x.title}」。がまんできなくて、${where}つっこんだ。そうしたら。\n${ending(x, b)}`;
+  const n = `${laughs(x, b)}人が笑った。`;
+  // 何につっこんだのかが書いてないと、受けとった人には何の話か分からない。自分の言葉は書かない（ひらいた画面で見る）
+  if (b === PRE) return `漫才「${x.title}」。相方が話しだす前に、つっこんだ。${n}\n${ending(x, b)}`;
+  return `相方「${line(x, b - 1).text}」\nここで、1回だけのつっこみを使った。${n}\n${ending(x, b)}`;
 }
 /** 箱がからになったあとの言い方 */
 export const softly = (t) => `${t.replace(/[！？!?]+/g, '……').replace(/……\s+/g, '……').replace(/(……)?$/, '')}……`;

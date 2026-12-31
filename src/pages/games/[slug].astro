@@ -940,6 +940,15 @@ const cardImage = cardFile ? thumbnailPath(base, game.id, cardFile) : '';
     iframe?.addEventListener('load', onReady);
     window.addEventListener('message', (event) => {
       if (event.origin !== location.origin || event.source !== iframe?.contentWindow) return;
+      // A button on the game's own last screen: the sheet over the open game, or on a computer the text to the clipboard.
+      if (event.data?.type === 'arcade:send' && event.data.slug === shareSlug) {
+        if (!lastResult) return;
+        if (player?.classList.contains('playing') && playSend) {
+          playSend.hidden = false;
+          playSend.click();
+        } else void sendText().then(() => iframe?.contentWindow?.postMessage({ type: 'arcade:sent', say: shareNote?.textContent || '送りました' }, location.origin));
+        return;
+      }
       const text = parseResultMessage(event.data, shareSlug);
       if (!text) return;
       lastResult = text;

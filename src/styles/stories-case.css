@@ -13,7 +13,7 @@
   }
 
   /* The story one is in the middle of: one line over the wall. */
-  .bookshelf:has([data-continue]:not([hidden])) + .st-wall {
+  .bookshelf:has([data-continue]:not([hidden])) + .st-all .st-wall {
     --bar: 72px;
   }
 

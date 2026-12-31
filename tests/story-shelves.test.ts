@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SHELVES, groundOf, hookOf, unshelved } from '../src/lib/story-shelves';
+import { SHELVES, TEN_STORIES, groundOf, hookOf, unshelved } from '../src/lib/story-shelves';
 
 const dir = 'src/content/stories/';
 const shorts = readdirSync(dir)
@@ -20,6 +20,10 @@ describe('the shelves of the short stories', () => {
       expect(hook, id).not.toBe('');
       expect([...hook].length, hook).toBeLessThanOrEqual(26);
     }
+  });
+  it('have ten stories in front, each with its line', () => {
+    expect(new Set(TEN_STORIES).size).toBe(10);
+    for (const id of TEN_STORIES) expect(books.some((b) => b.id === id), id).toBe(true);
   });
   it('never stand two of one colour under each other', () => {
     const grounds = SHELVES.map((s) => groundOf(s.books[0]!.id));

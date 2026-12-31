@@ -258,12 +258,13 @@ function truth() {
     bar: barText(),
     stage: shoji({ shadow: scene(c.id, 'shadow', who), inside: scene(c.id, did ? 'guilty' : 'innocent', who), extra: `<div class="bubble">${esc(c.say[did ? 0 : 1])}</div>`, label: did ? c.guilty : c.innocent }),
     words: `<h2>${head}</h2><p>${esc(did ? c.guilty : `${c.innocent}${c.really}`)}</p><p class="do"><b>${esc(tail)}</b></p>${solo ? '' : `<ul class="pts">${got.map((g, i) => (g ? `<li>${esc(game.names[i])} ＋${g}点</li>` : '')).join('') || '<li>だれも点なし</li>'}</ul>`}`,
-    foot: solo ? go('home', 'おわる') : more ? go('next', `次の被告人は${esc(game.names[game.round + 1])}`) + go('end', 'ここで終わる', 'sub') : go('end', '点数を見る'),
-    on: { home, next: () => { game.round += 1; court(); }, end: result },
+    foot: solo ? go('send', 'この裁判を送る') + go('home', 'おわる', 'sub') : more ? go('next', `次の被告人は${esc(game.names[game.round + 1])}`) + go('end', 'ここで終わる', 'sub') : go('end', '点数を見る'),
+    on: { home, next: () => { game.round += 1; court(); }, end: result, send: () => parent.postMessage({ type: 'arcade:send', slug: SLUG }, location.origin) },
   });
+  if (parent === window) view.querySelector('[data-act="send"]')?.remove();
   slide();
   openDoors();
-  post(solo ? `見本の裁判「${c.crime}」で、${right ? '見ぬいた' : 'だまされた'}。` : `「${c.crime}」の裁判。被告人の${san(who)}は有罪${v.yuzai}票・無罪${v.muzai}票で${v.result === 'yuzai' ? '有罪' : '無罪'}。ほんとうにやったかどうかは、本人に聞いてください。`);
+  post(solo ? `「${c.crime}」の裁判で、${right ? '無罪' : '有罪'}にした。\n${right ? 'やっていなかった。' : 'でも、やっていなかった。'}ほんとうは何をしていたのかのほうが、ずっとはずかしい。` : `「${c.crime}」の裁判。被告人の${san(who)}は有罪${v.yuzai}票・無罪${v.muzai}票で${v.result === 'yuzai' ? '有罪' : '無罪'}。ほんとうにやったかどうかは、本人に聞いてください。`);
 }
 function result() {
   const rows = ranking(game.names, game.score);
@@ -304,6 +305,11 @@ async function post(text) {
   } catch { /* 絵がなくても文は送る */ }
   try { parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}) }, location.origin); } catch { /* 単独で開いているとき */ }
 }
+
+addEventListener('message', (e) => {
+  const b = view.querySelector('[data-act="send"]');
+  if (b && e.origin === location.origin && e.data?.type === 'arcade:sent') b.textContent = e.data.say;
+});
 
 /* ---------- はじめの画面 ---------- */
 $('start').addEventListener('click', () => { if (read('rules', false)) return members(); rules(() => { write('rules', true); members(); }); });

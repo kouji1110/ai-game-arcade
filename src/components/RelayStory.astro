@@ -11,10 +11,12 @@ const lines = parseRelay(body);
 const SKY: Readonly<Record<number, string>> = { 0: '#0b1030', 3: '#0a0d26', 6: '#34406f', 9: '#cfe3ee', 12: '#eaf2f3', 15: '#f3dfc0', 18: '#6a4a6b', 21: '#141a44' };
 const LIGHT = new Set([9, 12, 15]);
 const last = lines.at(-1)!;
+/** Three empty hours or more in a row are one sheet: eight of them stood before the end (review of 2027-01-01). */
+const fold = (slots: string[]) => (slots.length < 3 ? slots.map((slot) => ({ slot, till: '' })) : [{ slot: slots[0]!, till: slots.at(-1)! }]);
 /** Every hour of the way, with those at which nothing came. */
 const rows = lines.flatMap((l, i) => [
-  ...(i ? missed(lines[i - 1]!.slot, l.slot).map((slot) => ({ slot, hour: Number(slot.slice(11)), text: '', km: 0, walked: 0, n: 0 })) : []),
-  { slot: l.slot, hour: l.hour, text: l.text, km: l.km, walked: l.km - (lines[i - 1]?.km ?? 0), n: i + 1 },
+  ...(i ? fold(missed(lines[i - 1]!.slot, l.slot)).map(({ slot, till }) => ({ slot, till, hour: Number(slot.slice(11)), text: '', km: 0, walked: 0, n: 0 })) : []),
+  { slot: l.slot, till: '', hour: l.hour, text: l.text, km: l.km, walked: l.km - (lines[i - 1]?.km ?? 0), n: i + 1 },
 ]);
 ---
 
@@ -26,7 +28,7 @@ const rows = lines.flatMap((l, i) => [
       <section class:list={['rl', { 'is-light': LIGHT.has(r.hour), 'is-none': !r.text }]} id={r.n ? `r${r.n}` : undefined} data-n={r.n || undefined} style={`--from:${SKY[above?.hour ?? r.hour]};--sky:${SKY[r.hour]};--km:${Math.min(i ? 16 : 2, r.walked)}`}>
         <div class="rl-in">
           <p class="rl-when">{(!above || slotWords(above.slot).day !== day) && <b>{day}</b>}<span>{hour}</span></p>
-          {r.text ? <p class="rl-text">{r.text}</p> : <p class="rl-text">（知らせがありませんでした）</p>}
+          {r.text ? <p class="rl-text">{r.text}</p> : <p class="rl-text">（{r.till && `${slotWords(r.till).day}${slotWords(r.till).hour}まで、`}知らせがありませんでした）</p>}
           {r.text && <p class="rl-km">{i === 0 ? '3時間で' : '出発から'} <b class="num">{r.km}</b>km</p>}
         </div>
       </section>

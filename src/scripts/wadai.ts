@@ -267,7 +267,7 @@ export function initWadai(signal: AbortSignal): void {
   $('send').addEventListener('click', () => {
     const t = read(scene, store(), now);
     const mark = markNow();
-    if (t && mark) void send(`お題「${t.topic}」`, mark.startsWith('=') ? '' : `#${mark}`, $('said'));
+    if (t && mark) void send(`「${t.topic}」\nあなたなら、何て答える？（ガチャで出たお題）`, mark.startsWith('=') ? '' : `#${mark}`, $('said'));
   });
   $<HTMLFormElement>('form').addEventListener('submit', (e) => {
     e.preventDefault();

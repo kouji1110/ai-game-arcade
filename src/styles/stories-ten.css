@@ -1,0 +1,121 @@
+/* まずこの10本 on /stories/ (StoryTen.astro). The shelves behind it are out for whoever has no script. */
+.st-side {
+  min-width: 0;
+}
+
+.tn {
+  padding: 4px 0 28px;
+}
+
+.tn h2 {
+  margin: 0 0 14px;
+  font-size: var(--fs-2xl);
+}
+
+.tn ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px clamp(12px, 1.6vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tn a {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.tn img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.tn-hook {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: auto-phrase;
+  --ph: 1;
+}
+
+.tn-min {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.tn a:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 5px;
+}
+
+.tn-all {
+  margin-top: 22px;
+}
+
+.st-all:not(.is-shut) .tn-all {
+  display: none;
+}
+
+@media (scripting: none) {
+  .tn-all {
+    display: none;
+  }
+}
+
+@media (scripting: enabled) {
+  .st-all.is-shut :is(.bc, .sv-moods, .sv, .sv-ask) {
+    display: none;
+  }
+}
+
+@media (min-width: 1000px) {
+  .tn {
+    padding: 20px clamp(20px, 3vw, 56px) 28px;
+  }
+}
+
+@media (max-width: 719px) {
+  .tn ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+
+  .tn-all {
+    width: 100%;
+  }
+}
+
+@media (hover: hover) {
+  .tn img {
+    transition: transform 0.3s var(--ease);
+  }
+
+  .tn a:hover img {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tn img {
+    transition: none;
+  }
+}
+
+/* Where the button leads: under the header, not behind it. */
+.st-side .bc,
+.sv-moods {
+  scroll-margin-top: 64px;
+}

@@ -12,7 +12,7 @@
 - 「ほんとの話」 (第598回, in the place of 「きょうは、逆」, 4 points): everything said about animals is true. Check a new one before it goes in.
 - `|` in a line stands before the word that makes it odd: a press before it still belongs to the line before (`beatAt`). Every line has its own word, answer and laughs; exactly one line of an act has 40, and it stands somewhere else in every act (ふつうの日: the 3rd and only odd one; おじいちゃん: a peak, a moving stretch, a higher peak).
 - A word may not lean on an earlier one: nobody has heard it, there is only one an act. Each act has an ending for whoever never presses (`nobody`).
-- `#pashin=108x`: act (a tenth needs a second figure), line (99 = never), a letter to check. What is sent says the line and the ending, never the words of the player.
+- `#pashin=108x`: act (a tenth needs a second figure), line (99 = never), a letter to check. What is sent says the partner's line, how many laughed and the ending (第655回; the line's number alone told a friend nothing), never the words of the player.
 - Reading speed: 78 ms a letter, 1.5 s and more after a line; 「ゆっくり話す」 is 1.6 times that.
 - Letters: `node scripts/game-letters.mjs tsukkomi` (fontsource **@5**; version 6 has no figures in the Japanese part). Only titles and the words of the player are in the heavy face. After a new act also raise nothing by hand: `TOTAL` counts.
 - **つっこみくらべ** (第651回, `#kurabe=`, `packPair`): whoever has decided how many laugh at a friend's words may say their own for the same line; the friend decides on that number, and both words stand side by side (a press on one makes that many laugh). `w1`/`n1` is always the one who spoke first. Each number is given by the other person, never by the game.

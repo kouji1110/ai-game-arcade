@@ -31,6 +31,7 @@ export const SHELVES: readonly StoryShelf[] = [
       { id: 'kikoeru-eiga', hook: '見えない映画を、4回書きなおす' },
       { id: 'nijuuyojikan-eigyou', hook: 'いまの時刻のところだけ読める' },
       { id: 'san-jikan-oki', hook: '歩く人から、3時間おきに1行届く' },
+      { id: 'shogatsu-ni-itte', hook: '年に1手だけ指す、父と子の将棋' },
     ],
   },
   {
@@ -50,6 +51,7 @@ export const SHELVES: readonly StoryShelf[] = [
       { id: 'reizouko-no-kokkyou', hook: '冷蔵庫の中のメモだけで国境争い' },
       { id: 'kamisama-wa-ue-kara', hook: 'めくるなと書いてある絵馬の束' },
       { id: 'shimarimasen', hook: '一本締めがそろわず会が終わらない' },
+      { id: 'jaane-kara-saki', hook: '「じゃあね」から、電話が切れない' },
     ],
   },
   {
@@ -63,6 +65,7 @@ export const SHELVES: readonly StoryShelf[] = [
       { id: 'jimaku-wa-jidou', hook: '正月の動画の字幕が、お雑煮を「王族に」' },
       { id: 'sanpun-dake-rainen', hook: '大みそか、駅だけ三分早く来年になる' },
       { id: 'yoku-aru-goshitsumon', hook: '見守りスピーカーに妙な質問が増える' },
+      { id: 'kido-san-no-seki', hook: '結婚式の席の図。直すたびに動く人がいる' },
       { id: 'kaitai-mae-no-chouritsu', hook: '来週こわす家の、ピアノを調律する' },
     ],
   },
@@ -98,6 +101,13 @@ export const SHELVES: readonly StoryShelf[] = [
     ],
   },
 ];
+
+/**
+ * まずこの10本: what lies in front on /stories/, in this order; the shelves with all the others are one press away (weekly review of
+ * 2027-01-01, as src/lib/ten.ts for the games). By hand: what readers who knew nothing named by themselves, moods and lengths mixed.
+ * It stays ten: one comes in only when one goes out.
+ */
+export const TEN_STORIES = ['shogatsu-ni-itte', 'chouji-no-naoshi', 'tate-wa-otto', 'douzo-goyukkuri', 'kido-san-no-seki', 'kamisama-wa-ue-kara', 'matsutake-no-basho', 'watashimashita-yo', 'yoku-aru-goshitsumon', 'keshita-kadouka'] as const;
 
 export const groundOf = (id: string): string => OPENINGS.find((o) => o.id === id)?.ground ?? '#14161b';
 

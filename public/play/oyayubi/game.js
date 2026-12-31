@@ -409,7 +409,7 @@ function result(ok, p, name) {
 ${ok ? `<p class="why">${s.key ? '決め手も当たり' : '決め手は、ちがう行でした。正しくは'}<b>${keyLine(day)}</b></p>` : ''}${day.clue.map((c) => `<p>${c}</p>`).join('')}${day.kind ? `<p>${s.caught ? 'きのう本をかたむけてあげた子です。目が合うと、親指をどけてくれました。' : 'いちども目を合わせませんでした。この子は、目が合うと親指をどけて見せてくれます。'}</p>` : ''}
 <div class="nums"><span>親指の下を読めた <b>${p.got}</b>／${p.all}</span><span>目が合った <b>${s.caught}</b>回</span></div>
 ${next ? `<div class="row"><button class="btn main" data-do="next">${next.name}の朝へ<small>${next.who}</small></button></div>` : '<div class="row"><button class="btn main" data-do="days">朝をえらぶ</button></div>'}<div class="row two"><button class="btn soft" data-do="pages">本を見る</button><button class="btn soft" data-do="again">もう一度のぞく</button></div>`);
-  send(`「親指で犯人が見えない」${day.name}の朝『${day.book}』\n${ok ? (s.key ? '犯人も決め手も当てた' : '犯人を当てた') : '犯人を外した'}・親指の下 ${p.got}/${p.all}・目が合った ${s.caught}回`, `${day.name}の朝　${ok ? (s.key ? '犯人も決め手も当てた' : '犯人を当てた') : '犯人を外した'}`, `親指の下 ${p.got}／${p.all}　目が合った ${s.caught}回`);
+  send(`電車で、となりの人の推理小説をのぞき見。かんじんな所が、いつも親指の下。\n${ok ? (s.key ? 'それでも、犯人も決め手も当てた。' : 'それでも、犯人を当てた。') : `「${name}」が犯人だと思ったら、ちがった。`}${s.caught ? `${s.caught}回、目が合った。` : ''}`, `${day.name}の朝　${ok ? (s.key ? '犯人も決め手も当てた' : '犯人を当てた') : '犯人を外した'}`, p.got ? `親指の下 ${p.got}／${p.all}　目が合った ${s.caught}回` : 'かんじんな所が、いつも親指の下');
 }
 /** 答えのあとは、親指の下も読める */
 function pages(at = 0) {

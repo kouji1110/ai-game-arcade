@@ -408,8 +408,21 @@ async function photo(k, b, n) {
   const px = w(b === NEVER ? '0' : String(n), 60, 744, 150, '#a81c0e');
   w('人が笑った', px + 14, 740, 72, '#1d1a18');
   x.textAlign = 'right';
-  w(`「${NETA[k].title}」`, 1224, 664, 46, '#1d1a18');
-  w(b === NEVER ? 'つっこめなかった' : b === PRE ? '話の前' : `${b}行め／${NETA[k].beats.length}行`, 1214, 736, 46, '#1d1a18');
+  // 何につっこんだのか: 相方の1行。どの字も入るように、ふつうの字で
+  const said = b === NEVER || b === PRE ? '' : `「${line(NETA[k], b - 1).text}」`;
+  w(`漫才「${NETA[k].title}」`, 1224, said ? 632 : 664, said ? 34 : 46, '#1d1a18');
+  if (!said) w(b === NEVER ? 'つっこめなかった' : '話の前', 1214, 736, 46, '#1d1a18');
+  else {
+    x.font = "700 32px 'Hiragino Sans','Noto Sans JP',sans-serif";
+    const wide = 1224 - Math.max(620, px + 420);
+    if (x.measureText(said).width > wide * 1.9) x.font = x.font.replace('32px', '27px');
+    const rows = [''];
+    for (const ch of said) {
+      if (x.measureText(rows.at(-1) + ch).width > wide && !'、。」'.includes(ch)) rows.push('');
+      rows[rows.length - 1] += ch;
+    }
+    rows.forEach((row, i) => x.fillText(row, 1224, 690 + i * 42));
+  }
   return c.toDataURL('image/jpeg', 0.86);
 }
 

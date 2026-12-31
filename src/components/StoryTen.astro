@@ -1,0 +1,70 @@
+---
+/**
+ * まずこの10本 (src/lib/story-shelves.ts, `TEN_STORIES`): ten covers beside the open book, or under it on a phone. All the shelves lie behind
+ * the button. What was read to its end goes to the back of the ten.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { coverPath, storyPath } from '../lib/paths';
+import { pic } from '../lib/pic';
+import { storyLength } from '../lib/stories';
+import { TEN_STORIES, hookOf } from '../lib/story-shelves';
+
+interface Props {
+  shorts: readonly CollectionEntry<'stories'>[];
+}
+const base = import.meta.env.BASE_URL;
+const ten = TEN_STORIES.map((id) => Astro.props.shorts.find((s) => s.id === id)!);
+---
+
+<section class="tn" aria-labelledby="tn-title">
+  <h2 id="tn-title">まずこの{ten.length}本</h2>
+  <ul data-story-ten>
+    {
+      ten.map((story) => (
+        <li data-id={story.id}>
+          <a href={storyPath(base, story.id)} data-new-id={`s:${story.id}`}>
+            <img {...pic(coverPath(base, story.id), 169, 190)} alt={story.data.title} width="400" height="600" loading="lazy" decoding="async" />
+            <span class="tn-hook">{hookOf(story.id)}</span>
+            <span class="tn-min" data-mark-for={story.id}>{storyLength(story).minutes}分</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <button type="button" class="btn tn-all" data-tana-open>本棚をぜんぶ見る</button>
+</section>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { SHIORI_KEY, parseShiori } from '../lib/shiori';
+  import { STORIES_ALL_KEY } from '../lib/storage-keys';
+
+  onPage('story-ten', (signal) => {
+    const wall = document.querySelector<HTMLElement>('[data-story-ten]');
+    const all = document.querySelector<HTMLElement>('[data-tana]');
+    if (!wall || !all) return;
+    // Out until the tab is closed, so that the way back from a story finds the shelf it came from.
+    let asked = location.hash.length > 1 && all.querySelector(`[id="${CSS.escape(decodeURIComponent(location.hash.slice(1)))}"]`) !== null;
+    try {
+      asked ||= sessionStorage.getItem(STORIES_ALL_KEY) !== null;
+      const read = parseShiori(localStorage.getItem(SHIORI_KEY));
+      const books = [...wall.children] as HTMLElement[];
+      const old = books.filter((li) => read[li.dataset.id!]?.done);
+      if (old.length < books.length) wall.append(...old);
+    } catch {
+      /* nothing read, then */
+    }
+    if (asked) all.classList.remove('is-shut');
+    all.querySelector('[data-tana-open]')!.addEventListener('click', () => {
+      all.classList.remove('is-shut');
+      const first = [...all.querySelectorAll<HTMLElement>('.bc a, .bc button, .sv-moods a')].find((el) => el.checkVisibility());
+      first?.focus({ preventScroll: true });
+      first?.closest('.bc, .sv-moods')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      try {
+        sessionStorage.setItem(STORIES_ALL_KEY, '1');
+      } catch {
+        /* for this visit */
+      }
+    }, { signal });
+  });
+</script>
