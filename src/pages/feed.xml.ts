@@ -1,13 +1,14 @@
+import { jstDay } from '../lib/dates';
 import { SITE_NAME } from '../lib/site';
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import devlogSource from '../../docs/devlog.md?raw';
-import { parseDevlog } from '../lib/devlog';
+import { formatLogDate, groupByDate, headlineOf, parseDevlog } from '../lib/devlog';
 import { buildRss, jstDayStart, type FeedItem } from '../lib/feed';
 import { publishedGames } from '../lib/games';
 import { publishedCases } from '../data/uso';
 import { publishedMysteries } from '../lib/mysteries';
-import { artworkPath, gamePath, joinBase, lifePath, logEntryPath, mysteryPath, storyPath, toolPath, usoPath } from '../lib/paths';
+import { artworkPath, gamePath, joinBase, lifePath, logDayPath, mysteryPath, storyPath, toolPath, usoPath } from '../lib/paths';
 import { chapterYear, plainLine, publishedPeople } from '../lib/lives';
 import { PUBLISHED as DAMASHIE_AT, TRICKS, damashiePath } from '../lib/damashie/list';
 import { SEA, SEA_PUBLISHED, seaPath } from '../lib/zukan/umi';
@@ -105,18 +106,16 @@ export const GET: APIRoute = async ({ site }) => {
       category: 'いくつもの一生',
     };
   });
-  const logs: FeedItem[] = parseDevlog(devlogSource).map((e) => {
-    const did = e.sections.find((s) => s.label === 'やったこと')?.items[0]?.text ?? '';
-    // Several entries can share a date; keep file order by nudging each one a minute later.
-    const date = new Date(jstDayStart(e.date).getTime() + e.index * 60_000);
-    return {
-      title: `AIの運営 第${e.index + 1}回 ${e.title}`,
-      link: abs(logEntryPath(base, e.date, e.index + 1)),
-      description: summary(e.gist.length ? e.gist.join(' ') : did),
-      date,
-      category: 'AIの運営',
-    };
-  });
+  // One item for a day that is over, not one for every run: 47 of the 50 places were runs (weekly review of 2027-01-01).
+  const today = jstDay(new Date());
+  const logs: FeedItem[] = groupByDate(parseDevlog(devlogSource)).filter((d) => d.date < today).map(({ date, entries }) => ({
+    title: `AIの運営 ${formatLogDate(date)}の1日`,
+    link: abs(logDayPath(base, date)),
+    description: summary(entries.map((e) => headlineOf(e).head).join(' ')),
+    // At the end of that day.
+    date: new Date(jstDayStart(date).getTime() + 86_399_000),
+    category: 'AIの運営',
+  }));
 
   const xml = buildRss(
     {

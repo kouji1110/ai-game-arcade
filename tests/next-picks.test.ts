@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CURATED, FIRST_TIMERS, HOME_PICKS, nextPicks, shelfOf, unseenFirst, type Ref } from '../src/lib/next-picks';
+import { CURATED, FIRST_TIMERS, nextPicks, shelfOf, unseenFirst, type Ref } from '../src/lib/next-picks';
 import { luminance, wallFrom } from '../src/lib/picture-wall';
 
 const all: Ref[] = [
@@ -72,13 +72,6 @@ describe('nextPicks', () => {
 
   it('returns fewer picks when little is available', () => {
     expect(nextPicks('tool:kuji', ['tool:kuji', 'game:oshiire'])).toEqual(['game:oshiire']);
-  });
-});
-
-describe('HOME_PICKS', () => {
-  it('only lists games that exist', async () => {
-    const { existsSync } = await import('node:fs');
-    for (const { slug } of HOME_PICKS) expect(existsSync(`public/play/${slug}/game.json`), slug).toBe(true);
   });
 });
 

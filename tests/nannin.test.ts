@@ -18,8 +18,8 @@ it('offers every number of people two different games that really take that many
   }
 });
 
-it('stands on the home page from 28 December to 4 January, every year', () => {
-  expect(['2026-12-27', '2026-12-28', '2027-01-01', '2027-01-04', '2027-01-05', '2027-12-31'].map(isNannin)).toEqual([false, true, true, true, false, true]);
+it('stands on the home page from 28 December to 3 January, every year', () => {
+  expect(['2026-12-27', '2026-12-28', '2027-01-01', '2027-01-04', '2027-01-05', '2027-12-31'].map(isNannin)).toEqual([false, true, true, false, false, true]);
 });
 
 describe('one person', () => {
@@ -34,8 +34,8 @@ describe('one person', () => {
     expect(at('2027-01-01', 0)[0]).toBe('初日の出を2回見る');
     expect(at('2027-01-01', 9)[0]).toBe('元日に1枚だけ');
   });
-  it('stays after 4 January for whoever pressed 1, with another film every day', () => {
-    expect([nanninFor('2027-01-04', ''), nanninFor('2027-01-05', ''), nanninFor('2027-01-05', '4'), nanninFor('2027-01-05', '1')]).toEqual(['all', null, null, 'one']);
+  it('stays after 3 January for whoever pressed 1, with another film every day', () => {
+    expect([nanninFor('2027-01-03', ''), nanninFor('2027-01-05', ''), nanninFor('2027-01-05', '4'), nanninFor('2027-01-05', '1')]).toEqual(['all', null, null, 'one']);
     expect(new Set(Array.from({ length: 12 }, (_, i) => at(`2027-01-${String(i + 5).padStart(2, '0')}`, 9)[0])).size).toBe(ALONE.filter((a) => a.film).length);
     expect(at('2027-01-05', 9).slice(1)).toEqual(['町の音楽会', 'とくになし、2冊め']);
     expect(at('2027-02-01', 9)).toHaveLength(2);

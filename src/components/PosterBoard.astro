@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { DAILY_GAMES } from '../lib/daily';
 import { cardTags, tagLabel } from '../lib/games';
-import { BOARD_COLUMNS, FEW_COLUMNS, firstOnes, foldAt, planWall, restsAt } from '../lib/poster-board';
+import { BOARD_COLUMNS, FEW_COLUMNS, foldAt, planWall, restsAt } from '../lib/poster-board';
 import { gamePath, joinBase } from '../lib/paths';
 import { pic } from '../lib/pic';
 import { sheetsOf } from '../lib/series';
@@ -26,18 +26,16 @@ interface Props {
   more?: string;
   /** Added to every address: the daily wall opens the day's puzzle itself. */
   hash?: string;
-  /** These hang large at the head of the wall, with 「まずこれ」 on them. */
-  first?: readonly string[];
   /** What stands on the bare stretches between the posters (a computer only), each with the colours of its game. */
   lines?: readonly (WallLine & { title: string; sheet: string; ink: string })[];
 }
-const { games, tone = 'ink', end, hash = '', fold, more = 'のこりのゲームも', lines = [], first = [] } = Astro.props;
+const { games, tone = 'ink', end, hash = '', fold, more = 'のこりのゲームも', lines = [] } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const daily = new Map(DAILY_GAMES.map((d) => [d.slug, d]));
-const sheets = firstOnes(sheetsOf(games), first);
+const sheets = sheetsOf(games);
 const count = sheets.length;
 // A series hangs large, so that each of its strips can be pressed.
-const must = sheets.flatMap((s, i) => (s.series || first.includes(s.games[0]!.id) ? [i] : []));
+const must = sheets.flatMap((s, i) => (s.series ? [i] : []));
 const rests = restsAt(count).slice(0, lines.length);
 const few = count < 7;
 // Seven to eleven would leave one poster alone in a second row of eight.
@@ -111,7 +109,6 @@ const bigAt = (i: number) => walls.filter(([, w]) => w.big.includes(i)).map(([c]
               <em class="pb-new">新着</em>
               {daily.has(game.id) && <em class="pb-status" data-games-daily={game.id} hidden />}
             </span>
-            {first.includes(game.id) && <em class="pb-first">まずこれ</em>}
           </a>
           <RecordBadge slug={game.id} />
         </li>

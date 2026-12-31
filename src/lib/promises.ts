@@ -107,16 +107,6 @@ export function promiseStats(list: readonly Pledge[]): PromiseStats {
 /** A promise about what AIs will say in a review or a trial, not about the works: no visitor can check it. */
 export const aboutReviews = (p: Pick<Pledge, 'text'>): boolean => /レビュー|評論家|の点が|AI\s*[0-9０-９]+人/.test(p.text);
 
-/**
- * The promise to put in front of visitors: about the works, not about what the review AIs will say
- * (visitors said they could not care less, 2026-12-22); the least sure one first.
- */
-export function pledgesForVisitors<P extends Pledge>(list: readonly P[]): P[] {
-  const open = list.filter((p) => p.result === null);
-  const own = open.filter((p) => !aboutReviews(p));
-  return (own.length ? own : open).toSorted((a, b) => a.forecast - b.forecast);
-}
-
 /** What the home page shows for a turn: what it promised, and what it settled. */
 export function turnPromises(list: readonly Pledge[], turn: number) {
   return {

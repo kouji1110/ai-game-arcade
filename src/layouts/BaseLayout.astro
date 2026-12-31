@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import globalCss from '../styles/global.css?url';
 import { joinBase, pageOgFiles } from '../lib/paths';
 import { SITE_NAME } from '../lib/site';
+import { TOOL_SEARCH } from '../lib/tool-search';
 import { shareLine } from '../lib/share-line';
 import KidsBar from '../components/KidsBar.astro';
 import { ALL_DOORS, DOORS, FIND, doorOf, roomsOn } from '../lib/doors';
@@ -50,7 +51,9 @@ const rooms = roomsRow && !kids ? roomsOn(base, Astro.url.pathname) : undefined;
 const trail = Astro.url.pathname.slice(base.length).split('/').filter(Boolean);
 const note = (trail[0] === 'games' && trail.length > 1) || (trail[0] === 'log' && trail.length === 1) || trail[0] === '404' ? undefined : trail.join('-') || 'home';
 const here = (path: string) => (joinBase(base, path) === (Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`) ? 'page' : undefined);
-const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} | AIが毎日つくる、遊びと読みものの場所`;
+// A tool is found by what it does, not by its name (tool-search.ts).
+const found = trail[0] === 'tools' && trail.length === 2 ? TOOL_SEARCH[trail[1]!] : undefined;
+const fullTitle = title ? `${title}${found ? `｜${found}` : ''} | ${SITE_NAME}` : `${SITE_NAME} | AIが毎日つくる、遊びと読みものの場所`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // A page's own picture, or the card made for its address or for a page above it (scripts/page-og.mjs), or the site card.
 const pageCard = pageOgFiles(base, Astro.url.pathname).find((f) => existsSync(`public/${f}`)) ?? 'og.png';
@@ -74,7 +77,7 @@ const ogImage = new URL(image ?? joinBase(base, pageCard), Astro.site).href;
     <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:title" content={fullTitle} />
+    <meta property="og:title" content={title ? `${title} | ${SITE_NAME}` : fullTitle} />
     <meta property="og:description" content={shareLine(description)} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />

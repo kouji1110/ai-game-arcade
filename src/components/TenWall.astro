@@ -1,0 +1,56 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { gamePath, joinBase } from '../lib/paths';
+import { pic } from '../lib/pic';
+import { TEN } from '../lib/ten';
+import RecordBadge from './RecordBadge.astro';
+/**
+ * The front of /games/: ten games, large, chosen by hand (src/lib/ten.ts). The others hang behind a button (games/index.astro). What
+ * was opened already moves to the end of the ten, so that whoever comes back finds one they do not know in front.
+ */
+interface Props {
+  games: CollectionEntry<'games'>[];
+}
+const base = import.meta.env.BASE_URL;
+const ten = TEN.map((slug) => Astro.props.games.find((g) => g.id === slug)!);
+---
+
+<ul class="pb is-ten" data-game-grid data-ten>
+  {
+    ten.map((game, i) => (
+      <li data-game={game.id}>
+        <a href={gamePath(base, game.id)} aria-label={game.data.title} data-new-id={`g:${game.id}`}>
+          <span class="pb-sheet" style={`view-transition-name: game-${game.id}`}>
+            <img {...pic(joinBase(base, `play/${game.id}/poster.jpg`), 195, 288)} alt="" width="420" height="560" loading={i < 5 ? 'eager' : 'lazy'} decoding="async" />
+          </span>
+          <span class="pb-say">
+            <strong>{game.data.title}</strong>
+            {game.data.players && <b>{game.data.players[0]}〜{game.data.players[1]}人で</b>}
+          </span>
+        </a>
+        <RecordBadge slug={game.id} />
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  import { MACHI_KEY, parseBeen } from '../lib/machi-been';
+  import { onPage } from '../lib/page-life';
+
+  onPage('ten-wall', () => {
+    const wall = document.querySelector<HTMLElement>('[data-ten]');
+    if (!wall) return;
+    let been: string[] = [];
+    try {
+      been = parseBeen(localStorage.getItem(MACHI_KEY));
+    } catch {
+      return;
+    }
+    const opened = (li: HTMLElement) => been.some((path) => path.endsWith(`/games/${li.dataset.game}/`));
+    const sheets = [...wall.querySelectorAll<HTMLElement>(':scope > [data-game]')];
+    // Nothing moves for somebody who has opened none of them, or all.
+    const old = sheets.filter(opened);
+    if (old.length && old.length < sheets.length) wall.append(...old);
+  });
+</script>

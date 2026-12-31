@@ -16,7 +16,7 @@ window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2026-12-30","year":2049,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","park-minjun"]},
   {"day":"2026-12-31","year":1960,"slugs":["alaba-ogundele","edna-piercey","wagih-nassar","siiri-lahtinen"]},
   {"day":"2027-01-01","year":2044,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","park-minjun"]},
-  {"day":"2027-01-02","year":1963,"slugs":["aminata-diallo","iwanaga-teruyo","edna-piercey","siiri-lahtinen"]},
+  {"day":"2027-01-02","year":1934,"slugs":["lucia-berti","egbert-fairweather","fausto-pozzi","harold-clegg"]},
   {"day":"2027-01-03","year":1955,"slugs":["iwanaga-teruyo","edna-piercey","mulu-wolde","siiri-lahtinen"]},
   {"day":"2027-01-04","year":1976,"slugs":["wendy-tulloch","aminata-diallo","iwanaga-teruyo","egbert-fairweather"]},
   {"day":"2027-01-05","year":2015,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","lucia-berti"]},
@@ -59,5 +59,6 @@ window.ONAJI_TOSHI_SCHEDULE = [
   {"day":"2027-02-11","year":2063,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","marisol-cruz"]},
   {"day":"2027-02-12","year":1992,"slugs":["dorjiin-enebish","marisol-cruz","toribio-condori","lucia-berti"]},
   {"day":"2027-02-13","year":2003,"slugs":["romel-cagas","dorjiin-enebish","marisol-cruz","lucia-berti"]},
-  {"day":"2027-02-14","year":2028,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","edna-piercey"]}
+  {"day":"2027-02-14","year":2028,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","edna-piercey"]},
+  {"day":"2027-02-15","year":2061,"slugs":["toma-kautu","nguyen-thi-thu","dorjiin-enebish","marisol-cruz"]}
 ];

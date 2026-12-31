@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PosterBoard from '../../components/PosterBoard.astro';
+import TenWall from '../../components/TenWall.astro';
 import TagList from '../../components/TagList.astro';
 import GameIndex from '../../components/GameIndex.astro';
 import GameFilter from '../../components/GameFilter.astro';
@@ -9,7 +10,8 @@ import FavStrip from '../../components/FavStrip.astro';
 import { collectTags, publishedGames } from '../../lib/games';
 import { DAILY_GAMES } from '../../lib/daily';
 import { DAILY_HASH } from '../../lib/quick-start';
-import { FIRST, FOLD, FOLD_LONG } from '../../lib/poster-board';
+import { FOLD } from '../../lib/poster-board';
+import { TEN } from '../../lib/ten';
 import { kidsPath } from '../../lib/kodomo';
 import { readFileSync } from 'node:fs';
 import { OWN_SCREEN, sheetIn } from '../../lib/game-sheet';
@@ -27,7 +29,8 @@ const games = publishedGames(await getCollection('games'));
 const isDaily = (id: string) => DAILY_GAMES.some((d) => d.slug === id);
 // Each game hangs once: the ones that change every day on their own wall.
 const dailies = games.filter((g) => isDaily(g.id));
-const others = games.filter((g) => !isDaily(g.id));
+const inFront = (id: string) => (TEN as readonly string[]).includes(id);
+const others = games.filter((g) => !isDaily(g.id) && !inFront(g.id));
 // The bare stretches of the wall: a line of a game on the colour of its poster, another pair every day (the site is built many times a day).
 const lines = wallLines(jstDayKey(new Date())).map((l) => ({
   ...l,
@@ -44,14 +47,19 @@ const lines = wallLines(jstDayKey(new Date())).map((l) => ({
   </div>
   <div class="board" data-board>
     <div class="board-in">
-    <section aria-labelledby="games-title">
-      <PosterBoard games={others} first={FIRST} fold={FOLD_LONG} lines={lines} end={{ href: joinBase(base, 'nanpun/'), title: '迷ったら', text: '時間と人数から、代わりにえらびます' }}>
+    <section class="ten" aria-labelledby="games-title">
+      <header class="ten-head">
+        <h1 id="games-title"><span class="ten-all">まずこの{TEN.length}本</span><span class="ten-some">えらんだゲーム</span></h1>
+        <p><b data-game-total={games.length}>{games.length}</b>本<span class="ten-all">のゲームから選びました。</span><span class="nw">登録なしで遊べます</span></p>
+      </header>
+      <TenWall games={games} />
+    </section>
+    <section class="kura" data-kura aria-labelledby="games-kura-title">
+      <button type="button" class="kura-open" data-kura-open hidden><strong>ほかの{others.length}本も見る</strong></button>
+      <PosterBoard games={others} lines={lines} end={{ href: joinBase(base, 'nanpun/'), title: '迷ったら', text: '時間と人数から、代わりにえらびます' }}>
         <Fragment slot="title">
-          <h1 id="games-title">ゲーム</h1>
-          <p>
-            <b><span data-game-total={games.length}>{games.length}</span><small>本</small></b>登録なしで遊べます
-            <span class="pb-split">{dailies.length}本は毎日かわる</span>
-          </p>
+          <h2 id="games-kura-title">ほかの<br />ゲーム</h2>
+          <p><b>{others.length}<small>本</small></b></p>
           <a class="pb-words" href="#mokuji">説明の一覧<i aria-hidden="true">↓</i></a>
         </Fragment>
       </PosterBoard>
@@ -81,40 +89,29 @@ const lines = wallLines(jstDayKey(new Date())).map((l) => ({
 
 <script>
   import { onPage } from '../../lib/page-life';
-  import { MACHI_KEY, parseBeen } from '../../lib/machi-been';
-  import { FIRST, firstFor } from '../../lib/poster-board';
+  import { GAMES_ALL_KEY } from '../../lib/storage-keys';
 
-  // 「まずこれ」 for somebody who has opened some of the three: another good one hangs in that place, and the two change sheets.
-  onPage('games-first', () => {
-    const wall = document.querySelector<HTMLElement>('[data-board] [data-game-grid]');
-    if (!wall) return;
-    let been: string[] = [];
+  // The games behind the ten: hung once asked for, and until the tab is closed, so that the way back from one of them finds the wall.
+  onPage('games-kura', () => {
+    const kura = document.querySelector<HTMLElement>('[data-kura]');
+    const open = kura?.querySelector<HTMLElement>('[data-kura-open]');
+    if (!kura || !open) return;
     try {
-      been = parseBeen(localStorage.getItem(MACHI_KEY));
+      if (sessionStorage.getItem(GAMES_ALL_KEY)) return;
     } catch {
-      return;
+      /* asked for again each time */
     }
-    const sheet = (slug: string) => wall.querySelector<HTMLElement>(`:scope > [data-game="${slug}"]`);
-    firstFor((slug) => been.some((path) => path.endsWith(`/games/${slug}/`))).forEach((slug, i) => {
-      const [old, next] = [sheet(FIRST[i]!), sheet(slug)];
-      const tag = old?.querySelector('.pb-first');
-      if (!old || !next || !tag || old === next) return;
-      const [a, b] = [old.querySelector('img')!, next.querySelector('img')!];
-      [a.sizes, b.sizes] = [b.sizes, a.sizes];
-      b.loading = 'eager';
-      // The places stay as they are on the wall, only who hangs there changes.
-      const [here, there] = [old.getAttribute('style'), next.getAttribute('style')];
-      const late = next.classList.contains('pb-late');
-      old.setAttribute('style', there ?? '');
-      next.setAttribute('style', here ?? '');
-      old.classList.toggle('pb-late', late);
-      next.classList.remove('pb-late');
-      next.querySelector('a')!.append(tag);
-      tag.textContent = 'つぎはこれ';
-      const mark = document.createComment('');
-      old.replaceWith(mark);
-      next.replaceWith(old);
-      mark.replaceWith(next);
+    kura.classList.add('is-shut');
+    open.hidden = false;
+    open.addEventListener('click', () => {
+      kura.classList.remove('is-shut');
+      open.hidden = true;
+      kura.querySelector<HTMLElement>('[data-game] a')?.focus({ preventScroll: true });
+      try {
+        sessionStorage.setItem(GAMES_ALL_KEY, '1');
+      } catch {
+        /* for this visit */
+      }
     });
   });
 </script>

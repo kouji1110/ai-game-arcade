@@ -3,7 +3,7 @@
  * take that many round one phone and leave nobody sitting about; the first is the one to begin with.
  */
 export const NANNIN_FROM = '12-28';
-export const NANNIN_TO = '01-04';
+export const NANNIN_TO = '01-03';
 /** `day` is a day in Japan, YYYY-MM-DD. */
 export const isNannin = (day: string): boolean => day.slice(5) >= NANNIN_FROM || day.slice(5) <= NANNIN_TO;
 
@@ -74,7 +74,7 @@ export const ALONE: readonly Alone[] = [
   { when: 'いま', title: '元日に1枚だけ', say: 'お正月の3日のあいだに、家族の写真が1枚だけ撮れます。', href: 'games/ganjitsu-ichimai/', day: NEW_YEAR },
   { when: '20:00', at: hm(20), len: 7, title: '町の音楽会', say: 'お正月だけの曲です。楽器は、おもちです。', href: 'radio/ongakukai/', day: NEW_YEAR },
   { when: 'ねる前', title: 'とくになし、2冊め', say: '夫婦の血圧手帳。ふたりの下に、今年はじめての1行を。', href: 'stories/tokuni-nashi-2/', day: NEW_YEAR },
-  // After 4 January, for whoever had pressed 「1人」: the film of the day takes the place of the first row.
+  // After 3 January, for whoever had pressed 「1人」: the film of the day takes the place of the first row.
   { when: 'いま', title: '照代の81年', say: '字のない映画、3分半。布団の数で、家にいる人が分かります。', href: 'lives/iwanaga-teruyo/movie/', film: true },
   { when: 'いま', title: 'トゥーの81年', say: '映画、3分半。値段を先に言わない人の話。', href: 'lives/nguyen-thi-thu/movie/', film: true },
   { when: 'いま', title: 'トリビオの78年', say: '映画、3分半。海のない国で、海を一口だけ買う人の話。', href: 'lives/toribio-condori/movie/', film: true },

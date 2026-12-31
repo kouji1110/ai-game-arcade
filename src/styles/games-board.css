@@ -37,6 +37,69 @@
   --cols: 4;
 }
 
+/* The ten in front, large (TenWall.astro); a name and one line over them, the others behind a button. */
+.pb.is-ten {
+  --cols: 5;
+}
+
+.ten-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 28px;
+  padding: 18px max(20px, calc(50vw - 620px)) 20px;
+  color: #ffffff;
+}
+
+.ten-head h1 {
+  margin: 0;
+  font-size: clamp(2rem, 1.5rem + 2.4vw, 3.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.ten-head p {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Two presses at the foot of the window, and what hangs there is no longer the ten. */
+.board-in:not(.is-filtered) .ten-some,
+.board-in.is-filtered .ten-all {
+  display: none;
+}
+
+.board-in.is-filtered .ten-head .nw {
+  margin-left: 1em;
+}
+
+.kura-open {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  padding: 20px;
+  border: 0;
+  background: #ffffff;
+  color: #14161b;
+  font: 700 var(--fs-lg) / 1.4 var(--sans);
+  cursor: pointer;
+}
+
+.kura-open:focus-visible {
+  outline: 4px solid #0f1014;
+  outline-offset: -8px;
+}
+
+.kura-open[hidden],
+.board-in.is-filtered .kura-open,
+.board-in:not(.is-filtered) .kura.is-shut > .pb {
+  display: none;
+}
+
+.board-in.is-filtered .ten-head {
+  grid-column: 1 / -1;
+}
+
 /* Large or not, as the plan for this width says (--b8 and so on, on each poster). */
 .pb li {
   --big: var(--b8, 1);
@@ -78,7 +141,7 @@
   display: contents;
 }
 
-.board-in.is-filtered :is(.pb-end, .is-hi, .pb-split, .pb-rest) {
+.board-in.is-filtered :is(.pb-end, .pb-title, .pb-rest) {
   display: none;
 }
 
@@ -200,25 +263,6 @@ html:has(.gf:not([hidden])) {
 
 .pb-marks em[hidden],
 .pb-marks .pb-new {
-  display: none;
-}
-
-/* At the foot, where no poster has its title; it goes when one has played (the record hangs there) and under the mouse. */
-.pb .pb-first {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-  padding: 4px 13px;
-  border-radius: var(--r-pill);
-  background: #ffffff;
-  color: #0f1014;
-  font-size: var(--fs-sm);
-  font-style: normal;
-  font-weight: 700;
-}
-
-.pb li:has(.record-card:not([hidden])) .pb-first,
-.pb a:is(:hover, :focus-visible) .pb-first {
   display: none;
 }
 
@@ -733,8 +777,12 @@ body:has(.board-kinds) .town {
     --cols: 3;
   }
 
-  .pb.is-few {
+  .pb:is(.is-few, .is-ten) {
     --cols: 2;
+  }
+
+  .ten-head {
+    padding: 14px 16px;
   }
 
   .pb li {

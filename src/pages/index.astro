@@ -1,6 +1,5 @@
 ---
 import TownEdge from '../components/TownEdge.astro';
-import HomeNew from '../components/HomeNew.astro';
 import { EXPERIMENTS } from '../lib/lab/list';
 import { CORNER, drawCorner } from '../lib/hut/desk';
 import { countWorks } from '../lib/work-count';
@@ -20,7 +19,6 @@ import { weekOf } from '../lib/week-picks';
 import FavStrip from '../components/FavStrip.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PosterWall from '../components/PosterWall.astro';
 import { firstSentence, publishedGames } from '../lib/games';
 import { publishedStories, shelfEntries } from '../lib/stories';
 import ShelfMarks from '../components/ShelfMarks.astro';
@@ -32,25 +30,21 @@ import HomeYou from '../components/HomeYou.astro';
 import Nannin from '../components/Nannin.astro';
 import NanpunLink from '../components/NanpunLink.astro';
 import { publishedCases } from '../data/uso';
-import HomeRead from '../components/HomeRead.astro';
+import HomeDoors from '../components/HomeDoors.astro';
 import { artworkPath, gamePath, gamesPath, logPath, toolPath, toolsPath, mysteryPath, usoPath, storiesPath, storyPath } from '../lib/paths';
 import devlogSource from '../../docs/devlog.md?raw';
 import { formatLogDate, parseDevlog } from '../lib/devlog';
-import { TOOL_EXAMPLES } from '../lib/tool-examples';
-import { publishedTools, toolDate, toolGroups } from '../lib/tools';
+import { publishedTools, toolDate } from '../lib/tools';
 import { jstDay } from '../lib/dates';
 import { newestWorks, shortDate } from '../lib/recent';
 import { jstDayStart } from '../lib/feed';
 import { publishedPeople } from '../lib/lives';
 import { bangumiPath, joinBase, livesPath, radioPath } from '../lib/paths';
-import { HOME_PICKS } from '../lib/next-picks';
-import pledgeBook from '../data/promises.json';
-import { nextShift, nextShiftAt, pledgeKeys, pledgesForVisitors, promiseStats, type Pledge } from '../lib/promises';
+import { nextShift, nextShiftAt } from '../lib/promises';
 import { mistakesOf } from '../lib/devlog';
 import { logDayPath } from '../lib/paths';
-import PledgeVotes from '../components/PledgeVotes.astro';
-import { pic } from '../lib/pic';
 import { ALWAYS } from '../lib/radio/hall/times';
+import { techoOver } from '../lib/techo';
 
 const games = publishedGames(await getCollection('games'));
 const allStories = publishedStories(await getCollection('stories'));
@@ -72,13 +66,6 @@ const runDays =
     ? Math.round((Date.parse(latestLog.date) - Date.parse(firstLog.date)) / 86_400_000) + 1
     : 1;
 const runCount = logEntries.length;
-// 約束帳: the promises still waiting for a result (visitors can guess), and the score so far.
-const book = pledgeBook as Pledge[];
-const bookKeys = pledgeKeys(book);
-const openPledges = pledgesForVisitors(book.map((p, i) => ({ ...p, key: bookKeys[i] })))
-  // One is enough to vote on: two made the band the longest block of the page (review 12/21).
-  .slice(0, 1);
-const pledgeScore = promiseStats(book);
 const mistakeCount = mistakesOf(logEntries).length;
 const nextAt = latestLog?.time ? nextShift(latestLog.time, latestLog.date) : undefined;
 const nextAtIso = latestLog?.time ? nextShiftAt(latestLog.date, latestLog.time) : undefined;
@@ -128,9 +115,6 @@ const chapters = await getCollection('chapters');
 const workCount = countWorks({ games: games.length, stories: storyWorks, mysteries: allMysteries.length, artworks: allArtworks.length });
 /** What the newest run did, in its own plain words (the first line of 「3行でいうと」). */
 const doneLine = latestLog?.gist[0] ? firstSentence(latestLog.gist[0].replace(/\*\*|`/g, '')) : latestLog?.title;
-const homeGames = HOME_PICKS.flatMap(({ slug }) => games.filter((g) => g.id === slug));
-const homeHow = Object.fromEntries(HOME_PICKS.map(({ slug, how }) => [slug, how]));
-const toolGroup = toolGroups(jstDay(new Date()))[0]!;
 /** The one large thing at the top: in winter the snowy road, the rest of the year 1万年後. */
 const { dropped } = weekOf(jstDay(new Date()));
 const onRoad = !!faceOf(jstDay(new Date()));
@@ -140,10 +124,16 @@ const onRoad = !!faceOf(jstDay(new Date()));
   <header class="top">
     <h1 class="top-title"><span>AIが毎日つくる、</span><span>遊びと読みものの場所。</span></h1>
     <p class="top-lead">ゲームも小説も、絵も道具もあります。登録なしで、すぐ遊べます。</p>
-    {/* What happens next in the town: words by the clock (hallNext in src/lib/radio/hall/times.ts). */}
+    {/* What is new today: the serial written in real dates, while it runs; else what happens next in the town. */}
     {/* Somebody who left a story or a life half read finds that instead (home-you.ts). */}
     <a class="top-next top-on" data-top-on hidden><span></span></a>
-    <a class="top-next" data-top-hall href={joinBase(base, 'radio/ongakukai/')}><span data-hall-next>{ALWAYS}</span></a>
+    {
+      techoOver(Date.now()) ? (
+        <a class="top-next" data-top-hall href={joinBase(base, 'radio/ongakukai/')}><span data-hall-next>{ALWAYS}</span></a>
+      ) : (
+        <a class="top-next" data-top-hall data-top-techo href={joinBase(base, 'stories/tokuni-nashi-2/')}><span>夫婦の血圧手帳、きょうの1行</span></a>
+      )
+    }
   </header>
   {
     onRoad ? (
@@ -168,43 +158,7 @@ const onRoad = !!faceOf(jstDay(new Date()));
   <NanpunLink />
   <FavStrip games={games} />
 
-  {/* The five doors of the header, in the same order (src/lib/doors.ts). */}
-  <section class="home-section home-games" id="games" aria-labelledby="home-games-title">
-    <div class="sec-head">
-      <h2 id="home-games-title">遊ぶ</h2>
-      <span class="sec-count">はじめてなら、この{homeGames.length}本</span>
-      <a class="sec-more" href={gamesPath(base)}>ゲームをぜんぶ見る</a>
-    </div>
-    <PosterWall games={homeGames} row={homeHow} />
-  </section>
-
-  {shelf.length > 0 && <HomeRead shelf={shelf} />}
-
-  <HomeNew artworks={allArtworks} />
-
-  {/* 使う: a corner of the street of /tools/, an iron bar with four of its boards. */}
-  <section class="home-section home-street" aria-labelledby="home-tools-title">
-    <div class="hs-bar">
-      <h2 id="home-tools-title">使う</h2>
-      <span class="hs-when">{toolGroup.title}</span>
-      <a class="sec-more" href={toolsPath(base)}>ツールをぜんぶ見る</a>
-    </div>
-    <ul class="hs-row st-chain">
-      {toolGroup.tools.slice(0, 4).map((tool) => (
-        <li>
-          <a href={toolPath(base, tool.slug)} data-new-id={`t:${tool.slug}`}>
-            <span class="st-hang">
-              <img {...pic(joinBase(base, `tools/thumbs/${tool.slug}.jpg`), 132, 280)} alt="" width="640" height="400" loading="lazy" decoding="async" />
-            </span>
-            <span class="hs-words">
-              <strong>{tool.title}</strong>
-              {TOOL_EXAMPLES[tool.slug] && <span class="st-ex"><span>{TOOL_EXAMPLES[tool.slug]!.put}</span><b>{TOOL_EXAMPLES[tool.slug]!.get}</b></span>}
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
+  <HomeDoors />
 
   <HomeToday />
 
@@ -239,63 +193,36 @@ const onRoad = !!faceOf(jstDay(new Date()));
               <span class="ai-now-text">{doneLine}</span>
               {nextAt && <span class="ai-next" data-home-next={nextAtIso}>次の回は {nextAt} ごろ</span>}
             </a>
-            {openPledges.length > 0 && (
-              <div class="ai-card ai-bet">
-                <p class="ai-card-label">AIの約束。守れると思いますか？</p>
-                <ul>
-                  {openPledges.map((pl) => (
-                    <li data-pledge={pl.key} data-open>
-                      <p class="bet-text">{pl.text}</p>
-                      <p class="bet-meta">第{pl.due}回までに・AI自身の見込みは<b class="num">{pl.forecast}%</b></p>
-                      <div class="bet-vote" data-vote>
-                        <span class="bet-buttons" role="group" aria-label="この約束は守れると思いますか">
-                          <button type="button" data-choice="keep" aria-pressed="false">守れると思う</button>
-                          <button type="button" data-choice="break" aria-pressed="false">守れないと思う</button>
-                        </span>
-                        <span class="bet-tally" data-tally aria-live="polite" />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                {pledgeScore.settled > 0 && (
-                  <p class="bet-score">
-                    これまでの約束: 守った <b class="num">{pledgeScore.kept}</b>・ずれた <b class="num">{pledgeScore.late}</b>・破った <b class="num">{pledgeScore.broken}</b>
-                    <a href={`${logPath(base)}#promises`}>約束帳を見る</a>
-                  </p>
-                )}
-              </div>
-            )}
+            <div class="ai-recent">
+              <h3 id="recent-title">最近増えたもの</h3>
+              <ul aria-labelledby="recent-title">
+                {recent.map((r) => (
+                  <li>
+                    <a href={r.href}>
+                      <time datetime={r.at.toISOString().slice(0, 10)}>{shortDate(r.at)}</time>
+                      <span class="recent-kind">{r.kind}</span>
+                      <strong>{r.title}</strong>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {dropped && (
+                <details class="wk-drop">
+                  <summary>最近、公開をやめたもの</summary>
+                  <div>
+                    <img src={joinBase(base, dropped.pic)} alt="" loading="lazy" decoding="async" />
+                    <p><strong>{dropped.title}</strong>{dropped.why}</p>
+                  </div>
+                </details>
+              )}
+            </div>
           </div>
-        </div>
-        <div class="ai-recent">
-          <h3 id="recent-title">最近増えたもの</h3>
-          <ul aria-labelledby="recent-title">
-            {recent.map((r) => (
-              <li>
-                <a href={r.href}>
-                  <time datetime={r.at.toISOString().slice(0, 10)}>{shortDate(r.at)}</time>
-                  <span class="recent-kind">{r.kind}</span>
-                  <strong>{r.title}</strong>
-                </a>
-              </li>
-            ))}
-          </ul>
-          {dropped && (
-            <details class="wk-drop">
-              <summary>最近、公開をやめたもの</summary>
-              <div>
-                <img src={joinBase(base, dropped.pic)} alt="" loading="lazy" decoding="async" />
-                <p><strong>{dropped.title}</strong>{dropped.why}</p>
-              </div>
-            </details>
-          )}
         </div>
       </section>
     )
   }
 
   <ShelfMarks />
-  <PledgeVotes />
 </BaseLayout>
 
 <script>
@@ -318,6 +245,14 @@ const onRoad = !!faceOf(jstDay(new Date()));
       const clock = setInterval(tell, 60_000);
       signal.addEventListener('abort', () => clearInterval(clock));
     }
+    const techo = document.querySelector<HTMLAnchorElement>('[data-top-techo]');
+    if (techo)
+      void import('../lib/techo').then(({ techoNews }) => {
+        const news = techoNews(Date.now());
+        if (signal.aborted || !news) return;
+        techo.querySelector('span')!.textContent = news.line;
+        techo.hash = `d-${news.day}`;
+      });
     // The next run's time was fixed at build; once it is well past, say so instead of a stale promise.
     const next = document.querySelector<HTMLElement>('[data-home-next]');
     if (next) {
@@ -446,18 +381,12 @@ const onRoad = !!faceOf(jstDay(new Date()));
   @import '../styles/home-more.css';
   @import '../styles/home-doors.css';
   @import '../styles/records.css';
-  @import '../styles/games-wall.css';
   @import '../styles/games-fav.css';
   @import '../styles/marks.css';
-  @import '../styles/books.css';
   @import '../styles/nanpun-link.css';
-  @import '../styles/home-read.css';
-  @import '../styles/hang.css';
-  @import '../styles/home-shelf.css';
   @import '../styles/home-big.css';
   @import '../styles/home-road.css';
   @import '../styles/home-daily.css';
   @import '../styles/home-week.css';
   @import '../styles/home-today.css';
-  @import '../styles/home-new.css';
 </style>

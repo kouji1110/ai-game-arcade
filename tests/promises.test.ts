@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseDevlog } from '../src/lib/devlog';
-import { calibrationNote, checkPromises, dueAbout, nextShift, nextShiftAt, pledgesForVisitors, promiseStats, turnPromises, untilNext, upcomingShift, pledgeKeys, openPledgeKeys, tallyLine, type Pledge } from '../src/lib/promises';
+import { calibrationNote, checkPromises, dueAbout, nextShift, nextShiftAt, promiseStats, turnPromises, untilNext, upcomingShift, pledgeKeys, openPledgeKeys, tallyLine, type Pledge } from '../src/lib/promises';
 import book from '../src/data/promises.json';
 
 const p = (over: Partial<Pledge>): Pledge => ({
@@ -77,16 +77,6 @@ describe('promiseStats and turnPromises', () => {
   it('splits what a turn promised and what it settled', () => {
     expect(turnPromises(list, 84).made).toHaveLength(1);
     expect(turnPromises(list, 84).settled).toHaveLength(2);
-  });
-});
-
-describe('pledgesForVisitors', () => {
-  it('leaves out promises about reviews while there is another one', () => {
-    const review = p({ text: '朝のレビューでほめられる', forecast: 10 });
-    const work = p({ text: '新しい話を出す', forecast: 60 });
-    const sure = p({ text: '年表を足す', forecast: 80 });
-    expect(pledgesForVisitors([review, sure, work])).toEqual([work, sure]);
-    expect(pledgesForVisitors([review, p({ result: '守った' })])).toEqual([review]);
   });
 });
 

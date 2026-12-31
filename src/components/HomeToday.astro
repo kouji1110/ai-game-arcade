@@ -1,29 +1,19 @@
 ---
-import { jstDayKey } from '../lib/artworks';
-import { doodle } from '../lib/nikki-draw';
-import { artworkPath, bangumiPath, joinBase, radioPath, serialPath } from '../lib/paths';
-import { pic } from '../lib/pic';
-import { airing } from '../lib/radio/serials';
+import { bangumiPath, radioPath } from '../lib/paths';
 import { guideOf } from '../lib/bangumi-guide';
 import { clockOf, comingNext } from '../lib/kyou';
 import { kyouList } from '../lib/kyou-list';
 /**
  * きょう: the town from edge to edge at five hours, now and the four at which something happens next (scripts/home-hours.ts,
- * lib/kyou.ts). Under it three things that are open at any hour and change by the day. The newspaper and the bell end with the first
- * days of January: then the story on the telephone, while there is one, and the bus and the bus stop take their places.
+ * lib/kyou.ts).
  */
 const base = import.meta.env.BASE_URL;
 // Without its script the page still says at what hours; the counting down needs the visitor's clock.
 const built = Date.now();
 const hours = comingNext(kyouList(built, await guideOf(base)).coming, built / 1000);
-const today = jstDayKey(new Date());
-const bell = today <= '2027-01-03';
-const paper = today <= '2027-01-04';
-const story = !bell && airing(today);
-const free = 2 - Number(bell) - Number(paper) - Number(!!story);
 ---
 
-<section class="home-section td" aria-labelledby="td-title">
+<section class="home-section" aria-labelledby="td-title">
   <div class="sec-head">
     <h2 id="td-title">きょう</h2>
     <span class="sec-count">同じ町の、いまとこのあと</span>
@@ -53,102 +43,18 @@ const free = 2 - Number(bell) - Number(paper) - Number(!!story);
       </li>
     ))}
   </ol>
-  <ul>
-    {
-      paper && (
-        <li>
-          <a href={joinBase(base, 'shinbun/')} data-td="paper">
-            <span class="td-pic" data-td-pic aria-hidden="true" />
-            <span class="td-kind">となり町日報</span>
-            <strong data-td-line>右の長ぐつ、見つかる</strong>
-            <small data-td-more>続きは読んだ人の投票で</small>
-          </a>
-        </li>
-      )
-    }
-    <li>
-      <a href={joinBase(base, 'nikki/')} data-td="diary">
-        <span class="td-pic is-diary" aria-hidden="true"><svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" set:html={doodle([], 0)} /></span>
-        <span class="td-kind">交換日記</span>
-        <strong data-td-line>あしたの人と書く日記</strong>
-        <small data-td-more>相手は1日先に。1日1ページ</small>
-      </a>
-    </li>
-    {
-      bell && (
-        <li>
-          <a href={joinBase(base, 'kane/')} data-td="bell">
-            <span class="td-pic" aria-hidden="true">
-              <svg viewBox="832 226 420 252" preserveAspectRatio="xMidYMid slice">
-                <path d="M700 180H1340V640H700Z" fill="#101a3c" />
-                <path d="M700 420 900 440 1300 380V640H700Z" fill="#1f2846" />
-                <path d="M700 226h640v20H700ZM852 226h20v300h-20ZM1150 226h20v300h-20Z" fill="#0d1022" />
-                <path d="M1042 246v26" stroke="#0d1022" stroke-width="8" />
-                <path d="M982 450q6-80 12-124 6-52 48-52t48 52q6 44 12 124Z" fill="#6d9f91" />
-                <path d="M976 446h132v18H976Z" fill="#456d63" />
-                <path d="M993 330h98M988 384h108M1024 330v92M1060 330v92" stroke="#456d63" stroke-width="4" fill="none" />
-                <circle cx="1003" cy="408" r="11" fill="#c9a34a" />
-                <path d="M858 240V386M944 240V386" stroke="#cbb890" stroke-width="4" />
-                <rect x="826" y="380" width="146" height="26" rx="8" fill="#b98350" />
-              </svg>
-            </span>
-            <span class="td-kind">除夜の鐘</span>
-            <strong data-td-line>みんなで108回</strong>
-            <small data-td-more>1回つくと、煩悩が1つ出てきます</small>
-          </a>
-        </li>
-      )
-    }
-    {
-      story && (
-        <li>
-          <a href={serialPath(base, story.serial.page)}>
-            <span class="td-pic" aria-hidden="true"><img {...pic(`/nanpun/radio-${story.serial.id}.jpg`, 176, 270)} alt="" loading="lazy" decoding="async" /></span>
-            <span class="td-kind">つづきの電話</span>
-            <strong>{story.serial.title}</strong>
-            <small>きょうは第{story.n}回。1日1回、1分ほど</small>
-          </a>
-        </li>
-      )
-    }
-    {
-      free > 0 && (
-        <li>
-          <a href={joinBase(base, 'machi/bus/')} data-td="bus">
-            <span class="td-pic" aria-hidden="true"><img {...pic('/nanpun/machi-bus.jpg', 176, 270)} alt="" loading="lazy" decoding="async" /></span>
-            <span class="td-kind">3番バス</span>
-            <strong data-td-line>町をずっと回っています</strong>
-            <small data-td-more>だれが見ても同じ所を走っています</small>
-          </a>
-        </li>
-      )
-    }
-    {
-      free > 1 && (
-        <li>
-          <a href={artworkPath(base, 'shiranai-teiryujo')} data-td="stop">
-            <span class="td-pic" aria-hidden="true"><img {...pic('/art/shiranai-teiryujo/thumbnail.jpg', 176, 270)} alt="" loading="lazy" decoding="async" /></span>
-            <span class="td-kind">知らない町のバス停</span>
-            <strong>時刻表どおりにバスが来る</strong>
-            <small>外の明るさもいまの時刻のまま</small>
-          </a>
-        </li>
-      )
-    }
-  </ul>
 </section>
 
 <script>
   import { onPage } from '../lib/page-life';
 
-  // What the cards say now needs the radio's programme and the newspaper: fetched when the cards come near.
+  // The town at its hours needs the radio's programme: fetched when they come near.
   onPage('home-today', (signal) => {
     const cards = document.querySelector('[data-hours]');
     if (!cards) return;
     const near = new IntersectionObserver((seen) => {
       if (!seen.some((e) => e.isIntersecting)) return;
       near.disconnect();
-      void import('../scripts/home-today').then(({ fillToday }) => signal.aborted || fillToday(signal));
       const hours = document.querySelector<HTMLElement>('[data-hours]');
       if (hours) void import('../scripts/home-hours').then(({ openHours }) => (signal.aborted ? undefined : openHours(hours, signal)));
     }, { rootMargin: '700px' });

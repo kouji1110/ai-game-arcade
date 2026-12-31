@@ -307,13 +307,3 @@ export function unseenFirst<T>(list: readonly T[], seen: (one: T) => boolean, sh
   const lead = order.find((x) => !seen(x) && shelf(x) === shelf(list[0]!)) ?? order[0]!;
   return list.length ? [lead, ...order.filter((x) => x !== lead)] : [];
 }
-
-/** トップの「はじめてなら、この6本」。レビューで「この日いちばん」と言われたもの。6本の人数と長さが重ならないようにする。 */
-export const HOME_PICKS: readonly { slug: string; how: string }[] = [
-  { slug: 'sonna-koto', how: 'ひとりで・1問1分' },
-  { slug: 'ichiman-nen', how: 'ひとりで・6分' },
-  { slug: 'kaiyaku', how: 'ひとりで・10分' },
-  { slug: 'zenbu-ka', how: 'ひとりでも、ふたりでも・3分' },
-  { slug: 'nagadenwa', how: 'ひとりで・3分' },
-  { slug: 'muzai-no-houga', how: '3人から8人・15分' },
-];

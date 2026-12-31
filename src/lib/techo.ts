@@ -81,5 +81,13 @@ export function techoRow(raw: string | null, now: number): { line: string; more:
   const missed = out.filter((d) => d.key > read).length;
   return { line: `${last.key === jstDay(now) ? 'けさ' : `${last.month}月${last.day}日`}の${who.hand === 'he' ? '夫' : '妻'}は${who.upper}/${who.lower}`, more: missed > 1 ? `まだ見ていない日が${missed}日ぶん` : '夫婦で1冊の血圧手帳', day: last.key };
 }
+/** The one line at the top of the home page: the newest number of the two, for somebody who has never seen the notebook. */
+export function techoNews(now: number): { line: string; day: string } | undefined {
+  const last = writtenBy(parseTecho(), now).findLast((d) => d.lines.some((l) => l.upper));
+  const row = last?.lines.find((l) => l.upper);
+  if (!last || !row) return undefined;
+  const when = last.key !== jstDay(now) ? 'きのうは' : Number(row.time.split(':')[0]) < 12 ? 'けさは' : 'きょうは';
+  return { line: `夫婦の血圧手帳、${when}${row.upper}/${row.lower}`, day: last.key };
+}
 /** The last day of the notebook is over. */
 export const techoOver = (now: number): boolean => now >= dayStart(parseTecho().at(-1)!.key) + DAY;
