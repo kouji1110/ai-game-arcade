@@ -1,5 +1,5 @@
 import { WADAI_KEY } from '../lib/storage-keys';
-import { MOST, OWN, SCENES, addMine, clean, dropMine, fromHash, hashOf, inside, left, read, sceneOf, turn, type Kept, type Scene } from '../lib/wadai';
+import { MOST, OWN, SCENES, addMine, clean, dropMine, fromHash, hashOf, inside, left, read, sceneOf, seasonOf, turn, type Kept, type Scene } from '../lib/wadai';
 
 const INK = '#1d1c2a';
 const COLOURS = ['#cf3f2b', '#2f7a5f', '#3f7fae', '#e2813a', '#a85a86'];
@@ -19,7 +19,10 @@ export function initWadai(signal: AbortSignal): void {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let kept: Kept = clean(null);
   try {
-    kept = clean(localStorage.getItem(WADAI_KEY));
+    const raw = localStorage.getItem(WADAI_KEY);
+    kept = clean(raw);
+    const today = new Date();
+    if (!raw) kept.scene = seasonOf(today.getMonth() + 1, today.getDate());
   } catch {
     /* works without */
   }
@@ -50,14 +53,39 @@ export function initWadai(signal: AbortSignal): void {
     const n = left(scene, kept).length;
     $('left').textContent = n ? `のこり${n}個` : 'からっぽ。つぎで、また満タン';
   };
+  /** What came out of this machine, the last one first. Pressing one opens it again. */
+  let all = false;
+  const past = () => {
+    const came = [...(kept.came[scene.id] ?? [])].reverse();
+    $('past').hidden = !came.length;
+    $('past-name').textContent = scene.name;
+    $('past-list').replaceChildren(
+      ...(all ? came : came.slice(0, 5)).map((at) => {
+        const b = Object.assign(document.createElement('button'), { type: 'button', textContent: read(scene, kept, at)?.topic ?? '' });
+        b.addEventListener('click', () => {
+          if (busy) return;
+          open(at);
+          stage.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
+          $('paper').focus({ preventScroll: true });
+        });
+        const li = document.createElement('li');
+        li.append(b);
+        return li;
+      }),
+    );
+    $('past-all').hidden = all || came.length <= 5;
+    $('past-all').textContent = `${came.length}個ぜんぶ見る`;
+  };
   const show = (id: string) => {
+    all = false;
     scene = sceneOf(id) ?? scene;
     kept = { ...kept, scene: scene.id };
     stage.style.setProperty('--wall', scene.wall);
-    stage.dataset.ink = scene.wall === '#20325c' || scene.wall === '#cf3f2b' || scene.wall === '#2f7a5f' ? 'light' : 'dark';
+    stage.dataset.ink = ['#20325c', '#cf3f2b', '#2f7a5f', '#5b2a4e'].includes(scene.wall) ? 'light' : 'dark';
     root.querySelectorAll<HTMLButtonElement>('[data-wd-scene]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wdScene === scene.id)));
     heap();
     count();
+    past();
   };
   const close = () => {
     stage.dataset.state = 'ready';
@@ -109,6 +137,7 @@ export function initWadai(signal: AbortSignal): void {
     save();
     heap();
     count();
+    past();
     open(drawn.at);
     $('paper').focus({ preventScroll: true });
   };
@@ -126,6 +155,7 @@ export function initWadai(signal: AbortSignal): void {
           mine();
           heap();
           count();
+          past();
         });
         li.append(Object.assign(document.createElement('span'), { textContent: text }), b);
         return li;
@@ -146,6 +176,10 @@ export function initWadai(signal: AbortSignal): void {
   $('push').addEventListener('click', () => {
     $('more').hidden = false;
     $('push').hidden = true;
+  });
+  $('past-all').addEventListener('click', () => {
+    all = true;
+    past();
   });
   $('send').addEventListener('click', async () => {
     const t = read(scene, kept, now);

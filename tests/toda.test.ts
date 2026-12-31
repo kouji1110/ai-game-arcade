@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HOMES, KNOCKS, ROOM, START, begin, papersOf, praise, roomOf, saysOf, show, spentPaper, stoneOf, wayOf, type HomeId, type State } from '../src/lib/toda';
+import { HOMES, KNOCKS, ROOM, START, begin, papersOf, praise, roomOf, saysOf, show, spentPaper, stoneOf, unsaidOf, wayOf, type HomeId, type State } from '../src/lib/toda';
 
 const run = (...steps: (HomeId | [Parameters<typeof show>[1], Parameters<typeof show>[2]])[]): State =>
   steps.reduce((s, x) => (typeof x === 'string' ? praise(s, x) : show(s, x[0], x[1])).state, begin());
@@ -27,6 +27,12 @@ describe('川に入ったのは私です', () => {
     const left = stoneOf(s).filter((l) => !l.off).map((l) => l.text);
     expect(left).toContain('119番も かけた');
     expect(left).not.toContain('川に入り 子どもを助けた');
+  });
+  it('has an answer left for every praise nobody used', () => {
+    const s = run('kichin', 'mono');
+    expect(unsaidOf(s).map((u) => u.id)).toEqual(HOMES.map((h) => h.id).filter((id) => id !== 'kichin' && id !== 'mono'));
+    // he does not say that the till runs fast to somebody who heard that it never does
+    expect(unsaidOf(s).find((u) => u.id === 'reji')!.say).not.toContain('進む');
   });
   it('ends wherever one goes: never stuck, never more lines than there is room for, and blind pressing loses', () => {
     const memo = new Map<string, number>();

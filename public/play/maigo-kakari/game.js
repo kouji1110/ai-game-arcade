@@ -390,7 +390,7 @@ function finish() {
   $('again').onclick = () => begin(ok ? i : i + 1);
   $('live').textContent = `${$('endTitle').textContent}。${$('endLine').textContent}${$('endNote').textContent}`;
   const image = photo();
-  const text = `まいご、7人つれてます（${hhmm(STAGES[i].from)}・${STAGES[i].name}）\n${g.home}人 とどけた\nいちばん長い列は ${g.most}人`;
+  const text = `まいご、7人つれてます（${hhmm(STAGES[i].from)}・${STAGES[i].name}）\n${g.home}人 とどけた\nいちばん長い列は ${g.most}人\n${ok ? '放送の人に、声をおぼえられた。' : 'わたしも、いちど呼び出された。'}`;
   setTimeout(() => {
     if (!ended || app.dataset.screen !== 'play') return;
     $('end').hidden = false;

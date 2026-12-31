@@ -301,7 +301,7 @@ function won() {
     /* the words alone will do */
   }
   try {
-    parent.postMessage({ type: 'arcade:result', slug: 'hitori-osouji', image, text: `「${R.name}」を${used}人の自分で大そうじ（${ticks}歩）\nきれいにした部屋 ${doneCount()}/${ROOMS.length}・のべ${helpers()}人の自分` }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: 'hitori-osouji', image, text: `「${R.name}」を${used}人の自分で大そうじ（${ticks}歩）\nきれいにした部屋 ${doneCount()}/${ROOMS.length}・のべ${helpers()}人の自分\n${used <= R.need ? '休んでいた自分は、1人もいない。' : '1人は、出てきたまんがを読んでいた。'}` }, location.origin);
   } catch {
     /* opened on its own */
   }

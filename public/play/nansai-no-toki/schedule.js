@@ -35,7 +35,7 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-01-21","slug":"hanna-kowalska","ages":[7,19,35,56,64]},
   {"day":"2027-01-22","slug":"edna-piercey","ages":[8,24,38,65,83]},
   {"day":"2027-01-23","slug":"lucia-berti","ages":[4,16,42,51,72]},
-  {"day":"2027-01-24","slug":"fausto-pozzi","ages":[2,6,8,11,14]},
+  {"day":"2027-01-24","slug":"fausto-pozzi","ages":[3,7,9,13,17]},
   {"day":"2027-01-25","slug":"olafur-bjarnason","ages":[19,34,44,63,66]},
   {"day":"2027-01-26","slug":"ravi-menon","ages":[12,15,30,36,57]},
   {"day":"2027-01-27","slug":"toma-kautu","ages":[9,15,26,40,60]},
@@ -55,5 +55,6 @@ window.NANSAI_SCHEDULE = [
   {"day":"2027-02-10","slug":"mulu-wolde","ages":[3,12,21,33,44]},
   {"day":"2027-02-11","slug":"aminata-diallo","ages":[7,14,20,29,35]},
   {"day":"2027-02-12","slug":"park-minjun","ages":[5,27,42,50,60]},
-  {"day":"2027-02-13","slug":"sevim-arslan","ages":[8,24,31,44,62]}
+  {"day":"2027-02-13","slug":"sevim-arslan","ages":[8,24,31,44,62]},
+  {"day":"2027-02-14","slug":"nguyen-thi-thu","ages":[7,23,42,55,69]}
 ];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LONGEST, OWN, SCENES, addMine, clean, dropMine, fromHash, hashOf, inside, left, read, sceneOf, topicAt, turn } from '../src/lib/wadai';
+import { LONGEST, OWN, SCENES, addMine, clean, dropMine, fromHash, hashOf, inside, left, read, sceneOf, seasonOf, topicAt, turn } from '../src/lib/wadai';
 
 const nomi = sceneOf('nomi')!;
 
@@ -9,6 +9,9 @@ describe('トークテーマのガチャ', () => {
     expect(SCENES.every((s) => s.topics.length >= 40 && s.who.length >= 5)).toBe(true);
     expect(all.filter((t) => !t.more || t.topic.length > 26 || t.more.length > 26)).toEqual([]);
     expect(new Set(all.map((t) => t.topic)).size).toBe(all.length);
+  });
+  it('opens on the scene of the days around New Year', () => {
+    expect([[12, 29], [12, 30], [1, 7], [1, 8]].map(([m, d]) => seasonOf(m!, d!))).toEqual(['hajimete', 'shougatsu', 'shougatsu', 'hajimete']);
   });
   it('gives every capsule once before any comes again', () => {
     let kept = addMine(clean(null), 'わたしのお題');

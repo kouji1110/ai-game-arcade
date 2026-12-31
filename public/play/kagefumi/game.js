@@ -446,7 +446,7 @@ function finish() {
     if (clip) rewatch.start(day, clip, px, seed);
   }, 900);
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `影ふみ「${DAYS[i].name}」\n鬼だったのは ${s}秒\n${title}${tail ? `・${tail}m先の影を ふんだ` : ''}`, ...(image ? { image } : {}) }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `影ふみ「${DAYS[i].name}」\n鬼だったのは ${s}秒\n${title}${tail ? `・${tail}m先の影を ふんだ` : ''}\n${ok ? '夕方は、にげても影がつかまる。' : '影がのびるまで、待てばよかった。'}`, ...(image ? { image } : {}) }, location.origin);
   } catch {
     /* ひとりで開いているとき */
   }

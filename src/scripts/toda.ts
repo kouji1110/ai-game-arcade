@@ -1,5 +1,5 @@
 /** 「川に入ったのは私です」 (/mysteries/toda/): praise him, or lay one paper on one thing he said. One thing is held in the hand; the button at the foot does it. */
-import { begin, HOMES, papersOf, praise, roomOf, saidOf, saysOf, show, spentPaper, stoneOf, wayOf, type HomeId, type PaperId, type SayId, type Shown, type State } from '../lib/toda';
+import { begin, HOMES, papersOf, praise, roomOf, saidOf, saysOf, show, spentPaper, stoneOf, unsaidOf, wayOf, type HomeId, type PaperId, type SayId, type Shown, type State } from '../lib/toda';
 
 import { USO_KEY, parseUso } from '../lib/uso';
 
@@ -70,6 +70,13 @@ export function todaPage(signal: AbortSignal): void {
     end.hidden = !s.end;
     if (!s.end) return;
     $('end-title').textContent = s.end === 'win' ? '銘板を止めました' : '銘板が立ってしまいました';
+    $('unsaid').hidden = s.end !== 'win';
+    const unsaid = new Map(unsaidOf(s).map((u) => [u.id, u.say]));
+    root!.querySelectorAll<HTMLDetailsElement>('[data-unsaid]').forEach((d) => {
+      const text = unsaid.get(d.dataset.unsaid as HomeId);
+      d.hidden = !text;
+      d.querySelector('blockquote')!.textContent = `「${(text ?? '').replace(/。$/, '')}」`;
+    });
     $('win').hidden = $('truth').hidden = s.end !== 'win';
     $('lose').hidden = s.end !== 'lose';
   }
@@ -146,6 +153,7 @@ export function todaPage(signal: AbortSignal): void {
   root.querySelectorAll('[data-td-again]').forEach((b) => b.addEventListener('click', () => {
     $('because').hidden = true;
     $('why').hidden = false;
+    root.querySelectorAll<HTMLDetailsElement>('[data-unsaid]').forEach((d) => (d.open = false));
     [mode, say, paper, home] = ['show', 'dete', 'shashin', HOMES[0]!.id];
     back(begin(), hello, how);
   }));

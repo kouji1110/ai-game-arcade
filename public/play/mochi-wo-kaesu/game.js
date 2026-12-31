@@ -274,7 +274,7 @@ function toDiary(kids, paint) {
 const pulled = () => ({ id: g.who.id, cm: cm(g), need: g.who.need, hour: hourNo(), grit: 1 - shareOf(g) });
 function report(n) {
   try {
-    const text = `もちを返す係「${g.who.name}」\nもちが ${n}cm のびた（めざすのは ${g.who.need}cm）${g.ouch ? `\n手を ${g.ouch}回 ${g.who.swap ? 'ついた' : 'つかれた'}` : ''}`;
+    const text = `もちを返す係「${g.who.name}」\nもちが ${n}cm のびた（めざすのは ${g.who.need}cm）${g.ouch ? `\n手を ${g.ouch}回 ${g.who.swap ? 'ついた' : 'つかれた'}` : ''}\n${n >= g.who.need ? '食べるときは、みじかく切る。' : 'つく人は「まだいける」と言っている。'}`;
     let image;
     try {
       const cc = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });

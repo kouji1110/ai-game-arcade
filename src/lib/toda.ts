@@ -115,6 +115,9 @@ export function show(s: State, say: SayId, paper: PaperId): Shown {
   const flee = k.wider && s.homes.includes(k.wider[0]) ? k.wider[1] : k.flee;
   return { how: 'flee', say: flee, face: 'thin', note: `逃げられました。石に「${k.carve}」と彫りました。この紙は、うまくほめたあとなら、もう一度使えます。`, state: settle({ ...s, fled: [...s.fled, paper], cut: [...s.cut, paper] }) };
 }
+/** What he would have answered to the praises nobody used, for whoever has won. */
+export const unsaidOf = (s: State): { id: HomeId; say: string }[] =>
+  HOMES.filter((h) => !s.homes.includes(h.id)).map((h) => ({ id: h.id, say: h.after && s.homes.includes(h.after[0]) ? h.after[1] : h.say }));
 export const saidOf = (s: State, id: HomeId): string => {
   const h = HOMES.find((x) => x.id === id)!;
   return h.after && s.homes.indexOf(h.after[0]) >= 0 && s.homes.indexOf(h.after[0]) < s.homes.indexOf(id) ? h.after[1] : h.say;

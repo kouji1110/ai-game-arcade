@@ -1053,7 +1053,7 @@ function toDiary(kids, paint) {
 function send() {
   if (parent === window) return;
   if (D.i === dared) answered = true;
-  const text = `凧あげ ${D.name}「${D.work.word}」 ${ended.score}点\n空に書いたら、${ended.name}になった`;
+  const text = `凧あげ ${D.name}「${D.work.word}」 ${ended.score}点\n空に書いたら、${ended.name}になった\n${ended.heard === D.work.word ? '下の人は、ちゃんと読めた。' : `下の人には「${ended.heard}」と読めた。`}`;
   let image;
   try {
     image = photo();

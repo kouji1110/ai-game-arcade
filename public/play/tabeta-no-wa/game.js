@@ -456,7 +456,7 @@ async function tell(won, head, how) {
     image = undefined;
   }
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `食べたのは私です\n${name}・${word.item}\n${score}`, ...(image ? { image } : {}) }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `食べたのは私です\n${name}・${word.item}\n${score}\n${won ? '口のはしに、まだ付いている。' : 'つぎは、先に口をふく。'}`, ...(image ? { image } : {}) }, location.origin);
   } catch {
     /* ひとりで開いているとき */
   }

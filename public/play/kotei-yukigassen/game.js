@@ -844,7 +844,7 @@ function photo() {
   return cv2.toDataURL('image/jpeg', 0.86);
 }
 function send(
-  text = `校庭の雪合戦 ${nameOf(no)} ${ended.head}\n${w.thrown}こ投げて${w.hit}こ当てた。${w.gift ? `はずれた${w.gift}こは、あいてのかべになった` : 'あいてのかべには、1こもあげなかった'}`,
+  text = `校庭の雪合戦 ${nameOf(no)} ${ended.head}\n${w.thrown}こ投げて${w.hit}こ当てた。${w.gift ? `はずれた${w.gift}こは、あいてのかべになった` : 'あいてのかべには、1こもあげなかった'}\n${w.hit * 2 >= w.thrown ? 'チャイムは、聞こえなかったことにした。' : '手ぶくろが1つ、まだ校庭にある。'}`,
 ) {
   if (parent === window) return;
   let image;

@@ -68,10 +68,15 @@
 .wd-own p { min-height: 1.75em; margin: 4px 0 0; font-weight: 700; }
 .wd-own ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .wd-own li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 6px 4px 16px; border-radius: var(--r-md); background: var(--surface); }
+.wd-past h2 small { margin-left: 0.6em; font-family: var(--sans); font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
+.wd-past ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.wd-past li { display: block; padding: 0; background: none; }
+.wd-own.wd-past li button { width: 100%; min-height: 52px; padding: 8px 16px; border-radius: var(--r-md); background: var(--surface); font-size: var(--fs-base); text-align: start; }
+.wd-past > .btn { margin-top: 10px; }
 .wd-own li button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: var(--surface-2); color: var(--text); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
 
 @media (max-width: 640px) {
-  .wd-scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .wd-scenes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
   .wd-scenes button { padding: 0 4px; }
 }
 @media (max-height: 700px) and (max-width: 899px) {

@@ -451,7 +451,7 @@ function finish() {
   const image = photo();
   const name = mode.kind === 'free' ? '好きに切った紋' : mode.kind === 'daily' ? `今日の紋 ${Number(today().slice(5, 7))}/${Number(today().slice(8))}` : `「${spec.name}」`;
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `紋切り型\n${name} ${$('endLine').textContent.replace(/(\d+%)/, ' $1')}\n${cuts.length}回 切って開きました`, ...(image ? { image } : {}) }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `紋切り型\n${name} ${$('endLine').textContent.replace(/(\d+%)/, ' $1')}\n${cuts.length}回 切って開きました\n${open.whole ? '切りくずは、まだそのまま' : 'まいて、雪ということにしました'}`, ...(image ? { image } : {}) }, location.origin);
   } catch {
     /* ひとりで開いているとき */
   }

@@ -824,7 +824,7 @@ function finish() {
   const image = photo();
   const name = mode.kind === 'daily' ? `今日の皿 ${md(today())}` : mode.kind === 'free' ? spec.name : `「${spec.name}」`;
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `割れてからの皿\n${name} ${pieces}かけらを ${moves}手で\n${straight ? '一度もまちがえずに直りました' : '金でつないで直りました'}`, ...(image ? { image } : {}) }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `割れてからの皿\n${name} ${pieces}かけらを ${moves}手で\n${straight ? '一度もまちがえずに直りました' : '金でつないで直りました'}\n${straight ? '割ったことは、まだ言っていません' : '前より、いい皿に見えてきました'}`, ...(image ? { image } : {}) }, location.origin);
   } catch {
     /* ひとりで開いているとき */
   }

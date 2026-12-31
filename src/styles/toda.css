@@ -157,3 +157,11 @@
 @media (prefers-reduced-motion: reduce) { .td-stone p.is-cut { animation: none; } .td-stone, .td-stone p::after { transition: none; } }
 .td-after { padding: 24px 0 0; }
 .td-after > p { margin: 0 0 8px; color: var(--muted); font-size: var(--fs-sm); }
+
+/* 勝ったあとに読める、使わなかったほめ言葉の返事 */
+.td-unsaid { margin-top: 26px; }
+.td-unsaid details + details { margin-top: 6px; }
+.td-unsaid summary { display: flex; align-items: center; min-height: 48px; padding: 4px 16px; border-radius: var(--r-md); background: var(--surface-2); color: var(--text); font-weight: 700; cursor: pointer; list-style: none; }
+.td-unsaid summary::-webkit-details-marker { display: none; }
+.td-unsaid blockquote { margin: 10px 16px 18px; font-size: var(--fs-lg); }
+.td-unsaid [hidden] { display: none; }

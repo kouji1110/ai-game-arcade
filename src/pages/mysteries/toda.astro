@@ -94,6 +94,10 @@ import { HOMES, PAPERS, SAYS, STONE, TIMES } from '../../lib/toda';
       <p>中学生になったゆいさんは、銘板の文を読んで「わたしの名前がない」と言いました。</p>
       <h3>本当の時刻</h3>
       <dl>{TIMES.map(([at, what]) => <div><dt>{at}</dt><dd>{what}</dd></div>)}</dl>
+      <section class="td-unsaid" data-td-unsaid hidden aria-labelledby="td-unsaid-title">
+        <h3 id="td-unsaid-title">使わなかったほめ言葉</h3>
+        {HOMES.map((h) => <details data-unsaid={h.id}><summary>{h.ask}</summary><blockquote></blockquote></details>)}
+      </section>
       <p class="td-ask"><button type="button" class="btn btn-quiet" data-td-again>はじめから</button></p>
       </div>
     </section>

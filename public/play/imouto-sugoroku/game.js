@@ -562,7 +562,7 @@ async function tell(r, head) {
     image = undefined;
   }
   try {
-    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `妹が勝つすごろく\n${name}\n${times ? `${times}、` : ''}${head}`, ...(image ? { image } : {}) }, location.origin);
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text: `妹が勝つすごろく\n${name}\n${times ? `${times}、` : ''}${head}${mode.kind === 'year' ? '' : rolls > 5 ? '\n妹は「もう1回」と言っている。' : '\n紙は、妹が見ていないときに貼った。'}`, ...(image ? { image } : {}) }, location.origin);
   } catch {
     /* ひとりで開いているとき */
   }
