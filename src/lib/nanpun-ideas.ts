@@ -159,7 +159,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'art:mizutamari', min: 3, feel: 'watch', say: { hitori: '生まれた年の番号にして、同じ場所に何があったかを見ます。', kodomo: '水たまりをふむと、別の年に。シカやペンギンもいます。', futari: '2人の生まれた年を見くらべます。' } },
   { ref: 'art:me-wo-tsuburu', min: 3, feel: 'watch', laugh: true, say: { hitori: '見ていると、だれも動きません。目をつぶる絵です。', kodomo: '目をあけたら、だれがどこへ動いたか、さがします。', futari: '1人が押す係、1人が「いま！」と言う係です。' } },
   { ref: 'art:rousoku', min: 5, feel: 'watch', say: { hitori: '5分半で燃えつきる、ろうそくを1本。', futari: '電気を消して、火の前でだまっていられます。' } },
-  { ref: 'story:san-jikan-oki', min: 13, feel: 'read', say: { hitori: '歩いている人から3時間おきに1通。元日の0時まで。' } },
+  { ref: 'story:san-jikan-oki', min: 13, feel: 'read', say: { hitori: '歩いている人から3時間おきに1通。8日ぶん、終わりまで。' } },
   { ref: 'story:tabakoya-no-kado', min: 5, feel: 'read', say: { hitori: '119番の電話。もうない店を目印に救急車が走ります。' } },
   { ref: 'story:rokujou-wo-hanbun', min: 5, feel: 'read', say: { hitori: '一軒の家の間取り図が13枚。どこを直したかで家族が分かります。' } },
   { ref: 'story:tate-wa-otto', min: 12, feel: 'think', say: { hitori: '小さいクロスワード5つ。解くと、作った夫婦の話が分かります。', futari: '1人がタテ、1人がヨコのカギを読んで、いっしょに解きます。' } },
