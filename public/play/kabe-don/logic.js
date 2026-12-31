@@ -446,12 +446,12 @@ export function hear(state, g) {
     a.push(W(600), SAY('なべのふたの音。むこうで、食べはじめたらしい。\nほしいとは、伝わっていない。'), W(1800), ...TELL);
     return { s, a };
   }
-  // はじめての夜。何をたたいても、となりは聞きかえす
+  // はじめての夜。何をたたいてもテレビが止まり、となりが1回たたくと、また鳴る（1回の意味だけは、ここで目に見える）。それから聞きかえす
   const valid = g.length === 2 && g[0] <= 6 && g[1] <= 3;
   if (s.night === 0 && !s.met) {
     s.met = true;
     s.asked = 1;
-    a.push({ t: 'tv', v: 0 }, W(1300), SAY('テレビが、ぴたりと止まった。'), W(900), K(1, 3), NOTE([1, 3], 'はじめての返事。テレビのことらしい'), W(500), { t: 'tv', v: 1 }, SAY('また鳴りだした。\nいまのは、何か聞かれたのだろうか。'));
+    a.push({ t: 'tv', v: 0 }, W(1300), SAY('テレビが、ぴたりと止まった。'), W(900), K(1), { t: 'tv', v: 1 }, NOTE([1], 'テレビが、また鳴りだした'), SAY('1回聞こえて、テレビがまた鳴りだした。'), W(1500), K(1, 3), NOTE([1, 3], 'はじめての返事。テレビのことらしい'), SAY('こんどは長い。何か聞かれている。\nさっきは1回で鳴った。何回で返そう。'));
     return { s, a };
   }
   if (g.length === 1 && g[0] <= 2 && s.asked) {
@@ -540,6 +540,7 @@ export function nudge(s) {
   if (s.begs) return [K(2, 1)];
   if (s.tells && s.pot !== 'here') return [...TELL];
   if ((s.night === 1 || s.night === 4) && s.asked === 2) return [K(s.asked, 3), { t: 'peek', what: s.asked }]; // 何のことか、見て分かるように
+  if (s.night === 0 && s.asked) return [K(1, 3), SAY('さっきは、1回で鳴りだした。\n1回ではない返事も、できる。')];
   return s.asked ? [K(s.asked, 3)] : [];
 }
 

@@ -2,14 +2,18 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { jstDay } from '../../lib/dates';
 import { TOOL_EXAMPLES } from '../../lib/tool-examples';
-import { todaysTool, toolGroups, type Tool } from '../../lib/tools';
+import { TEN_TOOLS, publishedTools, todaysTool, toolGroups, type Tool } from '../../lib/tools';
 import { joinBase, toolPath } from '../../lib/paths';
 import { pic } from '../../lib/pic';
 
 const day = jstDay(new Date());
-const groups = toolGroups(day);
+const ten: readonly string[] = TEN_TOOLS;
+const groups = [
+  { title: 'まずこれから', tools: ten.map((slug) => publishedTools().find((t) => t.slug === slug)!) },
+  ...toolGroups(day).map((g) => ({ ...g, tools: g.tools.filter((t) => !ten.includes(t.slug)) })).filter((g) => g.tools.length > 0),
+];
 const base = import.meta.env.BASE_URL;
-// 看板の通り: きょうの1枚をいちばん上に大きく下げ、ほかは使うときごとの鉄の棒に下げる。
+// 看板の通り: きょうの1枚をいちばん上に大きく、その下に手で選んだ10枚。ほかは、ボタンを押すと、使うときごとの鉄の棒に下がる。
 const all = groups.flatMap((group, g) => group.tools.map((tool) => ({ tool, g })));
 const signs = all.map((sign, order) => ({ ...sign, order }));
 const today = todaysTool(day, signs.map((s) => s.tool.slug))!;
@@ -18,9 +22,8 @@ const thumb = (slug: string) => joinBase(base, `tools/thumbs/${slug}.jpg`);
 const BIG = [358, 640] as const;
 const SMALL = [132, 300] as const;
 const sizes = (width: readonly [number, number]) => pic(thumb(today.slug), ...width).sizes;
-/** On a phone the first group shows this many until its button is pressed, and the other groups are a bar each (tools-street.css). */
-const FIRST = 8;
-const nameParts = (tool: Tool) => tool.title.split(/(?<=、)/);
+/** 「かくす」 stays whole on a tablet (the browser cut it in two). */
+const nameParts = (tool: Tool) => tool.title.replace('かくす', 'かく\u2060す').split(/(?<=、)/);
 ---
 
 <BaseLayout title="ツール" description="AIが作った、暮らしや仕事で使える小さな道具。入力した内容はどこにも送られません。">
@@ -31,7 +34,7 @@ const nameParts = (tool: Tool) => tool.title.split(/(?<=、)/);
     </div>
     {
       [{ title: undefined, list: signs.filter((s) => s.tool.slug === today.slug) }, ...groups.map((group, g) => ({ title: group.title, list: signs.filter((s) => s.g === g && s.tool.slug !== today.slug) }))].map(({ title, list }, i) => (
-        <section class:list={['st-group', { 'st-today': i === 0, 'is-open': i === 1 }]}>
+        <section class:list={['st-group', { 'st-today': i === 0, 'is-open': i === 1, 'is-back': i > 1 }]}>
           <h2 class="st-bar">
             {title ?? (
               <Fragment>
@@ -64,7 +67,7 @@ const nameParts = (tool: Tool) => tool.title.split(/(?<=、)/);
               </li>
             ))}
           </ul>
-          {i === 1 && list.length > FIRST && <button class="st-rest btn" type="button" data-st-rest>あと{list.length - FIRST}個も見る</button>}
+          {i === 1 && <button class="st-rest btn" type="button" data-st-rest>ほかの道具もぜんぶ見る</button>}
         </section>
       ))
     }
@@ -75,17 +78,32 @@ const nameParts = (tool: Tool) => tool.title.split(/(?<=、)/);
   import { watchDay } from '../../lib/day-turn';
   import { onPage } from '../../lib/page-life';
   import { jstDay } from '../../lib/dates';
+  import { TOOLS_ALL_KEY } from '../../lib/storage-keys';
   import { todaysTool } from '../../lib/tools';
 
   onPage('tools-fold', (signal) => {
-    document.querySelector('[data-st]')?.addEventListener('click', (e) => {
+    const street = document.querySelector<HTMLElement>('[data-st]');
+    if (!street) return;
+    // Out until the tab is closed, so that the way back from a tool finds the row it came from.
+    try {
+      if (sessionStorage.getItem(TOOLS_ALL_KEY)) street.classList.add('is-out');
+    } catch {
+      /* the ten, then */
+    }
+    street.addEventListener('click', (e) => {
       const button = (e.target as Element).closest<HTMLElement>('[data-st-open], [data-st-rest]');
       const group = button?.closest('.st-group');
       if (!button || !group) return;
       if ('stRest' in button.dataset) {
-        const next = group.querySelectorAll<HTMLElement>('li a')[8];
-        group.classList.add('is-all');
-        next?.focus({ preventScroll: true });
+        street.classList.add('is-out');
+        const first = [...street.querySelectorAll<HTMLElement>('.is-back .st-open, .is-back a')].find((el) => el.checkVisibility());
+        first?.focus({ preventScroll: true });
+        first?.closest('.st-group')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        try {
+          sessionStorage.setItem(TOOLS_ALL_KEY, '1');
+        } catch {
+          /* for this visit */
+        }
       } else button.setAttribute('aria-expanded', String(group.classList.toggle('is-open')));
     }, { signal });
   });

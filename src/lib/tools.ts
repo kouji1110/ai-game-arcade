@@ -378,6 +378,12 @@ const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: bool
   { title: '出かける前と、時間のことに', slugs: ['kagi', 'riseki', 'harigami', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
 ];
 
+/**
+ * まずこれから: the tools in front on /tools/, chosen by hand (weekly review of 2027-01-01); the others are one press away. Ones somebody
+ * needs on an ordinary day, or that make them say 「え」. It stays ten: one comes in only when one goes out.
+ */
+export const TEN_TOOLS = ['wadai', 'tenohira', 'warikan', 'breaker', 'hako', 'tsumetaku-mienai', 'shinseki', 'kagu', 'tegami', 'kagi'] as const;
+
 /** 年が明けたら用のすむ道具。元日から、組のいちばん後ろへ下がる（トップに出るのは、はじめの4つ）。 */
 const BEFORE_MIDNIGHT: readonly string[] = ['reiji', 'mieru-dake', 'jikka-shiori'];
 const isOver = (slug: string, day: string) => day >= '2027-01-01' && day <= '2027-01-07' && BEFORE_MIDNIGHT.includes(slug);

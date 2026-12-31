@@ -52,6 +52,11 @@ describe('壁ドンに、返事がきた', () => {
     }
   });
 
+  it('shows on the first night what one knock does before it asks anything', () => {
+    const acts = hear(begin(null, 0), [4]).a.filter((a: Any) => a.t === 'knock' || a.t === 'tv');
+    expect(acts).toEqual([{ t: 'tv', v: 0 }, { t: 'knock', g: [1] }, { t: 'tv', v: 1 }, { t: 'knock', g: [1, 3] }]);
+  });
+
   it('asks again whenever an answer is still wanted', () => {
     for (const [i, n] of NIGHTS.entries()) if (n.set.asked) expect(nudge(begin(null, i))).toContainEqual({ t: 'knock', g: [n.set.asked, 3] });
   });

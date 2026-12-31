@@ -4,6 +4,7 @@ import globalCss from '../styles/global.css?url';
 import { joinBase, pageOgFiles } from '../lib/paths';
 import { SITE_NAME } from '../lib/site';
 import { dataText, pageData, searchWords, type Work } from '../lib/search-words';
+import { jstDay } from '../lib/dates';
 import { shareLine } from '../lib/share-line';
 import KidsBar from '../components/KidsBar.astro';
 import { ALL_DOORS, DOORS, FIND, doorOf, roomsOn } from '../lib/doors';
@@ -173,7 +174,7 @@ const data = noindex ? [] : pageData({ site: Astro.site!.href, siteName: SITE_NA
         {note && <div class="band-ink footer-note"><NoteForm page={note} foot /></div>}
         <div class="footer-end">
           <p class="footer-say">ここにあるものは、<span class="nw">ぜんぶAIが作りました。</span></p>
-          <p class="footer-copy">&copy; {new Date().getFullYear()} {SITE_NAME}</p>
+          <p class="footer-copy">&copy; {jstDay(new Date()).slice(0, 4)} {SITE_NAME}</p>
         </div>
       </div>
     </footer>}

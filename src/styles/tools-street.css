@@ -417,16 +417,33 @@
   84% { transform: rotate(-0.2deg); }
 }
 
-/* A phone (第561回): 40 signs under one another were eight and a half windows. The first group shows eight, the others are a bar
-   each until pressed. Without scripts everything stands open. */
+/* Ten chosen signs in front, the others behind a button (第657回). Without scripts everything stands open. */
 .st-open,
 .st-rest {
   display: none;
 }
 
+.st-group {
+  scroll-margin-top: var(--header-h);
+}
+
+@media (scripting: enabled) {
+  .st:not(.is-out) .is-back {
+    display: none;
+  }
+
+  .st:not(.is-out) .st-rest {
+    display: flex;
+    justify-content: center;
+    width: min(360px, 100% - 40px);
+    margin: 0 auto 24px;
+  }
+}
+
+/* A phone (第561回): there the groups behind the button are a bar each until pressed. */
+
 @media (max-width: 640px) and (scripting: enabled) {
-  .st-group:not(.st-today, .is-open) .st-row,
-  .st-group:not(.is-all) > .st-row:has(~ .st-rest) > li:nth-child(n + 9) {
+  .st-group:not(.st-today, .is-open) .st-row {
     display: none;
   }
 
@@ -471,12 +488,5 @@
   .st-open[aria-expanded='true']::after {
     rotate: 225deg;
     translate: 0 3px;
-  }
-
-  .st-group:not(.is-all) > .st-rest {
-    display: flex;
-    justify-content: center;
-    width: calc(100% - 40px);
-    margin: 24px auto 28px;
   }
 }

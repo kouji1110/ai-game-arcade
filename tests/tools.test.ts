@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { TOOLS, publishedTools, todaysTool, toolDate, toolGroups, type Tool } from '../src/lib/tools';
+import { TEN_TOOLS, TOOLS, publishedTools, todaysTool, toolDate, toolGroups, type Tool } from '../src/lib/tools';
 import { TOOL_EXAMPLES } from '../src/lib/tool-examples';
 import { toolPath, toolsPath } from '../src/lib/paths';
 import { isFutureDay } from '../src/lib/dates';
@@ -49,6 +49,13 @@ describe('tool examples', () => {
   it('says for every published tool what goes in and what came out, short enough for a phone', () => {
     expect(publishedTools().map((t) => t.slug).filter((slug) => !TOOL_EXAMPLES[slug])).toEqual([]);
     for (const { put, get } of Object.values(TOOL_EXAMPLES)) expect(Math.max(put.length, get.length)).toBeLessThanOrEqual(18);
+  });
+});
+
+describe('the ten in front', () => {
+  it('are ten published tools', () => {
+    expect(new Set(TEN_TOOLS).size).toBe(10);
+    expect(TEN_TOOLS.filter((slug) => !publishedTools().some((t) => t.slug === slug))).toEqual([]);
   });
 });
 
