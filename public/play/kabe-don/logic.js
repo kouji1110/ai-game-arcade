@@ -566,6 +566,40 @@ export function fromCode(hash) {
   const g = [...m[1]].map(Number);
   return toCode(g) === `ton${m[1]}${m[2]}` ? g : null;
 }
+/**
+ * わたしの字幕で、1晩を友だちに見せるリンク。夜の番号・会話（だれが、どの音）・訳を1つの文字列に。
+ * 31日は送らない（まだの人に、さいごの言い方を見せてしまう）
+ */
+export const LAST_SHOWN = 5;
+const okWord = (w) => typeof w === 'string' && w.length <= 12 && w === w.trim() && !/https?:|www\.|\.(com|net|jp|org)\b|[\p{Cc}<>]/iu.test(w);
+export function canShow(night, list, book) {
+  const said = new Set((list ?? []).map(([, k]) => k).filter((k) => book[k]?.w?.trim() && okWord(book[k].w.trim())));
+  return night >= 0 && night <= LAST_SHOWN && said.size > 1;
+}
+export function packShow(night, list, book) {
+  const words = {};
+  for (const [, k] of list) if (book[k]?.w?.trim() && okWord(book[k].w.trim())) words[k] = book[k].w.trim();
+  const text = JSON.stringify([night, list.map(([who, k]) => `${who}${k.replace(/-/g, '')}`).join('.'), words]);
+  return btoa(String.fromCharCode(...new TextEncoder().encode(text))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+export function unpackShow(hash) {
+  const m = /[#&]jimaku=([\w-]{12,1600})(?:$|&)/.exec(hash ?? '');
+  if (!m) return null;
+  try {
+    const [night, line, words] = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
+    if (!Number.isInteger(night) || night < 0 || night > LAST_SHOWN || !/^[01][1-9]{1,6}(\.[01][1-9]{1,6}){1,15}$/.test(line)) return null;
+    const list = line.split('.').map((x) => [Number(x[0]), [...x.slice(1)].map(Number)]);
+    const heard = new Set(list.map(([, g]) => g.join('-')));
+    const book = {};
+    for (const [k, w] of Object.entries(words)) {
+      if (!heard.has(k) || !w || !okWord(w)) return null;
+      book[k] = w;
+    }
+    return { night, list, words: book };
+  } catch {
+    return null;
+  }
+}
 /** 「●●　●」 */
 export const dots = (g) => g.map((n) => '●'.repeat(n)).join('　');
 /** ほんとうの意味 */

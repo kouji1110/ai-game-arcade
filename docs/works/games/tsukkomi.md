@@ -15,3 +15,4 @@
 - `#pashin=108x`: act (a tenth needs a second figure), line (99 = never), a letter to check. What is sent says the line and the ending, never the words of the player.
 - Reading speed: 78 ms a letter, 1.5 s and more after a line; 「ゆっくり話す」 is 1.6 times that.
 - Letters: `node scripts/game-letters.mjs tsukkomi` (fontsource **@5**; version 6 has no figures in the Japanese part). Only titles and the words of the player are in the heavy face. After a new act also raise nothing by hand: `TOTAL` counts.
+- **つっこみくらべ** (第651回, `#kurabe=`, `packPair`): whoever has decided how many laugh at a friend's words may say their own for the same line; the friend decides on that number, and both words stand side by side (a press on one makes that many laugh). `w1`/`n1` is always the one who spoke first. Each number is given by the other person, never by the game.

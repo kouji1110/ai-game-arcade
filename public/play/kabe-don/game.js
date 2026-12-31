@@ -1,4 +1,4 @@
-import { ALL, NIGHTS, begin, dots, fresh, fromCode, hear, hintsOf, meaning, nudge, push, stageOf, talkLine, toAsk, toCode } from './logic.js';
+import { ALL, NIGHTS, begin, canShow, dots, fresh, fromCode, hear, hintsOf, meaning, nudge, packShow, push, stageOf, talkLine, toAsk, toCode, unpackShow } from './logic.js';
 import { ARM, C, CAT, DAIKON, FIST, LAIR, MIKAN, OPENPOT, POT, plan, room, tvText } from './draw.js';
 import { hush, ready, sfx, sound, tv } from './sound.js';
 
@@ -23,7 +23,8 @@ const save = (key, v) => {
 const GAP = 560;
 const SEND = 1500;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let quick = false; // 友だちの夜を、早く見る
+const wait = (ms) => new Promise((r) => setTimeout(r, quick ? ms * 0.4 : ms));
 
 let book = load('book') ?? {}; // 「2-3」→ { m: [何があったか], w: わたしの訳 }
 let words = new Set(load('words') ?? []);
@@ -43,13 +44,14 @@ let hints = 0;
 let hintStage = '';
 let latest = ''; // さっき聞いた音。帳面のいちばん上に出す
 let friend = null; // とどいたノック
+let show = null; // 友だちの字幕で見ている夜 { night, list, words }
 let sending = false; // 友だちに送るノックを、たたいている
 let ended = false;
 const pointer = { x: 200, y: 200 };
 
 /* ---- 絵 ---- */
 const stage = () => $('stage');
-const night = () => (s.night >= 0 ? NIGHTS[s.night] : null);
+const night = () => (show ? NIGHTS[show.night] : s.night >= 0 ? NIGHTS[s.night] : null);
 function paint() {
   const r = $('scene').getBoundingClientRect();
   if (!r.width || !r.height) return;
@@ -122,7 +124,7 @@ function dotsRow(id, g, y, color) {
   $(id).innerHTML = out;
 }
 /** 帳面に書いた訳があれば、その音に字幕を付ける。合っているかは、だれも言わない */
-const wordOf = (g) => (friend ? '' : (book[g.join('-')]?.w ?? '').trim());
+const wordOf = (g) => (show ? (show.words[g.join('-')] ?? '') : friend ? '' : (book[g.join('-')]?.w ?? '').trim());
 function subtitle(id, g, y, color) {
   const w = g ? wordOf(g) : '';
   const size = w.length > 10 ? 15 : w.length > 8 ? 17 : 21;
@@ -131,7 +133,7 @@ function subtitle(id, g, y, color) {
   return Boolean(w);
 }
 function talked(who, g) {
-  if (friend || !night()) return;
+  if (friend || show || !night()) return;
   talk[s.night] = talkLine(talk[s.night], who, g);
   save('talk', talk);
 }
@@ -188,6 +190,8 @@ async function move(what, from, to) {
 /* ---- 字 ---- */
 const say = (t) => ($('say').textContent = t);
 function goals() {
+  $('book').hidden = Boolean(show);
+  if (show) return void ($('goals').innerHTML = '');
   $('goals').innerHTML = night() ? night().goals.map((g, i) => `<li class="${s.done.includes(i) ? 'is-done' : ''}">${g}</li>`).join('') : `<li>${friend ? '返事をたたく' : sending ? '友だちに送る音をたたく' : `通じた言葉　${words.size}／${ALL.length}`}</li>`;
 }
 function noteDown(g, text) {
@@ -225,7 +229,7 @@ async function hisKnock(g) {
     }
   }
   $('wall').setAttribute('data-heard', g.join('-'));
-  if (!friend && (g.length > 1 || g[0] < 3)) noteDown(g); // 数えているだけの音は書かない
+  if (!friend && !show && (g.length > 1 || g[0] < 3)) noteDown(g); // 数えているだけの音は書かない
   talked(0, g);
   if (subtitle('hisWord', g, p.his - 40, C.amber)) await wait(700);
   await wait(320);
@@ -419,7 +423,7 @@ async function play(acts, to) {
 /** だまっていると、もう一度聞いてくる */
 function later() {
   clearTimeout(idleTimer);
-  if (ended || friend || !$('over').hidden) return;
+  if (ended || friend || show || !$('over').hidden) return;
   idleTimer = setTimeout(() => {
     if (busy || mine.length || document.hidden || !$('over').hidden) return later();
     const acts = nudge(s);
@@ -447,7 +451,7 @@ function oneKnock(newGroup) {
   dotsRow('mine', mine, p.mine, C.cream);
 }
 function tap() {
-  if (ended) return;
+  if (ended || show) return;
   const now = performance.now();
   oneKnock(now - last > GAP);
   last = now;
@@ -517,7 +521,7 @@ function start(i) {
   turn += 1;
   const carry = i < 0 ? (log.last ?? null) : (log.carry[i] ?? null);
   s = begin(carry, i);
-  friend = null;
+  friend = show = null;
   if (i >= 0) talk[i] = [];
   setUp();
   say(night()?.open ?? 'なんでもない夜。\n好きなことを言ってみる。');
@@ -535,6 +539,7 @@ function start(i) {
 const first3 = (i) => (i === 0 ? 100 : 1500);
 function setUp() {
   ended = false;
+  quick = false;
   mine = [];
   waiting = null;
   busy = false;
@@ -546,7 +551,7 @@ function setUp() {
   close();
   app.dataset.screen = 'play';
   $('when').textContent = night()?.when ?? (friend ? '友だちから' : '1月の、ある夜');
-  $('hint').textContent = night() ? 'ヒント' : friend ? 'もう一度聞く' : '友だちに送る';
+  $('hint').textContent = show ? '早送り' : night() ? 'ヒント' : friend ? 'もう一度聞く' : '友だちに送る';
   $('bookNo').textContent = `${Object.keys(book).length}`;
   goals();
   $('wall').innerHTML = '';
@@ -564,7 +569,7 @@ function over() {
   log.reached = Math.max(log.reached, n + 1);
   log.carry[n + 1] = { daikon: s.daikon, mikan: s.mikan, cat: n === 5 ? 'there' : 'there', pot: 'there', all: s.all };
   save('log', log);
-  card(`<h2 id="cardTitle">12月${NIGHTS[n].day}日、おしまい</h2><p>${AFTER[n]}</p>${askWord(toAsk(talk[n], book), 'きょうの音。何と言っていた？')}<div class="row"><button class="btn main" data-do="next">つぎの日へ</button><button class="btn" data-do="book">帳面を見る</button>${n > 0 ? '<button class="btn" data-do="toSend">友だちのかべをたたく</button>' : ''}</div>`);
+  card(`<h2 id="cardTitle">12月${NIGHTS[n].day}日、おしまい</h2><p>${AFTER[n]}</p>${askWord(toAsk(talk[n], book), 'きょうの音。何と言っていた？')}<div class="row"><button class="btn main" data-do="next">つぎの日へ</button><button class="btn" data-do="book">帳面を見る</button><button class="btn" data-do="showNight" ${canShow(n, talk[n], book) ? '' : 'hidden'}>わたしの字幕で友だちに見せる</button>${n > 0 ? `<button class="btn" data-do="toSend" ${canShow(n, talk[n], book) ? 'hidden' : ''}>友だちのかべをたたく</button>` : ''}</div>`);
 }
 /** 夜のおわりに、訳のない音を1つだけ聞く。書かなくても、つぎへ行ける */
 const askWord = (k, q) => (k ? `<div class="ask"><b>${dots(k.split('-').map(Number))}</b><label for="askWord">${q}</label><input id="askWord" data-word="${k}" maxlength="12" value="${esc(book[k].w)}" placeholder="わたしの訳" enterkeyhint="done" /></div>` : '');
@@ -586,6 +591,7 @@ function last8() {
 function openFriend(g) {
   turn += 1;
   s = begin(null, -1);
+  show = null;
   friend = g;
   setUp();
   say('友だちが、かべのむこうからたたいている。');
@@ -683,13 +689,69 @@ function openBook(real) {
   more.hidden = list.scrollHeight <= list.clientHeight;
   list.addEventListener('scroll', look);
 }
+/* ---- わたしの字幕で、友だちに見せる ---- */
+let held = null; // 自分で見てみるあいだ、終わった夜をとっておく
+function offer(i) {
+  const n = new Set(talk[i].map(([, k]) => k).filter((k) => book[k]?.w.trim())).size;
+  const text = `となりの人とかべをたたいて話した、12月${NIGHTS[i].day}日の会話です。\n字幕は、わたしが付けました（合っているかは分かりません）。`;
+  letter = `${text}\n${new URL(`../../games/${SLUG}/`, location.href).href.replace(/[?#].*$/, '')}#jimaku=${packShow(i, talk[i], book)}`;
+  ended = true;
+  card(`<h2 id="cardTitle">12月${NIGHTS[i].day}日を、わたしの字幕で</h2><p>開いた人の画面で、かべの音${talk[i].length}回に、あなたの訳${n}つが字幕で出ます。本当の意味は出ません。</p><div class="row"><button class="btn main" data-do="copy">送る文をコピー</button><button class="btn" data-do="tryShow">どう見えるか見る</button><button class="btn" data-do="backFromShow">もどる</button></div>`);
+}
+/** 友だちの1晩を、たたく音と字幕で見る */
+function openShow(got, mine = false) {
+  turn += 1;
+  if (mine) held = s;
+  s = begin(null, -1);
+  friend = null;
+  show = { ...got, mine };
+  setUp();
+  $('hint').removeAttribute('aria-pressed');
+  say(`12月${NIGHTS[got.night].day}日。\n字幕は${mine ? 'あなた' : '友だち'}が付けた訳。`);
+  playShow();
+}
+async function playShow() {
+  const me = turn;
+  busy = true;
+  await wait(900);
+  for (const [who, g] of show.list) {
+    if (me !== turn) return;
+    if (who) {
+      pointer.x = p.W / 2;
+      pointer.y = p.mine - 20;
+      $('mine').innerHTML = '';
+      mine = [];
+      for (const [i, n] of g.entries()) {
+        if (i) await wait(420);
+        for (let j = 0; j < n; j += 1) {
+          if (me !== turn) return;
+          oneKnock(j === 0 && i > 0);
+          await wait(200);
+        }
+      }
+      mine = [];
+      $('mine').classList.add('is-gone');
+      subtitle('myWord', g, p.mine, C.cream);
+    } else await hisKnock(g);
+    if (me !== turn) return;
+    const w = wordOf(g);
+    say(`${who ? (show.mine ? 'あなた' : '友だち') : 'となりの人'}：${w ? `「${w}」` : '（訳なし）'}`);
+    await wait(850);
+  }
+  if (me !== turn) return;
+  busy = false;
+  ended = true;
+  quick = false;
+  const k = show.list.map(([, g]) => g).find((g) => show.words[g.join('-')]);
+  card(`<h2 id="cardTitle">${show.mine ? 'こう見えます' : '字幕は、ここまで'}</h2>${k ? `<p class="big">${dots(k)}</p>` : ''}<p>${show.mine ? '友だちの画面でも、同じように流れます。' : `これを${esc(`「${show.words[k.join('-')]}」`)}と訳したのは、友だち。\n合っているかは、自分でたたくと分かります。`}</p><div class="row">${show.mine ? '<button class="btn main" data-do="copy">送る文をコピー</button><button class="btn" data-do="backFromShow">もどる</button>' : `<button class="btn main" data-do="begin">${log.reached ? '夜のつづきへ' : '自分でたたいて確かめる'}</button><button class="btn" data-do="showAgain">もう一度見る</button>`}</div>`);
+}
 /** 7日ぶんの会話。訳を書いた音は言葉で、書いていない音は点のまま */
 function reread() {
   const row = ([who, k]) => {
     const w = book[k]?.w.trim();
     return `<p class="${who ? 'me' : ''}"><small>${who ? 'わたし' : 'となり'}</small>${w ? `「${esc(w)}」` : `<b>${dots(k.split('-').map(Number))}</b>`}</p>`;
   };
-  card(`<h2 id="cardTitle">わたしの訳で読む、7日間</h2><div class="notes talk">${NIGHTS.map((n, i) => (talk[i]?.length ? `<h3>12月${n.day}日</h3>${talk[i].map(row).join('')}` : '')).join('')}</div><div class="row"><button class="btn main" data-do="last">とじる</button></div>`);
+  card(`<h2 id="cardTitle">わたしの訳で読む、7日間</h2><div class="notes talk">${NIGHTS.map((n, i) => (talk[i]?.length ? `<h3>12月${n.day}日</h3>${talk[i].map(row).join('')}${canShow(i, talk[i], book) ? `<button class="btn" data-show="${i}">この日を友だちに見せる</button>` : ''}` : '')).join('')}</div><div class="row"><button class="btn main" data-do="last">とじる</button></div>`);
 }
 function help() {
   card(`<h2 id="cardTitle">遊び方</h2><p>かべを押すと、1回たたきます。\nつづけて押すと、ひとかたまり。少し間をあけると、つぎのかたまりになります。\n手を止めると、となりに伝わります。</p><p>聞いた音は、帳面にたまります。帳面の行を押せば、同じ音をたたけます。\n大根やねこなど畳の上のものは、押すと戸のむこうへ行きます。</p><p>時間の決まりはありません。まちがえても、やりなおせます。</p><div class="row"><button class="btn main" data-do="close">とじる</button></div>`);
@@ -708,6 +770,7 @@ async function copy(button) {
     t.select();
   }
 }
+let backTo = null; // 見せるカードから、もどる所
 const DO = {
   close: () => (close(), closeTo === null && !busy && app.dataset.screen === 'play' && later(), $('wall').focus({ preventScroll: true })),
   next: () => start(Math.min(6, s.night + 1)),
@@ -716,6 +779,13 @@ const DO = {
   mean: () => ((closeTo = 'last'), openBook(true)),
   reread,
   last: () => ((closeTo = null), last8()),
+  showNight: () => ((backTo = over), offer(s.night)),
+  tryShow: () => openShow(unpackShow(letter.slice(letter.indexOf('#'))), true),
+  showAgain: () => openShow(show),
+  backFromShow: () => {
+    if (show) [s, show] = [held, null];
+    backTo();
+  },
   free: () => start(-1),
   begin: () => start(log.reached > 6 ? 0 : log.reached),
   toSend: () => (start(-1), compose()),
@@ -731,6 +801,7 @@ $('card').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.do === 'copy') return void copy(b);
+  if (b.dataset.show) return (backTo = reread), offer(Number(b.dataset.show));
   if (b.dataset.night) return start(Number(b.dataset.night));
   if (b.dataset.knock && !ended) {
     close();
@@ -743,6 +814,11 @@ $('card').addEventListener('input', (e) => {
   if (!k) return;
   book[k].w = e.target.value.slice(0, 12);
   save('book', book);
+  const b = $('card').querySelector('[data-do="showNight"]');
+  if (!b) return;
+  b.hidden = !canShow(s.night, talk[s.night], book); // 訳が2つになったら、見せられる
+  const other = $('card').querySelector('[data-do="toSend"]');
+  if (other) other.hidden = !b.hidden;
 });
 
 /* ---- 指とキー ---- */
@@ -764,7 +840,7 @@ addEventListener('keydown', (e) => {
     if (!$('over').hidden && !ended) return DO.close();
     if (app.dataset.screen === 'play') return home();
   }
-  if (app.dataset.screen !== 'play' || !$('over').hidden) return;
+  if (app.dataset.screen !== 'play' || !$('over').hidden || show) return;
   const onWall = document.activeElement === $('wall') || document.activeElement === document.body;
   if ((e.key === ' ' || e.key === 'Enter') && onWall) {
     e.preventDefault();
@@ -787,6 +863,7 @@ addEventListener('keydown', (e) => {
 });
 $('book').addEventListener('click', () => (clearTimeout(idleTimer), openBook(false)));
 $('hint').addEventListener('click', () => {
+  if (show) return void ($('hint').setAttribute('aria-pressed', (quick = !quick)), ($('hint').textContent = quick ? 'ふつうの速さ' : '早送り'));
   if (friend) return void (!busy && hearFriend());
   if (!night()) return compose();
   const h = hintsOf(s);
@@ -812,7 +889,8 @@ $('goNights').addEventListener('click', pickNight);
 function home() {
   turn += 1;
   busy = false;
-  friend = null;
+  friend = show = null;
+  quick = false;
   tv(0);
   clearTimeout(idleTimer);
   clearTimeout(sendTimer);
@@ -823,6 +901,7 @@ function home() {
 function title() {
   app.dataset.screen = 'title';
   const g = code();
+  const film = seen();
   const main = $('go');
   const other = $('goOther');
   const story = () => start(log.reached);
@@ -832,10 +911,17 @@ function title() {
     b.lastElementChild.textContent = n;
     b.onclick = () => (ready(), f());
   };
-  set(main, g ? ['友だちの音を聞く', '', () => openFriend(g)] : name);
+  set(main, film ? ['友だちの字幕で見る', `12月${NIGHTS[film.night].day}日`, () => openShow(film)] : g ? ['友だちの音を聞く', '', () => openFriend(g)] : name);
   set(other, name);
-  other.hidden = !g;
+  other.hidden = !g && !film;
   $('goNights').hidden = !log.reached;
+}
+function seen() {
+  try {
+    return unpackShow(location.hash) || unpackShow(parent.location.hash);
+  } catch {
+    return unpackShow(location.hash);
+  }
 }
 function code() {
   try {

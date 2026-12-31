@@ -122,7 +122,7 @@ export const GAME_LETTERS = [
   { slug: 'oyayubi', file: 'hon2', licence: 'hon', font: 'zen-antique', weight: 400, more: peeked(1) },
   { slug: 'oyayubi', file: 'suuji', licence: 'hon', font: 'zen-antique', part: 'latin', weight: 400, more: '0123456789' },
   { slug: 'terebi', file: 'telop', font: 'rocknroll-one', weight: 400, more: said('terebi', ['index.html', 'game.js', 'words.js', 'draw.js', 'logic.js', 'yoru-words.js', 'yoru-draw.js', 'yoru-game.js']) + '0123456789/NEWS。、？！…「」' },
-  { slug: 'tsukkomi', file: 'box', font: 'dela-gothic-one', weight: 400, more: said('tsukkomi', ['index.html', 'game.js', 'own.js']) + shouts() + '0123456789。、？！：／「」' },
+  { slug: 'tsukkomi', file: 'box', font: 'dela-gothic-one', weight: 400, more: said('tsukkomi', ['index.html', 'game.js', 'own.js', 'kotoba.js']) + shouts() + '0123456789。、？！：／「」' },
   { slug: 'kabe-don', file: 'reggae', font: 'reggae-one', weight: 400, more: said('kabe-don', ['index.html', 'game.js', 'logic.js', 'draw.js']) + '0123456789。、？！：／「」' },
   { slug: 'tape-no-hashi', file: 'hashi', font: 'dela-gothic-one', weight: 400, more: said('tape-no-hashi', ['index.html', 'game.js', 'scene.js', 'ie.js']) + '.:+cm' + tapeUsers() },
   { slug: 'aiaigasa', file: 'kasa', font: 'kaisei-opti', weight: 700, more: said('aiaigasa', ['index.html', 'game.js']) + umbrellaTalk() + '0123456789%。、？！…「」' },

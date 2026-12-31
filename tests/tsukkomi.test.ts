@@ -115,6 +115,22 @@ describe('つっこみは1回だけ', () => {
     expect([...clean('🐢'.repeat(30))]).toHaveLength(LONGEST);
     expect(['！！', '', 'www.a'].map(fine)).toEqual([false, false, false]);
   });
+  it('sets the words of two friends for one line side by side in a link, and nothing broken', () => {
+    const { packPair, unpackPair, gap, pairText } = kotoba as Any;
+    for (const [w1, w2] of [['それ、犬！', 'え？'], [`あ${'🐢'.repeat(13)}`, 'あ'.repeat(14)]]) {
+      for (const n2 of [null, 0, HALL]) {
+        const two = { k: 1, b: 3, w1, n1: 23, w2, n2 };
+        const link = `#kurabe=${packPair(two)}`;
+        expect(link).toMatch(/^#[a-z][a-z-]{2,40}=[0-9a-z-]{4,280}$/);
+        expect(unpackPair(link)).toEqual(two);
+      }
+    }
+    const two = { k: 1, b: 3, w1: 'それ、犬！', n1: 23, w2: 'え？', n2: 5 };
+    const good = packPair(two);
+    for (const bad of ['', good, `#kurabe=${good.slice(0, -1)}`, `#kurabe=${good.replace('23', '24')}`, `#kurabe=${packPair({ ...two, w2: 'www.a' })}`, `#kurabe=${packPair({ ...two, w2: '' })}`, `#kurabe=${packPair({ ...two, b: 90 })}`]) expect(unpackPair(bad), bad).toBeNull();
+    expect([gap(5, 5), gap(9, 5), gap(5, 9)]).toEqual(['引き分け', 'あなたが4人多い', '友だちが4人多い']);
+    expect(pairText(1, 3, 23, 5)).toContain('あなたは5人、わたしは23人');
+  });
   it('lets the partner answer own words with what he says to that line', () => {
     const { answer, went } = kotoba as Any;
     expect(answer('犬を、どうしたって？', 1, 3)).toBe('台本、読んだな？');

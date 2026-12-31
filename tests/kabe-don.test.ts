@@ -3,7 +3,7 @@ import * as logic from '../public/play/kabe-don/logic.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const { ALL, NIGHTS, begin, dots, fromCode, hear, meaning, nudge, push, talkLine, toAsk, toCode } = logic as Any;
+const { ALL, NIGHTS, begin, dots, fromCode, hear, meaning, nudge, push, talkLine, toAsk, toCode, canShow, packShow, unpackShow } = logic as Any;
 
 /** One way through each night: numbers are what is knocked, words are things pushed through the hatch. */
 const WAY = [
@@ -120,5 +120,19 @@ describe('壁ドンに、返事がきた', () => {
     expect(toAsk(l, book)).toBe('2-1');
     book['2-1'].w = 'はい';
     expect(toAsk(l, book)).toBe(''); // never one's own
+  });
+
+  it('carries one night with my subtitles to a friend, never the last one, and nothing broken', () => {
+    const talk = [[0, '2-3'], [1, '1'], [0, '2-1'], [1, '2-5-1']];
+    const book: Any = { '2-3': { w: '大根は好き？' }, '1': { w: ' はい ' }, '2-1': { w: '' }, '3-3': { w: '言っていない音' } };
+    expect(canShow(1, talk, book)).toBe(true);
+    expect(canShow(6, talk, book)).toBe(false);
+    expect(canShow(1, talk, { '1': { w: 'はい' } })).toBe(false);
+    const link = `#jimaku=${packShow(1, talk, book)}`;
+    expect(unpackShow(link)).toEqual({ night: 1, list: [[0, [2, 3]], [1, [1]], [0, [2, 1]], [1, [2, 5, 1]]], words: { '2-3': '大根は好き？', '1': 'はい' } });
+    const words = (w: string) => ({ ...book, '2-3': { w } });
+    expect(canShow(1, talk, words('http://a.b'))).toBe(false);
+    const raw = (x: unknown) => `#jimaku=${Buffer.from(JSON.stringify(x)).toString('base64url')}`;
+    for (const bad of ['', '#jimaku=abc', link.slice(0, -5), raw([6, '023.11', {}]), raw([1, '023.11', { '2-3': 'www.a.com' }]), raw([1, '023.11', { '2-3': '<b>' }]), raw([1, '923.11', {}]), raw([1, '023.11', { '4-4': 'x' }]), raw([1, '023.11', { '2-3': 'あ'.repeat(13) }]), raw({ a: 1 })]) expect(unpackShow(bad), bad).toBeNull();
   });
 });

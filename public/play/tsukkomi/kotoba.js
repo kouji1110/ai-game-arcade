@@ -37,7 +37,7 @@ export function after(n) {
   if (n < 10) return '笑わなかった人が、笑った人に意味を聞いている。';
   if (n < 27) return 'どこが面白かったかでお客さんが帰り道にもめた。';
   if (n < HALL) return '帰りの電車で相方がその言葉を3回まねした。';
-  return '相方が台本のその行にだまって書きたした。';
+  return '相方が台本のその行に、このつっこみをだまって書きたした。';
 }
 
 const check = (d) => 'abcdefghjkmnpqrstuvwxyz'[[...d].reduce((a, c, i) => a + (parseInt(c, 36) + 3) * ((i % 11) * 7 + 5), 0) % 23];
@@ -57,6 +57,27 @@ export function unpack(hash) {
   if (words !== clean(words) || !fine(words)) return null;
   return { k, b, words, n: n === UNSEEN ? null : n };
 }
+/** くらべる: 同じ行に2人がつっこんだ舞台。w1・n1 は先に言った人（かならず決まっている）、w2・n2 は返した人 */
+export function packPair({ k, b, w1, n1, w2, n2 = null }) {
+  const two = (v) => String(v).padStart(2, '0');
+  const code = (w) => Array.from({ length: w.length }, (_, i) => w.charCodeAt(i).toString(36).padStart(4, '0')).join('');
+  const d = `${k + 1}${two(b)}${two(n1)}${two(n2 ?? UNSEEN)}${w1.length.toString(36)}${code(w1)}${code(w2)}`;
+  return d + check(d);
+}
+export function unpackPair(hash) {
+  const m = /[#&]kurabe=((\d)(\d\d)(\d\d)(\d\d)([0-9a-z])((?:[0-9a-z]{4})+))([a-z])(?:$|&)/.exec(hash ?? '');
+  if (!m || check(m[1]) !== m[8]) return null;
+  const [k, b, n1, n2] = [Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5])];
+  const long = parseInt(m[6], 36) * 4;
+  if (!NETA[k] || b < 1 || b > NETA[k].beats.length || n1 > HALL || (n2 > HALL && n2 !== UNSEEN)) return null;
+  const [w1, w2] = [m[7].slice(0, long), m[7].slice(long)].map((t) => String.fromCharCode(...(t.match(/.{4}/g) ?? []).map((x) => parseInt(x, 36))));
+  if ([w1, w2].some((w) => w !== clean(w) || !fine(w))) return null;
+  return { k, b, w1, n1, w2, n2: n2 === UNSEEN ? null : n2 };
+}
+/** a・b の人数で、どちらが何人多く笑わせたか */
+export const gap = (you, friend) => (you === friend ? '引き分け' : `${you > friend ? 'あなた' : '友だち'}が${Math.abs(you - friend)}人多い`);
+export const pairText = (k, b, n1, n2 = null) => (n2 === null ? `漫才「${NETA[k].title}」の${b}行めに、わたしもつっこんだ。\nあなたのは${n1}人。わたしのは、何人笑う？` : `つっこみくらべの結果。\nあなたは${n2}人、わたしは${n1}人${n1 === n2 ? '。引き分け。' : '。'}`);
+
 /** 送る文。言葉は書かない。舞台で聞いてもらう */
 export const dareText = (k, b) => `漫才「${NETA[k].title}」の${b}行めに、自分の言葉でつっこんだ。\n何人笑うかは、そっちで決めて。`;
 export const backText = (n) => (n === 0 ? 'あなたのつっこみ、だれも笑わなかった。' : n === HALL ? 'あなたのつっこみで、40人全員が笑った。' : `あなたのつっこみで、${n}人笑った。`);

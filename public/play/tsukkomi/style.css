@@ -153,3 +153,11 @@ button:focus-visible, #card :focus-visible { outline: 3px solid #14181a; outline
   #menu button { height: 170px; } #menu b { font-size: 18px; } #end { padding-block: 8px; gap: 5px; } #end p { font-size: 14.5px; line-height: 1.45; } #end h2 { font-size: 21px; } #marks li { height: 24px; line-height: 24px; } .btn, .btn.main { min-height: 44px; font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) { .p.ha, .p.you .hd, #man.is-talk .m-open, #man.is-talk .m-shut, #shout, #end, #box.is-used .sh, #man.is-hit #manHead { animation: none !important; } #box.is-used .sh { display: none; } }
+/* つっこみくらべ: 2枚のカード。押すと、その人数が客席で笑う */
+#pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#pair button { display: grid; grid-template-rows: auto 1fr auto; gap: 4px; min-height: 104px; padding: 10px 12px; border-radius: 6px; background: var(--cream); color: var(--ink); text-align: left; font: 700 16px/1.45 var(--plain); overflow-wrap: anywhere; }
+#pair button[aria-pressed='true'] { background: var(--ink); color: var(--cream); }
+#pair small { font-size: 14px; font-weight: 500; }
+#pair b { font-size: clamp(16px, 4.6vmin, 24px); font-weight: 800; }
+#pair span { font: 400 24px/1.1 var(--label); }
+@media (max-height: 560px) { #pair button { min-height: 84px; padding: 7px 10px; } #pair span { font-size: 20px; } }
