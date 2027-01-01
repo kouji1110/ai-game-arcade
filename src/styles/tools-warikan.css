@@ -62,6 +62,7 @@
 }
 .wk-whose, .wk-error { grid-column: 1 / -1; font-size: var(--fs-2xs); font-weight: 700; line-height: 1.4; word-break: auto-phrase; --ph: 1; }
 .wk-error { color: #a52312; font-size: var(--fs-xs); }
+.wk-error.is-tip { color: var(--ink); }
 .wk-sum { position: relative; display: grid; gap: 2px; font-size: var(--fs-xs); font-weight: 700; }
 .wk-sum input {
   width: 100%;

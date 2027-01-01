@@ -27,7 +27,7 @@ const people = EXAMPLE.people
 
     <div class="wk-table">
       <section class="wk-bill" aria-label="伝票">
-        <p class="wk-whose" data-whose>見本の4人です。金額を入れると、自分たちの席になります。</p>
+        <p class="wk-whose" data-whose>見本の4人です。合計を入れると、見本は消えます。</p>
         <label class="wk-sum">
           <span>合計</span>
           <input id="wk-total" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder={EXAMPLE.total.toLocaleString('ja-JP')} /><i>円</i>
@@ -138,7 +138,7 @@ const people = EXAMPLE.people
     let orgOwn = false;
     let message = '';
 
-    const plain = (): Row => ({ id: nextId++, name: '', ghost: '', drank: false, share: 'normal', paid: 0 });
+    const plain = (): Row => ({ id: nextId++, name: '', ghost: '', drank: true, share: 'normal', paid: 0 });
     const invite = () => {
       rows = EXAMPLE.people.map((p) => ({ ...p, id: nextId++, name: '', ghost: p.name, paid: 0 }));
       organizerId = rows[EXAMPLE.organizer]?.id ?? -1;
@@ -150,9 +150,9 @@ const people = EXAMPLE.people
       guests = false;
       if (!orgOwn) organizerId = -1;
       // 自分で直した人は、そのまま残す。さわっていない人の「多め」やお酒は、見本のものなので残さない
-      for (const r of rows) Object.assign(r, r.own ? { ghost: '', paid: 0 } : { ghost: '', drank: false, share: 'normal', paid: 0 });
+      for (const r of rows) Object.assign(r, r.own ? { ghost: '', paid: 0 } : { ghost: '', drank: true, share: 'normal', paid: 0 });
     };
-    const untouched = () => rows.length === EXAMPLE.people.length && organizerId < 0 && rows.every((r) => !r.name.trim() && !r.drank && r.share === 'normal');
+    const untouched = () => rows.length === EXAMPLE.people.length && organizerId < 0 && rows.every((r) => !r.name.trim() && r.drank && r.share === 'normal');
 
     const work = () => {
       const noTotal = totalEl.value.trim() === '';
@@ -215,13 +215,16 @@ const people = EXAMPLE.people
       const bad = typeof res === 'string';
       const noTotal = totalEl.value.trim() === '';
       whose.hidden = !noTotal;
-      whose.textContent = guests ? (touched ? '金額と名前はまだ見本です。合計を入れてください。' : `見本の${rows.length}人です。金額を入れると、自分たちの席になります。`) : '金額はまだ見本です。合計を入れてください。';
+      whose.textContent = guests ? (touched ? '金額と名前はまだ見本です。合計を入れてください。' : `見本の${rows.length}人です。合計を入れると、見本は消えます。`) : '金額はまだ見本です。合計を入れてください。';
       drinksEl.placeholder = noTotal ? EXAMPLE.drinks.toLocaleString('ja-JP') : 'なし';
-      // お酒の代金が空なのに「お酒」の人がいる: 計算は止めずに、黙って無視しないで知らせる。
-      const unused = !bad && !res.drinkSplit && toInt(drinksEl.value) === 0 && !noTotal && rows.some((r) => r.drank);
+      // 飲まない人を決めたのに、お酒の代金が空: 計算は止めずに、黙って無視しないで知らせる。
+      const unused = !bad && !res.drinkSplit && toInt(drinksEl.value) === 0 && !noTotal && rows.some((r) => !r.drank);
       const nobody = !bad && toInt(drinksEl.value) > 0 && !rows.some((r) => r.drank);
-      errorEl.hidden = !bad && !unused && !nobody;
-      errorEl.textContent = bad ? res : unused ? 'お酒の代金も入れると、飲んだ人だけで分けます。' : nobody ? 'お酒を飲んだ人の、お茶を押してください。' : '';
+      // Everybody drinks until told otherwise: whoever comes for 「飲まない人」 presses those few only (review of 2027-01-02).
+      const all = !bad && !noTotal && toInt(drinksEl.value) > 0 && rows.length > 1 && rows.every((r) => r.drank);
+      errorEl.hidden = !bad && !unused && !nobody && !all;
+      errorEl.classList.toggle('is-tip', all);
+      errorEl.textContent = bad ? res : unused ? 'お酒の代金も入れると、飲んだ人だけで分けます。' : nobody ? 'お酒を飲んだ人の、お茶を押してください。' : all ? '飲まない人のビールを押すと、お茶になります。' : '';
       let got = 0;
       rows.forEach((r, i) => {
         const li = peopleEl.querySelector<HTMLElement>(`[data-id="${r.id}"]`)!;
@@ -357,13 +360,22 @@ const people = EXAMPLE.people
       render();
     };
     q('[data-remove]').addEventListener('click', () => drop(rows.find((r) => r.id === openId)));
-    q('[data-less]').addEventListener('click', () => drop(rows.at(-1)));
+    /** The seats above grow and shrink; the button stays under the finger. */
+    const hold = (change: () => void) => {
+      const bar = q('[data-less]');
+      const was = bar.getBoundingClientRect().top;
+      change();
+      window.scrollBy({ top: bar.getBoundingClientRect().top - was, behavior: 'instant' });
+    };
+    q('[data-less]').addEventListener('click', () => hold(() => drop(rows.at(-1))));
     q('[data-add]').addEventListener('click', () => {
       if (rows.length >= MAX_PEOPLE) return;
       touched = true;
       rows.push(plain());
-      build();
-      render();
+      hold(() => {
+        build();
+        render();
+      });
     });
     const unitEls = [...root.querySelectorAll<HTMLInputElement>('input[name="wk-unit"]')];
     for (const r of unitEls) {
