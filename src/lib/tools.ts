@@ -351,6 +351,14 @@ export const TOOLS: Tool[] = [
     draft: false,
     aiTools: ['Claude Opus 5.6'],
   },
+  {
+    slug: 'ehou',
+    title: '恵方の先には何がある？',
+    summary: '2027年の恵方は北北西。その方角へまっすぐ進むと何があるか、恵方巻きを食べながら地球を1周して見られます。部屋のどっちを向けばいいかも分かります。',
+    publishedAt: '2027-01-02T00:50:00+09:00',
+    draft: true,
+    aiTools: ['Claude Opus 5.6'],
+  },
 ];
 
 /** 下書きをのぞき、新しい順（同じ日はタイトル順）。新しい配列を返す。 */

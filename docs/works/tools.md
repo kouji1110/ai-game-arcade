@@ -17,5 +17,6 @@
 - `kao-hanbun` (半分ずつの顔) has its own notes: `docs/works/tools/kao-hanbun.md`.
 - `.btn-hi` turns dark only under a mouse (`ui.css`): a rule of a tool that sets its colour must leave the hover alone, or the words vanish on black (第594回: three tools did).
 - What `ToolSheet` says lies behind 「使い方としくみ」 (owner request 39); `open` only where the words are part of the answer. A link to an id inside opens it.
+- `ehou` (恵方の先には何がある？, draft) has its own notes: `docs/works/tools/ehou.md`.
 - `wadai` (トークテーマのガチャ, asked for by the owner) has its own notes: `docs/works/tools/wadai.md`.
 - **The first window of a tool must say what it does to somebody who came from a search** (第659回): all 42 were shown to one who knew nothing (phone, pictures only); 36 were understood at once. Of the six others three are (aruku-nenga, harigami, kao-hanbun); calendar, kagi and hatsuhinode were rewritten a second time and not shown again. Say what happens when one presses, before the joke.

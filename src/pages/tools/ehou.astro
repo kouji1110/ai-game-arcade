@@ -1,0 +1,191 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPicks from '../../components/NextPicks.astro';
+import { TOOLS } from '../../lib/tools';
+import { toolsPath } from '../../lib/paths';
+import { HOMES, ehouOf, setsubunOf } from '../../lib/ehou';
+
+const tool = TOOLS.find((t) => t.slug === 'ehou')!;
+const base = import.meta.env.BASE_URL;
+const year = 2027;
+const way = ehouOf(year);
+const years = [year, year + 1, year + 2, year + 3, year + 4];
+const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
+---
+
+<BaseLayout title={tool.title} description={tool.summary} roomsOn="dark" noindex={tool.draft}>
+  <div class="eh" data-ehou data-deg={way.deg}>
+    <section class="eh-front" aria-label="恵方巻きの先に見える地球">
+      <canvas data-scene role="img" aria-label="手に持った恵方巻きの先に、地球が見えている。食べると前へ進む"></canvas>
+      <div class="eh-top" data-top>
+        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+        <h1><span class="nw">{year}年の恵方は</span><span class="nw">{way.name}</span></h1>
+        <p class="eh-lead" data-lead>その先に何があるか、食べながら地球を1周します。</p>
+      </div>
+      <div class="eh-foot" data-foot>
+        <div class="eh-say" data-say aria-live="polite" hidden>
+          <p class="eh-when"><b data-count></b><span data-where></span></p>
+          <p class="eh-line" data-line></p>
+        </div>
+        <div class="eh-acts">
+          <label class="eh-home" data-home-pick><span>食べる所</span>
+            <select data-pick>{HOMES.map((h) => <option value={h.name} selected={h.name === '東京'}>{h.name}</option>)}</select>
+          </label>
+          <button type="button" class="btn btn-hi eh-bite" data-bite>ひと口め</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="eh-real" aria-labelledby="eh-real-h">
+      <h2 id="eh-real-h"><span class="nw">{way.name}は</span><span class="nw">部屋のどっち？</span></h2>
+      <div class="eh-two">
+        <svg viewBox="0 0 360 220" role="img" aria-label="北極星の真下が北。そこから、のばした腕のげんこつ1つ半だけ左が恵方">
+          <rect width="360" height="220" rx="20" fill="#101a3c" />
+          <path d="M0 170h40l10-26h46l10 26h60v-14h52v14h34l12-34h44l12 34h40v50H0Z" fill="#05091c" />
+          <path d="M250 34v128" stroke="#fff" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round" />
+          <path d="m250 14 4.500 13.500H268l-11 8.500 4 13.500-11-8-11 8 4-13.500-11-8.500h13.500Z" fill="#fff" />
+          <g fill="#e9b48d"><rect x="186" y="92" width="62" height="44" rx="14" /><rect x="155" y="92" width="31" height="44" rx="12" opacity=".55" /></g>
+          <g stroke="#c58a62" stroke-width="2.500" stroke-linecap="round"><path d="M202 96v24M217 96v24M232 96v24" /></g>
+          <path d="M152 54v108" stroke="#ffe200" stroke-width="5" stroke-linecap="round" />
+          <text x="262" y="76" fill="#fff" font-size="17" font-weight="700">北</text>
+          <text x="140" y="76" fill="#ffe200" font-size="17" font-weight="700" text-anchor="end">恵方</text>
+        </svg>
+        <ul>
+          <li><b>星で</b>北極星から、げんこつ1つ半だけ左。腕はまっすぐのばします。</li>
+          <li><b>スマホで</b>コンパスのアプリで345度。「真北」にして使います。</li>
+        </ul>
+      </div>
+      <h3>これからの恵方</h3>
+      <ul class="eh-years">{years.map((y) => <li><span class="num">{y}</span><b>{ehouOf(y).name}</b><small>節分は{dayOf(y)}</small></li>)}</ul>
+      <details class="more"><summary>くわしく</summary>
+        <p>まっすぐ前へ進みつづけると、地球を1周して自分のうしろに着きます。道すじは、地球を丸い球として計算しました。時刻と明るさは、いまのその場所のものです。</p>
+        <p>地図の形は Natural Earth。えらんだ県は、どこにも送らず、保存もしません。</p>
+      </details>
+    </section>
+  </div>
+
+  {!tool.draft && <NextPicks current="tool:ehou" />}
+</BaseLayout>
+
+<script>
+  import { onPage } from '../../lib/page-life';
+  import { BITES, HOMES, ROUND, courseOf } from '../../lib/ehou';
+  import { createScene } from '../../scripts/ehou-scene';
+
+  onPage('tool-ehou', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-ehou]');
+    if (!root) return;
+    const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const canvas = $<HTMLCanvasElement>('[data-scene]');
+    const bite = $<HTMLButtonElement>('[data-bite]');
+    const pick = $<HTMLSelectElement>('[data-pick]');
+    const say = $('[data-say]');
+    const deg = Number(root.dataset.deg);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // ?at=2027-02-03T19:00 shows another moment (Japan time).
+    const asked = Date.parse(`${new URLSearchParams(location.search).get('at')}:00+09:00`);
+    const skew = Number.isNaN(asked) ? 0 : asked - Date.now();
+    const now = () => Date.now() + skew;
+
+    let home = HOMES.find((h) => h.name === pick.value) ?? HOMES[12]!;
+    let course = courseOf(home, deg);
+    /** Bites taken, and the flight that is on. */
+    let eaten = 0;
+    let km = 0;
+    let fly: { from: number; to: number; begun: number; long: number } | undefined;
+    let raf = 0;
+    let scene: ReturnType<typeof createScene> | undefined;
+
+    const paint = () => {
+      const t = fly ? Math.min(1, (performance.now() - fly.begun) / fly.long) : 1;
+      const box = canvas.getBoundingClientRect();
+      scene?.draw({
+        home, deg, km, ms: now(),
+        left: 1 - (fly ? eaten - 1 + Math.min(1, t * 4) : eaten) / BITES,
+        bite: fly ? Math.sin(Math.min(1, t * 4) * Math.PI) : 0,
+        stop: fly ? undefined : course[eaten - 1],
+        foot: box.bottom - $('[data-foot]').getBoundingClientRect().top,
+        head: Math.max(0, $('[data-top]').getBoundingClientRect().bottom - box.top),
+      });
+    };
+
+    const tell = () => {
+      const stop = course[eaten - 1];
+      say.hidden = !stop;
+      root.dataset.step = String(eaten);
+      if (stop) {
+        const last = eaten === BITES;
+        const { spot } = stop;
+        $('[data-count]').textContent = last ? '地球1周' : `${Math.round(stop.km / 10) * 10}km`.replace(/(\d)(?=(\d{3})+km)/, '$1,');
+        const clock = spot?.tz ? `いま${new Intl.DateTimeFormat('ja-JP', { timeZone: spot.tz, hour: 'numeric', hour12: true }).format(now())}` : 'だれも住んでいない';
+        $('[data-where]').textContent = last ? '4万km' : spot ? `${stop.side}に${stop.away!.toLocaleString('ja-JP')}km ${clock}` : '海の上';
+        $('[data-line]').textContent = last ? '自分の後ろ頭に着きました。ねぐせがあります。' : `${eaten === BITES / 2 ? 'ここが家のちょうど裏側。' : ''}${spot ? `${spot.name}。${spot.say}` : '見わたすかぎり、だれもいない。'}`;
+      }
+      bite.textContent = eaten === 0 ? 'ひと口め' : eaten === BITES ? 'もう1本' : `${['', 'もぐ', 'もぐもぐ'][1 + (eaten % 2)]}（${eaten + 1}口め）`;
+    };
+
+    const run = () => {
+      cancelAnimationFrame(raf);
+      const step = () => {
+        if (!fly) return paint();
+        const t = Math.min(1, (performance.now() - fly.begun) / fly.long);
+        const e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+        km = fly.from + (fly.to - fly.from) * e;
+        if (t >= 1) {
+          fly = undefined;
+          tell();
+        }
+        paint();
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+
+    const start = () => {
+      fly = undefined;
+      eaten = 0;
+      km = 0;
+      tell();
+      run();
+    };
+    const take = () => {
+      // Whoever does not wait goes on from where the last bite would have brought them.
+      if (fly) {
+        km = fly.to;
+        fly = undefined;
+      }
+      if (eaten === BITES) return start();
+      eaten++;
+      fly = { from: km, to: (ROUND * eaten) / BITES, begun: performance.now(), long: calm ? 1 : 2400 };
+      say.hidden = true;
+      bite.textContent = eaten === BITES ? 'ごくん' : 'もぐもぐ…';
+      root.dataset.step = String(eaten);
+      run();
+    };
+
+    bite.addEventListener('click', take, { signal });
+    canvas.addEventListener('click', take, { signal });
+    pick.addEventListener('change', () => {
+      home = HOMES.find((h) => h.name === pick.value) ?? home;
+      course = courseOf(home, deg);
+      start();
+    }, { signal });
+    const size = new ResizeObserver(() => paint());
+    size.observe(canvas);
+    size.observe($('[data-foot]'));
+    signal.addEventListener('abort', () => {
+      size.disconnect();
+      cancelAnimationFrame(raf);
+    });
+    void import('../../data/ehou-land.json').then((m) => {
+      if (signal.aborted) return;
+      scene = createScene(canvas, m.default as number[][]);
+      start();
+    });
+  });
+</script>
+
+<style is:global>
+  @import '../../styles/tools.css';
+  @import '../../styles/tools-ehou.css';
+</style>
