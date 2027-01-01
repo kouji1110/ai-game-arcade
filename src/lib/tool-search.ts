@@ -12,7 +12,7 @@ export const TOOL_SEARCH: Readonly<Record<string, string>> = {
   reiji: '年越しの0時に曲のサビを合わせる再生時刻',
   daifugo: '8切り・革命・都落ちのルール表を作る',
   breaker: 'レンジとドライヤーは同時に使える？アンペア計算',
-  fukubukuro: 'リンクで送れる福袋',
+  fukubukuro: '毎日とどく中身の見えない福袋、リンクで友だちにも',
   yokokujou: '新聞の切り抜き文字で画像を作る',
   mukai: '相手の向きに字が出る筆談アプリ',
   hako: '段ボールを低く切って送料サイズを下げる',

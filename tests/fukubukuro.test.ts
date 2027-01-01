@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bagArt, dudArt } from '../src/lib/fukubukuro/art';
 import { called, DUDS, NOTE_MAX, PAPERS, careOf, fromHash, passOn, roadOf, shutAt, tidy, toHash, type Bag } from '../src/lib/fukubukuro/bag';
-import { LIKED, find, known, three, type Ware } from '../src/lib/fukubukuro/shelf';
+import { LIKED, find, known, ofDay, parseDayBag, three, type Ware } from '../src/lib/fukubukuro/shelf';
 
 const bag: Bag = {
   from: 'ゆみ',
@@ -72,5 +72,28 @@ describe('棚', () => {
     const got = three(wares, ['games/otta-dake'], () => 0);
     expect(got.map((w) => w.k)).toEqual(['ゲーム', '小説', '絵']);
     expect(got[0]!.r).not.toBe('games/otta-dake');
+  });
+});
+
+describe('きょうの福袋', () => {
+  const ten = (k: string, r: string, from: number): Ware[] => Array.from({ length: 10 }, (_, i) => ({ r: `${r}/${r}-${'abcdefghij'[i]}`, k, t: `${r}${i}`, p: '', s: '', d: from + i }));
+  const wares = [...ten('ゲーム', 'games', 0), ...ten('小説', 'stories', 10), ...ten('絵', 'gallery', 20), ...ten('ツール', 'tools', 30), { r: 'games/other', k: 'ゲーム', t: '', p: '', s: '' }];
+  const days = Array.from({ length: 10 }, (_, i) => `2027-01-${String(i + 1).padStart(2, '0')}`);
+  it('holds one to play, one to read and one of the rest, and no work comes twice within ten days', () => {
+    const bags = days.map((d) => ofDay(wares, d, []).map((w) => w.r));
+    for (const b of bags) expect(b.map((r) => r.split('/')[0]).map((k) => (k === 'tools' ? 'gallery' : k))).toEqual(['games', 'stories', 'gallery']);
+    expect(new Set(bags.flat()).size).toBe(30);
+    expect(ofDay(wares, days[0]!, [])).toEqual(ofDay(wares, days[0]!, []));
+  });
+  it('takes what was not opened yet, and still gives three to somebody who has opened all', () => {
+    const [first] = ofDay(wares, days[0]!, []);
+    expect(ofDay(wares, days[0]!, [first!.r])[0]!.r).not.toBe(first!.r);
+    expect(ofDay(wares, days[0]!, wares.map((w) => w.r))).toHaveLength(3);
+  });
+  it('is kept for its day only', () => {
+    const raw = JSON.stringify({ day: days[0], refs: ['a', 'b', 'c'], out: 9 });
+    expect(parseDayBag(raw, days[0]!)).toEqual({ day: days[0], refs: ['a', 'b', 'c'], out: 4 });
+    for (const bad of [null, '{', 'null', '{"day":"2027-01-01"}']) expect(parseDayBag(bad, days[0]!)).toBeUndefined();
+    expect(parseDayBag(raw, days[1]!)).toBeUndefined();
   });
 });

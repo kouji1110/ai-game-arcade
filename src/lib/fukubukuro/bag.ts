@@ -1,5 +1,5 @@
 /**
- * 「3つ詰めて、友だちに福袋」 (/tools/fukubukuro/): three works of this site with a word to each, in a link. Everything
+ * 「きょうの福袋」 (/tools/fukubukuro/): three works of this site with a word to each, in a link. Everything
  * is in the part after the #, which no browser sends to a server. The shop slips in a fourth thing nobody wants; whoever
  * gets the bag may pass it on in the one they send back, and it remembers through whose hands it went.
  *

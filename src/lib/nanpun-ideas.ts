@@ -276,7 +276,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:wadai', min: 5, feel: 'talk', say: { futari: '回して出たお題で話します。「ふたり」の場面があります。', minna: '親せきや飲み会で、回して出たお題を順番に話します。', kodomo: '「子ども」を選ぶと、小さい子も答えられるお題が出ます。' } },
   { ref: 'tool:atete', min: 1, feel: 'talk', say: { hitori: '答えを1つかくして、離れている人に送ります。', futari: '1台を手わたして、相手の答えを当てあいます。', kodomo: '子どもの答えを大人が当てます。外れたら、わけを聞きます。' } },
   { ref: 'tool:riseki', min: 1, feel: 'watch', say: { hitori: '席を立つ前に押すと、カメが戻る時刻まで歩いています。', kodomo: '「カメが着いたらおしまい」と決めて、かたづけやはみがきをします。' } },
-  { ref: 'tool:fukubukuro', newYear: true, min: 4, feel: 'word', laugh: true, say: { hitori: 'だれかの顔を思いうかべて3つ選びます。いらないものは店が足します。', futari: '同じときに1つずつ詰めて、せーので送りあいます。', minna: '右どなりの人に送ります。いらないものが1周するまで。' } },
+  { ref: 'tool:fukubukuro', newYear: true, min: 4, feel: 'word', laugh: true, say: { hitori: '袋から1つずつ取り出します。底に、いらないものが入っています。', futari: '同じときに1つずつ詰めて、せーので送りあいます。', minna: '右どなりの人に送ります。いらないものが1周するまで。' } },
   { ref: 'tool:yokokujou', min: 3, feel: 'word', laugh: true, say: { hitori: '冷蔵庫のプリンに予告状を出します。字は新聞の切り抜き。', kodomo: '新聞の字を1つずつ押すと、切って貼れます。', futari: '1人が予告状を書いて、もう1人が何を守るか考えます。' } },
   { ref: 'tool:mukai', min: 3, feel: 'touch', say: { futari: '3分だけ、声を出さずに指で書いて話します。', kodomo: '向かい合って、なぞなぞを書きあいます。' } },
   { ref: 'tool:nazori', min: 5, feel: 'touch', say: { hitori: '祝い箸の袋やぽち袋に、家族の名前をスマホの光でなぞって書きます。', futari: '1人が紙をおさえて、1人が筆ペンでなぞります。', kodomo: '自分の名前を打って、光る字を自分でなぞります。' } },

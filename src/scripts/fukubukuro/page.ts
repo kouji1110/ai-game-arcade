@@ -1,12 +1,16 @@
 import { bagArt, dudArt } from '../../lib/fukubukuro/art';
 import { called, CARE, DUDS, NOTE_MAX, PAPERS, SLOTS, SOUND, careOf, fromHash, passOn, roadOf, shutAt, tidy, toHash, type Bag, type Dud } from '../../lib/fukubukuro/bag';
-import { LIKED, find, known, three, type Ware } from '../../lib/fukubukuro/shelf';
+import { LIKED, find, known, ofDay, parseDayBag, three, type Ware } from '../../lib/fukubukuro/shelf';
+import { jstDay } from '../../lib/dates';
+import { watchDay } from '../../lib/day-turn';
 import { parseLast } from '../../lib/last-seen';
 import { MACHI_KEY, parseBeen } from '../../lib/machi-been';
 import { FAV_KEY, RECENT_KEY } from '../../lib/storage-keys';
 
 const STEP = 12;
-const NEW_YEAR = '2027-01-01';
+const TODAY_KEY = 'tool:fukubukuro:kyou';
+/** The page on which a bag is packed, so that 「戻る」 leads back to the bag that came. */
+const PACK = '#tsumeru';
 const COUNT = ['1つめ', '2つめ', '3つめ'];
 
 const el = <K extends 'a' | 'article' | 'b' | 'button' | 'div' | 'em' | 'h3' | 'img' | 'input' | 'label' | 'li' | 'p' | 'small' | 'span' | 'strong' | 'textarea'>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] => {
@@ -20,6 +24,13 @@ const read = (key: string): string | null => {
     return localStorage.getItem(key);
   } catch {
     return null;
+  }
+};
+const write = (key: string, value: string): void => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* it opens from the beginning next time */
   }
 };
 /** A few letters for a link, to remember how far this bag was unpacked. */
@@ -47,6 +58,8 @@ export function initFukubukuro(signal: AbortSignal): void {
   let paper = 0;
   /** What came in the bag this one answers. */
   let carried: Dud | undefined;
+  /** It is the bag of the day, sent on, and not an answer to somebody. */
+  let ownBag = false;
   let carry = true;
   let own: Dud;
   let at = 0;
@@ -67,21 +80,20 @@ export function initFukubukuro(signal: AbortSignal): void {
       ...Array.from({ length: SLOTS }, (_, i) => {
         const got = slots[i];
         if (!got) return el('li', {}, el('button', { type: 'button', className: 'fk-empty', textContent: `＋ ${COUNT[i]}を選ぶ`, onclick: () => openShelf(i) }));
-        const note = el('input', { value: got.note, maxLength: NOTE_MAX, placeholder: 'ひとこと（なぜこれか）', autocomplete: 'off', oninput: () => (got.note = note.value) });
+        const swap = el('button', { type: 'button', className: 'fk-away', textContent: '取りかえる', onclick: () => void openShelf(i) });
+        swap.setAttribute('aria-label', `${got.ware.t}を取りかえる`);
+        const note = el('input', { value: got.note, maxLength: NOTE_MAX, placeholder: 'なぜこれか', autocomplete: 'off', hidden: !got.note, oninput: () => (got.note = note.value) });
         note.setAttribute('aria-label', `${got.ware.t}に付けるひとこと`);
-        const away = el('button', { type: 'button', className: 'fk-away', textContent: '出す', onclick: () => { slots[i] = undefined; changed(); } });
-        away.setAttribute('aria-label', `${got.ware.t}を袋から出す`);
-        return el('li', { className: 'fk-in' }, el('img', { src: got.ware.p, alt: '' }), el('span', {}, el('small', { textContent: got.ware.k }), el('a', { href: `/${got.ware.r}/`, target: '_blank', textContent: got.ware.t })), away, note);
+        const say = el('button', { type: 'button', className: 'fk-away', textContent: 'ひとこと', hidden: !!got.note, onclick: () => { note.hidden = false; say.hidden = true; note.focus(); } });
+        say.setAttribute('aria-label', `${got.ware.t}にひとことを付ける`);
+        return el('li', { className: 'fk-in' }, el('img', { src: got.ware.p, alt: '' }), el('span', {}, el('small', { textContent: got.ware.k }), el('strong', { textContent: got.ware.t })), el('div', {}, swap, say), note);
       }),
     );
-    const filled = slots.filter(Boolean).length;
-    $('three').hidden = filled === SLOTS;
-    $('three').textContent = filled ? 'のこりはおまかせ' : 'おまかせで3つ入れる';
     const line = $('carry');
     line.hidden = !carried;
     if (carried) {
       const box = el('input', { type: 'checkbox', checked: carry, onchange: () => (carry = box.checked) });
-      line.replaceChildren(el('label', {}, box, `もらった「${DUDS[carried.id]!.name}」を、こっそり入れて返す`));
+      line.replaceChildren(el('label', {}, box, `${ownBag ? '入っていた' : 'もらった'}「${DUDS[carried.id]!.name}」もこっそり入れる`));
     }
   };
   const changed = (hop = false) => {
@@ -90,24 +102,38 @@ export function initFukubukuro(signal: AbortSignal): void {
     paintBag(hop);
   };
 
-  const startPacking = (answer?: Bag) => {
-    slots = [];
+  /** Three others, one of each kind. */
+  const fill = async () => {
+    const list = await wares.catch(() => []);
+    slots = three(list, slots.flatMap((s) => (s ? [s.ware.r] : [])), Math.random).map((ware) => ({ ware, note: '' }));
+  };
+  /** The bag begins full: with the three of the day's bag when they were all seen, else with three of what people liked. */
+  const startPacking = async (after?: { bag: Bag; same: boolean }) => {
+    const answer = after?.bag;
+    slots = answer && after.same ? known(await wares.catch(() => []), answer.things.map((t) => t.ref)).map((ware) => ({ ware, note: '' })) : [];
+    if (slots.length < SLOTS) await fill();
+    if (signal.aborted) return;
     carried = answer?.dud;
+    ownBag = !!after?.same;
     carry = true;
     own = { id: Math.floor(Math.random() * DUDS.length), n: 0, hands: [] };
-    paper = answer ? (answer.paper + 1) % PAPERS.length : 0;
+    paper = answer ? (answer.paper + (after.same ? 0 : 1)) % PAPERS.length : 0;
     form.reset();
-    if (answer) {
-      field('to').value = answer.from;
-      field('from').value = answer.to;
-      $('lead').textContent = `${answer.from ? `${called(answer.from)}に` : ''}お返しを3つ。`;
-    }
-    $('until').hidden = Date.now() >= Date.parse(`${NEW_YEAR}T00:00:00+09:00`);
+    const back = !!answer && !after.same;
+    field('to').value = back ? answer.from : '';
+    field('from').value = back ? answer.to : '';
+    $('lead').textContent = back ? `${answer.from ? `${called(answer.from)}に` : ''}お返しの福袋` : '友だちに福袋';
     root.querySelectorAll('[data-fk-paper]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === paper)));
     $('got').hidden = true;
     $('shelf').hidden = true;
     $('pack').hidden = false;
     changed();
+  };
+  const goPacking = async (after?: { bag: Bag; same: boolean }) => {
+    history.pushState(null, '', `${location.pathname}${PACK}`);
+    await startPacking(after);
+    window.scrollTo({ top: 0 });
+    $('lead').focus({ preventScroll: true });
   };
 
   root.querySelectorAll<HTMLElement>('[data-fk-paper]').forEach((button, i) =>
@@ -118,13 +144,7 @@ export function initFukubukuro(signal: AbortSignal): void {
     }),
   );
   $('three').addEventListener('click', async () => {
-    const list = await wares.catch(() => []);
-    const more = three(list, slots.flatMap((s) => (s ? [s.ware.r] : [])), Math.random);
-    for (let i = 0; i < SLOTS; i++) {
-      if (slots[i]) continue;
-      const ware = more.shift();
-      if (ware) slots[i] = { ware, note: '' };
-    }
+    await fill();
     changed(true);
   });
 
@@ -175,7 +195,7 @@ export function initFukubukuro(signal: AbortSignal): void {
     $('pack').hidden = false;
     changed(took);
     window.scrollTo({ top: 0 });
-    $('slots').querySelectorAll<HTMLElement>('li')[at]?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true });
+    $('slots').querySelectorAll<HTMLElement>('li')[at]?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
   };
   root.querySelectorAll<HTMLElement>('[data-fk-kind]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -206,7 +226,6 @@ export function initFukubukuro(signal: AbortSignal): void {
       from,
       to: field('to').value,
       paper,
-      ...(field('until').checked && !$('until').hidden && { until: NEW_YEAR }),
       things: slots.flatMap((s) => (s ? [{ ref: s.ware.r, note: s.note }] : [])),
       dud: carried && carry ? passOn(carried, from) : own,
     });
@@ -244,17 +263,19 @@ export function initFukubukuro(signal: AbortSignal): void {
   });
 
   // ---- a bag that came
-  const openBag = async (bag: Bag) => {
-    const key = mark(location.hash);
+  const openBag = async (bag: Bag, today = false) => {
+    const key = today ? TODAY_KEY : mark(location.hash);
+    const keep = (n: number) => write(key, today ? JSON.stringify({ day: jstDay(new Date()), refs: bag.things.map((t) => t.ref), out: n }) : String(n));
     $('pack').hidden = true;
     $('shelf').hidden = true;
     $('got').hidden = false;
     root.style.setProperty('--fk-wall', PAPERS[bag.paper]!.wall);
-    $('whose').textContent = `${bag.to ? `${called(bag.to)}へ、` : ''}${bag.from ? `${called(bag.from)}から` : ''}${bag.to || bag.from ? '' : 'あなたに'}福袋です`;
+    $('whose').textContent = today ? 'きょうの福袋' : `${bag.to ? `${called(bag.to)}へ、` : ''}${bag.from ? `${called(bag.from)}から` : ''}${bag.to || bag.from ? '' : 'あなたに'}福袋です`;
     const total = bag.things.length + 1;
-    let out = Math.min(total, Math.max(0, Number(read(key)) || 0));
+    let out = Math.min(total, Math.max(0, today ? (parseDayBag(read(key), jstDay(new Date()))?.out ?? 0) : Number(read(key)) || 0));
     const take = $<HTMLButtonElement>('take');
     const shake = $('shake');
+    const friend = $('friend');
     const table = $('table');
     const place = $('out');
     const say = $('say');
@@ -313,10 +334,11 @@ export function initFukubukuro(signal: AbortSignal): void {
       table.replaceChildren(...Array.from({ length: Math.max(0, out - 1) }, (_, i) => small(i)));
       shake.hidden = out === total;
       take.hidden = shut();
-      take.textContent = out === 0 ? '1つめを取り出す' : out < bag.things.length ? `${COUNT[out]}を取り出す` : out < total ? 'まだ何か入っています' : 'お返しの福袋を詰める';
+      friend.hidden = !today || out === total;
+      take.textContent = out === 0 ? '1つめを取り出す' : out < bag.things.length ? `${COUNT[out]}を取り出す` : out < total ? 'まだ何か入っています' : today ? 'この福袋を友だちに送る' : 'お返しの福袋を詰める';
       say.textContent = shut()
         ? '元日の朝になると、あきます。ふるのは、いつでも。'
-        : out === 0 ? '中身は、取り出すまで分かりません。' : out < bag.things.length ? `あと${bag.things.length - out}つ。あしたの楽しみに残しても、つづきからです。` : out < total ? '袋の底に、まだ何かあります。' : 'これで、ぜんぶです。';
+        : out === 0 ? '中身は、取り出すまで分かりません。' : out < bag.things.length ? `あと${bag.things.length - out}つ。` : out < total ? '袋の底に、まだ何かあります。' : today ? 'これで、ぜんぶです。あしたは、べつの福袋です。' : 'これで、ぜんぶです。';
     };
     let words: number[] = [];
     shake.onclick = () => {
@@ -333,31 +355,50 @@ export function initFukubukuro(signal: AbortSignal): void {
     take.onclick = () => {
       if (shut()) return;
       if (out === total) {
-        history.pushState(null, '', location.pathname);
-        startPacking(bag);
-        window.scrollTo({ top: 0 });
+        void goPacking({ bag, same: today });
         return;
       }
       out++;
-      try {
-        localStorage.setItem(key, String(out));
-      } catch {
-        /* it opens from the beginning next time */
-      }
+      keep(out);
       paint(true);
     };
+    friend.onclick = () => void goPacking();
     paint(false);
   };
 
+  /** What the shop gives today: chosen once, then kept, so that it is the same bag after a look at what was in it. */
+  const openToday = async () => {
+    const today = jstDay(new Date());
+    const day = Math.round(Date.parse(today) / 86_400_000);
+    const paper = day % PAPERS.length;
+    const kept = parseDayBag(read(TODAY_KEY), today);
+    $('pack').hidden = true;
+    $('shelf').hidden = true;
+    $('got').hidden = false;
+    root.style.setProperty('--fk-wall', PAPERS[paper]!.wall);
+    $('got-bag').innerHTML = bagArt(paper, 4 - (kept?.out ?? 0), !kept?.out, 'fk-got');
+    const list = await wares.catch(() => []);
+    if (signal.aborted) return;
+    if (!list.length) {
+      $('say').textContent = '棚が読みこめませんでした。電波のいいところで、開きなおしてください。';
+      return;
+    }
+    const opened = [...parseLast(read(RECENT_KEY)).map((x) => x.href), ...parseBeen(read(MACHI_KEY))].map((p) => p.replace(/^\/|\/$/g, ''));
+    const refs = kept?.refs ?? ofDay(list, today, opened).map((w) => w.r);
+    await openBag({ from: '', to: '', paper, things: refs.map((ref) => ({ ref, note: '' })), dud: { id: day % DUDS.length, n: 0, hands: [] } }, true);
+  };
   const look = () => {
     const bag = fromHash(location.hash);
     if (bag) void openBag(bag);
+    else if (location.hash === PACK) void startPacking();
     else {
-      startPacking();
-      if (location.hash.startsWith('#f=')) told.textContent = 'この福袋は、リンクが途中で切れているようです。もう一度送ってもらってください。';
+      void openToday().then(() => {
+        if (location.hash.startsWith('#f=')) $('say').textContent = 'とどいた福袋は、リンクが途中で切れているようです。かわりに、きょうの福袋をどうぞ。';
+      });
     }
   };
   window.addEventListener('hashchange', look, { signal });
   window.addEventListener('popstate', look, { signal });
   look();
+  if (!location.hash) watchDay(signal);
 }

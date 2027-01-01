@@ -42,7 +42,7 @@ export const TOOL_EXAMPLES: Readonly<Record<string, ToolExample>> = {
   breaker: { put: '30Aでレンジとドライヤー', get: '1つずつなら落ちない' },
   reiji: { put: 'サビまで1分12秒の曲', get: '23:58:48に押すと0時にサビ' },
   daifugo: { put: '大富豪に「都落ち」を足す', get: '大貧民が抜け出しやすくなる' },
-  fukubukuro: { put: 'ゲームと小説と絵を1つずつ', get: '片方だけの手ぶくろも付く' },
+  fukubukuro: { put: '袋から1つずつ取り出す', get: 'ゲームと小説と、ただの石' },
   yokokujou: { put: '冷蔵庫のプリンをいただく', get: '新聞に24文字ぶんの穴' },
   nazori: { put: '箸の袋に「はると」', get: '光る字を13mmでなぞる' },
   'kao-hanbun': { put: '母は風呂あがり、わたしはねむい', get: '2人で1つの顔' },

@@ -14,27 +14,30 @@ const base = import.meta.env.BASE_URL;
 
 <BaseLayout title={tool.title} description={tool.summary}>
   <div class="fk" data-fk style={`--fk-wall:${PAPERS[0].wall}`}>
-    <section class="fk-hall" data-fk-pack>
+    <div class="fk-top">
+      <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
+    </div>
+    <section class="fk-hall" data-fk-pack hidden>
       <header class="fk-head">
-        <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
-        <h1>{tool.title}</h1>
-        <p data-fk-lead>このサイトの作品から3つ。店が、いらないものを1つ足します。</p>
+        <h2 tabindex="-1" data-fk-lead>友だちに福袋</h2>
       </header>
       <div class="fk-bag" data-fk-bag><Fragment set:html={bagArt(0, 0, false)} /></div>
       <form class="fk-form" data-fk-form>
         <ol data-fk-slots></ol>
-        <p class="fk-carry" data-fk-carry hidden></p>
-        <button type="button" class="fk-quick" data-fk-three>おまかせで3つ入れる</button>
-        <div class="fk-names">
-          <label>だれに<input name="to" maxlength={NAME_MAX} autocomplete="off" placeholder="書かなくてもいい" /></label>
-          <label>あなたの名前<input name="from" maxlength={NAME_MAX} autocomplete="off" placeholder="書かなくてもいい" /></label>
-        </div>
-        <div class="fk-papers" role="group" aria-label="袋の柄">
-          {PAPERS.map((p, i) => <button type="button" data-fk-paper={i} aria-pressed={i === 0 ? 'true' : 'false'} style={`--c:${p.paper}`}>{p.name}</button>)}
-        </div>
-        <label class="fk-until" data-fk-until hidden><input type="checkbox" name="until" />元日の朝まであかないようにする</label>
         <button type="submit" class="fk-go" data-fk-go>福袋をとじて送る</button>
         <p class="fk-told" role="status" data-fk-told></p>
+        <button type="button" class="fk-quick" data-fk-three>べつの3つにする</button>
+        <p class="fk-carry" data-fk-carry hidden></p>
+        <details class="fk-more">
+          <summary>名前と袋の柄</summary>
+          <div class="fk-names">
+            <label>だれに<input name="to" maxlength={NAME_MAX} autocomplete="off" /></label>
+            <label>あなたの名前<input name="from" maxlength={NAME_MAX} autocomplete="off" /></label>
+          </div>
+          <div class="fk-papers" role="group" aria-label="袋の柄">
+            {PAPERS.map((p, i) => <button type="button" data-fk-paper={i} aria-pressed={i === 0 ? 'true' : 'false'} style={`--c:${p.paper}`}>{p.name}</button>)}
+          </div>
+        </details>
       </form>
     </section>
 
@@ -52,22 +55,26 @@ const base = import.meta.env.BASE_URL;
       <div class="fk-foot"><button type="button" data-fk-more hidden>もっと見る</button><button type="button" data-fk-back>選ばずにもどる</button></div>
     </section>
 
-    <section class="fk-hall fk-got" data-fk-got hidden>
+    <section class="fk-hall fk-got" data-fk-got>
       <header class="fk-head">
-        <h2 tabindex="-1" data-fk-whose></h2>
-        <p data-fk-say role="status"></p>
+        <h1 tabindex="-1" data-fk-whose>{tool.title}</h1>
+        <p data-fk-say role="status">中身は、取り出すまで分かりません。</p>
       </header>
-      <div class="fk-bag" data-fk-got-bag></div>
+      <div class="fk-bag" data-fk-got-bag><Fragment set:html={bagArt(0, 4, true, 'fk-got')} /></div>
       <div class="fk-out" data-fk-out></div>
       <div class="fk-do">
         <button type="button" class="fk-go" data-fk-take>1つめを取り出す</button>
-        <button type="button" class="fk-quick" data-fk-shake>ふってみる</button>
+        <div class="fk-small">
+          <button type="button" class="fk-quick" data-fk-shake>ふってみる</button>
+          <button type="button" class="fk-quick" data-fk-friend>友だちに送る</button>
+        </div>
       </div>
       <ul class="fk-table" data-fk-table></ul>
     </section>
 
     <ToolSheet slug="fukubukuro" joined>
       <h2>いらないものは、回ってきます</h2>
+      <p>福袋は毎日1つとどきます。友だちに送るときは、このサイトの作品から3つ、中身をえらべます。</p>
       <p>店が足すのは、片方だけの手ぶくろや、どこのか分からない鍵です。何が入ったかは、送るあなたにも見せません。</p>
       <p>もらった人は、お返しの福袋にそれをこっそり入れて返せます。通った人の名前が付いて、回るほど扱いがよくなります。</p>
       <p>選んだ作品と、名前と、ひとことは、リンクの中にだけ入ります。サーバーには送らず、残しもしません。リンクを知っている人は、だれでもあけられます。いくつ取り出したかは、あけた人のブラウザが覚えます。</p>
