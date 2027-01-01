@@ -30,7 +30,7 @@ const group = publishedMysteries(await getCollection('mysteries'));
   <section class="liar" data-liar={JSON.stringify(wall.map(({ title, nick }) => ({ title, nick })))} style={`--wall:${WALLS[wall[0]!.slug] ?? '#3a1717'}`} aria-labelledby="solo-title">
     <div class="room-head liar-head">
       <h1>ミステリー</h1>
-      <h2 id="solo-title">町の記録に<span class="nw">うそが1行。</span></h2>
+      <h2 id="solo-title">どこかに<span class="nw">うそが1つ。</span></h2>
     </div>
     {/* One case fills the wall: the shortest, or the next one this visitor has not solved. */}
     {wall.map((item, i) => (

@@ -43,10 +43,10 @@ export function parseTecho(text: string = TECHO_TEXT, start: string = TECHO_STAR
 }
 
 /** Everything written by `now`: days that have begun, with the lines whose minute has come. */
-export const writtenBy = (days: readonly TechoDay[], now: number): TechoDay[] =>
+export const writtenBy = <D extends { key: string; lines: readonly { at: number }[] }>(days: readonly D[], now: number): D[] =>
   days.filter((d) => dayStart(d.key) <= now).map((d) => ({ ...d, lines: d.lines.filter((l) => l.at <= now) }));
 /** The minute at which the next line comes, or undefined when the notebook is full. */
-export const nextLine = (days: readonly TechoDay[], now: number): number | undefined => {
+export const nextLine = (days: readonly { lines: readonly { at: number }[] }[], now: number): number | undefined => {
   const ahead = days.flatMap((d) => d.lines.map((l) => l.at)).filter((at) => at > now);
   return ahead.length ? Math.min(...ahead) : undefined;
 };

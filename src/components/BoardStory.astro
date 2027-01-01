@@ -1,0 +1,108 @@
+---
+/** 「本日、止まった回数」: the lift and the white board beside it, as far as it is written when the site is built; src/scripts/board.ts goes on from there. */
+import { liftAt, parseBoard } from '../lib/board';
+import { boardHtml } from '../lib/board-html';
+
+const now = Date.now();
+const lit = liftAt(now);
+---
+
+<div class="board" data-board>
+  <div class="bd-lintel" data-bd-lift data-state={lit.state}>
+    <ol aria-hidden="true">{[1, 2, 3, 4, 5, 6, 7, 8].map((f) => <li data-bd-lamp={f}>{f}</li>)}</ol>
+    <p><span class="bd-sr">いまのエレベーター: </span><span data-bd-where></span></p>
+  </div>
+  <div class="bd-hall">
+    <div class="bd-lift" data-bd-doors aria-hidden="true">
+      <svg viewBox="0 0 260 420">
+        <rect width="260" height="420" fill="#5c6660" />
+        <rect x="18" y="18" width="224" height="402" fill="#20262a" />
+        <rect x="26" y="26" width="208" height="394" fill="#e6d7b0" /><rect x="26" y="300" width="208" height="120" fill="#c9b78a" /><path d="M26 300h208M95 26v274M165 26v274" stroke="#b7a473" stroke-width="3" /><rect x="44" y="238" width="172" height="9" fill="#8b8f8c" />
+        <g class="bd-door is-left"><rect x="26" y="26" width="104" height="394" fill="#a9b4b0" /><rect x="58" y="86" width="40" height="132" rx="4" fill="#3b464a" /><rect x="26" y="376" width="104" height="44" fill="#8d9995" /></g>
+        <g class="bd-door is-right"><rect x="130" y="26" width="104" height="394" fill="#a9b4b0" /><rect x="162" y="86" width="40" height="132" rx="4" fill="#3b464a" /><rect x="130" y="376" width="104" height="44" fill="#8d9995" /><path d="M130 26v394" stroke="#6d7975" stroke-width="2" /></g>
+      </svg>
+    </div>
+    <div class="bd-wall">
+      <div class="bd-notice">
+        <h2>エレベーターの取りかえについて</h2>
+        <p>1戸38万円。工事は5週間、そのあいだは階段のみ。</p>
+        <p>2月28日（日）14時から総会。31戸のうち24戸の賛成で決まります。</p>
+        <p class="bd-from">管理組合</p>
+      </div>
+      <p class="bd-go" data-bd-go hidden><a class="btn" href="#"></a></p>
+      <div class="bd-board">
+        <div data-bd-days set:html={boardHtml(parseBoard(), now)} />
+        <p class="bd-when" data-bd-when>この板には、2月1日から28日まで毎日書きこまれます。</p>
+      </div>
+      <div class="bd-tray" aria-hidden="true"><i style="--c:#1d2226"></i><i style="--c:#c9261d"></i><i style="--c:#1c52b8"></i><i style="--c:#17794a"></i><i style="--c:#7a2fa6"></i><i style="--c:#7b4a1e"></i></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { onPage } from '../lib/page-life';
+  import { keepBoard } from '../scripts/board';
+  onPage('board', keepBoard);
+</script>
+
+<style is:global>
+  @font-face { font-family: 'Bd black'; src: url('/stories/honjitsu-tomatta/black.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Bd red'; src: url('/stories/honjitsu-tomatta/red.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Bd blue'; src: url('/stories/honjitsu-tomatta/blue.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Bd green'; src: url('/stories/honjitsu-tomatta/green.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Bd purple'; src: url('/stories/honjitsu-tomatta/purple.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Bd brown'; src: url('/stories/honjitsu-tomatta/brown.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Bd pencil'; src: url('/stories/honjitsu-tomatta/pencil.woff2') format('woff2'); font-display: swap; }
+  /* The hall of a block of flats: the same light by day and by night. */
+  .board { --wall: #86a79a; --dark: #20262a; --lamp: #ffb638; margin: 0 calc(50% - 50vw); background: var(--wall); color: var(--dark); font-size: calc(1.1875rem * var(--story-scale, 1)); }
+  .board :is(p, h2, ol, ul) { margin: 0; padding: 0; }
+  .board :is(ol, ul) { list-style: none; }
+  .bd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bd-lintel { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px 18px; min-height: 52px; padding: 6px 14px; background: var(--dark); color: #fff; }
+  .bd-lintel ol { display: flex; gap: clamp(3px, 1vw, 8px); }
+  .bd-lintel li { width: 26px; height: 26px; border-radius: 50%; background: #3a4348; color: #98a3a6; font: 700 0.875rem/26px var(--sans); text-align: center; transition: background 0.25s, color 0.25s; }
+  .bd-lintel li.is-on { background: var(--lamp); color: #201400; }
+  .bd-lintel p { min-width: 6.2em; white-space: nowrap; font: 700 0.875rem/1.3 var(--sans); }
+  .bd-hall { display: grid; justify-content: center; padding: clamp(24px, 5vw, 56px) 12px clamp(48px, 7vw, 96px); }
+  .bd-lift { display: none; }
+  .bd-wall { width: min(100%, 720px); min-width: 0; justify-self: center; }
+  .bd-notice { max-width: 25em; margin: 0 auto 26px; padding: 18px 20px 14px; background: #fff7d6; rotate: -0.7deg; font-size: 0.94em; line-height: 1.7; }
+  .bd-notice h2 { font: 700 1.15em/1.5 var(--sans); margin-bottom: 6px; }
+  .bd-notice .bd-from { text-align: right; }
+  .bd-go { margin: 0 0 20px; text-align: center; }
+  .bd-board { padding: clamp(16px, 4vw, 40px) clamp(14px, 4.5vw, 44px) 28px; border: 10px solid #c3ccca; border-bottom-width: 14px; border-radius: 8px; background: #fbfdfc; }
+  .bd-tray { display: flex; gap: 14px; margin: -14px auto 0; width: 74%; height: 20px; padding: 3px 18px; border-radius: 0 0 6px 6px; background: #9aa6a3; }
+  .bd-tray i { flex: 0 1 52px; height: 9px; border-radius: 3px; background: linear-gradient(90deg, var(--c) 0 32%, #f4f6f5 32%); }
+  .bd-day { padding: 6px 0 30px; scroll-margin-top: 66px; }
+  .bd-day + .bd-day { border-top: 2px solid #dbe3e1; padding-top: 22px; }
+  .bd-day h2 { font: 700 1rem/1.4 var(--sans); color: #56625f; }
+  .bd-day h2 i { margin-left: 6px; font-style: normal; }
+  .bd-l { display: grid; width: fit-content; max-width: 92%; margin-top: 16px; rotate: var(--r, 0deg); }
+  .bd-l p { font-size: 1.16em; line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
+  .bd-t { font: 600 0.8125rem/1.4 var(--sans); color: #5d6967; }
+  .bd-l.is-black { color: #171b1e; font-family: 'Bd black', var(--sans); }
+  .bd-l.is-red { margin-left: auto; color: #c9261d; font-family: 'Bd red', var(--sans); --r: 0.9deg; }
+  .bd-l.is-red p { font-size: 1.24em; }
+  .bd-l.is-blue { color: #1c52b8; font-family: 'Bd blue', var(--sans); }
+  .bd-l.is-green { margin-left: 7%; color: #17794a; font-family: 'Bd green', var(--sans); font-weight: 700; --r: -1deg; }
+  .bd-l.is-purple { margin-left: auto; color: #7a2fa6; font-family: 'Bd purple', var(--sans); --r: -0.8deg; }
+  .bd-l.is-brown { margin-left: 4%; color: #7b4a1e; font-family: 'Bd brown', var(--sans); --r: 1.2deg; }
+  .bd-l.is-pencil { margin-left: 3%; padding: 10px 16px 12px; background: #d9ecf5; color: #333a3f; font-family: 'Bd pencil', var(--sans); --r: 0.6deg; }
+  .bd-l p > span { display: block; }
+  .bd-l p > .bd-sign { display: inline-block; }
+  .bd-count { font-size: 1.3em; line-height: 1.5; }
+  .bd-count b { display: inline-block; min-width: 1.3em; font-weight: 400; font-size: 1.35em; line-height: 1.3; text-align: center; }
+  .bd-count .is-ringed { border: 2.5px solid currentColor; border-radius: 52% 48% 55% 45% / 46% 55% 45% 54%; rotate: -4deg; }
+  .bd-when { padding-top: 18px; font: 600 1rem/1.6 var(--sans); color: #44504d; }
+  .bd-day ~ .bd-when, [data-bd-days]:not(:empty) + .bd-when { border-top: 2px solid #dbe3e1; }
+  @media (min-width: 1000px) {
+    .bd-hall { grid-template-columns: 260px minmax(0, 720px); gap: 64px; }
+    .bd-lift { display: block; position: sticky; top: 76px; align-self: start; overflow: hidden; }
+    .bd-lift svg { display: block; width: 100%; height: auto; max-height: calc(100svh - 120px); }
+    .bd-door { transition: translate 1.1s ease-in-out; }
+    .bd-lift.is-open .is-left { translate: -82px 0; }
+    .bd-lift.is-open .is-right { translate: 82px 0; }
+    .bd-lintel li { width: 30px; height: 30px; line-height: 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bd-door, .bd-lintel li { transition: none; } }
+</style>

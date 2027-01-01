@@ -32,4 +32,10 @@ export const WAYS = {
   takoage: { file: "game.js", code: "open(DAYS-1,7); D.work.parts.forEach((q,k)=>{ const l=letter(q,force); paths[k]=l.tehon.map(a=>[a[0],a[1]]); strokes[k]=thin(l.tehon.map(a=>[a[0],a[1],6,0])); marks[k]={score:k?23:31,read:q.c}; }); F=fitIn(D.work,strokes); n=D.work.parts.length-1; setPhase('read'); finish();" }, // low score
   'yofuke-oden': { file: "index.html", before: "    </script>\n  </body>", code: "startGame(); S.yen=0; S.served=0; S.peaks=0; S.endReason='lanterns'; finishNight('lanterns');" }, // loss
   yomawari: { file: "game.js", code: "set(2, 3); $('sheet').hidden = true; let n = 0, last = 0; while (!w.over && n++ < 100000) { step(w, DT); if (w.t - last > 9) { clap(w); last = w.t; } w.events.length = 0; } finish();" }, // loss
+  'mou-nai-mise': { file: "game.js", code: "begin(true); await wait(300); run.at = STREETS.length - 1; run.side = []; run.wrong = 0; run.asked = 0; finish(); await wait(2000);" }, // the other result
+  'moto-wa': { file: "game.js", code: "enter(ROOMS.length - 1); await wait(300); n = 0; build(); miss = 0; found();" }, // the other result
+  'sekigae': { file: "game.js", before: "K.publishRecord();\n})();", code: "startDaily(); game.results=[{m:0,h:0,t:41},{m:0,h:0,t:68}]; game.idx=2; startPuzzle(dailyPuzzle(2)); cur.pos=cur.puzzle.solution.slice(); cur.misses=0; cur.hints=0; cur.elapsed=93000; solved();" }, // the other result
+  'super-sniper': { file: "game.js", code: "begin(SCENES[1]); await wait(300); g.found = g.s.words.map((w) => w.id); g.hints = 0; g.wrong = 0; found(g.s.last.id); await wait(5000);" }, // the other result
+  'tape-no-hashi': { file: "game.js", code: "newRun(); next(0); await wait(300); run.sec = 92.3; run.waste = 41; run.folded = 9; at = JOBS.length - 1; finish();" }, // the other result
+  'yuki-no-ashiato': { file: "game.js", code: "const date=jstYmd(); game={mode:'daily',date,idx:2,results:[{t:35,m:0,h:0},{t:58,m:0,h:0}],replay:false}; begin(dailyPuzzle(date,2)); cur.order=cur.puzzle.order.slice(); cur.set=cur.order.length; cur.ms=91000; decide(); skip(); await wait(900); skip();" }, // the other result
 };

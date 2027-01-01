@@ -21,6 +21,7 @@ import RoboStory from '../../components/RoboStory.astro';
 import FuriganaStory from '../../components/FuriganaStory.astro';
 import KetsuatsuStory from '../../components/KetsuatsuStory.astro';
 import TechoStory from '../../components/TechoStory.astro';
+import BoardStory from '../../components/BoardStory.astro';
 import ChakushinStory from '../../components/ChakushinStory.astro';
 import EmaStory from '../../components/EmaStory.astro';
 import SeatStory from '../../components/SeatStory.astro';
@@ -49,9 +50,9 @@ interface Props {
 }
 
 const { story, all } = Astro.props;
-const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly, pictures, shrink, stairs, pillar, pad, guide, relay, cross, plans, onair, crowd, flyer, interp, treaty, robo, seats, shogi, furigana, ketsuatsu, chakushin, ema, techo } = story.data;
+const { title, description, genre, publishedAt, aiTools, series, episode, undecided, decided, afterword, nextAt, hourly, pictures, shrink, stairs, pillar, pad, guide, relay, cross, plans, onair, crowd, flyer, interp, treaty, robo, seats, shogi, furigana, ketsuatsu, chakushin, ema, techo, board } = story.data;
 /** These stand under the sheet, from edge to edge, in colours of their own. */
-const below = relay || crowd || flyer || interp || treaty || robo || seats || shogi || furigana || ketsuatsu || chakushin || ema || techo;
+const below = relay || crowd || flyer || interp || treaty || robo || seats || shogi || furigana || ketsuatsu || chakushin || ema || techo || board;
 const nextNote = nextAt ? nextEpisodeNote(nextAt, new Date(), `第${(episode ?? 1) + 1}話`) : undefined;
 const { Content } = await render(story);
 const base = import.meta.env.BASE_URL;
@@ -96,7 +97,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
         <h1 class="story-title">{titleParts(title).map((part) => <span style="display:inline-block">{part}</span>)}</h1>
         {hook && <p class="story-hook">{hook}</p>}
         <p class="story-meta">
-          {relay ? relayOver ? <>全<span class="num">{amount}</span>・元日の0時に終わりました</> : <>いま <span class="num">{amount}</span>・元日の0時まで</> : techo ? <>はじめからでも<span class="num">3</span>分・<span class="num">1</span>月<span class="num">31</span>日まで続きます</> : <><span class="num">{minutes}</span>分で読めます・{amount}</>}
+          {relay ? relayOver ? <>全<span class="num">{amount}</span>・元日の0時に終わりました</> : <>いま <span class="num">{amount}</span>・元日の0時まで</> : techo ? <>はじめからでも<span class="num">3</span>分・<span class="num">1</span>月<span class="num">31</span>日まで続きます</> : board ? <><span class="num">2</span>月<span class="num">1</span>日から<span class="num">28</span>日まで、毎日ふえます</> : <><span class="num">{minutes}</span>分で読めます・{amount}</>}
         </p>
         {asBook && <button type="button" class="btn btn-hi bw-open" data-book data-end={endMark(story.data)} hidden>本をひらく</button>}
         {!asBook && <a class="btn btn-hi bw-start" href="#hajime" data-start>{pictures ? '見はじめる' : '読みはじめる'}</a>}
@@ -141,7 +142,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   }
 
   <div id="hajime"></div>
-  <article class:list={['paper', { 'is-pictures': pictures, 'is-stairs': stairs, 'is-pillar': pillar || pad || guide || cross || plans || onair || below }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined} data-own-place={shrink || stairs || cross || relay || ema || techo ? '' : undefined} data-under={below ? '' : undefined} style={`--g: ${ground}`}>
+  <article class:list={['paper', { 'is-pictures': pictures, 'is-stairs': stairs, 'is-pillar': pillar || pad || guide || cross || plans || onair || below }]} id="paper" data-story-id={story.id} data-hourly={hourly ? '' : undefined} data-own-place={shrink || stairs || cross || relay || ema || techo || board ? '' : undefined} data-under={below ? '' : undefined} style={`--g: ${ground}`}>
     <div class="paper-scroll" id="paper-scroll">
       {pictures ? (
         <ol class="story-pictures">
@@ -191,6 +192,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
   {furigana && <FuriganaStory body={story.body ?? ''} />}
   {ketsuatsu && <KetsuatsuStory body={story.body ?? ''} />}
   {techo && <TechoStory />}
+  {board && <BoardStory />}
   {chakushin && <ChakushinStory body={story.body ?? ''} />}
   {ema && <EmaStory body={story.body ?? ''} id={story.id} />}
   {shrink && <ShrinkStory {...shrink} />}
@@ -382,7 +384,7 @@ const dateLabel = publishedAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Toky
     if (!paper) return;
     const scroller = document.getElementById('paper-scroll');
     // A story with a form of its own stands under the sheet, and the sheet is empty.
-    const under = 'under' in paper.dataset ? document.querySelector<HTMLElement>('.relay, .crowd, .flyers, .interp, .treaty, .robo, .seats, .shogi, .furi, .ketsu, .chaku, .emas') : null;
+    const under = 'under' in paper.dataset ? document.querySelector<HTMLElement>('.relay, .crowd, .flyers, .interp, .treaty, .robo, .seats, .shogi, .furi, .ketsu, .chaku, .emas, .board') : null;
     const sheet = under ?? paper;
     const verticalBtn = document.querySelector<HTMLButtonElement>('[data-toggle="vertical"]');
     const SIZES = [0.92, 1, 1.1, 1.22];

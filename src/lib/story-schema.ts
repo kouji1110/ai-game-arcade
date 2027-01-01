@@ -97,6 +97,8 @@ export const storySchema = z.object({
   ema: z.boolean().default(false),
   /** 「とくになし、2冊め」: a notebook written day by day in real time (`src/lib/techo.ts`); the body holds only its first days. */
   techo: z.boolean().default(false),
+  /** 「本日、止まった回数」: a white board written day by day in real time (`src/lib/board.ts`); the body holds only what hangs there from the start. */
+  board: z.boolean().default(false),
   draft: z.boolean().default(false),
 });
 

@@ -52,7 +52,7 @@ export function readingMinutes(chars: number): number {
 export const wordsOf = (d: { onair?: boolean; flyer?: boolean; interp?: boolean; treaty?: boolean; robo?: boolean; seats?: boolean; shogi?: boolean; furigana?: boolean; ketsuatsu?: boolean; chakushin?: boolean; ema?: boolean }): ((body: string) => string) =>
   d.onair ? onAirText : d.flyer ? flyerText : d.interp ? interpText : d.treaty ? treatyText : d.robo ? roboText : d.seats ? seatsText : d.shogi ? shogiText : d.furigana ? furiganaText : d.ketsuatsu ? ketsuatsuText : d.chakushin ? chakushinText : d.ema ? emaText : (body) => body;
 
-export function storyLength(story: { body?: string; data: { pad?: boolean; relay?: boolean; cross?: boolean; plans?: boolean; onair?: boolean; flyer?: boolean; interp?: boolean; treaty?: boolean; robo?: boolean; seats?: boolean; shogi?: boolean; furigana?: boolean; ketsuatsu?: boolean; chakushin?: boolean; ema?: boolean; techo?: boolean; pictures?: readonly string[]; shrink?: { gone: readonly number[] }; stairs?: unknown } }): { minutes: number; amount: string } {
+export function storyLength(story: { body?: string; data: { pad?: boolean; relay?: boolean; cross?: boolean; plans?: boolean; onair?: boolean; flyer?: boolean; interp?: boolean; treaty?: boolean; robo?: boolean; seats?: boolean; shogi?: boolean; furigana?: boolean; ketsuatsu?: boolean; chakushin?: boolean; ema?: boolean; techo?: boolean; board?: boolean; pictures?: readonly string[]; shrink?: { gone: readonly number[] }; stairs?: unknown } }): { minutes: number; amount: string } {
   const pictures = story.data.pictures?.length;
   if (pictures) return { minutes: Math.max(1, Math.round((pictures * 9) / 60)), amount: `絵${pictures}枚` };
   // Read as many times as it has lines, a little slower than prose.
@@ -75,6 +75,7 @@ export function storyLength(story: { body?: string; data: { pad?: boolean; relay
   if (moves) return { minutes: Math.max(1, Math.round((moves * 14) / 60)), amount: `正月${moves}回` };
   // The body holds only its first days; the whole notebook is 42.
   if (story.data.techo) return { minutes: 3, amount: '42日ぶん' };
+  if (story.data.board) return { minutes: 6, amount: '28日ぶん' };
   // Every letter is read twice: as it is printed, and as she hears it.
   const letters = story.data.furigana && (story.body ?? '').split(/^## /m).length - 1;
   if (letters) return { minutes: Math.max(1, Math.round((letters * 30) / 60)), amount: `おたより${letters}通` };

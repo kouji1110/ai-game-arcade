@@ -33,7 +33,7 @@
 - A story in the seating plans of a wedding (「木戸さんの席」, 第468回): `seats: true`, `## 第N稿　<day>　<how long>`, `来た人: `, `<who>: `, `名前: ` a card written anew, `直し: 木戸 → 新郎友人3` who moves where (`src/lib/seats.ts`, `SeatStory.astro`). The plan is worked out from these lines, so nothing has to be changed twice; whoever moves walks there when the plan comes into the window. The planner never remarks on anything, and no page or summary says who ends up where. Since 第640回 four plans of the day itself follow the nine drafts (`## 13時40分　10月25日　ごあいさつ`, no `来た人`), and `直し: 全員 → 集合写真` carries everybody but 木戸 to the door (no red lines, two tables cleared away). He says 「どこでもいいです」 (also when the bride asks whether he is glad to sit beside her: that answer is why she leaves) and 「ここがいいです」 twice, and only his last words say why (the chair): `tests/seats.test.ts` keeps that, the count of 33 and that no card covers another.
 - A story that grows by one line every three hours (「三時間おきに生きています」): `relay: true`, `src/lib/relay.ts` (each line sealed over the one before: `tests/relay.test.ts` fails when an old one is touched), `RelayStory.astro`. A slot nobody wrote in is shown as 「知らせがありませんでした」.
 
-- The next serial in real time (1 to 28 February 2027) is only an idea so far, with its secret: `stories-yohou.md`. Decide by 15 January; show testers the first week only.
+- The next serial in real time (1 February to 1 March 2027), 「本日、止まった回数」, is written and stands as a draft (`board: true`, `src/lib/board.ts`): its secrets, and what is left to do before 25 January, are in `stories-yohou.md`.
 
 ## 小説を、持ち帰る (`/stories/hon/`)
 
