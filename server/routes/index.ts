@@ -1,5 +1,6 @@
 import type { ApiRoute } from '../api.ts';
 import { ateteRoute } from './atete.ts';
+import { countsRoute } from './counts.ts';
 import { gameSlugsFromFile, hereRoute } from './here.ts';
 import { kaneRoute } from './kane.ts';
 import { kumaRoute } from './kuma.ts';
@@ -23,6 +24,7 @@ export const routes: readonly ApiRoute[] = [
   solvesRoute(dailySlugsFromFile(staticRoot)),
   hereRoute(gameSlugsFromFile(staticRoot)),
   ateteRoute(),
+  countsRoute(),
   kaneRoute(),
   shinbunRoute(),
   kumaRoute(),

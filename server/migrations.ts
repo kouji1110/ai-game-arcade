@@ -101,4 +101,14 @@ export const migrations: readonly Migration[] = [
       primary key (day, voter)
     )`,
   },
+  {
+    // How often the site was opened: three totals per Japan date (the owner allowed it on 2027-01-02). No page, no time, no id.
+    id: '009-visit-days',
+    sql: `create table visit_days (
+      day text not null,
+      kind text not null check (kind in ('open', 'touch', 'second')),
+      n integer not null default 0,
+      primary key (day, kind)
+    )`,
+  },
 ];

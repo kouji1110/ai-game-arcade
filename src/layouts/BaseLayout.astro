@@ -185,6 +185,7 @@ const data = noindex ? [] : pageData({ site: Astro.site!.href, siteName: SITE_NA
       import { keepStyleOrder } from '../lib/page-styles';
       import { MACHI_KEY, addBeen, parseBeen } from '../lib/machi-been';
       import { hallNews } from '../lib/radio/hall/times';
+      import { countVisit } from '../lib/visit-count';
 
       // Lines that turn between phrases, where the browser does not know how to (Safari).
       if (!CSS.supports('word-break', 'auto-phrase') && 'Segmenter' in Intl)
@@ -198,6 +199,11 @@ const data = noindex ? [] : pageData({ site: Astro.site!.href, siteName: SITE_NA
       if (!w.__agaFocusMain) {
         w.__agaFocusMain = true;
         keepStyleOrder();
+        // Three totals a day, without who or where (said on the about page).
+        const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+        countVisit(document, { type: nav?.type ?? 'navigate', referrer: document.referrer, origin: location.origin, driven: navigator.webdriver }, (kind) => {
+          void fetch(`${import.meta.env.BASE_URL}api/counts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind }), keepalive: true }).catch(() => undefined);
+        });
         document.addEventListener('astro:after-swap', () => {
           if (!location.hash) document.getElementById('main')?.focus({ preventScroll: true });
         });
