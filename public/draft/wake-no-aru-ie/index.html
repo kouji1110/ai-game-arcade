@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>わけのある家</title>
+<style>
+html,body{margin:0;height:100%;background:#26201c}
+svg{display:block;width:100%;height:100%;font-family:'Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+[data-thing]{cursor:pointer;outline:none}
+[data-thing]:focus-visible .hit{stroke:#fff;stroke-width:6}
+.hit{fill:transparent}
+.new{animation:come .5s ease-out;transform-box:fill-box;transform-origin:center}
+.no{animation:no .3s}
+@keyframes come{0%{transform:translateY(-16px)}60%{transform:translateY(5px)}}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#room{transition:opacity .22s}
+#room.away{opacity:0}
+.breath{animation:breath 4s infinite ease-in-out;transform-box:fill-box;transform-origin:bottom}
+@keyframes breath{50%{transform:scaleY(1.035)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 800 1000" role="group" aria-label="わけのある家">
+  <g id="room"></g>
+  <rect y="840" width="800" height="160" fill="#26201c"/>
+  <g aria-live="polite"><text id="date" x="36" y="894" font-size="30" font-weight="700" fill="#f0c9a0"></text>
+  <text id="line" x="36" y="952" font-size="36" font-weight="700" fill="#fff"></text></g>
+  <g id="ask" pointer-events="none"><path d="M236 246h128q24 0 24 24v24q0 24-24 24H270l-34 22 4-22q-28 0-28-24v-24q0-24 24-24Z" fill="#fff"/><text x="300" y="293" font-size="32" font-weight="700" text-anchor="middle" fill="#26201c">なんで？</text>
+  <text x="764" y="893" font-size="26" text-anchor="end" fill="#fff">押すと、そうなった日へ戻ります</text></g>
+  <g id="back" role="button" tabindex="0" data-back style="cursor:pointer"><rect x="560" y="850" width="220" height="64" rx="32" fill="#fff"/><text x="670" y="893" font-size="28" font-weight="700" text-anchor="middle" fill="#26201c">22日へもどる</text></g>
+</svg>
+<script type="module">
+import { THINGS, FIRST, LAST, stateOn, behind, lineOn, QUIET } from './days.js';
+const INK='#26201c', BLUE='#2f6fb0', RED='#c8402f';
+const p=(d,f,more='')=>`<path d="${d}" fill="${f}" ${more}/>`;
+const l=(d,c=INK,w=6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const r=(x,y,w,h,f,rx=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
+const hit=(x,y,w,h)=>`<rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/>`;
+/** A mitten with its cuff at the top, 62 wide and 84 tall. */
+const mitten=(x,y,c,cuff,turn='')=>`<g transform="translate(${x} ${y}) ${turn}">${p('M8 18h42v38q0 26-21 26T8 56Z',c)}${p('M46 30q20-2 18 14-2 12-20 12Z',c)}${r(4,2,50,20,cuff,6)}</g>`;
+const ball=(x,y,s)=>`<circle cx="${x}" cy="${y}" r="${s}" fill="${RED}"/>`+l(`M${x-s*.6} ${y-s*.4}q${s*.7} ${s*.2} ${s*1.1} ${s*1}M${x-s*.2} ${y-s*.8}q${s*.9} ${s*.4} ${s*.9} ${s*1.1}`,'#e9806f',4);
+/** The cat is black and white with a short tail and has never been sorry. */
+const asleep=(x,y)=>`<g transform="translate(${x} ${y})"><g class="breath">${p('M0 60q0-52 62-52t66 52Z',INK)}${p('M92 60q2-22 22-22t14 22Z','#fff')}</g>${p('M-14 60q-14-36 4-46l10 10h14l10-10q14 14 4 46Z',INK)}${p('M-4 60q-4-20 10-24 14 6 10 24Z','#fff')}${l('M-8 36q5 5 9 0M12 36q5 5 9 0','#fff',3)}</g>`;
+const sitting=(x,y,look)=>`<g transform="translate(${x} ${y})">${p('M4 130q-6-66 28-76h12q34 14 30 76Z',INK)}${p('M28 130q-6-50 11-58 18 10 12 58Z','#fff')}${p('M6 58Q-2 24 8 4l16 14h26L66 4q10 24 2 54-30 22-62 0Z',INK)}${p('M28 62q-2-18 9-24 12 6 10 24-10 6-19 0Z','#fff')}<circle cx="24" cy="38" r="8" fill="#e8c65a"/><circle cx="52" cy="38" r="8" fill="#e8c65a"/><circle cx="${24+look}" cy="38" r="4" fill="${INK}"/><circle cx="${52+look}" cy="38" r="4" fill="${INK}"/>${l('M74 124q34 4 30-26',INK,13)}</g>`;
+const basket=(x,y)=>ball(x+38,y+4,24)+ball(x+78,y+2,26)+p(`M${x} ${y+8}h118l-14 62H${x+14}Z`,'#b98546')+l(`M${x+6} ${y+28}h106M${x+10} ${y+48}h98`,'#8a5c2a',5);
+const chair=(x,y)=>r(x+4,y,12,206,'#33577a')+r(x+88,y,12,206,'#33577a')+r(x,y+10,104,18,'#33577a',6)+r(x,y+46,104,14,'#33577a',5)+r(x-6,y+104,116,20,'#3f6a92',6);
+
+const DRAW={
+  chawan:{sill:()=>p('M122 366h84l-10 56h-64Z','#e9e2d2')+p('M166 366l10 14 12-14Z','#3a2a20')+r(140,418,48,10,'#cfc5b0',4)+l('M128 388h72','#4b7d93',5)+hit(108,340,112,96)},
+  migi:{hung:()=>l('M268 470v12',INK,7)+mitten(238,470,BLUE,'#1f4f82')+hit(222,452,94,120)},
+  ao:{hung:()=>l('M378 476v12',INK,7)+mitten(348,478,BLUE,'#1f4f82')+hit(330,458,94,122),
+    under:()=>mitten(590,806,BLUE,'#1f4f82','rotate(-84) scale(.72)')+hit(560,738,110,76),
+    found:()=>mitten(480,820,BLUE,'#1f4f82','rotate(-78)')+l('M500 760l-14-18M530 748l-2-24M560 760l14-18','#f3e6c8',5)+hit(466,738,120,92)},
+  denkyu:{on:()=>l('M400 0v96',INK,5)+`<circle cx="400" cy="158" r="120" fill="#fff3c4" opacity=".34"/>`+p('M330 158q6-62 70-62t70 62Z','#a8452f')+`<circle cx="400" cy="166" r="21" fill="#fff8dc"/>`+hit(326,70,148,130),
+    off:()=>l('M400 0v96',INK,5)+p('M330 158q6-62 70-62t70 62Z','#a8452f')+`<circle cx="400" cy="166" r="21" fill="#5c5a58"/>`+hit(326,70,148,130)},
+  isu:{table:()=>chair(330,566)+hit(318,560,120,110),shelf:()=>chair(498,584)+hit(484,576,130,220)},
+  neko:{stove:()=>asleep(222,764)+hit(194,760,172,74),sly:()=>sitting(438,682,8)+hit(426,676,126,140),
+    shelf:()=>asleep(632,222)+hit(604,216,170,76),floor:()=>sitting(236,682,8)+hit(224,676,126,144)},
+  kago:{top:()=>basket(634,212)+hit(624,180,140,106),
+    fallen:()=>`<g transform="translate(424 818) rotate(-90)">${p('M0 8h118l-14 62H14Z','#b98546')}${l('M6 28h106M10 48h98','#8a5c2a',5)}</g>`+l('M440 790q-40 40-70-6t-60 34q-20 20-120-6',RED,5)+ball(420,790,26)+ball(352,806,20)+hit(326,694,166,134),
+    table:()=>`<g transform="translate(300 424) scale(.8)">${basket(0,200)}</g>`+hit(292,566,112,82)},
+  aka:{knit:()=>mitten(176,590,RED,'#8f2a1f','scale(.9)')+l('M166 604l92-26M172 584l84 32','#f3e6c8',6)+hit(152,566,124,92),
+    hung:()=>l('M378 476v12',INK,7)+mitten(348,478,RED,'#8f2a1f')+hit(330,458,94,122),
+    cup:()=>`<g transform="translate(216 396) rotate(180) scale(1.75 1.1)">${p('M8 18h42v38q0 26-21 26T8 56Z',RED)}${p('M46 30q20-2 18 14-2 12-20 12Z',RED)}${r(4,2,50,20,'#8f2a1f',6)}</g>`+hit(90,300,150,138)},
+  houki:{out:()=>l('M640 560L596 754','#c98b4b',12)+p('M572 744l52 12 2 72-88-20Z','#e0b65c')+l('M562 800l18-44M584 808l10-48M606 814l2-50','#a87d2c',4)+hit(560,548,100,186),gone:()=>''},
+};
+const ORDER=['chawan','denkyu','kago','ao','migi','isu','neko','aka','houki'];
+const room=document.getElementById('room');
+function picture(day,fresh){
+  const has=(id,as)=>stateOn(id,day)?.as===as;
+  const draw=(id)=>{const st=stateOn(id,day);if(!st||st.as==='gone')return'';return`<g data-thing="${id}" role="button" tabindex="0" aria-label="${THINGS[id].name}"><g class="${fresh&&st.day===day?'new':''}">${DRAW[id][st.as]()}</g></g>`};
+  const wall=r(0,0,800,640,'#8fae9f')+r(0,640,800,200,'#9a6242')+l('M0 690h800M0 750h800M150 640v50M520 690v60M260 750v90M700 750v90','#7d4b30',4);
+  const win=r(60,90,250,336,'#f3e6c8')+r(78,108,214,300,'#4a6f95')+p('M78 340q60-30 110-8t104-6v82H78Z','#eef3f5')+l('M232 336v-90M232 290l-26-26M232 276l24-24','#33424f',8)+p('M196 262q10-12 22 0ZM238 250q12-12 26 0Z','#eef3f5')+r(178,108,14,300,'#f3e6c8')+r(78,236,214,14,'#f3e6c8')+r(40,424,290,20,'#f3e6c8',4);
+  const shelf=r(596,284,176,470,'#6b3f2a',4)+r(612,304,144,120,'#4a2a1c')+r(612,440,144,120,'#4a2a1c')+r(612,576,144,160,'#835036')+`<circle cx="636" cy="656" r="8" fill="#e0b65c"/>`+r(604,754,18,44,'#4a2a1c')+r(746,754,18,44,'#4a2a1c')+r(622,754,124,40,'#2c1a12')+
+    [0,1,2,3].map((i)=>`<circle cx="${640+i*30}" cy="${404}" r="18" fill="${['#e9e2d2','#4b7d93','#e9e2d2','#c98b4b'][i]}"/>`).join('')+[0,1,2,3,4].map((i)=>r(622+i*25,470+(i%2)*12,20,90-(i%2)*12,['#a8452f','#e0b65c','#33577a','#e9e2d2','#5d7f58'][i])).join('');
+  const stove=r(40,620,104,150,'#3a3a3c',10)+r(56,646,72,70,'#e9783a',6)+l('M66 668h52M66 690h52','#ffd28a',6)+r(50,770,16,26,INK)+r(118,770,16,26,INK)+p('M66 620l6-34h40l6 34Z','#b9bdb9')+l('M112 596q20-4 18 16','#b9bdb9',7);
+  const rope=l('M196 462Q400 490 596 440','#f3e6c8',5);
+  const table=p('M156 646h290v20H156Z','#c98b4b')+r(174,666,16,140,'#a86d35')+r(412,666,16,140,'#a86d35');
+  const before=['chawan','denkyu'],atBack=has('kago','top')?['kago']:[];
+  const catUp=has('neko','shelf'),chairIn=has('isu','table');
+  let out=wall+win+before.map(draw).join('')+rope+draw('migi')+(has('ao','hung')?draw('ao'):'')+(has('aka','hung')||has('aka','cup')?draw('aka'):'')+shelf+atBack.map(draw).join('')+(catUp?draw('neko'):'')+stove;
+  if(chairIn)out+=draw('isu');
+  out+=table+(has('kago','table')?draw('kago'):'')+(has('aka','knit')?draw('aka'):'')+(chairIn?'':draw('isu'))+(has('ao','under')?draw('ao'):'');
+  out+=draw('houki')+(has('kago','fallen')?draw('kago'):'')+(catUp?'':draw('neko'))+(has('ao','found')?draw('ao'):'');
+  if(has('denkyu','off'))out+='<path d="M0 0h800v840H0ZM78 108v300h214V108Z" fill="#141a33" opacity=".62" fill-rule="evenodd" pointer-events="none"/>';
+  return out;
+}
+let day=Number(new URLSearchParams(location.search).get('day'))||LAST;
+day=Math.min(LAST,Math.max(FIRST,day));
+const date=document.getElementById('date'),line=document.getElementById('line'),back=document.getElementById('back');
+function show(fresh){room.innerHTML=picture(day,fresh);date.textContent=`1月${day}日`;line.textContent=lineOn(day);back.style.display=day===LAST?'none':'';document.getElementById('ask').style.display=day===LAST?'':'none'}
+function go(to){day=to;room.classList.add('away');setTimeout(()=>{show(true);room.classList.remove('away')},220)}
+function press(g){
+  if(g.dataset.back!==undefined)return go(LAST);
+  const id=g.dataset.thing,to=behind(id,day);
+  if(to!==null&&to!==day)return go(to);
+  const now=stateOn(id,day);
+  line.textContent=QUIET[`${id} ${now.as}`]??`${THINGS[id].name}は、前からここにある。`;
+  const a=g.firstElementChild;a.classList.remove('no','new');void a.getBoundingClientRect();a.classList.add('no');
+}
+document.addEventListener('click',(e)=>{const g=e.target.closest('[data-thing],[data-back]');if(g)press(g)});
+document.addEventListener('keydown',(e)=>{const g=e.target.closest?.('[data-thing],[data-back]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();press(g)}});
+show(false);
+</script>
+</body>
+</html>

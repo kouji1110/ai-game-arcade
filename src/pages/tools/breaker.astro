@@ -5,6 +5,7 @@ import ToolSheet from '../../components/ToolSheet.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 import { CONTRACTS, DEVICES, ROOMS, SCENES } from '../../lib/breaker';
+import { NEEDS_LABEL, STANDING, USABLE } from '../../lib/breaker-paper';
 import { PEOPLE, WALLS, thing } from '../../lib/breaker-art';
 
 const tool = TOOLS.find((t) => t.slug === 'breaker')!;
@@ -59,6 +60,7 @@ const first = SCENES[0]!;
         </div>
         <button type="button" data-bk-order>使いたいものから順番を出す</button>
         <label class="bk-own"><input type="checkbox" data-bk-own />レンジだけ専用の回路（分電盤に「レンジ」のスイッチがある家）</label>
+        <a class="bk-label" href="#bk-kami">冷蔵庫に貼る紙を作る</a>
         <a class="bk-label" href="#bk-uchi">家電の数字をうちのものにする</a>
       </div>
     </section>
@@ -76,6 +78,36 @@ const first = SCENES[0]!;
         <h3>使いたいもの</h3>
         <ul data-bk-jobs></ul>
         <button type="button" data-bk-home>家にもどる</button>
+      </div>
+    </section>
+
+    <section class="bk-door" id="bk-kami" aria-labelledby="bk-kami-title">
+      <div>
+        <h2 id="bk-kami-title">冷蔵庫に貼る紙</h2>
+        <p>うちでいっしょに使えないものが、A4の紙1枚になります。</p>
+        <fieldset>
+          <legend>うちの契約</legend>
+          <div class="bk-has">{CONTRACTS.map((a) => <button type="button" data-bk-amp={a} aria-pressed={a === first.amp ? 'true' : 'false'}>{a}A</button>)}</div>
+        </fieldset>
+        {[
+          { title: 'いつもついているもの', from: STANDING, on: ['eakon', 'tv'] },
+          { title: 'うちで使うもの', from: USABLE, on: ['range', 'kettle', 'suihan', 'dryer'] },
+        ].map((g) => (
+          <fieldset>
+            <legend>{g.title}</legend>
+            <div class="bk-has">{g.from.map((d) => <button type="button" data-bk-has={d.id} aria-pressed={g.on.includes(d.id) ? 'true' : 'false'} hidden={NEEDS_LABEL.includes(d.id)}>{d.full ?? d.name}</button>)}</div>
+          </fieldset>
+        ))}
+        <p data-bk-without>{DEVICES.filter((d) => NEEDS_LABEL.includes(d.id)).map((d) => d.full ?? d.name).join('・')}は、<a href="#bk-uchi">ラベルの数字</a>を入れるとえらべます。</p>
+      </div>
+      <div class="bk-hang">
+        <img data-bk-sheet width="840" height="1170" alt="" hidden />
+        <p class="bk-none" data-bk-none hidden></p>
+        <div class="bk-out" data-bk-out hidden>
+          <button type="button" class="bk-go" data-bk-print>印刷する</button>
+          <button type="button" data-bk-pdf>PDFで保存</button>
+        </div>
+        <p role="status" data-bk-told></p>
       </div>
     </section>
 
@@ -107,7 +139,7 @@ const first = SCENES[0]!;
       <p>毎月の検針票か、電力会社のマイページに「ご契約 30A」のように出ています。分電盤のいちばん左の大きなスイッチに書いてある家もあります。</p>
       <p>関西・中国・四国・沖縄の電力会社には、アンペアで決める契約がないのがふつうです。分電盤のいちばん大きいスイッチに書いてある数字で試してください。</p>
       <h2>気をつけること</h2>
-      <p>家電の数字は、入れるまではよくある大きさの目安です。ラベルの「W」を100で割ると「A」になります。1200Wなら12Aです。合計には、照明やルーターのぶんとして1.5Aを足してあります。エアコンは動きはじめだけ、この3倍ほど使うことがあります。</p>
+      <p>家電の数字は、入れるまではよくある大きさの目安です（レンジ・炊飯器・アイロン・掃除機・乾燥機・冷蔵庫・テレビは東京電力、ドライヤーはソフトバンクでんき、ストーブとこたつはエネチェンジが出している目安と同じくらい。2027年1月2日に検索で確かめました。ケトルは1200Wのもの）。ラベルの「W」を100で割ると「A」になります。1200Wなら12Aです。合計には、照明やルーターのぶんとして1.5Aを足してあります。エアコンは動きはじめだけ、この3倍ほど使うことがあります。</p>
       <p>少しこえただけなら、何分かもつこともあります。もったから大丈夫、ではありません。延長コードは、つないだもの全部で15A（1500W）までです。</p>
       <p>何も足していないのに落ちるとき、上げてもすぐ落ちるときは、使いすぎではなく漏電かもしれません。上げ直さずに、電力会社か電気工事の店に見てもらってください。</p>
       <p>えらんだアンペアと入れた家電の数字を、このブラウザだけが覚えます。どこにも送りません。このツールは{tool.aiTools.join('と')}が作りました。</p>
@@ -127,4 +159,5 @@ const first = SCENES[0]!;
 <style is:global>
   @import '../../styles/tools.css';
   @import '../../styles/tools-breaker.css';
+  @import '../../styles/tools-breaker-paper.css';
 </style>

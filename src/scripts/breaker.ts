@@ -1,5 +1,6 @@
 /** いま押したらブレーカーは落ちる？ (/tools/breaker/). Sums: src/lib/breaker.ts; pictures: src/lib/breaker-art.ts. */
 import { CONTRACTS, DEVICES, ROOMS, ROOM_AMP, roomLoad, SCENES, cue, deviceOf, minutes, names, plan, planText, sooner, stopOne, total, trip, wattsOf, ampOf, ownOf, type House, type Plan, type Room, type Trip } from '../lib/breaker';
+import { initPaper } from './breaker-paper';
 
 const KEY = 'tool:breaker:amp';
 /** Watts off the labels at home, by device. */
@@ -32,6 +33,7 @@ export function initBreaker(signal: AbortSignal): void {
   const inAmps = () => { house.own = Object.fromEntries(Object.entries(watts).map(([id, w]) => [id, Math.round(w / 10) / 10])); };
   inAmps();
   const on = new Set<string>(SCENES[0]!.on);
+  const paper = initPaper(root, house, signal);
   let last = '';
   let dark: Trip | null = null;
   let jobs: { id: string; min: number }[] = [];
@@ -103,6 +105,7 @@ export function initBreaker(signal: AbortSignal): void {
   function check() {
     dark = trip(on, house);
     draw();
+    paper();
   }
 
   function up() {
