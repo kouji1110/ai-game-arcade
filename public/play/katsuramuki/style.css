@@ -1,0 +1,270 @@
+/* 菜っ葉の緑と、大根の白。赤は郵便ポストの赤 */
+:root {
+  --leaf: #1f4a38;
+  --white: #f7f4e6;
+  --ink: #1d2420;
+  --red: #d8432f;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--leaf);
+  color: var(--white);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body {
+  word-break: auto-phrase;
+  --ph: 1;
+}
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+#app,
+#play,
+#title {
+  position: absolute;
+  inset: 0;
+}
+#title.poster {
+  --world: #1f4a38;
+  --world-ink: #f7f4e6;
+  --world-soft: rgba(247, 244, 230, 0.14);
+  --btn: #d8432f;
+  --btn-ink: #fff;
+  --btn-r: 8px;
+}
+#play {
+  display: none;
+}
+#app[data-screen='play'] #play {
+  display: block;
+}
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  cursor: pointer;
+}
+#view:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+}
+#bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: max(6px, env(safe-area-inset-top, 0px)) 8px 0;
+  pointer-events: none;
+}
+.icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  background: var(--leaf);
+  pointer-events: auto;
+}
+.icon svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+.icon[aria-pressed='true'] .off,
+.icon[aria-pressed='false'] .on {
+  display: none;
+}
+button:focus-visible {
+  outline: 3px solid #14181a;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #fff;
+}
+#count {
+  margin: 0;
+  flex: 1;
+  height: 46px;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  padding-left: 8px;
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 0 3px var(--ink), 0 1px 8px var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+#long {
+  font-size: 38px;
+  line-height: 46px;
+}
+#next {
+  position: absolute;
+  z-index: 3;
+  left: 62px;
+  top: calc(max(6px, env(safe-area-inset-top, 0px)) + 46px);
+  margin: 0;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-shadow: 0 0 3px var(--ink), 0 1px 6px var(--ink);
+  pointer-events: none;
+}
+#picks {
+  display: flex;
+  gap: 5px;
+  height: 46px;
+  align-items: center;
+  padding: 0 10px;
+}
+#picks i {
+  width: 7px;
+  height: 36px;
+  margin: 0 3px;
+  background: #e5b673;
+  /* 両はしのとがった、つまようじ */
+  clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
+  transform: rotate(24deg);
+}
+#picks i.gone {
+  opacity: 0.25;
+}
+#say {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  pointer-events: none;
+}
+#say:empty {
+  display: none;
+}
+#end {
+  position: absolute;
+  z-index: 4;
+  inset: 46% 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px max(16px, env(safe-area-inset-bottom, 0px));
+  background: var(--white);
+  color: var(--ink);
+  text-align: center;
+}
+#end p,
+#end h2 {
+  margin: 0;
+}
+#endKind {
+  font-size: 16px;
+  font-weight: 700;
+}
+#end h2 {
+  font-size: clamp(44px, 15vmin, 84px);
+  line-height: 1;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+#endLine {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+#endNote {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.btn {
+  min-height: 54px;
+  padding: 0 30px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 800;
+}
+.btn.main {
+  background: var(--red);
+  color: #fff;
+}
+#end .btn {
+  margin-top: 8px;
+}
+#live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 30, 25, 0.72);
+}
+#card {
+  width: min(440px, 100%);
+  padding: 24px 22px;
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.7;
+}
+#card h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+#card p {
+  margin: 0 0 10px;
+}
+@media (max-height: 600px) {
+  #end {
+    inset: 40% 0 0;
+    gap: 4px;
+  }
+  #end .btn {
+    margin-top: 4px;
+  }
+}

@@ -3,6 +3,7 @@
  * /open?url=…[&freeze=1][&keep=1][&w=1440&h=900]（900より広いと、マウスのパソコン）  /tap?x=&y=[&ms=]  /drag?x0=&y0=&x1=&y1=[&hold=][&ms=][&keep=1]（hold は、はなすまでのミリ秒。keep=1 で、つけたまま）  /move  /up  /wait?ms=  /scroll?y=
  * /path?s=x,y,ms;x,y,ms;…[&keep=1]（指をつけたまま、つぎつぎに動かす。ms はその点まで行く時間）
  * /type?text=[&clear=1]（さいごに押した欄に入れる）  /copied（コピーされた文を返す）
+ * /beat?x=&y=&s=押す,はなす;押す,はなす;…（ミリ秒。押しつづける長さで遊ぶゲームに。/tap の ms は、押したあとに待つ時間で、押す長さではない）
  * freeze のときは、求められたぶんだけ時計が進む（CSS で動く絵も、いっしょに止まる）。keep なら、同じブラウザのまま（記録を残して）別のページをひらく。
  * /key?k=Space[&ms=]（キーを1つ押す。1・Enter・Tab など）
  */
@@ -100,6 +101,16 @@ http
         const w = +(g('ms') || 400);
         frozen ? await pass(w) : await p.waitForTimeout(w);
         out = (await shot()) + ' ' + p.url();
+      } else if (a == '/beat') {
+        // One button held and let go in turn: s=on,off;on,off;… in ms. /tap only touches: its ms is the wait after it.
+        for (const [on, off] of (g('s') ?? '').split(';').filter(Boolean).map((t) => t.split(',').map(Number))) {
+          await finger.move(+g('x'), +g('y'));
+          await finger.down();
+          frozen ? await pass(on) : await p.waitForTimeout(on);
+          await finger.up();
+          if (off) frozen ? await pass(off) : await p.waitForTimeout(off);
+        }
+        out = await shot();
       } else if (a == '/drag') {
         await finger.move(+g('x0'), +g('y0'));
         await finger.down();

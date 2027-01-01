@@ -31,6 +31,8 @@ describe('しりとりが、おわらない', () => {
   });
   it('the first one cannot be lost; later ones hardly ever fall to somebody who presses anything', () => {
     expect(luck(front[0])).toBe(1);
+    // the second fell to two out of three who pressed anything (第667回)
+    expect(luck(front[1])).toBeLessThan(0.4);
     for (const s of front.slice(4)) expect(luck(s), s.where).toBeLessThan(0.2);
     for (const s of front.filter((x) => x.age > 9)) expect(luck(s), s.where).toBeLessThan(0.07);
     expect(luckBack(back)).toBeLessThan(0.06);
