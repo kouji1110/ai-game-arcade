@@ -364,12 +364,6 @@ function drawBase() {
     });
     return q;
   };
-  // つぎの時刻の色を、マスの右下の角に。点線だけでは何色になるか分からず、行き来して覚えることになった（第658回の2人）
-  const corners = (now, then) => {
-    const g = el('g', { class: 'yoso kado', 'data-in': now }, board);
-    then.forEach((c, i) => c !== p.views[now][i] && el('path', { fill: LIGHTS[c % 10], d: 'M' + ((i % n) * CELL + 38) + ' ' + (((i / n) | 0) * CELL + 20) + 'v18h-18z' }, g));
-  };
-  if (p.views) p.views.forEach((_, k) => corners(k, p.views[(k + 1) % p.views.length]));
   if (p.views) p.views.forEach((_, k) => el('path', { class: 'yoso', 'data-in': k, d: line(p.views[(k + 1) % p.views.length]) }, board));
   el('rect', { class: 'frame', x: 0, y: 0, width: n * CELL, height: n * CELL }, board);
   layers = { bad: el('g', {}, board), marks: el('g', {}, board), top: el('g', {}, board) };
@@ -518,7 +512,7 @@ function renderInfo(cats, bad, later) {
   else if (game.teach && !cur.turned) info.textContent = '上の日をおして、夕方にしてみよう';
   else if (game.teach && !cats.length) info.textContent = '光が1マスずれました。ねこは1日じゅう動きません。朝も夕方も、どの色にも1匹ずつ';
   else if (game.teach) info.textContent = cats.length < cur.p.n ? '朝の光も見くらべて' : '';
-  else if (cur.p.views && !cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = whenNames(cur.p).join('も') + 'も、どの色にも1匹ずつ。すみの色と点線は' + whenNames(cur.p)[(cur.when + 1) % cur.p.views.length] + 'の光';
+  else if (cur.p.views && !cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = whenNames(cur.p).join('も') + 'も、どの色にも1匹ずつ。点線は、' + whenNames(cur.p)[(cur.when + 1) % cur.p.views.length] + 'の光';
   else if (game.mode === 'first') info.textContent = lead().say;
   else if (!cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = '1回押すと ×、2回で ねこ。な\u2060ぞると × をまとめて付けられます';
   else info.textContent = '';
