@@ -1,0 +1,184 @@
+---
+/** 150km on the map the walker slept under: after the last line of the relay, the whole way, and who else was on it (src/lib/relay-map.ts). */
+import { slotWords, type RelayLine } from '../lib/relay';
+import { PLACES, SEEN_FROM, SHEET, TOGETHER_FROM, WHOLE, placeAt, wayOf } from '../lib/relay-map';
+
+const { lines, sky } = Astro.props as { lines: RelayLine[]; sky: Readonly<Record<number, string>> };
+const letters = lines.map((l) => ({ km: l.km, when: `${slotWords(l.slot).day}${slotWords(l.slot).hour}`, text: l.text, sky: sky[l.hour], at: placeAt(l.km).map((v) => Math.round(v)) }));
+const places = PLACES.map((p) => {
+  const [x, y] = p.draw === 'home' ? [330, 735] : p.draw === 'bridge' ? [210, 724] : placeAt(lines[p.n - 1]!.km, p.aside);
+  return { ...p, x: Math.max(34, Math.min(SHEET.w - 34, x!)), y: Math.max(46, y!) };
+});
+const K = '#2b2a33', R = '#d2452f', W = '#fffaf0', Y = '#f0b429', G = '#5d8a4f', B = '#7fb0c6', O = '#9a6a42';
+/** Small things in a box of 60 about the middle: [colour, path] one over the other. */
+const c = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0z`;
+const DRAW: Record<(typeof PLACES)[number]['draw'], [string, string][]> = {
+  bridge: [[O, 'M-26 -7H26V7H-26z'], [K, 'M-26 -11H26V-7H-26zM-26 7H26V11H-26z']],
+  bus: [[R, 'M-22 -24H22V-16H-22z'], [W, 'M-19 -16H19V22H-19z'], [K, 'M-22 22H22V26H-22zM-8 20Q-12 6 -6 2L-7 -6-2 -1H3L8 -6 7 3Q14 8 10 20z']],
+  leek: [[G, 'M-4 -2L-14 -28-8 -28 0 -8 2 -30 8 -30 6 -8 16 -24 20 -20 8 0z'], [K, 'M-8 -4H9V12Q24 14 24 24H-8z']],
+  can: [[B, 'M-16 -12H16V20H-16z'], ['#5a2f2b', 'M-16 -12a16 6 0 1 1 32 0a16 6 0 1 1 -32 0z'], [W, 'M-16 -2H16V10H-16z']],
+  daikon: [[K, 'M-28 0H28V4H-28z'], [R, 'M-22 4H22V16Q20 24 0 24T-22 16z'], [W, 'M-16 0Q-16 -18 -4 -18T8 0z'], [G, 'M6 0Q10 -24 20 -26 20 -10 14 0z']],
+  sign: [[O, 'M-3 -4H3V26H-3z'], [W, 'M-24 -24H24V0H-24z'], [K, 'M-16 -16H-4V-12H-16zM0 -16H16V-12H0zM-16 -9H10V-5H-16z']],
+  half: [[B, 'M-28 12Q-20 6 -12 12T4 12 20 12 28 12V22H-28z'], [O, 'M-26 -2H12L8 4 13 10H-26z'], [R, 'M2 -18H16V-4H2z'], [W, 'M5 -14H13V-12H5z']],
+  post: [[W, 'M-24 -16H24V16H-24z'], [K, 'M-24 -16L0 4 24 -16 24 -12 0 8 -24 -12z'], [R, c(0, 5, 5)]],
+  tofu: [[W, 'M-22 -12H4V16H-22z'], ['#ded6c4', 'M4 -12L14 -20V8L4 16zM-22 -12L-12 -20H14L4 -12z'], [B, 'M-28 16H24V21H-28z']],
+  persimmon: [[O, 'M-4 28V2L-22 -12-20 -16-2 -4 2 -24 6 -24 4 -4 22 -16 24 -12 6 4V28z'], [Y, c(-22, -14, 7) + c(4, -24, 7) + c(24, -13, 7)], [K, 'M10 -6Q18 -14 22 -2L16 0z']],
+  hut: [[O, 'M-18 -2H18V24H-18z'], [K, 'M-26 0L0 -24 26 0z'], [Y, 'M-5 8H6V24H-5z']],
+  blanket: [[O, 'M-28 -24H-24V26H-28zM24 -24H28V26H24z'], [K, 'M-26 -20H26V-18H-26z'], [R, 'M-16 -20H16V14H-16z'], [W, 'M-16 -10H16V-6H-16zM-16 2H16V6H-16z']],
+  opener: [[O, 'M-3 -6H3V26H-3z'], [Y, 'M-20 -22H14L24 -14 14 -6H-20z'], [K, 'M-12 -16H6V-12H-12z']],
+  scarecrow: [[O, 'M-3 0H3V28H-3zM-27 -3H27V2H-27z'], [B, 'M-17 -5H17V16H-17z'], [W, c(0, -14, 9)], [K, 'M-16 -18H16L10 -21 8 -28H-8L-10 -21z']],
+  inn: [[W, 'M-22 -4H22V24H-22z'], [R, 'M-28 -2L-16 -20H16L28 -2z'], [Y, 'M-14 6H-4V16H-14zM4 6H14V16H4z']],
+  zori: [[Y, 'M-8 -24Q8 -28 9 -6T4 24 -10 20 -8 -24z'], [R, 'M0 -16L8 0 5 2 -1 -10 -9 2 -11 -1z']],
+  ice: [['#bfe0ea', 'M-28 4Q-24 -14 0 -14T28 4 0 20 -28 4z'], [W, 'M-7 -30H9V8H-7z'], [B, 'M-2 -20Q4 -24 6 -16L4 -2H-3z']],
+  fire: [[O, 'M-22 16L20 24 21 19-21 11zM22 14L-20 24-21 19 20 10z'], [R, 'M-14 12Q-20 -6 0 -28 20 -6 14 12z'], [Y, 'M-7 12Q-10 0 0 -12 10 0 7 12z']],
+  kettle: [[K, 'M-16 -4Q-16 20 0 20T16 -4z'], [K, 'M14 2L28 -8 30 -4 16 12z'], [R, 'M-16 -6H16V-1H-16z'], [O, 'M-14 -8Q-14 -26 0 -26T14 -8L10 -8Q10 -22 0 -22T-10 -8z']],
+  two: [[R, c(-15, -14, 7) + 'M-24 -5H-7V20H-24z'], [K, c(15, -14, 7) + 'M7 -5H24V20H7z'], [Y, 'M-7 4H7V16H-7z']],
+  home: [[W, 'M-24 -6H24V24H-24z'], [K, 'M-32 -4L0 -32 32 -4z'], [Y, 'M-14 4H-2V16H-14z'], [O, 'M6 4H17V24H6z']],
+};
+const river = 'M-20 268C60 300 130 300 222 292S360 330 350 420 300 540 330 620C170 660 190 790 330 830C470 800 490 660 330 620M330 830V920';
+---
+
+<section class="rm" data-rm aria-label="150kmの地図">
+  <div class="rm-in">
+    <h2>150kmの地図</h2>
+    <p class="rm-lead">赤い点線は、もう半分が通った道です。</p>
+    <div class="rm-sheet">
+      <svg viewBox={`0 0 ${SHEET.w} ${SHEET.h}`} aria-hidden="true">
+        <defs><clipPath id="rm-paper"><path d="M14 10L198 18 400 8 588 16 582 290 592 588 584 868 398 860 202 872 10 864 20 590 8 292z" /></clipPath></defs>
+        <g clip-path="url(#rm-paper)">
+          <rect width={SHEET.w} height={SHEET.h} fill="#eadfc4" />
+          <path d="M200 0H400V880H200z" fill="#f2e8d0" />
+          <path d="M0 292H600V588H0z" fill="#b99f6b" opacity=".1" />
+          <g fill="none" stroke="#cdbd94" stroke-width="2"><path d="M250 400q30 -40 70 -20M240 430q50 -50 110 -20M420 840q50 -50 130 -40M60 820q50 -30 90 10" /></g>
+          <path d={river} fill="none" stroke="#a9cbd3" stroke-width="30" />
+          <g fill="#a8ac7a"><path d="M262 480l12 -26 12 26zM286 492l10 -22 10 22z" /><path d="M78 190l12 -26 12 26zM100 202l10 -22 10 22zM54 206l10 -22 10 22z" /></g>
+          <path d="M200 0V880M400 0V880M0 292H600M0 588H600" stroke="#b99f6b" stroke-width="1.500" opacity=".6" />
+        </g>
+        <!-- The mountain had been taken away: the map is right -->
+        <path d="M12 396Q47 388 82 396 92 440 68 442 50 442 47 424 44 442 26 442 2 440 12 396z" fill="var(--rm-sky)" data-hole />
+        <path d={wayOf(0, WHOLE)} fill="none" stroke="#b9a87c" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round" />
+        <path d={wayOf(0, WHOLE)} pathLength={WHOLE} fill="none" stroke="#2b2a33" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray={`${WHOLE} ${WHOLE}`} data-way />
+        {Array.from({ length: (WHOLE - SEEN_FROM) / 1.5 }, (_, i) => SEEN_FROM + i * 1.5).map((km) => {
+          const [x, y] = placeAt(km, km < TOGETHER_FROM ? 12 : 9);
+          return <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="3.4" fill="#d2452f" data-km={km} />;
+        })}
+      </svg>
+      {places.map((p) => (
+        <button type="button" data-n={p.n} style={`left:${(p.x / SHEET.w) * 100}%;top:${(p.y / SHEET.h) * 100}%`} aria-label={p.name}>
+          <svg viewBox="-34 -34 68 68" aria-hidden="true">{DRAW[p.draw].map(([color, d]) => <path fill={color} d={d} />)}</svg>
+        </button>
+      ))}
+      <i class="rm-me" data-me></i>
+    </div>
+    <div class="rm-side">
+      <div class="rm-letter" aria-live="polite"><p class="rm-when"><b data-when></b><span data-far></span></p><p class="rm-text" data-text></p></div>
+      <div class="rm-acts">
+        <button type="button" class="btn rm-step" data-step="-1" aria-label="前の知らせ">←</button>
+        <button type="button" class="btn btn-hi" data-walk>はじめから歩く</button>
+        <button type="button" class="btn rm-step" data-step="1" aria-label="次の知らせ">→</button>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" data-letters set:html={JSON.stringify(letters).replace(/</g, '\\u003c')} />
+</section>
+
+<script>
+  import { onPage } from '../lib/page-life';
+
+  interface Letter { km: number; when: string; text: string; sky: string; at: [number, number] }
+  onPage('relay-map', (signal) => {
+    const root = document.querySelector<HTMLElement>('[data-rm]');
+    if (!root) return;
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const letters = JSON.parse($('[data-letters]').textContent!) as Letter[];
+    const things = [...root.querySelectorAll<HTMLButtonElement>('.rm-sheet button')];
+    const dots = [...root.querySelectorAll<SVGElement>('[data-km]')];
+    const walk = $<HTMLButtonElement>('[data-walk]');
+    const end = letters.length;
+    let now = end;
+    /** How far the map is drawn: all of it until somebody walks. */
+    let drawn = end;
+    let timer = 0;
+
+    const show = () => {
+      const l = letters[now - 1]!;
+      const km = letters[drawn - 1]!.km;
+      $('[data-when]').textContent = l.when;
+      $('[data-far]').textContent = `${l.km}km`;
+      $('[data-text]').textContent = l.text;
+      $('[data-way]').setAttribute('stroke-dashoffset', String(150 - km));
+      for (const d of dots) d.style.opacity = Number(d.dataset.km) <= km ? '1' : '0';
+      for (const b of things) {
+        const n = Number(b.dataset.n);
+        b.classList.toggle('is-ahead', n > drawn && n < end);
+        if (n === now) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      }
+      const me = $('[data-me]');
+      me.style.left = `${(l.at[0] / 600) * 100}%`;
+      me.style.top = `${(l.at[1] / 880) * 100}%`;
+      root.style.setProperty('--rm-sky', l.sky);
+      root.classList.toggle('is-light', /^#[c-f]/.test(l.sky));
+      $<HTMLButtonElement>('[data-step="-1"]').disabled = now === 1;
+      $<HTMLButtonElement>('[data-step="1"]').disabled = now === end;
+    };
+    const stop = () => {
+      clearInterval(timer);
+      timer = 0;
+      walk.textContent = now === end ? 'はじめから歩く' : 'つづきを歩く';
+    };
+    const go = (n: number) => {
+      now = Math.max(1, Math.min(end, n));
+      if (now > drawn) drawn = now;
+      show();
+    };
+    walk.addEventListener('click', () => {
+      if (timer) return stop();
+      if (now === end) now = drawn = 1;
+      else drawn = now;
+      walk.textContent = 'とまる';
+      show();
+      timer = window.setInterval(() => {
+        go(now + 1);
+        if (now === end) stop();
+      }, 700);
+    }, { signal });
+    for (const b of root.querySelectorAll<HTMLElement>('[data-step]')) b.addEventListener('click', () => { go(now + Number(b.dataset.step)); stop(); }, { signal });
+    for (const b of things) b.addEventListener('click', () => { go(Number(b.dataset.n)); stop(); }, { signal });
+    signal.addEventListener('abort', () => clearInterval(timer));
+    show();
+  });
+</script>
+
+<style>
+  .rm { --rm-sky: #0b1030; padding: 64px 16px 72px; background: var(--rm-sky); color: #f4f1e6; transition: background-color 0.5s; }
+  .rm.is-light { color: #17191f; }
+  .rm-in { display: grid; max-width: 1040px; margin-inline: auto; }
+  .rm h2 { margin: 0; color: inherit; font-family: var(--display); font-size: var(--fs-2xl); font-weight: 800; }
+  .rm-lead { margin: 6px 0 16px; font-weight: 700; }
+  .rm-sheet { position: relative; }
+  .rm-sheet > svg { display: block; width: 100%; height: auto; }
+  .rm-sheet [data-hole] { transition: fill 0.5s; }
+  .rm-sheet [data-way] { transition: stroke-dashoffset 0.6s linear; }
+  .rm-sheet button { position: absolute; width: 11.300%; min-width: 44px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; transform: translate(-50%, -50%); transition: transform 0.25s, opacity 0.25s; cursor: pointer; }
+  .rm-sheet button svg { display: block; width: 100%; height: 100%; }
+  .rm-sheet button.is-ahead { opacity: 0; transform: translate(-50%, -50%) scale(0.3); pointer-events: none; }
+  .rm-sheet button[aria-current] { background: #ffe200; }
+  .rm-me { position: absolute; width: 18px; height: 18px; border: 4px solid #2b2a33; border-radius: 50%; background: #ffe200; transform: translate(-50%, -50%); transition: left 0.6s linear, top 0.6s linear; pointer-events: none; }
+  .rm-side { display: grid; gap: 16px; margin-top: 16px; align-content: center; }
+  .rm-letter { min-height: 13.500em; }
+  .rm-when { display: flex; gap: 14px; margin: 0 0 6px; font-weight: 700; }
+  .rm-text { margin: 0; font-family: var(--mincho); font-size: calc(var(--fs-lg) * var(--story-scale, 1)); line-height: 1.9; }
+  .rm-acts { display: flex; gap: 10px; }
+  .rm-acts .btn-hi { flex: 1; white-space: nowrap; }
+  .rm-acts .rm-step { min-width: 56px; background: #fff; color: #17191f; }
+  .rm-acts .rm-step:disabled { opacity: 0.4; }
+  @media (min-width: 900px) {
+    .rm-in { grid-template: auto auto 1fr / minmax(0, 560px) minmax(0, 1fr); column-gap: 56px; }
+    .rm-sheet { grid-row: 1 / 4; }
+    .rm h2, .rm-lead, .rm-side { grid-column: 2; }
+    .rm h2 { align-self: end; margin-top: 120px; }
+    .rm-side { align-content: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rm, .rm * { transition: none; } }
+</style>

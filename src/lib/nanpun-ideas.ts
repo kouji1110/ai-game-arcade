@@ -291,5 +291,6 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'tool:gyouretsu', min: 10, feel: 'talk', say: { hitori: '初詣やお店の行列で。列が進むたびに押すと、あと何分かが出ます。', futari: '1人が前の列を数え、1人がボタンを押します。出た時間を待っている人にも送れます。', kodomo: '列が進んだら、子どもがボタンを押す係です。' } },
   { ref: 'tool:shinseki', min: 3, feel: 'talk', say: { hitori: '親せきの集まりの前に、あの人が何にあたるかを押して確かめます。', futari: '1人が「母の兄の…」と言って、1人が押して呼び名を当てます。', minna: '集まった人を1人ずつ押して、何親等かを読みあげます。' } },
   { ref: 'tool:calendar', min: 5, feel: 'talk', say: { hitori: '来年のカレンダーを好きな絵12枚で作って印刷します。', futari: '1か月ずつ交代で絵をえらびます。', kodomo: 'たんじょう日を書きこんでから、印刷します。' } },
+  { ref: 'tool:ehou', min: 3, feel: 'watch', say: { hitori: '恵方巻きをひと口食べるごとに、北北西の先へ3,340km進みます。', kodomo: '次はどこの国に着くか、食べる前に当てっこします。' } },
   { ref: 'tool:otoshidama', newYear: true, min: 3, feel: 'talk', say: { futari: '今年いくら包むかをいま決めてしまいます。' } },
 ];

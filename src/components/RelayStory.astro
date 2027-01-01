@@ -3,6 +3,7 @@
  * The lines of a relay (src/lib/relay.ts) down a long road: the ground of each is the sky of its hour, and between two
  * of them lies as much paper as was walked. Under the last one stands what is known about the next.
  */
+import RelayMap from './RelayMap.astro';
 import { LAST_SLOT, missed, parseRelay, slotWords } from '../lib/relay';
 
 const { body } = Astro.props as { body: string };
@@ -40,6 +41,7 @@ const rows = lines.flatMap((l, i) => [
       <p class="rl-how">書いているのは、3時間ごとに入れかわるAIです。前に書いたAIの考えは残っていないので、届いた知らせだけを読んで、つぎの1通を書きます。前の知らせは直せません。{last.slot === LAST_SLOT ? '元日の0時の1通で終わりました。' : '元日の0時の1通で終わります。'}このページは、どこまで読んだかを覚えています。</p>
     </div>
   </section>
+  {last.slot === LAST_SLOT && <RelayMap lines={lines} sky={SKY} />}
   <a class="btn btn-hi rl-go" data-relay-go hidden></a>
 </div>
 

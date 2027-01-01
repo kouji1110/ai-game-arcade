@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BITES, HOMES, NEAR, ROUND, SPOTS, along, courseOf, distance, ehouOf, setsubunOf, sideOf } from '../src/lib/ehou';
+import { BITES, HOMES, NEAR, ROUND, SPOTS, along, courseOf, distance, ehouOf, setsubunOf, sideOf, turnTo, westOf } from '../src/lib/ehou';
+import { FILLINGS } from '../src/scripts/ehou-fillings';
+import { readingOf } from '../src/scripts/ehou-compass';
 import { sunAt } from '../src/scripts/ehou-scene';
 
 const at = (name: string) => HOMES.find((h) => h.name === name)!;
@@ -44,6 +46,9 @@ describe('twelve bites', () => {
     expect(SPOTS.filter((s) => !met.has(s.name))).toEqual([]);
     for (const { tz } of SPOTS) if (tz) expect(() => new Intl.DateTimeFormat('ja', { timeZone: tz })).not.toThrow();
   });
+  it('has a filling for every place, and for no other', () => {
+    expect(Object.keys(FILLINGS).toSorted()).toEqual(SPOTS.map((s) => s.name).toSorted());
+  });
   it('from Tokyo goes almost through the base where a child was born', () => {
     expect(courseOf(at('東京'), 345)[6]).toMatchObject({ spot: { name: 'エスペランサ基地' }, away: 50, side: '右' });
   });
@@ -53,5 +58,25 @@ describe('the sun', () => {
   it('is up in Tokyo at noon and down at seven in the evening of setsubun', () => {
     expect(sunAt(Date.parse('2027-02-03T12:00:00+09:00'), at('東京'))).toBeGreaterThan(0.5);
     expect(sunAt(Date.parse('2027-02-03T19:00:00+09:00'), at('東京'))).toBeLessThan(-0.2);
+  });
+});
+
+describe('the compass', () => {
+  it('points some degrees west of north, more in the north of Japan', () => {
+    expect(westOf(at('東京'))).toBeCloseTo(7.6, 0);
+    expect(westOf(at('北海道'))).toBeGreaterThan(westOf(at('沖縄')) + 2);
+  });
+  it('says how far to turn, the short way round', () => {
+    const tokyo = at('東京');
+    expect(turnTo(345, 345 + westOf(tokyo), tokyo)).toBeCloseTo(0);
+    expect(turnTo(345, 0, tokyo)).toBeCloseTo(-15 + westOf(tokyo));
+    expect(turnTo(345, 300, tokyo)).toBeGreaterThan(0);
+  });
+  it('reads an iPhone, a phone that counts the other way round, and one that does not know north', () => {
+    expect(readingOf({ alpha: 10, absolute: false, webkitCompassHeading: 90 }, 0)).toBe(90);
+    expect(readingOf({ alpha: 90, absolute: true }, 0)).toBe(270);
+    expect(readingOf({ alpha: 90, absolute: true }, 90)).toBe(0);
+    expect(readingOf({ alpha: 90, absolute: false }, 0)).toBeUndefined();
+    expect(readingOf({ alpha: 0, absolute: false, webkitCompassHeading: -1 }, 0)).toBeUndefined();
   });
 });

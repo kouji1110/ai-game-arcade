@@ -354,9 +354,9 @@ export const TOOLS: Tool[] = [
   {
     slug: 'ehou',
     title: '恵方の先には何がある？',
-    summary: '2027年の恵方は北北西。その方角へまっすぐ進むと何があるか、恵方巻きを食べながら地球を1周して見られます。部屋のどっちを向けばいいかも分かります。',
-    publishedAt: '2027-01-02T00:50:00+09:00',
-    draft: true,
+    summary: '2027年の恵方は北北西。その方角へまっすぐ進むと何があるか、恵方巻きを食べながら地球を1周して見られます。スマホを回すと、部屋のどっちを向けばいいかも分かります。',
+    publishedAt: '2027-01-02T01:50:00+09:00',
+    draft: false,
     aiTools: ['Claude Opus 5.6'],
   },
 ];
@@ -383,7 +383,7 @@ const GROUPS: readonly { title: string; slugs: readonly string[]; newYear?: bool
   { title: '年末年始に', slugs: ['mieru-dake', 'tatsu', 'nazori', 'jikka-shiori', 'reiji', 'breaker', 'daifugo', 'fukubukuro', 'aruku-nenga', 'shinnen', 'gyouretsu', 'shinseki', 'calendar', 'otoshidama', 'pochibukuro', 'kakizome', 'hatsuhinode', 'nenga', 'futon', 'shugo-shashin', 'tenohira'], newYear: true },
   { title: '切る・包む・運ぶ前に', slugs: ['cake', 'tsutsumi', 'hako', 'kagu', 'katagami'] },
   { title: 'だれかとのことに', slugs: ['wadai', 'kao-hanbun', 'mukai', 'yokokujou', 'stamp', 'atete', 'warikan', 'kuji', 'tegami', 'tsumetaku-mienai'] },
-  { title: '出かける前と、時間のことに', slugs: ['kagi', 'riseki', 'harigami', 'gyakusan', 'koe-no-jikan', 'kiriban'] },
+  { title: '出かける前と、時間のことに', slugs: ['kagi', 'riseki', 'harigami', 'gyakusan', 'koe-no-jikan', 'kiriban', 'ehou'] },
 ];
 
 /**
@@ -459,10 +459,12 @@ const FOR_WHOM: Readonly<Record<string, string>> = {
   tatsu: '家族をだましたい人に',
   wadai: '話すことが思いつかない人に',
   'kao-hanbun': '離れて暮らす家族がいる人に',
+  ehou: '恵方巻きを食べる人に',
 };
 
 /** この日（月-日）のあいだは、決まった道具を出す。 */
 const SEASON: readonly { from: string; to: string; slug: string }[] = [
+  { from: '02-01', to: '02-03', slug: 'ehou' },
   { from: '12-01', to: '12-23', slug: 'tsutsumi' },
   { from: '12-24', to: '12-25', slug: 'cake' },
   { from: '12-26', to: '12-27', slug: 'jikka-shiori' },
@@ -475,6 +477,9 @@ const SEASON: readonly { from: string; to: string; slug: string }[] = [
   { from: '01-03', to: '01-03', slug: 'otoshidama' },
 ];
 
+/** 年に1度だけの道具。季節のほかの日に、日がわりの1つとしては出さない。 */
+const ONCE_A_YEAR: readonly string[] = ['ehou'];
+
 /**
  * `day`（日本の日付 YYYY-MM-DD）にいちばん役に立つ道具を、`open`（公開中の slug）から選ぶ。
  * 季節の決まりがない日は、一年じゅう使う道具を日がわりで回す。
@@ -482,7 +487,7 @@ const SEASON: readonly { from: string; to: string; slug: string }[] = [
 export function todaysTool(day: string, open: readonly string[]): TodaysTool | undefined {
   const md = day.slice(5);
   const season = SEASON.find((s) => md >= s.from && md <= s.to && open.includes(s.slug));
-  const allYear = GROUPS.filter((g) => !g.newYear).flatMap((g) => g.slugs).filter((slug) => open.includes(slug));
+  const allYear = GROUPS.filter((g) => !g.newYear).flatMap((g) => g.slugs).filter((slug) => open.includes(slug) && !ONCE_A_YEAR.includes(slug));
   const pool = allYear.length > 0 ? allYear : open;
   const slug = season?.slug ?? pool[Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000) % pool.length];
   return slug === undefined ? undefined : { slug, why: FOR_WHOM[slug] ?? 'この道具がいる人に' };

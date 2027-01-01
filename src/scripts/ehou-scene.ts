@@ -2,6 +2,7 @@
  * The picture of 「恵方の先には、何がある」: one looks along a roll as thick as one's arm, and beyond its end lies the earth.
  * Drawn on a canvas from the coastlines (Natural Earth); nothing is fetched but those.
  */
+import { FILLINGS } from './ehou-fillings';
 import { EARTH, ROUND, along, type Point, type Stop } from '../lib/ehou';
 
 type V = [number, number, number];
@@ -41,6 +42,9 @@ const PAINT = {
   way: ['#ffe200', '#ffe200'],
 } as const;
 
+/** Too small for the coastlines: without land of their own their pins stood in the sea. */
+const ISLES: ReadonlySet<string> = new Set(['ポンタ・デルガダ', 'プライア', 'マッコーリー島', 'ヤップ島', 'チューク']);
+
 export interface View {
   home: Point;
   deg: number;
@@ -49,6 +53,8 @@ export interface View {
   left: number;
   /** The place shown with a pin. */
   stop?: Stop;
+  /** The place whose thing lies in the roll; at home it is an ordinary one. */
+  inside?: string;
   /** 0 to 1: how the teeth close. */
   bite: number;
   ms: number;
@@ -135,7 +141,7 @@ export function createScene(canvas: HTMLCanvasElement, land: number[][]) {
     ctx.fillStyle = '#0b1030';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(255,255,255,.7)';
-    for (const [x, y, r] of stars) ctx.fillRect(x * W, y * (top + room * 0.3), r * 2, r * 2);
+    for (const [x, y, r] of stars) if (x > 0.72 || y * (top + room * 0.3) > top) ctx.fillRect(x * W, y * (top + room * 0.3), r * 2, r * 2);
     // The earth: its edge is a circle round the point below the eye.
     const rim = (grow: number) => {
       const side = cross(under, ahead);
@@ -207,8 +213,8 @@ export function createScene(canvas: HTMLCanvasElement, land: number[][]) {
     const left = Math.max(0, v.left);
     const back = Math.max(0, 1 - (ROUND - v.km) / 2400);
     if (back > 0) person(back, midX, H - v.foot, Math.min(W * 0.9, room * 0.9), midY);
-    if (left > 0.001) roll(left, v.bite, midX, H - v.foot, Math.min(W * 0.42, room * 0.42, 280), top + room * 0.24);
-    if (v.stop?.spot) pin(v.stop.spot.name, onBall(v.stop.spot.lat, v.stop.spot.lon));
+    if (left > 0.001) roll(left, v.bite, v.inside, midX, H - v.foot, Math.min(W * 0.42, room * 0.42, 280), top + room * 0.24);
+    if (v.stop?.spot) pin(v.stop.spot.land ? `${v.stop.spot.name}（${v.stop.spot.land}）` : v.stop.spot.name, onBall(v.stop.spot.lat, v.stop.spot.lon));
 
     function pin(name: string, p: V) {
       if (!seen(p)) return;
@@ -220,6 +226,13 @@ export function createScene(canvas: HTMLCanvasElement, land: number[][]) {
       const x = Math.max(14, Math.min(W - 14, x0));
       const y = Math.max(top + 50, Math.min(H - v.foot - 60, y0));
       const bx = Math.max(8, Math.min(W - wide - 8, x - wide / 2));
+      if (ISLES.has(name.split('（')[0]!)) {
+        ctx.fillStyle = ink('land');
+        ctx.beginPath();
+        ctx.ellipse(x - 2, y + 1, 17, 10, -0.3, 0, 7);
+        ctx.ellipse(x + 15, y - 4, 7, 5, 0, 0, 7);
+        ctx.fill();
+      }
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(x - 1.5, y - 26, 3, 26);
       ctx.beginPath();
@@ -231,9 +244,9 @@ export function createScene(canvas: HTMLCanvasElement, land: number[][]) {
       ctx.stroke();
       ctx.beginPath();
       ctx.roundRect(bx, y - 56, wide, 32, 16);
-      ctx.fillStyle = '#14181a';
-      ctx.fill();
       ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.fillStyle = '#14181a';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(name, bx + 12, y - 39.5);
@@ -241,9 +254,9 @@ export function createScene(canvas: HTMLCanvasElement, land: number[][]) {
   }
 
   /** The roll: a round end at one's own mouth, and the rest of it running away towards the edge of the earth. */
-  function roll(left: number, bite: number, x: number, base: number, wide: number, far: number) {
+  function roll(left: number, bite: number, inside: string | undefined, x: number, base: number, wide: number, far: number) {
     const r = wide / 2;
-    const y = base - r * 0.45 + bite * 10;
+    const y = base - r * 0.94 + bite * 10;
     // Seen from its end: what is twice as far away is half as large.
     const deep = left * 1.5;
     const small = r / (1 + deep);
@@ -312,6 +325,18 @@ export function createScene(canvas: HTMLCanvasElement, land: number[][]) {
       ctx.fill();
       ctx.restore();
     };
+    const thing = inside && FILLINGS[inside];
+    if (thing) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(r / 100, r / 100);
+      for (const [color, path] of thing) {
+        ctx.fillStyle = color;
+        ctx.fill(new Path2D(path));
+      }
+      ctx.restore();
+      return;
+    }
     bit('#f2c53d', -0.2, -0.2, 0.42, 0.3, -0.2);
     bit('#f7da78', -0.2, -0.26, 0.38, 0.06, -0.2);
     bit('#3f7d3a', 0.24, -0.2, 0.3, 0.3, 0.3);

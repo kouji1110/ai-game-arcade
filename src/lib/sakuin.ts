@@ -14,6 +14,7 @@ const TEXT = `
 うそ|うそ|20分で行ける道順でつく>games/tabeta-no-wa; 5つの記録に1行だけまざる>mysteries/uso/bucho; 言っていないのに広まる>games/sonna-koto; となりの数字にばれる>stories/tokuni-nashi
 うみ|海|計算だけで朝にする>gallery/oki-no-asa; 5年間なにも食べない虫がいる>zukan/umi/gusokumushi; 線1本でわたる>gallery/yakan-kara
 えき|駅|どこで降りる人かをおぼえる>games/oriru-eki; 3分だけ先に来年になる>stories/sanpun-dake-rainen; 左の手袋がとどく>stories/shuuten-no-wasuremono-01; 影だけが本音でおどる>gallery/ekimae-machiawase|電車
+えほう|恵方|まっすぐ進むと何があるか、食べながら見る>tools/ehou
 えれべえたあ|エレベーター|まちがえて6階で降りる>stories/nanakai-de; 真上から見る>stories/teiin-9mei; 止まったので階段をおりる>stories/juunikai-kara; 上りと下り、先に来るのを当てる>lab/erebeta
 おしいれ|押し入れ|すきまなくしまう>games/oshiire; 大人が1人ずつかくれに来る>stories/oshiire-manin
 えんぴつ|鉛筆|前の持ち主がどんな人か、線から当てる>stories/hoshi-hitotsu; 線を引いて友だちに貸す>stories/nanakai-de

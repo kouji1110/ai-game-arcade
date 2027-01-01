@@ -20,13 +20,14 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
       <div class="eh-top" data-top>
         <p class="back"><a href={toolsPath(base)}>← ツール</a></p>
         <h1><span class="nw">{year}年の恵方は</span><span class="nw">{way.name}</span></h1>
-        <p class="eh-lead" data-lead>その先に何があるか、食べながら地球を1周します。</p>
+        <p class="eh-lead">節分は{dayOf(year)}。北から少し左、{way.deg}度です。<a href="#eh-mukou" data-search hidden>このスマホでさがす</a></p>
       </div>
       <div class="eh-foot" data-foot>
         <div class="eh-say" data-say aria-live="polite" hidden>
           <p class="eh-when"><b data-count></b><span data-where></span></p>
           <p class="eh-line" data-line></p>
         </div>
+        <p class="eh-first">その先に何があるか、食べながら地球を1周します。</p>
         <div class="eh-acts">
           <label class="eh-home" data-home-pick><span>食べる所</span>
             <select data-pick>{HOMES.map((h) => <option value={h.name} selected={h.name === '東京'}>{h.name}</option>)}</select>
@@ -38,6 +39,11 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
 
     <section class="eh-real" aria-labelledby="eh-real-h">
       <h2 id="eh-real-h"><span class="nw">{way.name}は</span><span class="nw">部屋のどっち？</span></h2>
+      <div class="eh-compass" id="eh-mukou" data-compass hidden>
+          <div class="eh-dial" data-dial hidden><span data-arrow><svg viewBox="0 0 60 200" aria-hidden="true"><rect x="8" y="34" width="44" height="162" rx="22" /><path d="M30 2 56 40H4Z" /></svg></span></div>
+          <p data-turn aria-live="polite">平らに持って、体ごと回ります。</p>
+          <button type="button" class="btn btn-hi" data-face>恵方をさがす</button>
+        </div>
       <div class="eh-two">
         <svg viewBox="0 0 360 220" role="img" aria-label="北極星の真下が北。そこから、のばした腕のげんこつ1つ半だけ左が恵方">
           <rect width="360" height="220" rx="20" fill="#101a3c" />
@@ -52,14 +58,16 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
         </svg>
         <ul>
           <li><b>星で</b>北極星から、げんこつ1つ半だけ左。腕はまっすぐのばします。</li>
-          <li><b>スマホで</b>コンパスのアプリで345度。「真北」にして使います。</li>
+          <li><b>地図で</b>地図アプリで家を出すと、上が北。窓の向きと見くらべて、上から少し左です。</li>
+          <li><b>コンパスで</b>345度。iPhoneは設定の「コンパス」で「真北を使用」に。</li>
         </ul>
       </div>
       <h3>これからの恵方</h3>
       <ul class="eh-years">{years.map((y) => <li><span class="num">{y}</span><b>{ehouOf(y).name}</b><small>節分は{dayOf(y)}</small></li>)}</ul>
       <details class="more"><summary>くわしく</summary>
+        <p>恵方は、西暦のさいごの数字で決まる4つの方角を順に回ります。2と7の年は北北西です。</p>
         <p>まっすぐ前へ進みつづけると、地球を1周して自分のうしろに着きます。道すじは、地球を丸い球として計算しました。時刻と明るさは、いまのその場所のものです。</p>
-        <p>地図の形は Natural Earth。えらんだ県は、どこにも送らず、保存もしません。</p>
+        <p>地図の形は、だれでも使える世界地図「Natural Earth」から。えらんだ県は、どこにも送らず、保存もしません。</p>
       </details>
     </section>
   </div>
@@ -71,6 +79,7 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
   import { onPage } from '../../lib/page-life';
   import { BITES, HOMES, ROUND, courseOf } from '../../lib/ehou';
   import { createScene } from '../../scripts/ehou-scene';
+  import { faceIt } from '../../scripts/ehou-compass';
 
   onPage('tool-ehou', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-ehou]');
@@ -103,7 +112,9 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
         home, deg, km, ms: now(),
         left: 1 - (fly ? eaten - 1 + Math.min(1, t * 4) : eaten) / BITES,
         bite: fly ? Math.sin(Math.min(1, t * 4) * Math.PI) : 0,
-        stop: fly ? undefined : course[eaten - 1],
+        // The new end is seen as soon as the teeth are off it: what lies in it is the next place's.
+        inside: course[(fly && t < 0.12 ? eaten - 1 : eaten) - 1]?.spot?.name,
+        stop: fly ? undefined : eaten ? course[eaten - 1] : { ...home, km: 0, spot: { ...home, land: '', say: '' } },
         foot: box.bottom - $('[data-foot]').getBoundingClientRect().top,
         head: Math.max(0, $('[data-top]').getBoundingClientRect().bottom - box.top),
       });
@@ -117,11 +128,11 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
         const last = eaten === BITES;
         const { spot } = stop;
         $('[data-count]').textContent = last ? '地球1周' : `${Math.round(stop.km / 10) * 10}km`.replace(/(\d)(?=(\d{3})+km)/, '$1,');
-        const clock = spot?.tz ? `いま${new Intl.DateTimeFormat('ja-JP', { timeZone: spot.tz, hour: 'numeric', hour12: true }).format(now())}` : 'だれも住んでいない';
-        $('[data-where]').textContent = last ? '4万km' : spot ? `${stop.side}に${stop.away!.toLocaleString('ja-JP')}km ${clock}` : '海の上';
-        $('[data-line]').textContent = last ? '自分の後ろ頭に着きました。ねぐせがあります。' : `${eaten === BITES / 2 ? 'ここが家のちょうど裏側。' : ''}${spot ? `${spot.name}。${spot.say}` : '見わたすかぎり、だれもいない。'}`;
+        const clock = spot?.tz ? `いま、むこうは${new Intl.DateTimeFormat('ja-JP', { timeZone: spot.tz, hour: 'numeric', hour12: true }).format(now())}。` : '';
+        $('[data-where]').textContent = last ? '4万km' : spot ? `ここから${stop.side}のほうへ${stop.away!.toLocaleString('ja-JP')}km` : '海の上';
+        $('[data-line]').textContent = last ? '自分の後ろ頭に着きました。ねぐせがあります。' : `${eaten === BITES / 2 ? '家のちょうど裏側まで来ました。' : ''}${spot ? `${spot.name}。${spot.say}${clock}` : '見わたすかぎり、だれもいない。'}`;
       }
-      bite.textContent = eaten === 0 ? 'ひと口め' : eaten === BITES ? 'もう1本' : `${['', 'もぐ', 'もぐもぐ'][1 + (eaten % 2)]}（${eaten + 1}口め）`;
+      bite.textContent = eaten === 0 ? 'ひと口め' : eaten === BITES ? 'もう1本' : `${['', 'もぐ', 'もぐもぐ'][1 + (eaten % 2)]}（あと${BITES - eaten}口）`;
     };
 
     const run = () => {
@@ -157,7 +168,10 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
       if (eaten === BITES) return start();
       eaten++;
       fly = { from: km, to: (ROUND * eaten) / BITES, begun: performance.now(), long: calm ? 1 : 2400 };
-      say.hidden = true;
+      say.hidden = eaten === BITES;
+      $('[data-count]').textContent = '';
+      $('[data-where]').textContent = '';
+      $('[data-line]').textContent = 'この具は、どこの町？';
       bite.textContent = eaten === BITES ? 'ごくん' : 'もぐもぐ…';
       root.dataset.step = String(eaten);
       run();
@@ -170,6 +184,7 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
       course = courseOf(home, deg);
       start();
     }, { signal });
+    faceIt(root, deg, () => home, signal);
     const size = new ResizeObserver(() => paint());
     size.observe(canvas);
     size.observe($('[data-foot]'));

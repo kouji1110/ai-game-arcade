@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LAST_SLOT, faults, missed, nextSlot, parseRelay, sealOf, slotAt, waiting, writeLine, type RelayLine } from '../src/lib/relay';
+import { PLACES, SHEET, TRACK, placeAt } from '../src/lib/relay-map';
 import { relayRow } from '../src/lib/rusu';
 
 const jst = (s: string) => Date.parse(`${s}+09:00`);
@@ -37,5 +38,18 @@ describe('三時間おきに生きています', () => {
     expect(relayRow(null, 5)).toBeUndefined();
     expect(relayRow('5', 5)).toBeUndefined();
     expect(relayRow('3', 5)?.fresh).toBe(2);
+  });
+});
+
+describe('the map after the last line', () => {
+  it('goes out from the door and comes back to it, and stays on the sheet', () => {
+    expect(Math.hypot(TRACK[0]![0] - TRACK.at(-1)![0], TRACK[0]![1] - TRACK.at(-1)![1])).toBeLessThan(30);
+    for (const [x, y] of TRACK) expect(x > 20 && x < SHEET.w - 20 && y > 20 && y < SHEET.h - 20).toBe(true);
+  });
+  it('sets every thing beside the way at a line of its own, in order, none on top of another', () => {
+    const ns = PLACES.map((p) => p.n);
+    expect(ns).toEqual([...new Set(ns)].toSorted((a, b) => a - b));
+    const at = PLACES.map((p) => placeAt(real[p.n - 1]!.km, p.aside));
+    at.forEach((a, i) => at.slice(i + 1, -1).forEach((b) => expect(Math.hypot(a[0] - b[0], a[1] - b[1]), `${PLACES[i]!.name}`).toBeGreaterThan(44)));
   });
 });

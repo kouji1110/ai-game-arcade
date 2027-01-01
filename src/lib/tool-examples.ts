@@ -49,5 +49,6 @@ export const TOOL_EXAMPLES: Readonly<Record<string, ToolExample>> = {
   tatsu: { put: 'スマホを机に置いてななめに見る', get: '水のコップが立って見える' },
   'mieru-dake': { put: 'おとなと5歳の子が来る前に', get: '大そうじが7時間18分へる' },
   wadai: { put: '親せきと集まって話がない', get: '「お雑煮は何が入っていた？」' },
+  ehou: { put: '恵方巻きをひと口食べる', get: '3,340km先のヤクーツク' },
   mukai: { put: '机のスマホに指で書く', get: '向かいの人に読める向きで出る' },
 };

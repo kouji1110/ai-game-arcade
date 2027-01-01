@@ -11,6 +11,7 @@ export const BITES = 12;
 
 export interface Spot {
   name: string;
+  land: string;
   lat: number;
   lon: number;
   /** None where nobody lives. */
@@ -58,30 +59,36 @@ const bearing = (a: Point, b: Point) => {
 /** Which hand the spot is at for somebody who stands at `here` and goes on to `next`. */
 export const sideOf = (here: Point, next: Point, spot: Point): '右' | '左' => (Math.sin((bearing(here, spot) - bearing(here, next)) * RAD) >= 0 ? '右' : '左');
 
-const s = (name: string, lat: number, lon: number, tz: string, say: string): Spot => ({ name, lat, lon, tz, say });
+const s = (name: string, land: string, lat: number, lon: number, tz: string, say: string): Spot => ({ name, land, lat, lon, tz, say });
 
 /** Beside the way to the north-north-west from anywhere in Japan, in the order in which one comes by. */
 export const SPOTS: readonly Spot[] = [
-  s('バイカル湖', 53.3, 107.7, 'Asia/Irkutsk', '世界でいちばん深い湖。冬は氷の上を車が走る。'),
-  s('ミールヌイ', 62.54, 113.96, 'Asia/Yakutsk', '町のはしに、深さ500メートルをこえるダイヤモンドの穴。'),
-  s('ヤクーツク', 62.03, 129.73, 'Asia/Yakutsk', '冬は氷点下40度。市場では、凍った魚を立てて売っている。'),
-  s('ノヴァヤ・ゼムリャ', 74.5, 57, 'Europe/Moscow', '2019年、ホッキョクグマが50頭あまり村に来て、みんな困った。'),
-  s('ロングイェールビーン', 78.22, 15.65, 'Arctic/Longyearbyen', '北極の町。節分のころは、まだ太陽がのぼらない。'),
-  s('レイキャビク', 64.15, -21.94, 'Atlantic/Reykjavik', '雪の日も、外の温水プールに人がいる。'),
-  s('コーク', 51.9, -8.47, 'Europe/Dublin', 'アイルランドの港町。たぶん雨。'),
-  s('ポンタ・デルガダ', 37.74, -25.67, 'Atlantic/Azores', '大西洋のまんなかの島。お茶の畑がある。'),
-  s('プライア', 14.92, -23.51, 'Atlantic/Cape_Verde', 'アフリカの沖、カーボベルデの都。冬でも半そで。'),
-  s('レシフェ', -8.05, -34.88, 'America/Recife', 'ブラジルは真夏。カーニバルの太鼓を練習している。'),
-  s('ベレン', -1.46, -48.5, 'America/Belem', '毎日のように夕立が来るので、約束を「雨のあと」と言う町。'),
-  s('モンテビデオ', -34.9, -56.19, 'America/Montevideo', 'お茶の水筒をわきにかかえて歩く人が多い。'),
-  s('ウシュアイア', -54.8, -68.3, 'America/Argentina/Ushuaia', '自分から「世界の果て」と名のっている町。'),
-  s('エスペランサ基地', -63.4, -57, 'America/Argentina/Buenos_Aires', '1978年、南極ではじめて赤ちゃんが生まれた所。'),
-  { name: 'マリーバードランド', lat: -77, lon: -130, say: '南極の中で、どの国も自分のものだと言っていない土地。' },
-  s('マッコーリー島', -54.6, 158.9, 'Antarctica/Macquarie', '人は数十人、ペンギンは何十万羽。'),
-  s('ブリスベン', -27.47, 153.03, 'Australia/Brisbane', 'オーストラリアは夏。1月の終わりまで夏休み。'),
-  s('ヤップ島', 9.51, 138.13, 'Pacific/Chuuk', '大きな石のお金は置いたまま、持ち主だけが変わる。'),
-  s('チューク', 7.45, 151.84, 'Pacific/Chuuk', '海の底に、80年まえの日本の船が何十もしずんでいる。'),
+  s('バイカル湖', 'ロシア', 53.3, 107.7, 'Asia/Irkutsk', '世界でいちばん深い湖。冬は氷の上を車が走る。'),
+  s('ミールヌイ', 'ロシア', 62.54, 113.96, 'Asia/Yakutsk', '町のはしに、深さ500メートルをこえるダイヤモンドの穴。'),
+  s('ヤクーツク', 'ロシア', 62.03, 129.73, 'Asia/Yakutsk', '冬は氷点下40度。市場では、凍った魚を立てて売っている。'),
+  s('ノヴァヤ・ゼムリャ', 'ロシア', 74.5, 57, 'Europe/Moscow', '2019年、ホッキョクグマが50頭あまり村に来て、みんな困った。'),
+  s('ロングイェールビーン', 'ノルウェー', 78.22, 15.65, 'Arctic/Longyearbyen', '北極の町。節分のころは、まだ太陽がのぼらない。'),
+  s('レイキャビク', 'アイスランド', 64.15, -21.94, 'Atlantic/Reykjavik', '雪の日も、外の温水プールに人がいる。'),
+  s('コーク', 'アイルランド', 51.9, -8.47, 'Europe/Dublin', '港町。冬は2日に1日、雨がふる。'),
+  s('ポンタ・デルガダ', 'ポルトガル', 37.74, -25.67, 'Atlantic/Azores', '大西洋のまんなかの島。お茶の畑がある。'),
+  s('プライア', 'カーボベルデ', 14.92, -23.51, 'Atlantic/Cape_Verde', 'アフリカの沖の島にある首都。冬でも半そで。'),
+  s('レシフェ', 'ブラジル', -8.05, -34.88, 'America/Recife', 'いまは真夏。2月のカーニバルの太鼓を練習している。'),
+  s('ベレン', 'ブラジル', -1.46, -48.5, 'America/Belem', '毎日のように夕立が来るので、約束を「雨のあと」と言う町。'),
+  s('モンテビデオ', 'ウルグアイ', -34.9, -56.19, 'America/Montevideo', 'マテ茶の水筒をわきにかかえて歩く人が多い。'),
+  s('ウシュアイア', 'アルゼンチン', -54.8, -68.3, 'America/Argentina/Ushuaia', '自分で「世界の果て」と名のっている町。'),
+  s('エスペランサ基地', '南極', -63.4, -57, 'America/Argentina/Buenos_Aires', '1978年、南極ではじめて赤ちゃんが生まれた所。'),
+  { name: 'マリーバードランド', land: '南極', lat: -77, lon: -130, say: '南極の中で、どの国も自分のものだと言っていない土地。' },
+  s('マッコーリー島', 'オーストラリア', -54.6, 158.9, 'Antarctica/Macquarie', '人は数十人、ペンギンは百万羽より多い。'),
+  s('ブリスベン', 'オーストラリア', -27.47, 153.03, 'Australia/Brisbane', 'いまは夏。1月の終わりまで夏休み。'),
+  s('ヤップ島', 'ミクロネシア', 9.51, 138.13, 'Pacific/Chuuk', '大きな石のお金は置いたまま、持ち主だけが変わる。'),
+  s('チューク', 'ミクロネシア', 7.45, 151.84, 'Pacific/Chuuk', '海の底に、80年まえの日本の船が何十もしずんでいる。'),
 ];
+
+/** How far west of true north a compass points in Japan, in degrees: a plane through the values of the Geospatial Information Authority (2020), good to a degree. */
+export const westOf = (p: Point): number => 8.26 + 0.308 * (p.lat - 37) - 0.129 * (p.lon - 138);
+
+/** From a compass reading (magnetic), how far to turn to face `deg` (true north): -180 to 180, to the right above 0. */
+export const turnTo = (deg: number, reading: number, p: Point): number => ((((deg - (reading - westOf(p))) % 360) + 540) % 360) - 180;
 
 export interface Home extends Point {
   name: string;

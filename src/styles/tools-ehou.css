@@ -18,6 +18,9 @@
 .eh-top .back a { pointer-events: auto; }
 .eh-top h1 { margin: 0; color: #fff; font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 4.6vw, 2.8rem); line-height: 1.2; }
 .eh-lead { margin: 4px 0 0; }
+.eh-lead a { display: inline-flex; align-items: center; min-height: 44px; color: #ffe200; font-weight: 700; pointer-events: auto; }
+.eh-lead a[hidden] { display: none; }
+.eh-first { margin: 0; font-weight: 700; }
 .eh-foot { display: grid; gap: 12px; padding: 16px var(--room-edge, 20px) 20px; background: #14181a; }
 .eh-say { display: grid; gap: 4px; min-height: 7.2em; align-content: start; }
 .eh-say[hidden] { display: grid; visibility: hidden; }
@@ -27,19 +30,32 @@
 .eh-line { font-weight: 700; font-size: var(--fs-lg); line-height: 1.5; }
 .eh-acts { display: flex; gap: 12px; align-items: center; }
 .eh-bite { flex: 1; white-space: nowrap; min-height: 56px; font-size: var(--fs-lg); }
+.eh-foot .eh-bite:hover { background: #fff; color: #14181a; }
 .eh-home { display: flex; align-items: center; gap: 8px; }
 .eh-home select { min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: #fff; color: #14181a; font: inherit; font-weight: 700; }
 .eh[data-step]:not([data-step='0']) .eh-home { display: none; }
-.eh[data-step]:not([data-step='0']) .eh-lead, .eh[data-step='0'] .eh-say { display: none; }
+.eh[data-step]:not([data-step='0']) .eh-lead, .eh[data-step]:not([data-step='0']) .eh-first, .eh[data-step='0'] .eh-say { display: none; }
 .eh:not([data-step]) .eh-say { display: none; }
 
 .eh-real { display: grid; gap: 20px; max-width: 960px; margin: 0 auto; padding: 48px 20px 64px; }
-.eh-real h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: var(--fs-2xl); }
+.eh-real h2 { margin: 0; scroll-margin-top: 100px; font-family: var(--display); font-weight: 800; font-size: var(--fs-2xl); }
 .eh-real h3 { margin: 16px 0 0; }
 .eh-two { display: grid; gap: 20px; }
 .eh-two svg { width: 100%; height: auto; }
 .eh-two ul { display: grid; gap: 16px; align-content: center; margin: 0; padding: 0; list-style: none; }
 .eh-two li b { display: block; }
+.eh-compass { max-width: 420px; scroll-margin-top: 140px; }
+.eh-compass p { margin: 4px 0 12px; }
+.eh-compass .btn { width: 100%; }
+.eh-dial { display: grid; place-items: center; width: 220px; height: 220px; margin: 12px auto; border-radius: 50%; background: var(--surface-2); }
+.eh-dial[hidden] { display: none; }
+.eh-dial + p { text-align: center; font-weight: 700; font-size: var(--fs-lg); }
+.eh-dial[hidden] + p { text-align: left; font-weight: 400; font-size: inherit; }
+.eh-compass.is-lost p { font-weight: 700; }
+.eh-dial span { display: block; height: 200px; }
+.eh-dial svg { width: 60px; height: 200px; fill: var(--text); }
+.eh-compass.is-there .eh-dial { background: var(--hi); }
+.eh-compass.is-there .eh-dial svg { fill: var(--on-hi); }
 .eh-years { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .eh-years li { display: grid; gap: 2px; padding: 16px; border-radius: var(--r-md); background: var(--surface); }
 .eh-years b { font-size: var(--fs-lg); }
