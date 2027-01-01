@@ -11,7 +11,7 @@ import { collectTags, publishedGames } from '../../lib/games';
 import { DAILY_GAMES } from '../../lib/daily';
 import { DAILY_HASH } from '../../lib/quick-start';
 import { FOLD } from '../../lib/poster-board';
-import { TEN } from '../../lib/ten';
+import { TEN, behind } from '../../lib/ten';
 import { kidsPath } from '../../lib/kodomo';
 import { readFileSync } from 'node:fs';
 import { OWN_SCREEN, sheetIn } from '../../lib/game-sheet';
@@ -30,7 +30,7 @@ const isDaily = (id: string) => DAILY_GAMES.some((d) => d.slug === id);
 // Each game hangs once: the ones that change every day on their own wall.
 const dailies = games.filter((g) => isDaily(g.id));
 const inFront = (id: string) => (TEN as readonly string[]).includes(id);
-const others = games.filter((g) => !isDaily(g.id) && !inFront(g.id));
+const others = behind(games.filter((g) => !isDaily(g.id) && !inFront(g.id)));
 // The bare stretches of the wall: a line of a game on the colour of its poster, another pair every day (the site is built many times a day).
 const lines = wallLines(jstDayKey(new Date())).map((l) => ({
   ...l,

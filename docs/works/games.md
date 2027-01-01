@@ -55,3 +55,17 @@
 - **挑戦状** (第543回, `src/lib/chousen.ts`, `TomoBoard.astro`, `src/scripts/game-tomo.ts`): when a round of a game named in `CUPS` ends, what is sent asks the friend to beat its number, and the link carries that number behind the `#` (`#tomo=160h1d261227v180`: value, hints, stage, day, the number it answers). Whoever opens it sees a table-tennis scoreboard above the game; their plate turns over when their round ends, and 「返事を送る」 sends both numbers back. Only numbers travel, never words. To add a game: one number has to say how the round went under the same terms for everybody, it must stand in the `text` of the result (`of`) or in its `day` mark, and `tests/chousen.test.ts` looks for those words in the game's source, so change both together. The link takes no server and nothing is stored. The 「コピー」 button inside a game (まんなかの字, 引き継ぎメモ) copies the same letter: when a result arrives the page writes it on the frame (`data-letter`), and the game reads `window.frameElement?.dataset.letter` inside the press and deletes it at the start of its next result; a new copy button in a game named in `CUPS` does the same (指揮者がカメ's button sends a recording to listen to, and stays as it is). A game whose later rounds are shut at first opens the dared one (`dared`: 夜回り, 凧あげ, 指揮者がカメ, 第545回): a friend who has never played has to be able to answer. 「何歳のときの話？」 is withdrawn (draft): do not add it.
 - **Words sent to a friend** (第620回): each work in the voice of somebody writing to a friend about that work, not one form for all. Until then every one ended in a question (「当てられる？」「どこに打つ？」), and three tests demanded it: a rule from one review had become the next mould. A question is allowed; it is not the way out.
 - 「操作」 on a game's page (第563回): what stands on a key is drawn as a key by `keyPieces` (`src/lib/controls.ts`), in the rows 「キーボード」 and 「その他」 only. Write 「Z もどす」, 「矢印ですべる」, 「1〜8 足をえらぶ」 as before. A touch line of up to 48 letters is written large: keep it to what the finger does.
+
+## 試した人の点（2026-12-25・26 に出した本、第665回に見なおし）
+
+何も知らない役が1人ずつ、スマホで、音なしで遊んだ。よくあるものを5とする。1人の点なので、これだけで下ろさない。`src/lib/ten.ts` の `GOOD`（奥の壁の先頭）と `LAST`（いちばん後ろ）は、ここから手で決める。
+
+| 点 | 本（高くない理由） |
+|---|---|
+| 8 | ピントが合うと動く（やさしすぎる）、この足だれの？（1問目が2択）、初夢は作れます（3つから総当たり）、1歩10年（家が建つ条件の字が小さい） |
+| 7 | あとだしは0.2秒まで、売れ残りで福袋（3組目で文が急にふえる）、わざと負けたでしょ（目のしるしの意味）、やまびこ電話（下の1〜9のわくの読み方）、しりとりがおわらない（紙のしるしの決まりが、選んだあとに出る） |
+| 6 | 降りる駅だけ知っている（月曜は答えを指で示す）、セルフタイマー10秒、1杯めはうすい（3杯目で、どう直すか分からない）、神さまは風しか吹かせられない（2面のバス。分かりやすさ2）、あと5ミリだけ切る、俺ならこうする（事件の3択が、効いたか見えない） |
+| 5 | 指揮者がカメ（音なしでは単調）、ぜんぶ「か」のかるた（時計を止めて遊んだので、競りあいは見ていない） |
+| 4 → 7・6 | きのうの自分が強すぎる（第665回に始まりを作り直した。残った理由は「全部見えているので、数えるだけで勝てる」） |
+
+まいご・もちを返す係・のり巻きは、画面を見ただけで、点は付けていない。

@@ -1,5 +1,6 @@
 import { CARDS, EASE, FIRST_PLAN, HAND, IDLE, LAST_DAY, LIVES, MOST, START, TIMES, TURNS, YEAR_DAY, YEAR_END, boss, canKeep, choices, dealt, dice, firsts, fresh, isLast, isYear, morning, nameOf, offer, step, wins } from './logic.js';
 import { look } from './think.js';
+import { DAYS, FOUR, HOURS, ZERO, answers, fight, firstFoe } from './hajime.js';
 import { LINES, dateOf, diary } from './words.js';
 import { STARTS } from './starts.js';
 import { hush, sfx, sound } from './sound.js';
@@ -43,8 +44,11 @@ let busy = false;
 
 const keep = () => write(`${SLUG}:save`, S);
 const roll = () => dice((S.seed + S.rolls++ * 7919) >>> 0);
-function begin() {
-  S = { v: 1, seed: Math.floor(Math.random() * 1e9), rolls: 0, day: 1, lives: LIVES, lost: 0, deck: START.slice(), plan: FIRST_PLAN.map((c) => c.slice()), size: HAND, owed: 0, margins: [], won9: null, sent: 0, got: 0, days: [], help: [], phase: 'play' };
+/** はじめの3日（hajime.js）のとちゅう。終わると null */
+let P = null;
+function begin(plan = FIRST_PLAN) {
+  P = null;
+  S = { v: 1, seed: Math.floor(Math.random() * 1e9), rolls: 0, day: 1, lives: LIVES, lost: 0, deck: START.slice(), plan: plan.map((c) => c.slice()), size: HAND, owed: 0, margins: [], won9: null, sent: 0, got: 0, days: [], help: [], phase: 'play' };
   deal();
 }
 /** 正月から: 10日間は、もうだれかが勝っている */
@@ -145,7 +149,7 @@ function draw() {
   const left = (room() - put.length) * IDLE;
   // いま押す分は、あしたの同じ時間に、自分へ来る（あしたの相手が、きょうの自分の日だけ）
   const back = next && !isLast(S.day) && !isLast(S.day + 1) ? next.did.you.push + next.did.you.pierce : 0;
-  if (live) $('end').innerHTML = `${put.length || hold >= 0 ? LINES.go(TIMES[S.turn]) : LINES.none}${left ? `<small>あしたの朝、用事が＋${left}</small>` : back ? `<small>あしたの${TIMES[S.turn]}、＋${back}で来る</small>` : ''}`;
+  if (live) $('end').innerHTML = `${put.length || hold >= 0 ? LINES.go(TIMES[S.turn]) : LINES.none}${left ? `<small>出さない分、翌朝＋${left}</small>` : back ? `<small>あしたの${TIMES[S.turn]}、＋${back}で来る</small>` : ''}`;
   teach();
 }
 /** 夜と夜中だけの、点線のわく。先に押したカードが、ここへ入る */
@@ -273,8 +277,8 @@ function wonYear() {
 
 /* ---- 夜: 結果、カードをもらう、すてる ---- */
 const strip = (plan, who = '') => `<ol class="strip ${who}">${plan.map((c, i) => `<li><small>${TIMES[i]}</small>${c.map((k) => card(k, 'mini', 'button')).join('')}</li>`).join('')}</ol>`;
-function panel(html, full = false) {
-  draw();
+function panel(html, full = false, paint = draw) {
+  paint();
   window.FirstHand.hide();
   $('after').innerHTML = html;
   $('after').hidden = false;
@@ -453,8 +457,10 @@ function teach() {
   // 吹き出しが、カードの説明にかからないだけの高さ
   $('say').classList.toggle('teach', !off);
   if (off) return hand.hide();
-  if (!put.length) hand.show({ at: () => $('hand').children[0], text: LINES.first, key: 1 });
-  else if (put.length === 1) hand.show({ at: () => $('hand').children[put[0] === 1 ? 2 : 1], text: LINES.second, key: 2 });
+  // カードの説明が出ているあいだは、指だけ（スマホで、吹き出しが説明にかかっていた）
+  const quiet = $('say').offsetParent && $('say').textContent;
+  if (!put.length) hand.show({ at: () => $('hand').children[0], text: quiet ? '' : LINES.first, key: 1 });
+  else if (put.length === 1) hand.show({ at: () => $('hand').children[put[0] === 1 ? 2 : 1], text: quiet ? '' : LINES.second, key: 2 });
   else hand.show({ at: () => $('end'), text: LINES.end, key: 3 });
 }
 function help() {
@@ -474,9 +480,112 @@ function rest() {
 }
 const shut = () => ($('sheet').hidden = true);
 
+/* ---- はじめの3日: 1枚押すと、その時間がそのまま終わる ---- */
+function drawP() {
+  const [now, foe] = [P.mine.length, P.foe];
+  const at = fight(P.mine, foe);
+  app.dataset.year = 0;
+  app.dataset.three = 1;
+  $('where').textContent = `はじめの3日　${dateOf(P.day - DAYS)}`;
+  $('lives').innerHTML = '';
+  $('mate').textContent = '';
+  $('goal').hidden = false;
+  $('goal').textContent = P.day === 1 ? '用事の数が少ないほうの勝ち' : '相手は、きのうのあなた。用事の少ないほうの勝ち';
+  $('foeName').textContent = 'きのうの自分の用事';
+  $('youName').textContent = 'きょうの自分の用事';
+  for (const [id, w] of [['foe', at.foe], ['you', at.you]]) {
+    $(`${id}Name`).classList.remove('carry');
+    $(`${id}Pile`).textContent = w.pile;
+    $(`${id}Next`).textContent = '';
+    heap($(`${id}Heap`), w.pile);
+  }
+  $('board').innerHTML = HOURS.map((t, i) => `<li class="${i === now ? 'now' : i < now ? 'past' : 'yet'}"${i === now ? ' aria-current="step"' : ''}>
+      <div class="cell foe">${foe[i] ? card(foe[i], '', 'button') : '<em>何もしない</em>'}</div>
+      <div class="time"><b>${TIMES[t]}</b></div>
+      <div class="cell you">${P.mine[i] ? card(P.mine[i], '', 'button') : i === now ? '<u></u>' : ''}</div></li>`).join('');
+  const end = now >= HOURS.length;
+  $('hand').style.setProperty('--many', FOUR.length);
+  $('hand').classList.remove('five');
+  $('hand').innerHTML = FOUR.map((k, i) => {
+    const used = P.mine.includes(k);
+    const next = used || end ? at : fight([...P.mine, k], foe);
+    const idle = fight([...P.mine, null], foe);
+    const sum = [[next.foe.pile - idle.foe.pile, '相手'], [next.you.pile - idle.you.pile, '自分']].filter(([n]) => n).map(([n, who]) => `<small>${who}${signed(n)}</small>`).join('');
+    return `<button class="card big ${CARDS[k].kind}${used ? ' out' : ''}" data-i="${i}" data-k="${k}"${used || end ? ' disabled' : ''}><b>${face(k)}</b><i>${num(k)}</i>${used || end ? '' : sum || '<small class="nil">いまは0</small>'}<span>${CARDS[k].say}</span></button>`;
+  }).join('');
+  $('end').hidden = true;
+  $('rest').textContent = '10日間へとばす';
+  const first = P.day === 1 && !now;
+  $('say').classList.remove('teach');
+  if (first) window.FirstHand.show({ at: () => $('hand').children[1], text: '1枚押すと、朝に出ます', key: 11 });
+  else window.FirstHand.hide();
+}
+function sayP(html) {
+  $('say').innerHTML = html ?? (P.day === 1 ? '' : `<b>左は、きのうのあなた</b>${P.foe.includes('dosa') ? '「どさっと置く」は、ことわれば9つとも相手にもどる。' : '同じ時間に、また出してきます。'}`);
+}
+async function pressP(i) {
+  const k = FOUR[i];
+  if (busy || !k || P.mine.includes(k) || P.mine.length >= HOURS.length) return;
+  busy = true;
+  const me = P;
+  const was = fight(P.mine, P.foe);
+  P.mine.push(k);
+  const is = fight(P.mine, P.foe);
+  sfx.put();
+  const gone = [is.foe.pile - was.foe.pile, is.you.pile - was.you.pile];
+  gone.forEach((n, j) => n > 0 && sfx.hit(n, 0.08 + j * 0.14));
+  drawP();
+  [['foePile', gone[0]], ['youPile', gone[1]]].forEach(([id, n]) => {
+    const el = $(id).closest('.side');
+    el.dataset.pop = signed(n);
+    el.classList.remove('hit');
+    void el.offsetWidth;
+    el.classList.add('hit');
+  });
+  tell(`${nameOf(k)}。きのう${is.foe.pile}、きょう${is.you.pile}`);
+  const over = P.mine.length === HOURS.length;
+  await wait(over ? 1000 : 300);
+  busy = false;
+  if (P !== me) return;
+  if (over) endP();
+}
+/** 3つの時間が終わった。勝てば、いまの3枚が、つぎの相手になる */
+function endP() {
+  const r = fight(P.mine, P.foe);
+  const score = `きのう${r.foe.pile}、きょう${r.you.pile}`;
+  (r.won ? sfx.win : sfx.lose)();
+  if (r.won && P.day === DAYS) {
+    panel(`<h2 tabindex="-1">3日つづけて、勝った</h2><p>${score}。あしたから1日は6つの時間、カードは2枚ずつ。出さないと、<b>1枚につき、つぎの朝に用事が${IDLE}つ</b>たまる。</p><p class="cap">1日めの相手。朝・昼・夜は、いま出した3枚</p>${strip(firstFoe(P.mine))}<p class="tip" id="tip"></p><div class="row"><button class="btn main" data-act="ten">10日間をはじめる</button></div>`, false, drawP);
+  } else if (r.won) {
+    panel(`<h2 tabindex="-1">きょうの勝ち</h2><p class="diary">${score}。${P.day === 1 ? 'これで終わりなら、よかった。' : 'あしたの自分は、これに勝たないといけない。'}</p><p>いまの3枚が、そっくりあしたの相手になる。</p><div class="row"><button class="btn main" data-act="next">あしたへ</button></div>`, false, drawP);
+  } else {
+    P.lost++;
+    const same = P.mine.join() === P.foe.join();
+    const way = P.lost > 1 ? answers(P.foe)[0] : null;
+    panel(`<h2 tabindex="-1">きのうの勝ち</h2><p>${same ? 'きのうと同じ出し方だと、同じ数。' : ''}${r.foe.pile === r.you.pile ? '同じ数なら、きのうの自分の勝ち。' : `${score}。`}</p><p>${way ? `朝に「${nameOf(way[0])}」、昼に「${nameOf(way[1])}」なら勝てる。` : '相手は、もう一度まったく同じことをする。'}</p><div class="row"><button class="btn main" data-act="again">きょうをやりなおす</button></div>`, false, drawP);
+  }
+}
+async function nextP() {
+  Object.assign(P, { day: P.day + 1, foe: P.mine, mine: [], lost: 0 });
+  show();
+  sfx.turn();
+  $('board').classList.add('slide');
+  await wait(900);
+  $('board').classList.remove('slide');
+}
+
 /* ---- 行き来 ---- */
 function show() {
   app.dataset.screen = 'play';
+  if (P) {
+    $('after').hidden = true;
+    $('desk').inert = false;
+    sayP();
+    drawP();
+    return P.mine.length === HOURS.length && !busy ? endP() : undefined;
+  }
+  delete app.dataset.three;
+  $('end').hidden = false;
   $('after').hidden = true;
   $('desk').inert = false;
   explain();
@@ -507,7 +616,10 @@ function mute() {
 if (read(`${SLUG}:sound`) === 0) hush(true);
 
 $('go').onclick = () => {
-  if (!S || S.phase === 'over') begin();
+  if (!P && (!S || S.phase === 'over')) {
+    if (taught || best.day) begin();
+    else P = { day: 1, foe: ZERO, mine: [], lost: 0 };
+  }
   show();
 };
 $('goNew').onclick = () => (begin(), show());
@@ -516,20 +628,22 @@ $('goHelp').onclick = $('help').onclick = help;
 $('titleSound').onclick = () => (mute(), title());
 $('home').onclick = title;
 $('end').onclick = finish;
-$('rest').onclick = rest;
+$('rest').onclick = () => (P ? (begin(), show()) : rest());
 $('hand').onclick = (e) => {
   if (e.target.closest('[data-slot]')) return stow();
   const b = e.target.closest('[data-i]');
+  if (b && P) return void pressP(Number(b.dataset.i));
   if (b) toggle(Number(b.dataset.i)), $('hand').querySelector(`[data-i="${b.dataset.i}"]`)?.focus({ preventScroll: true });
 };
 $('board').onclick = (e) => {
   const b = e.target.closest('[data-k]');
   if (!b) return;
+  if (P) return explain(b.dataset.k);
   if (b.dataset.out && !busy) return toggle(put[Number(b.dataset.out)]);
   if (S.phase === 'play') explain(b.dataset.k);
 };
 document.addEventListener('pointerover', (e) => {
-  if (e.pointerType !== 'mouse' || S?.phase !== 'play' || app.dataset.screen !== 'play') return;
+  if (e.pointerType !== 'mouse' || P || S?.phase !== 'play' || app.dataset.screen !== 'play') return;
   const b = e.target.closest?.('#board [data-k]');
   if (b) explain(b.dataset.k);
 });
@@ -545,6 +659,9 @@ $('after').onclick = (e) => {
   }
   if (act === 'play') return (S.phase = 'play'), keep(), show();
   if (act === 'year') return chooseYear();
+  if (act === 'next') return void nextP();
+  if (act === 'again') return (P.mine = []), show();
+  if (act === 'ten') return begin(firstFoe(P.mine)), show();
   if (k && $('tip')) return void ($('tip').textContent = `${nameOf(k)}: ${CARDS[k].say}。`);
   if (t) return drop(t);
   if (d) {
@@ -568,6 +685,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() === 'm') return mute();
   if (app.dataset.screen !== 'play') return;
   if (e.key === 'Escape') return title();
+  if (P) return void (Number(e.key) && $('after').hidden && pressP(Number(e.key) - 1));
   if (S.phase !== 'play') return;
   const n = Number(e.key);
   if (n >= 1 && n <= S.hand.length) toggle(n - 1);

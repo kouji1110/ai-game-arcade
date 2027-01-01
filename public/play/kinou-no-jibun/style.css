@@ -1476,3 +1476,39 @@ h2:focus {
     font-size: 13px;
   }
 }
+
+/* はじめの3日: 3つの時間に1枚ずつ（hajime.js） */
+#app[data-three] #board .card b {
+  font-size: 17px;
+}
+#app[data-three] #board .card i {
+  font-size: 26px;
+}
+@media (max-aspect-ratio: 1/1) {
+  #app[data-three] #board {
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  #app[data-three] .cell {
+    grid-template-columns: 1fr;
+  }
+  #app[data-three] #board li {
+    padding-block: 6px;
+  }
+  #app[data-three] .time {
+    margin-block: -6px;
+  }
+  #app[data-three] #foot {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  #app[data-three] #board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #app[data-three] .cell {
+    grid-template-rows: 1fr;
+  }
+}
+#app[data-three] #after .strip {
+  margin-top: 12px;
+}

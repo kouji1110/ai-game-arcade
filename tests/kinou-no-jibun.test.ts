@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CARDS, FIRST_PLAN, HAND, PRIZES, START, TURNS, YEAR_DAY, YEAR_END, YEAR_PRIZES, canKeep, dealt, dice, firsts, fresh, offer, step, wins } from '../public/play/kinou-no-jibun/logic.js';
+import { ORDERS, ZERO, answers, fight, firstFoe } from '../public/play/kinou-no-jibun/hajime.js';
 import { STARTS } from '../public/play/kinou-no-jibun/starts.js';
 import { run } from '../scripts/kinou-sim.mjs';
 
@@ -46,6 +47,22 @@ describe('きのうの自分が強すぎる: one time of the day', () => {
     expect(dealt(START, HAND, 'dosa', dice(4)).hand).toHaveLength(HAND);
   });
   it('gives a draw to yesterday', () => expect(wins(at(5), at(5))).toBe(false));
+});
+
+describe('きのうの自分が強すぎる: the first three days', () => {
+  it('lets everybody win the first, and never the same way twice', () => {
+    expect(answers(ZERO)).toHaveLength(24);
+    for (const o of ORDERS) expect(fight(o, o).won).toBe(false);
+  });
+  it('always leaves a way, and fewer to whoever was greedy', () => {
+    for (const o of ORDERS) expect(answers(o).length).toBeGreaterThanOrEqual(4);
+    expect(Math.max(...ORDERS.filter((o) => !o.includes('kotowaru')).map((o) => answers(o).length))).toBe(6);
+  });
+  it('puts the last three cards into the first of the ten days', () => {
+    const plan = firstFoe(['dosa', 'kotowaru', 'tsuyoku']);
+    expect(plan.map((c) => c[0])).toEqual(['dosa', 'tanomu', 'kotowaru', 'tanomu', 'tsuyoku', 'tanomu']);
+    expect(plan.map((c) => c.length)).toEqual(FIRST_PLAN.map((c) => c.length));
+  });
 });
 
 describe('きのうの自分が強すぎる: ten days', () => {
