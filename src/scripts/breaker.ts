@@ -81,7 +81,7 @@ export function initBreaker(signal: AbortSignal): void {
     // The number for the house looks like plenty while a room is nearly full: say which, and how much it has left.
     const full = ROOMS.find((r) => bad.some((d) => trip([...on, d.id], house)!.where === r.id) && roomLoad(on, r.id, house) > 0);
     const least = full ? `${full.name}だけは${ROOM_AMP}Aまでで、あと${Math.round((ROOM_AMP - roomLoad(on, full.id, house)) * 10) / 10}A。` : '';
-    tell.textContent = bad.length === 0 ? `✓は使っているもの。あと${room}A。1つ足すだけなら、どれでも大丈夫。` : `✓は使っているもの。あと${room}A。${least}赤い「落ちる」を押すと、まっくら。`;
+    tell.textContent = bad.length === 0 ? `✓は使用中。あと${room}A。1つ足すだけなら、どれでも大丈夫。` : `✓は使用中。あと${room}A。${least}赤は落ちます。`;
   }
 
   function draw() {

@@ -1,6 +1,7 @@
 ---
 name: ロメル・カガス
 short: ロメル
+who: 生まれてすぐ68点だった
 born: 2003
 bornPlace: ボホール島の海ぞいの村
 country: フィリピン

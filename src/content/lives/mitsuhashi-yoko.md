@@ -1,6 +1,7 @@
 ---
 name: 三橋 葉子
 short: 葉子
+who: 返らない本を取りに行く
 born: 1968
 bornPlace: 福岡県北九州市八幡
 country: 日本

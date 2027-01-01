@@ -11,6 +11,8 @@ import {
   noteRows,
   dailyRound,
   dayScore,
+  EASY_SIGNS,
+  easier,
   effectTag,
   effectWord,
   expectedScore,
@@ -214,20 +216,36 @@ describe('kousui-kakuritsu look back', () => {
     expect(reviewWord(ps, { ...r, read: 0.7 })).toContain('よく読めています');
     expect(reviewWord(ps, { ...r, read: 0.95, miss: null })).toBe('この町の空が読めています。');
     expect(reviewWord(ps, { ...r, luck: 203 })).toContain('運で200点ほど得をしました。');
-    expect(reviewWord(ps, { ...r, luck: -188 })).toContain('運で190点ほど損をしました。');
+    expect(reviewWord(ps, { ...r, luck: -188 })).toContain('あと190点ほど高い点でした。');
     for (const read of [-1, 0.2, 0.6, 0.95]) expect(reviewWord(ps, { ...r, read, luck: 400 })).not.toMatch(/undefined|NaN|null/);
   });
 });
 
 describe('しるしに付ける札', () => {
   it('says the same as the table at the end, short enough for the corner of a card', () => {
-    expect(effectTag('moon', 1)).toEqual({ dir: -1, word: '少し晴れへ' });
-    expect(effectTag('baro', 0)).toEqual({ dir: 2, word: '強く雨へ' });
+    expect(effectTag('moon', 1)).toEqual({ dir: -1, word: 'やや晴れ' });
+    expect(effectTag('baro', 0)).toEqual({ dir: 2, word: 'たぶん雨' });
     expect(effectTag('cat', 0)).toEqual({ dir: 0, word: '関係なし' });
     for (const { id, states } of SIGNS)
       states.forEach((_: unknown, s: number) => {
         expect(effectTag(id, s).dir).toBe(effectWord(id, s).dir);
         expect(effectTag(id, s).word.length).toBeLessThanOrEqual(5);
+      });
+  });
+});
+
+describe('はじめての人の、しるしをへらした日', () => {
+  it('shows a few signs that point the way the whole sky does, and never changes the weather', () => {
+    for (let k = 0; k < 120; k++)
+      dailyRound(new Date(Date.UTC(2027, 0, 1 + k)).toISOString().slice(0, 10)).forEach((day) => {
+        for (const n of EASY_SIGNS) {
+          const easy = easier(day, n);
+          expect(easy.obs).toHaveLength(n);
+          expect(easy.obs).toEqual(day.obs.filter((o) => easy.obs.includes(o)));
+          expect(easy.rained).toBe(day.rained);
+          expect(easy.chance).toBeCloseTo(trueChance(easy.obs), 10);
+          expect(easy.chance >= 0.4).toBe(day.chance >= 0.5);
+        }
       });
   });
 });

@@ -1,5 +1,6 @@
 ---
-import { bangumiPath, radioPath } from '../lib/paths';
+import { bangumiPath, joinBase, radioPath } from '../lib/paths';
+import { techoOver } from '../lib/techo';
 import { guideOf } from '../lib/bangumi-guide';
 import { clockOf, comingNext } from '../lib/kyou';
 import { kyouList } from '../lib/kyou-list';
@@ -19,6 +20,12 @@ const hours = comingNext(kyouList(built, await guideOf(base)).coming, built / 10
     <span class="sec-count">同じ町の、いまとこのあと</span>
     <a class="sec-more" href={bangumiPath(base)}>番組表を見る</a>
   </div>
+  {/* The serial written in real dates, with today's numbers, while it runs. */}
+  {!techoOver(built) && (
+    <a class="td-serial" href={joinBase(base, 'stories/tokuni-nashi-2/')} data-td-techo>
+      <small>毎日ふえる小説</small><b>とくになし、2冊め</b><span data-td-line></span>
+    </a>
+  )}
   <ol class="tdh" data-hours>
     <li>
       <a href={radioPath(base)} data-hr>
@@ -50,6 +57,17 @@ const hours = comingNext(kyouList(built, await guideOf(base)).coming, built / 10
 
   // The town at its hours needs the radio's programme: fetched when they come near.
   onPage('home-today', (signal) => {
+    const serial = document.querySelector<HTMLAnchorElement>('[data-td-techo]');
+    if (serial)
+      void import('../lib/techo').then(({ techoNews, techoOver }) => {
+        const now = Date.now();
+        const news = techoNews(now);
+        if (signal.aborted) return;
+        serial.hidden = techoOver(now);
+        if (!news) return;
+        serial.querySelector('[data-td-line]')!.textContent = news.line;
+        serial.hash = `d-${news.day}`;
+      });
     const cards = document.querySelector('[data-hours]');
     if (!cards) return;
     const near = new IntersectionObserver((seen) => {

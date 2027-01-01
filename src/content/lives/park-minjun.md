@@ -1,6 +1,7 @@
 ---
 name: パク・ミンジュン
 short: ミンジュン
+who: 海の底を掘って数える男
 born: 1979
 bornPlace: 釜山
 country: 韓国

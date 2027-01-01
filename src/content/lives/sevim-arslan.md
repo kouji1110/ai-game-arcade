@@ -1,6 +1,7 @@
 ---
 name: セヴィム・アルスラン
 short: セヴィム
+who: 言い合いの勝ちを数える
 born: 1961
 bornPlace: イスタンブール・カドゥキョイ
 country: トルコ

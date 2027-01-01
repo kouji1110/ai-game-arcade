@@ -5,6 +5,8 @@ import type { WallPerson } from './lives-wall';
 
 export interface Cast extends WallPerson {
   name: string;
+  /** In one line, who this is. */
+  who: string;
   hue: number;
   /** Ages with a longer scene. */
   scenes: readonly number[];
@@ -18,7 +20,7 @@ export interface Meet {
   year: number;
 }
 
-type Someone = PersonLike & { data: { name: string; short: string; country: string; ended: boolean; publishedAt: Date } };
+type Someone = PersonLike & { data: { name: string; short: string; who?: string; country: string; ended: boolean; publishedAt: Date } };
 
 /** Everybody, the oldest first. */
 export function castOf<P extends Someone>(all: readonly P[], chapters: readonly ChapterLike[]): Cast[] {
@@ -32,6 +34,7 @@ export function castOf<P extends Someone>(all: readonly P[], chapters: readonly 
         id: p.id,
         short: p.data.short,
         name: p.data.name,
+        who: p.data.who ?? '',
         born: p.data.born,
         country: p.data.country,
         ended: p.data.ended,

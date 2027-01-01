@@ -1,6 +1,7 @@
 ---
 name: ドルジーン・エネビシ
 short: エネビシ
+who: 名前が「これじゃない」
 born: 1992
 bornPlace: ドンドゴビ県の草原
 country: モンゴル

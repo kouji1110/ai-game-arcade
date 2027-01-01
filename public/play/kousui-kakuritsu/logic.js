@@ -155,6 +155,24 @@ export function trueChance(obs) {
 /** 何も見ないときの確率と、しるしを1つずつ見ていったときの確率（%）。[何も見ない, 1つめまで, 2つめまで, …] */
 export const steps = (obs) => [...obs.keys(), obs.length].map((n) => Math.round(trueChance(obs.slice(0, n)) * 100));
 
+/** はじめての人の、1日目と2日目に見せるしるしの数。3日目からは全部。 */
+export const EASY_SIGNS = [2, 3];
+
+/**
+ * はじめての人のための、しるしを n こにへらした1日。全部を見たときと同じ側（降る・降らない）を指す、効きめの強いものから選ぶ。
+ * 本当の天気は見ないで選ぶので、ここでも、たまには外れる。
+ */
+export function easier(day, n) {
+  const side = day.chance >= 0.5 ? 1 : -1;
+  const pull = (o) => {
+    const st = SIGN_BY_ID.get(o.id).states[o.s];
+    return side * Math.log(st.f / st.n);
+  };
+  const keep = new Set([...day.obs].sort((a, b) => pull(b) - pull(a)).slice(0, n));
+  const obs = day.obs.filter((o) => keep.has(o));
+  return { ...day, obs, chance: trueChance(obs) };
+}
+
 /** 1日分: 見えたしるし、降ったか、よく知る人の確率。 */
 export function makeDay(rng) {
   const front = rng() < PRIOR;
@@ -234,10 +252,10 @@ export function effectWord(id, s) {
   return { word: '少し「降らない」へ', dir: -1 };
 }
 
-/** しるしのカードに付ける札。effectWord を、6文字までで。 */
+/** しるしのカードに付ける言葉（5文字まで）。 */
 export function effectTag(id, s) {
   const { dir } = effectWord(id, s);
-  return { dir, word: dir ? `${Math.abs(dir) > 1 ? '強く' : '少し'}${dir > 0 ? '雨' : '晴れ'}へ` : '関係なし' };
+  return { dir, word: dir ? `${Math.abs(dir) > 1 ? 'たぶん' : 'やや'}${dir > 0 ? '雨' : '晴れ'}` : '関係なし' };
 }
 
 export function signText(id, s) {
@@ -329,7 +347,9 @@ export function reviewWord(ps, r) {
     if (r.miss) word += `いちばん離れたのは${r.miss.i + 1}日目。${r.miss.p}%と言った空は計算すると${r.miss.calc}%でした。`;
   }
   const by = Math.round(Math.abs(r.luck) / 10) * 10;
-  if (by >= 150) word += r.luck > 0 ? `それでも当たった日があり、運で${by}点ほど得をしました。` : `しるしとは反対の天気になった日があり、運で${by}点ほど損をしました。`;
+  // 点が低いのに「よく読めています」だけだと、ほめられたのか分からない（第682回、見てもらった人）
+  if (r.mine < 0 && r.read >= 0.5) word = '点は低くても、' + word;
+  if (by >= 150) word += r.luck > 0 ? `それでも当たった日があり、運で${by}点ほど得をしました。` : `しるしとは反対の天気になった日があり、その不運がなければ、あと${by}点ほど高い点でした。`;
   return word;
 }
 

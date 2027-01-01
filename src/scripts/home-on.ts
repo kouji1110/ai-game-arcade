@@ -31,5 +31,4 @@ export function goOn(): void {
   link.href = on.href;
   link.querySelector('span')!.textContent = on.words;
   link.hidden = false;
-  document.querySelector<HTMLElement>('[data-top-hall]')!.hidden = true;
 }

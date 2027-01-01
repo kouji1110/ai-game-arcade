@@ -87,7 +87,7 @@ export function techoNews(now: number): { line: string; day: string } | undefine
   const row = last?.lines.find((l) => l.upper);
   if (!last || !row) return undefined;
   const when = last.key !== jstDay(now) ? 'きのうは' : Number(row.time.split(':')[0]) < 12 ? 'けさは' : 'きょうは';
-  return { line: `夫婦の血圧手帳、${when}${row.upper}/${row.lower}`, day: last.key };
+  return { line: `夫婦の血圧は、${when}${row.upper}/${row.lower}`, day: last.key };
 }
 /** The last day of the notebook is over. */
 export const techoOver = (now: number): boolean => now >= dayStart(parseTecho().at(-1)!.key) + DAY;

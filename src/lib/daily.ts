@@ -71,19 +71,22 @@ export function parseDays(raw: string | null | undefined): string[] {
   return [...new Set(days)].sort().slice(-MAX_DAYS);
 }
 
-/** Games that keep a day half done under `<slug>:daily` as `{ date, done: [] }`, and how many puzzles their day has. */
-const PARTS: Readonly<Record<string, number>> = { 'hinata-neko': 3 };
+/** Games that keep a day half done under `<slug>:daily` as `{ date, done: [] }`, how many parts their day has, and the words for them. */
+const PARTS: Readonly<Record<string, { of: number; left: string; nth: string }>> = {
+  'hinata-neko': { of: 3, left: '問', nth: '問目' },
+  'kousui-kakuritsu': { of: 7, left: '日ぶん', nth: '日目' },
+};
 export const partKey = (slug: string): string => `${slug}:daily`;
 
 /** How far today's puzzles were solved, when they were begun and not finished: the home page says so and leads on. */
-export function dailyPart(slug: string, raw: string | null | undefined, today: string): { done: number; of: number } | undefined {
-  const of = PARTS[slug];
-  if (!of || !raw) return undefined;
+export function dailyPart(slug: string, raw: string | null | undefined, today: string): { done: number; of: number; left: string; go: string } | undefined {
+  const part = PARTS[slug];
+  if (!part || !raw) return undefined;
   try {
     const kept = JSON.parse(raw) as { date?: unknown; done?: unknown } | null;
     if (kept?.date !== today || !Array.isArray(kept.done)) return undefined;
     const done = kept.done.length;
-    return done > 0 && done < of ? { done, of } : undefined;
+    return done > 0 && done < part.of ? { done, of: part.of, left: `あと${part.of - done}${part.left}です`, go: `${done + 1}${part.nth}から続ける` } : undefined;
   } catch {
     return undefined;
   }

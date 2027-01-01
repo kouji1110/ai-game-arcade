@@ -1,16 +1,11 @@
 ---
-import { jstDay } from '../lib/dates';
-import { gamePath, joinBase, toolPath } from '../lib/paths';
-import { FACES, chipOf, faceOf } from '../lib/road-faces';
+import { gamePath, joinBase } from '../lib/paths';
 /**
  * The top of the home page in winter (road-faces.ts; the rest of the year it is HomeBig): the snowy road of となり町
- * in the light of this very hour, 今日の1問 on a board in its snow (the slot), and behind it a sheep with a card on its back, really walking (nenga-home.js); from 8 January on the cards are delivered and a drawing goes home with nothing on its back. Somebody
- * with a creature of their own in 「らくがきが、歩きだす」 sees that one.
+ * in the light of this very hour, 今日の1問 on a board in its snow (the slot), and behind it a sheep with a card on its back, really walking (nenga-home.js). Somebody with a creature of
+ * their own in 「らくがきが、歩きだす」 sees that one, and a button to it: the only other button here.
  */
 const base = import.meta.env.BASE_URL;
-const day = jstDay(new Date());
-const now = faceOf(day) ?? FACES[0]!;
-const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsuhinode'), ichimai: gamePath(base, 'ganjitsu-ichimai'), banzuke: joinBase(base, 'games/banzuke/'), nannin: '#nannin' };
 ---
 
 <div class="road" data-road={joinBase(base, 'play/rakugaki-aruku/nenga-home.js')}>
@@ -25,22 +20,15 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
   </div>
   <div class="road-snow" data-road-snow>
     <slot />
-    {FACES.map((f) => (
-      <p class="road-face" data-face={f.id} data-snow={f.snow && 'yes'} data-sunrise={f.sunrise && 'yes'} data-empty={f.empty && 'yes'} hidden={f !== now}>
-        <a class="road-go" href={f.empty ? gamePath(base, 'rakugaki-aruku') : `${toolPath(base, 'aruku-nenga')}${f.ask ?? ''}`}>
-          <small data-road-chip>{chipOf(f, f === now ? day : f.from)}</small>
-          <b>{f.line}</b>
-        </a>
-        {[f.more, f.then].map((m) => m && <a class:list={['road-go is-more', m.to === 'nannin' && 'is-below']} href={more[m.to]} data-more={m.to} hidden={m === f.then}><b>{m.text}</b></a>)}
-      </p>
-    ))}
+    {/* Only for somebody who taught a drawing of their own to walk: it is the one behind the board. */}
+    <a class="road-go" href={gamePath(base, 'rakugaki-aruku')} data-road-pet hidden><b></b></a>
   </div>
 </div>
 
 <script>
   import { jstDay } from '../lib/dates';
   import { onPage } from '../lib/page-life';
-  import { chipOf, faceOf, moreAt } from '../lib/road-faces';
+  import { faceOf } from '../lib/road-faces';
   import { hangYear } from '../scripts/road-jump';
 
   onPage('home-road', (signal) => {
@@ -51,16 +39,7 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
     const wanted = Date.parse(`${new URLSearchParams(location.search).get('at') ?? ''}:00+09:00`);
     const shift = Number.isFinite(wanted) ? wanted - Date.now() : 0;
     const clock = () => Date.now() + shift;
-    const day = jstDay(new Date(clock()));
-    const face = faceOf(day);
-    if (face) for (const el of box.querySelectorAll<HTMLElement>('[data-face]')) el.hidden = el.dataset.face !== face.id;
-    if (face?.then) {
-      const now = moreAt(face, Math.floor((clock() / 60_000 + 540) % 1440));
-      for (const a of box.querySelectorAll<HTMLElement>(`[data-face="${face.id}"] [data-more]`)) a.hidden = a.dataset.more !== now?.to;
-    }
-    const shown = box.querySelector<HTMLElement>('[data-face]:not([hidden])')!;
-    const chip = shown.querySelector('[data-road-chip]')!;
-    if (face) chip.textContent = chipOf(face, day);
+    const face = faceOf(jstDay(new Date(clock())));
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let art: ((dt: number, t: number) => void) | null = null;
     let photo: ((w: number, h: number) => HTMLCanvasElement) | null = null;
@@ -82,9 +61,7 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
       before = performance.now();
       if (!raf) raf = requestAnimationFrame(frame);
     };
-    const pose = hangYear(box, { signal, now: clock, redraw: () => calm && start(), picture: (w, h) => photo?.(w, h) ?? null, turned: () => {
-      for (const el of box.querySelectorAll<HTMLElement>('[data-face]')) el.hidden = el.dataset.face !== faceOf(jstDay(new Date(clock())))?.id;
-    } });
+    const pose = hangYear(box, { signal, now: clock, redraw: () => calm && start(), picture: (w, h) => photo?.(w, h) ?? null, turned: () => {} });
     const load = async () => {
       const { createRoadArt, ownPet, roadPhoto } = await import(/* @vite-ignore */ box.dataset.road!);
       if (signal.aborted) return;
@@ -95,13 +72,17 @@ const more = { kane: joinBase(base, 'kane/'), hatsuhinode: toolPath(base, 'hatsu
         /* the sheep walks */
       }
       const pet = ownPet(kept);
-      if (pet) chip.textContent = `あなたの「${pet.name}」が、歩いています`;
+      const link = box.querySelector<HTMLElement>('[data-road-pet]');
+      if (pet && link) {
+        link.querySelector('b')!.textContent = `あなたの「${pet.name}」が歩いています`;
+        link.hidden = false;
+      }
       // On a phone the walker and the town stand above the words of the turn of the year, not behind them.
       const [year, bar, snow] = ['year', 'road-bar', 'road-snow'].map((name) => box.querySelector<HTMLElement>(`[data-${name}]`)!);
       const room = () => (year!.hidden || getComputedStyle(year!).position === 'absolute' ? snow!.offsetTop : year!.offsetTop + bar!.offsetTop);
       const options = { pet, day: Math.floor(clock() / 86_400_000), now: clock };
       photo = (w, h) => roadPhoto(w, h, options);
-      art = createRoadArt(canvas, { ...options, pose, snow: shown.dataset.snow === 'yes', sunrise: shown.dataset.sunrise === 'yes', card: shown.dataset.empty !== 'yes', calm, room });
+      art = createRoadArt(canvas, { ...options, pose, snow: !!face?.snow, sunrise: !!face?.sunrise, card: !face?.empty, calm, room });
       box.classList.add('is-live');
       start();
     };

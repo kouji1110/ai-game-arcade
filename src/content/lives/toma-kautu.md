@@ -1,6 +1,7 @@
 ---
 name: トマ・カウトゥ
 short: トマ
+who: 海の高さをはかる島の子
 born: 2013
 bornPlace: 南タラワ（ベシオ）
 country: キリバス

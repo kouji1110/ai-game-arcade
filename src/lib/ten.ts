@@ -3,7 +3,7 @@
  * 2027-01-01: whoever comes finds 97 of the same size and none that is chosen). By hand: what strangers named by themselves as good,
  * kinds and lengths mixed. It stays ten: one comes in only when one goes out. None of the daily ones, they have a wall of their own.
  */
-export const TEN = ['uchidokoro', 'kaiyaku', 'oyayubi', 'hiza-neko', 'tsukkomi', 'makura-nage', 'juubyou-damatte', 'otta-dake', 'muzai-no-houga', 'super-sniper'] as const;
+export const TEN = ['uchidokoro', 'kaiyaku', 'oriru-eki', 'oyayubi', 'hiza-neko', 'makura-nage', 'juubyou-damatte', 'otta-dake', 'muzai-no-houga', 'super-sniper'] as const;
 
 /**
  * Behind the ten, newest first would bury what is good under what is new. These come first there: both of two strangers, or the one

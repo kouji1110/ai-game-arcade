@@ -9,6 +9,8 @@ import {
   addNotes,
   dailyRound,
   dayScore,
+  EASY_SIGNS,
+  easier,
   effectTag,
   steps,
   effectWord,
@@ -97,6 +99,20 @@ function loadBest() {
 }
 const loadHist = () => readJson(SLUG + ':hist');
 const loadNotes = () => readJson(SLUG + ':notes');
+// 今日の7日のとちゅう。トップの看板（src/lib/daily.ts の dailyPart）も、これを読んで「○日目から続ける」と言う
+const PART_KEY = SLUG + ':daily';
+/** とちゅうでやめた今日の7日 { done: 言った%, teach }。済んだ日や、きのうのものは返さない。 */
+function loadPart() {
+  const v = readJson(PART_KEY);
+  if (!v || v.date !== jstYmd() || loadToday() || !Array.isArray(v.done)) return null;
+  const done = v.done.filter((p) => Number.isInteger(p) && p === snap(p));
+  return done.length && done.length === v.done.length && done.length < DAILY_DAYS ? { done, teach: v.teach === true } : null;
+}
+function keepPart() {
+  if (S.mode === 'daily' && !loadToday()) lsSet(PART_KEY, JSON.stringify({ date: S.ymd, done: S.ps, teach: S.teach }));
+}
+/** 「計算すると」を見る人か。はじめての人は、自分で押すまで見ない。前から遊んでいる人は、いままでどおり。 */
+const calcOpen = () => lsGet(SLUG + ':calc') !== 'off';
 /** 今日の7日のうち、覚え帳に書いた日数。同じ空をもう一度遊んでも、2度は数えない。 */
 function notedDays() {
   const v = readJson(SLUG + ':noted');
@@ -302,7 +318,7 @@ const S = {
   phase: 'evening', // 'evening' | 'morning'
   ymd: '',
   doubt: false, // 松じいが放送を疑っている
-  teach: false, // はじめて遊ぶ人の1日目だけ、しるしの意味を先に見せる
+  teach: false, // はじめて遊ぶ回。しるしは2つ、3つ、全部とふえ、意味は前の日までに見たものと、はじめの2日に付く
 };
 
 function show(screen) {
@@ -380,7 +396,7 @@ function setPct(v, silent) {
   crowd(n);
   const [has, all] = [umbrellas(n, S.doubt), PEOPLE.length];
   $('whoWet').textContent = has < all ? `${all - has}人ぬれる` : 'ぬれる人0';
-  $('whoDry').textContent = has ? `傘${has}本むだ` : 'むだ0本';
+  $('whoDry').textContent = has ? `${has}人の傘がむだ` : 'むだな傘なし';
   $('minus').disabled = n <= 0;
   $('plus').disabled = n >= 100;
 }
@@ -407,7 +423,7 @@ function crowd(p) {
   const n = umbrellas(p);
   // 疑っている松じいは、何%でも持つ
   const own = S.doubt && !carries(DOUBTER, p);
-  $('sceneWord').textContent = own ? `${n + 1}人が傘を持つ　松じいは放送を信じていない` : n ? `${n}人が傘を持つ　${PEOPLE[n - 1].name}まで` : 'だれも傘を持たない';
+  $('sceneWord').textContent = own ? `${n + 1}人が傘を持つ　松じいは放送を信じていない` : n ? `10人のうち${n}人が傘を持つ` : 'だれも傘を持たない';
 }
 /** 窓の絵を入れかえて、下に10人をならべる。 */
 function window10(svg) {
@@ -418,14 +434,15 @@ function lead(word) {
   $('lead').hidden = !word;
 }
 
-/** しるしのカードに、効きめの札を付ける（あくる朝。はじめての人の1日目は、夕方から）。 */
-function tagSigns() {
+/** しるしのカードに、どちらのしるしかを付ける（あくる朝。はじめての回は、夕方から）。known を渡すと、そこにないものは「はじめて」。 */
+function tagSigns(known) {
   const d = S.days[S.i];
   [...$('signs').children].forEach((li, i) => {
     const t = effectTag(d.obs[i].id, d.obs[i].s);
     const em = document.createElement('em');
-    em.className = t.dir > 0 ? 'wet' : t.dir < 0 ? 'dry' : '';
-    em.textContent = t.word;
+    const fresh = known && !known.has(d.obs[i].id + ':' + d.obs[i].s);
+    em.className = fresh ? 'fresh' : t.dir > 0 ? 'wet' : t.dir < 0 ? 'dry' : '';
+    em.textContent = fresh ? 'はじめて見る' : t.word;
     li.appendChild(em);
   });
 }
@@ -448,12 +465,37 @@ function noteSigns() {
 }
 /** 答えの出た朝に、しるしを1つ見るごとに確率がどう動いたかを書きそえる。さいごの数が「計算すると」の%になる。 */
 function stepSigns() {
+  $('signs').querySelectorAll('em i').forEach((i) => i.remove());
+  if (!calcOpen()) return;
   const at = steps(S.days[S.i].obs);
   [...$('signs').querySelectorAll('em')].forEach((em, i) => {
     const to = document.createElement('i');
     to.textContent = i ? `→${at[i + 1]}%` : `ふだん${at[0]}%→${at[1]}%`;
     em.appendChild(to);
   });
+}
+
+/** 「計算すると」を、開く・とじる。骨の点線と、カードの「→62%」もいっしょに。 */
+function showCalc() {
+  const on = calcOpen();
+  const d = S.days[S.i];
+  const calc = Math.round(d.chance * 100);
+  const mine = { p: S.ps[S.i], color: '#ffffff' };
+  $('calc').setAttribute('aria-pressed', String(on));
+  $('calcP').textContent = on ? calc + '%' : '？';
+  $('calcS').textContent = on ? signed(dayScore(calc, d.rained)) + '点' : '見る';
+  U.marks = on ? [{ p: calc, color: '#ff9e3d', dash: true }, mine] : [mine];
+  stepSigns();
+  paint();
+}
+/** はじめての朝の一言。点の決まりは、はじめて点が付いたここで、自分の言った%の数で言う。 */
+function firstWord(p, rained) {
+  if (p === 50) return '50%は、いつも0点です。降りそうなら上げて、晴れそうなら下げます。';
+  const sure = rained ? p : 100 - p;
+  if (sure < 50) return 'はずれました。空のしるしは、たまに外れます。迷った日は50%の近くにすると、へる点が小さくなります。';
+  if (sure === 100) return '大当たり。これより高い点はありません。';
+  const bold = rained ? Math.min(100, p + 20) : Math.max(0, p - 20);
+  return `当たりました。思いきって${bold}%と言っていたら、${signed(dayScore(bold, rained))}点でした。`;
 }
 
 function renderDay() {
@@ -473,12 +515,13 @@ function renderDay() {
     li.querySelector('b').textContent = t.text;
     ul.appendChild(li);
   });
-  if (S.teach && !S.i) tagSigns();
+  if (S.teach) tagSigns(S.i < EASY_SIGNS.length ? null : new Set(noteRows(loadNotes()).filter((r) => r.n).map((r) => r.id + ':' + r.s)));
   else noteSigns();
-  const word = !S.teach ? '' : S.i === 0 ? '傘を回して、あしたの雨を%で言う。\nしるしの意味が見えるのは1日目だけ' : S.i === 1 ? 'ここからはヒントなし。天気に関係ないしるしもまじっています' : '';
+  const word = !S.teach ? '' : S.i === 0 ? 'この2つから考えて、あしたの雨は何%？\n傘を回して決めます' : S.i === 1 ? 'しるしが3つになりました' : S.i === 2 ? 'きょうから5つ。はじめて見るものは、朝に分かります' : '';
   lead(word);
   renderStrip();
-  setPct(S.ps.length ? S.ps[S.ps.length - 1] : 50, true);
+  // はじめての回は、毎晩まんなかから。前の日の%が残っていると、そのまま押してしまう
+  setPct(S.ps.length && !S.teach ? S.ps[S.ps.length - 1] : 50, true);
 }
 
 function send() {
@@ -487,12 +530,11 @@ function send() {
   const d = S.days[S.i];
   const p = S.pct;
   S.ps.push(p);
+  keepPart();
   phase('morning');
   lsSet(SLUG + ':hist', JSON.stringify(addHist(loadHist(), p, d.rained)));
   note(d);
   const mine = dayScore(p, d.rained);
-  const calc = Math.round(d.chance * 100);
-  const calcScore = dayScore(calc, d.rained);
   const v = $('verdict');
   v.className = 'verdict ' + (d.rained ? 'wet' : 'dry');
   v.textContent = d.rained ? '降りました' : '降りませんでした';
@@ -505,25 +547,22 @@ function send() {
   // 降れば傘ぜんぶがぬれ、降らなければぜんぶかわく。言った%と計算した%は、骨で残す
   $('pct').innerHTML = signed(mine) + '<small>点</small>';
   $('pct').className = signed(mine).length > 3 ? 'long' : '';
-  U.marks = [{ p: calc, color: '#ff9e3d', dash: true }, { p, color: '#ffffff' }];
+  U.marks = [{ p, color: '#ffffff' }];
   wetTo(d.rained ? 100 : 0, 900);
   $('mineP').textContent = p + '%';
   $('mineS').textContent = signed(mine) + '点';
-  $('calcP').textContent = calc + '%';
-  $('calcS').textContent = signed(calcScore) + '点';
   // 同じ人が同じことを2度言わないように、この回で同じ%・同じ天気だった日を数える
   $('voice').textContent = voiceOf(p, d.rained, S.ps.slice(0, S.i).filter((q, i) => q === p && S.days[i].rained === d.rained).length, S.doubt);
   // 2日続けて外れた朝と、当たってまた信じた朝は、松じいが言う
   const doubt = doubts(S.ps, S.days);
   if (doubt !== S.doubt) $('voice').textContent = turnOf(S.doubt, doubt);
   S.doubt = doubt;
-  // 点の決まりは、はじめて点が付いたここで言う
-  if (S.teach && !S.i) $('voice').textContent = p === 50 ? '50%は何も言わないのと同じで、0点です。言い切るほど、当たれば増え、外すと大きく減ります。' : (d.rained ? p : 100 - p) > 50 ? '当たり。もっと言い切れば、もっと高い点。外すと、大きく減ります。' : 'はずれ。言い切って外すほど大きく減ります。迷う日は、50%の近くへ。';
+  if (S.teach && !S.i) $('voice').textContent = firstWord(p, d.rained);
   $('next').textContent = S.i + 1 >= S.days.length ? '結果を見る' : '次の夕方へ';
   $('signs').querySelectorAll('.memo').forEach((em) => em.remove());
-  if (!$('signs').querySelector('em')) tagSigns();
-  stepSigns();
-  if (S.teach && S.i === 1) $('voice').textContent = '何も見なければ40%。しるしを1つ見るごとに動いて、さいごが「計算すると」の%です。';
+  $('signs').querySelectorAll('em').forEach((em) => em.remove());
+  tagSigns();
+  showCalc();
   lead('');
   $('totalBox').textContent = minus(total()) + '点';
   renderStrip();
@@ -544,10 +583,13 @@ function start(mode) {
   S.mode = mode;
   S.ymd = jstYmd();
   S.days = mode === 'daily' ? dailyRound(S.ymd) : makeRound((Math.random() * 4294967296) >>> 0, FREE_DAYS);
-  S.i = 0;
-  S.ps = [];
-  S.doubt = false;
-  S.teach = !histRows(loadHist()).length;
+  const part = mode === 'daily' ? loadPart() : null;
+  S.ps = part ? part.done : [];
+  S.i = S.ps.length;
+  S.teach = part ? part.teach : !histRows(loadHist()).length;
+  if (S.teach) S.days = S.days.map((d, i) => (i < EASY_SIGNS.length ? easier(d, EASY_SIGNS[i]) : d));
+  if (S.teach && !part) lsSet(SLUG + ':calc', 'off');
+  S.doubt = doubts(S.ps, S.days);
   show('play');
   renderDay();
 }
@@ -628,7 +670,7 @@ function finish() {
   $('resultIn').innerHTML = `
     <h2 class="eyebrow">${S.mode === 'daily' ? Number(S.ymd.slice(5, 7)) + '月' + Number(S.ymd.slice(8)) + '日の7日' : '14日'}</h2>
     <div class="grand" role="img" aria-label="${minus(mine)}点"><canvas id="grand"></canvas><p class="${minus(mine).length > 3 ? 'long' : ''}"><b>${minus(mine)}</b>点</p></div>
-    <p class="note mid">布1まいが1日で、青は雨。点の高い日ほど、傘のふちまで広がります。</p>
+    <p class="note mid">青い布は雨の日、金の布は晴れの日。点の高い日ほど大きく広がります。</p>
     ${headline}
     <p class="say">${reviewWord(S.ps, rv)}</p>
     <div class="cmps">
@@ -687,7 +729,8 @@ document.fonts?.ready.then(paintGrand);
 // ---------- タイトル ----------
 function toTitle() {
   const today = loadToday();
-  $('dailySub').textContent = today ? '今日は済み ' + minus(today.score) + '点' : '今日はだれでも同じ空';
+  const part = loadPart();
+  $('dailySub').textContent = today ? '今日は済み ' + minus(today.score) + '点' : part ? `${part.done.length + 1}日目から続ける` : '今日はだれでも同じ空';
   $('goDaily').classList.toggle('main', !today);
   $('goFree').classList.toggle('main', !!today);
   const best = loadBest();
@@ -783,6 +826,10 @@ $('btnHome').addEventListener('click', toTitle);
 $('btnSound').addEventListener('click', () => setSound(!soundOn));
 $('minus').addEventListener('click', () => setPct(S.pct - 10));
 $('plus').addEventListener('click', () => setPct(S.pct + 10));
+$('calc').addEventListener('click', () => {
+  lsSet(SLUG + ':calc', calcOpen() ? 'off' : 'on');
+  showCalc();
+});
 $('send').addEventListener('click', send);
 $('next').addEventListener('click', next);
 $('sheet').addEventListener('click', (e) => {
@@ -809,7 +856,7 @@ window.addEventListener('keydown', (e) => {
         send();
       } else return;
       e.preventDefault();
-    } else if (e.key === 'Enter' || e.key === ' ') {
+    } else if ((e.key === 'Enter' || e.key === ' ') && e.target !== $('calc')) {
       e.preventDefault();
       next();
     }

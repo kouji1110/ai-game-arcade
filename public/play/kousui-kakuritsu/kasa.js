@@ -89,7 +89,8 @@ export function rib(c, X, Y, angle, R, width, color, tip = true) {
 /** 目もりの傘。p%ぶんだけ、上から右まわりにぬれている。marks は朝の答え合わせの骨。 */
 export function dial(cv, size, p, marks) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  if (cv.width !== Math.round(size * dpr)) {
+  // 何も決めていない canvas は 300×150。幅だけを見ると、ちょうど 300 のとき、傘が上半分だけになる
+  if (cv.width !== Math.round(size * dpr) || cv.height !== cv.width) {
     cv.width = cv.height = Math.round(size * dpr);
     cv.style.width = cv.style.height = size + 'px';
     cv.sheets = null;

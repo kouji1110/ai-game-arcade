@@ -1,6 +1,7 @@
 ---
 name: ケテヴァン・マイスラゼ
 short: ケティ
+who: エレベーターで生まれた
 born: 1988
 bornPlace: トビリシの丘の団地
 country: ジョージア

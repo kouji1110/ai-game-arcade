@@ -11,8 +11,8 @@
 }
 
 .lw-in {
-  /* As wide as the prints may be so that all rows stand above the ruler: 476px is the rest of the screen, 52px a name and an age under it. */
-  max-width: clamp(1180px, (100svh - 476px - var(--rows) * 52px) * 0.75 / var(--rows) * var(--cols) + 194px, 1760px);
+  /* As wide as the prints may be so that all rows stand above the ruler: 476px is the rest of the screen, 86px a name, an age and two lines of who it is under it. */
+  max-width: clamp(1180px, (100svh - 476px - var(--rows) * 86px) * 0.75 / var(--rows) * var(--cols) + 194px, 1760px);
   margin: 0 auto;
   padding: 18px clamp(12px, 3vw, 48px) 16px;
 }
@@ -153,6 +153,16 @@
 .life-wall [data-here='unborn'] .lw-name,
 .life-wall [data-here='done'] .lw-name {
   color: var(--dim);
+}
+
+/* Who it is, to choose by: two lines on every print, so that the rows stay level. */
+.lw-who {
+  display: block;
+  min-height: 2.7em;
+  color: var(--dim);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  text-wrap: balance;
 }
 
 .lw-me .lw-age {
@@ -674,12 +684,27 @@
 /* A computer: the wall begins and ends where the header does. What that gives in width goes between the prints, not into
    them, so that the rows stay above the ruler. */
 @media (min-width: 1288px) {
+  /* Two rows of fourteen leave six letters a line. */
+  .lw-who {
+    margin-right: -6px;
+    text-wrap: wrap;
+  }
+
+  .lw-name {
+    white-space: nowrap;
+  }
+
+  .life-wall .lw-age {
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
   .lw-in {
-    max-width: max(1240px, (100svh - 476px - var(--rows) * 52px) * 0.75 / var(--rows) * var(--cols) + 194px);
+    max-width: clamp(1240px, (100svh - 600px - var(--rows) * 86px) * 0.75 / var(--rows) * var(--cols) + 194px, 100vw - 96px);
     padding-inline: 0;
   }
 
   .life-wall {
-    column-gap: 27px;
+    column-gap: 14px;
   }
 }

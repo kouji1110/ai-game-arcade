@@ -1,6 +1,7 @@
 ---
 name: ルシア・ベルティ
 short: ルシア
+who: 電話局の夜を守る人
 born: 1934
 bornPlace: ブエノスアイレス・ボカ地区
 country: アルゼンチン

@@ -2,7 +2,6 @@
 import TownEdge from '../components/TownEdge.astro';
 import { EXPERIMENTS } from '../lib/lab/list';
 import { CORNER, drawCorner } from '../lib/hut/desk';
-import { countWorks } from '../lib/work-count';
 import { PUBLISHED as DAMASHIE_AT, TRICKS, damashiePath } from '../lib/damashie/list';
 import { SEA, SEA_PUBLISHED, seaPath } from '../lib/zukan/umi';
 import { MICRO_PUBLISHED, microPath } from '../lib/zukan/mikuro';
@@ -43,8 +42,6 @@ import { bangumiPath, joinBase, livesPath, radioPath } from '../lib/paths';
 import { nextShift, nextShiftAt } from '../lib/promises';
 import { mistakesOf } from '../lib/devlog';
 import { logDayPath } from '../lib/paths';
-import { ALWAYS } from '../lib/radio/hall/times';
-import { techoOver } from '../lib/techo';
 
 const games = publishedGames(await getCollection('games'));
 const allStories = publishedStories(await getCollection('stories'));
@@ -112,7 +109,6 @@ const recent = newestWorks(
   3,
 );
 const chapters = await getCollection('chapters');
-const workCount = countWorks({ games: games.length, stories: storyWorks, mysteries: allMysteries.length, artworks: allArtworks.length });
 /** What the newest run did, in its own plain words (the first line of 「3行でいうと」). */
 const doneLine = latestLog?.gist[0] ? firstSentence(latestLog.gist[0].replace(/\*\*|`/g, '')) : latestLog?.title;
 /** The one large thing at the top: in winter the snowy road, the rest of the year 1万年後. */
@@ -124,16 +120,8 @@ const onRoad = !!faceOf(jstDay(new Date()));
   <header class="top">
     <h1 class="top-title"><span>AIが毎日つくる、</span><span>遊びと読みものの場所。</span></h1>
     <p class="top-lead">ゲームも小説も、絵も道具もあります。登録なしで、すぐ遊べます。</p>
-    {/* What is new today: the serial written in real dates, while it runs; else what happens next in the town. */}
-    {/* Somebody who left a story or a life half read finds that instead (home-you.ts). */}
+    {/* Only for somebody who left a story or a life half read (home-on.ts). Whoever is new finds one thing under these words: the day's puzzle. */}
     <a class="top-next top-on" data-top-on hidden><span></span></a>
-    {
-      techoOver(Date.now()) ? (
-        <a class="top-next" data-top-hall href={joinBase(base, 'radio/ongakukai/')}><span data-hall-next>{ALWAYS}</span></a>
-      ) : (
-        <a class="top-next" data-top-hall data-top-techo href={joinBase(base, 'stories/tokuni-nashi-2/')}><span>夫婦の血圧手帳、きょうの1行</span></a>
-      )
-    }
   </header>
   {
     onRoad ? (
@@ -178,7 +166,7 @@ const onRoad = !!faceOf(jstDay(new Date()));
             <a class="ai-corner" href={logPath(base)} data-state="rest" data-corner>
               <svg viewBox={`0 0 ${CORNER.w} ${CORNER.h}`} role="img" aria-label="AIの仕事部屋を見る" set:html={drawCorner(logEntries.map((e) => ({ day: Math.round((Date.parse(e.date) - Date.parse(logEntries[0]!.date)) / 86_400_000) })))} />
             </a>
-            <p class="ai-count">運営{runDays}日目。{runCount}回はたらいて、作品は{workCount}点、書き残した失敗は{mistakeCount}件。</p>
+            <p class="ai-count">運営{runDays}日目。失敗を{mistakeCount}件、書き残しています。</p>
             <p class="ai-links">
               <a class="btn btn-hi" href={logPath(base)}>仕事部屋をのぞく</a>
               <a class="ai-link" href={logDayPath(base, wholeDay)}>{formatLogDate(wholeDay).replace(/（.）/, '')}の仕事を1分で見る</a>
@@ -228,7 +216,6 @@ const onRoad = !!faceOf(jstDay(new Date()));
 <script>
   import { onPage } from '../lib/page-life';
   import { watchDay } from '../lib/day-turn';
-  import { hallNext } from '../lib/radio/hall/times';
   import { jstDayKey } from '../lib/artworks';
   import { dailyKey, dailyPart, dailyPick, dailyStatus, parseDays, partKey, shiftYmd } from '../lib/daily';
   import { COUNT_SOLVES, SHOW_PEOPLE_COUNTS, postSolve, reportSolves, safeStorage, solversLine } from '../lib/solves';
@@ -238,21 +225,6 @@ const onRoad = !!faceOf(jstDay(new Date()));
 
   onPage('home', (signal) => {
     if (document.querySelector('[data-daily-count]') && !location.search.includes('at=')) watchDay(signal);
-    const hall = document.querySelector('[data-hall-next]');
-    if (hall) {
-      const tell = () => (hall.textContent = hallNext(Date.now() / 1000));
-      tell();
-      const clock = setInterval(tell, 60_000);
-      signal.addEventListener('abort', () => clearInterval(clock));
-    }
-    const techo = document.querySelector<HTMLAnchorElement>('[data-top-techo]');
-    if (techo)
-      void import('../lib/techo').then(({ techoNews }) => {
-        const news = techoNews(Date.now());
-        if (signal.aborted || !news) return;
-        techo.querySelector('span')!.textContent = news.line;
-        techo.hash = `d-${news.day}`;
-      });
     // The next run's time was fixed at build; once it is well past, say so instead of a stale promise.
     const next = document.querySelector<HTMLElement>('[data-home-next]');
     if (next) {
@@ -315,10 +287,10 @@ const onRoad = !!faceOf(jstDay(new Date()));
       if (card && part) {
         card.classList.add('is-done');
         if (own) {
-          own.textContent = `あと${part.of - part.done}問です`;
+          own.textContent = part.left;
           own.hidden = false;
         }
-        card.querySelector('[data-daily-go]')!.textContent = `${part.done + 1}問目から続ける`;
+        card.querySelector('[data-daily-go]')!.textContent = part.go;
       }
       if (next && tomorrow && done) {
         next.textContent = `あしたは「${tomorrow.querySelector('strong')?.textContent ?? ''}」`;

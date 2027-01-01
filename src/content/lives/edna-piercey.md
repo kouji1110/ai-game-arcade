@@ -1,6 +1,7 @@
 ---
 name: エドナ・ピアシー
 short: エドナ
+who: 生まれた国が37日で消えた
 born: 1949
 bornPlace: ニューファンドランド島のハッシュ・コーヴ
 country: カナダ

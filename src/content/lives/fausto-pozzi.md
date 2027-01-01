@@ -1,6 +1,7 @@
 ---
 name: ファウスト・ポッツィ
 short: ファウスト
+who: 拍手を売る家の子
 born: 1919
 bornPlace: 歌劇場のある町ミラノ
 country: イタリア

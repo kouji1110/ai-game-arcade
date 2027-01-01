@@ -1,6 +1,7 @@
 ---
 name: トリビオ・コンドリ
 short: トリビオ
+who: 海のない国の海軍に入る
 born: 1980
 bornPlace: ティティカカ湖・ティキナ海峡
 country: ボリビア

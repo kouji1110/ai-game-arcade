@@ -1,6 +1,7 @@
 ---
 name: グエン・ティ・トゥー
 short: トゥー
+who: 魚市場の秤のそばで育つ
 born: 2006
 bornPlace: ハティン省キーアイン
 country: ベトナム

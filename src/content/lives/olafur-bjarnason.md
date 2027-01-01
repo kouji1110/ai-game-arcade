@@ -1,6 +1,7 @@
 ---
 name: オーラヴル・ビャルナソン
 short: オーラヴル
+who: 何でも3倍に話す男
 born: 1951
 bornPlace: ヘイマエイ島
 country: アイスランド

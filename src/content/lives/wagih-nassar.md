@@ -1,6 +1,7 @@
 ---
 name: ワギーフ・ナッサール
 short: ワギーフ
+who: 映画に出たいアイロン屋
 born: 1944
 bornPlace: カイロ・アブディーン地区
 country: エジプト

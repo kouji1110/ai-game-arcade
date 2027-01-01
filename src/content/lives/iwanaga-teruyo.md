@@ -1,6 +1,7 @@
 ---
 name: 岩永 照代
 short: 照代
+who: 灯台の名をもらった娘
 born: 1955
 bornPlace: 長崎県・灯島
 country: 日本

@@ -146,6 +146,14 @@ const passers = (e: (typeof entries)[number]) => {
               {years.map((e) => {
                 const Scene = scenes.get(e.age);
                 const met = passers(e);
+                /** Behind the longer scene where there is one: it gave away what the scene tells (review of 2027-01-02). */
+                const known = secretsAt(person.id, e.age).map(({ secret, other }) => (
+                  <aside class="ly-known" data-known-other={halfId(other)} hidden>
+                    <a href={knownPath(base)}>あなただけが知っていること</a>
+                    <p>{secret.know}</p>
+                    <a href={lifePath(base, other.slug, other.age)}>もう片方は{who.get(other.slug)!.short}の{who.get(other.slug)!.born + other.age}年</a>
+                  </aside>
+                ));
                 return (
                   <li class="ly" id={`age-${e.age}`} data-age={e.age}>
                     <p class="ly-when">
@@ -166,13 +174,7 @@ const passers = (e: (typeof entries)[number]) => {
                           <LifeLine text={line} year={e.year} people={who} cast={castAt(person.id, e.age)} />
                         </p>
                       ))}
-                      {secretsAt(person.id, e.age).map(({ secret, other }) => (
-                        <aside class="ly-known" data-known-other={halfId(other)} hidden>
-                          <a href={knownPath(base)}>あなただけが知っていること</a>
-                          <p>{secret.know}</p>
-                          <a href={lifePath(base, other.slug, other.age)}>もう片方は{who.get(other.slug)!.short}の{who.get(other.slug)!.born + other.age}年</a>
-                        </aside>
-                      ))}
+                      {!Scene && known}
                       {moments.filter((m) => m.year === e.year).map((m) => (
                         <p class="ly-futari">
                           <a href={futariPath(base, m.id)}>この日の絵を、2人の目で見る</a>
@@ -207,6 +209,7 @@ const passers = (e: (typeof entries)[number]) => {
                         </div>
                       </details>
                     )}
+                    {Scene && known.length > 0 && <div class="ly-what">{known}</div>}
                   </li>
                 );
               })}

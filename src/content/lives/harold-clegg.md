@@ -1,6 +1,7 @@
 ---
 name: ハロルド・クレッグ
 short: ハロルド
+who: 起こし屋の起きない息子
 born: 1911
 bornPlace: ランカシャーの織物の町
 country: イギリス

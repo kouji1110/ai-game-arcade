@@ -1,6 +1,7 @@
 ---
 name: シーリ・ラハティネン
 short: シーリ
+who: お茶に酒をまぜる店の娘
 born: 1927
 bornPlace: ヴィープリの風呂屋
 country: フィンランド

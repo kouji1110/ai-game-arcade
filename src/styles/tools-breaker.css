@@ -11,8 +11,9 @@
 
 .bk-amps a { display: inline-flex; align-items: center; min-height: 44px; margin-left: 10px; color: #fff; }
 #bk-doko { scroll-margin-top: 76px; }
-.bk-amps button { flex: 1; min-height: 44px; border: 0; border-radius: var(--r-pill); background: #ffe100; color: var(--bk-ink); font-weight: 700; }
-.bk-amps button[aria-pressed='true'] { background: #fff; }
+/* On the night the chosen one is the bright one: with yellow for the others three critics of three read it the other way round. */
+.bk-amps button { flex: 1; min-height: 44px; border: 0; border-radius: var(--r-pill); background: #41527c; color: #fff; font-weight: 700; }
+.bk-amps button[aria-pressed='true'] { background: #fff; color: var(--bk-ink); }
 .bk-amps button[aria-pressed='true']::before { content: '✓ '; }
 
 /* The house: a roof, then the rooms on one another. */
@@ -95,8 +96,8 @@
 .bk-side { display: grid; gap: 10px; margin-top: 14px; }
 .bk-side > button { min-height: 48px; border: 0; border-radius: var(--r-pill); background: var(--paper); color: var(--bk-ink); font-weight: 700; }
 .bk-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.bk-row button { padding-inline: 4px; background: #ffe100; color: var(--bk-ink); font-size: var(--fs-sm); }
-.bk-row button[aria-pressed='true'] { background: #fff; }
+.bk-row button { padding-inline: 4px; background: #41527c; color: #fff; font-size: var(--fs-sm); }
+.bk-row button[aria-pressed='true'] { background: #fff; color: var(--bk-ink); }
 .bk-row button[aria-pressed='true']::before { content: '✓ '; }
 .bk-own { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--fs-sm); }
 .bk-own input { flex: none; width: 24px; height: 24px; accent-color: #ffe100; }
@@ -144,7 +145,29 @@
 .bk-pick li span button { width: 48px; padding: 0; background: #ffe100; }
 .bk-pick output { min-width: 5.5em; text-align: center; font-weight: 600; }
 
+/* A phone: who comes to ask about the oven and the dryer finds both above the meter (第682回; they stood 500px further down). */
+@media (max-width: 699px) {
+  .bk-hall { padding-top: 4px; }
+  .bk .back { margin: 0 0 8px; }
+  .bk .back a { min-height: 44px; }
+  .bk-head h1 { margin: 2px 0 0; font-size: var(--fs-xl); }
+  .bk-amps { margin-bottom: 8px; }
+  .bk-house { gap: 5px; margin-top: 26px; padding: 5px; }
+  .bk-house::before { height: 22px; margin: -26px -11px 0; }
+  .bk-room { min-height: 122px; padding-top: 20px; }
+  .bk-person { bottom: 44px; width: 118px; }
+  .bk-room.is-senmen .bk-person { bottom: 36px; width: 148px; }
+  .bk-thing svg { width: 72%; }
+  .bk-thing.is-eakon svg { transform: translateY(-22px); }
+  .bk-thing { padding-bottom: 4px; }
+  .bk-thing b { margin-top: 2px; }
+  .bk-meter { padding-block: 8px 9px; }
+  .bk-bar { height: 8px; margin: 5px 0; }
+  .bk-tell { line-height: 1.45; }
+}
 @media (min-width: 700px) {
+  .bk-room:is(.is-ue, .is-ima) { order: -1; }
+  .bk-house::before { order: -2; }
   .bk-house { grid-template-columns: 1fr 1fr; }
   .bk-room { min-height: 230px; padding-top: 76px; }
   .bk-person { width: 178px; }

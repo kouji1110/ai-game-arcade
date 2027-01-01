@@ -1,6 +1,7 @@
 ---
 name: ウェンディ・タロック
 short: ウェンディ
+who: 開いた戸を全部しめる人
 born: 1972
 bornPlace: 野犬よけの柵の番の家
 country: オーストラリア

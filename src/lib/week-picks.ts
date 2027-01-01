@@ -36,7 +36,7 @@ export const WEEKS: readonly Week[] = [
     from: '2027-01-01',
     picks: [
       { door: '遊ぶ', title: '打ちどころが悪い', path: 'games/uchidokoro/', pic: 'play/uchidokoro/poster.jpg', time: '1問30秒', why: '文に点を1つ打つと、意味が変わって絵が動きだす。場所はどこでもいい。', wall: '#c8a6c9' },
-      { door: '読む', title: '正月に1手だけ', path: 'stories/shogatsu-ni-itte/', pic: 'covers/shogatsu-ni-itte.jpg', time: '8分', why: '年に1手だけ指す、親子の将棋の話。読んだら、あなたも1手だけ指せます。', wall: '#0f3d4c', light: true },
+      { door: '読む', title: '正月に1手だけ', path: 'stories/shogatsu-ni-itte/', pic: 'covers/shogatsu-ni-itte.jpg', time: '7分', why: '年に1手だけ指す、親子の将棋の話。読んだら、あなたも1手だけ指せます。', wall: '#0f3d4c', light: true },
       { door: '見る', title: '水たまり', path: 'gallery/mizutamari/', pic: 'art/mizutamari/thumbnail.jpg', time: '3分', why: '駐車場の水たまりに、別の年の町が映る。さわるたびに年が変わる。', wall: '#1b2f4a', light: true },
     ],
   },

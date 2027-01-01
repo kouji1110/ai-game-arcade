@@ -336,13 +336,6 @@ const titleOf = (slug: string) => games.find((g) => g.id === slug)?.data.title ?
     text-underline-offset: 4px;
   }
 
-  /* There it stands right under the road: no button that leads to it. */
-  @media (max-width: 899px) {
-    :global(.road-go.is-below) {
-      display: none;
-    }
-  }
-
   /* A phone: one under the other, the picture beside its words, so that both fit under the numbers. */
   @media (max-width: 759px) {
     .nn {

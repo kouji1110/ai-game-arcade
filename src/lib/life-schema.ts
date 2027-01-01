@@ -26,6 +26,8 @@ export const personSchema = z.object({
   bornPlace: z.string().min(1).max(40),
   /** e.g. アルゼンチン (used to keep the cast spread over the world) */
   country: z.string().min(1).max(20),
+  /** Under the print on the wall of /lives/: what makes one want to choose this one, by somebody who knows none of them. No spoilers. */
+  who: z.string().min(4).max(14).optional(),
   /** One or two sentences for the list. No spoilers. */
   description: z.string().min(1).max(160),
   publishedAt: date,

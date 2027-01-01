@@ -253,6 +253,17 @@
   color: #f3efe3;
 }
 
+/* What only the reader knows, behind the scene that tells it. */
+.ly-scene + .ly-what {
+  grid-column: 2;
+  margin-top: -24px;
+  padding-top: 0;
+}
+
+.ly-scene + .ly-what:not(:has(.ly-known:not([hidden]))) {
+  display: none;
+}
+
 .ly-scene summary {
   display: grid;
   gap: 18px;

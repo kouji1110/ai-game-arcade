@@ -1,6 +1,7 @@
 ---
 name: アラバ・オグンデレ
 short: アラバ
+who: もう一人をさがされる男
 born: 1958
 bornPlace: 双子の町イボ・オラ
 country: ナイジェリア

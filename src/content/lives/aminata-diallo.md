@@ -1,6 +1,7 @@
 ---
 name: アミナタ・ジャロ
 short: アミナタ
+who: 一度聞いた歌を忘れない
 born: 1962
 bornPlace: サン・ルイ
 country: セネガル

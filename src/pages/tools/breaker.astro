@@ -26,7 +26,7 @@ const first = SCENES[0]!;
       </header>
 
       <div class="bk-house" data-bk-house>
-        {ROOMS.map((r) => (
+        {[...ROOMS.slice(2), ...ROOMS.slice(0, 2)].map((r) => (
           <div class={`bk-room is-${r.id}`} data-bk-room={r.id}>
             <div class="bk-wall" set:html={WALLS[r.id]} />
             <div class="bk-person" set:html={PEOPLE[r.id]} />

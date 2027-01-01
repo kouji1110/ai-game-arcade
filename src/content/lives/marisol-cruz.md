@@ -1,6 +1,7 @@
 ---
 name: マリソル・クルス
 short: マリソル
+who: 町を地図にしたがる人
 born: 1986
 bornPlace: プエブラ
 country: メキシコ

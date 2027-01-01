@@ -1,6 +1,7 @@
 ---
 name: ハンナ・コヴァルスカ
 short: ハンナ
+who: 知らない子の帽子をもらう
 born: 1945
 bornPlace: ヴロツワフ
 country: ポーランド

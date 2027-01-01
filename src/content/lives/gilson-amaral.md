@@ -1,6 +1,7 @@
 ---
 name: ジルソン・アマラル
 short: ジルソン
+who: 早口で車を売る競り人
 born: 1977
 bornPlace: サンパウロ・ブラス地区
 country: ブラジル

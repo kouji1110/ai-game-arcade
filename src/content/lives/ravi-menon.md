@@ -1,6 +1,7 @@
 ---
 name: ラヴィ・メノン
 short: ラヴィ
+who: 船ばかり描く機関士
 born: 1991
 bornPlace: ケーララ州コーチ
 country: インド

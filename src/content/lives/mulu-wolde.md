@@ -1,6 +1,7 @@
 ---
 name: ムル・ウォルデ
 short: ムル
+who: 時計を2つ使いわける
 born: 1939
 bornPlace: ディレ・ダワの駅のうら
 country: エチオピア

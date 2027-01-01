@@ -84,7 +84,8 @@ describe('dailyPick', () => {
 describe('dailyPart', () => {
   it('speaks only of a day that was begun and not finished', () => {
     const raw = (date: string, n: number) => JSON.stringify({ date, done: Array.from({ length: n }, () => ({ t: 1, h: 0 })) });
-    expect(dailyPart('hinata-neko', raw('2026-12-29', 1), '2026-12-29')).toEqual({ done: 1, of: 3 });
+    expect(dailyPart('hinata-neko', raw('2026-12-29', 1), '2026-12-29')).toEqual({ done: 1, of: 3, left: 'あと2問です', go: '2問目から続ける' });
+    expect(dailyPart('kousui-kakuritsu', raw('2026-12-29', 2), '2026-12-29')).toEqual({ done: 2, of: 7, left: 'あと5日ぶんです', go: '3日目から続ける' });
     expect(dailyPart('hinata-neko', raw('2026-12-29', 3), '2026-12-29')).toBeUndefined();
     expect(dailyPart('hinata-neko', raw('2026-12-28', 1), '2026-12-29')).toBeUndefined();
     expect(dailyPart('hinata-neko', '{', '2026-12-29')).toBeUndefined();
