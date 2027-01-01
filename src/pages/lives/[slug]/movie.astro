@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import NextPicks from '../../../components/NextPicks.astro';
-import { ALL_FILMS, DRAFT_FILMS } from '../../../lib/film';
+import { ALL_FILMS, AFTER_FILMS } from '../../../lib/film';
 import { pic } from '../../../lib/pic';
 import { clock, filmLength, shotStarts } from '../../../lib/film/engine';
 import { lifeHues, publishedPeople } from '../../../lib/lives';
@@ -32,7 +32,7 @@ const starts = shotStarts(film);
 const last = Math.max(...person.data.years.map((y) => y.age));
 ---
 
-<BaseLayout title={`${film.title}（ムービー）`} description={`${bornPlace}（${country}）で生まれた${short}の一生を${words ? '、1本の線で' : '、動かないカメラで、字を1つも出さずに'}描く${clock(length)}のムービー。見ているだけで進みます。`} image={filmPosterPath(base, person.id)} noindex={person.id in DRAFT_FILMS}>
+<BaseLayout title={`${film.title}（ムービー）`} description={`${bornPlace}（${country}）で生まれた${short}の一生を${words ? '、1本の線で' : '、動かないカメラで、字を1つも出さずに'}描く${clock(length)}のムービー。見ているだけで進みます。`} image={filmPosterPath(base, person.id)} noindex={person.id in AFTER_FILMS}>
   <div class="hue film-page" style={`--hue:${hue}`}>
     <div class="film-hall">
     <div class="film" data-film={person.id}>

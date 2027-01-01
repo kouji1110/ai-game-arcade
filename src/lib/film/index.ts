@@ -15,7 +15,7 @@ import type { Film } from './engine';
 
 /** Films of finished lives, by person. Only a life marked `ended: true` gets one. */
 export const FILMS: Readonly<Record<string, Film>> = { [aminata.slug]: aminata, [lucia.slug]: lucia, [ravi.slug]: ravi, [minjun.slug]: minjun, [gilson.slug]: gilson, [toma.slug]: toma, [sevim.slug]: sevim, [wagih.slug]: wagih, [edna.slug]: edna, [toribio.slug]: toribio, [thu.slug]: thu, [teruyo.slug]: teruyo };
-/** Films that are not finished: their page can be opened by whoever has the address, and nothing leads there. */
-export const DRAFT_FILMS: Readonly<Record<string, Film>> = { [enebish.slug]: enebish };
+/** Films for somebody who has read the years: the way in stands after the last year of the life, and nowhere else (第678回). */
+export const AFTER_FILMS: Readonly<Record<string, Film>> = { [enebish.slug]: enebish };
 /** Every film there is, for the film's own page, the scripts and the tests. */
-export const ALL_FILMS: Readonly<Record<string, Film>> = { ...FILMS, ...DRAFT_FILMS };
+export const ALL_FILMS: Readonly<Record<string, Film>> = { ...FILMS, ...AFTER_FILMS };

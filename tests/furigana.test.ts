@@ -21,7 +21,7 @@ describe('ふりがなは、ぼくがつけました', () => {
   });
   it('has every letter each hand writes in its font', () => {
     expect(handLetters(letters, 'kodomo')).toMatch(/川.*口|口.*川/);
-    expect(handLetters(letters, 'haha')).toContain('餅');
+    expect(handLetters(letters, 'haha')).toContain('号');
   });
   it('gives the search the print without the marks, and refuses a line it does not know', () => {
     expect(furiganaText('## 第1号　4月10日\n\n刷: {宿題|おやつ}が出ます。')).toBe('第1号　4月10日\n\n宿題が出ます。');

@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { FILMS } from '../lib/film';
+import { AFTER_FILMS, FILMS } from '../lib/film';
 import { clock, filmLength } from '../lib/film/engine';
 import { jstYear } from '../lib/lives';
 import { paradeSeconds } from '../lib/parade-data';
@@ -10,9 +10,11 @@ import { pic } from '../lib/pic';
 /** The way into a film, with its poster: one life's, or 「みんなの一生、早送り」 when no slug is given. */
 interface Props {
   slug?: string;
+  /** Stands after the last year: only a film for those who have read them. */
+  after?: boolean;
 }
-const { slug } = Astro.props;
-const film = slug ? FILMS[slug] : undefined;
+const { slug, after = false } = Astro.props;
+const film = slug ? (after ? AFTER_FILMS : FILMS)[slug] : undefined;
 const base = import.meta.env.BASE_URL;
 const card = film
   ? {
@@ -20,7 +22,7 @@ const card = film
       poster: filmPosterPath(base, film.slug),
       kind: `ムービー・${clock(filmLength(film))}`,
       title: film.title,
-      text: '生まれてから亡くなるまでを、1本の線が描いていきます。見ているだけで進みます。',
+      text: after ? film.pitch : '生まれてから亡くなるまでを、1本の線が描いていきます。見ているだけで進みます。',
     }
   : slug
     ? undefined

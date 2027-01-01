@@ -202,7 +202,8 @@
   }
 }
 
-.life-head + .film-link {
+.life-head + .film-link,
+.life-years-list + .film-link {
   margin: 0 calc(50% - 50vw);
   border-radius: 0;
 }

@@ -30,6 +30,10 @@ interface Scene {
   slope?: number;
   /** The camera goes this far during the scene. */
   run?: number;
+  /** How much of `run` is behind it at `t`, when it follows somebody: from 0 to 1, never back. */
+  ride?: (t: number) => number;
+  /** The ground of a long scene, over `high`, by the way from the place (instead of `slope`). */
+  hill?: (dx: number) => number;
   /** The camera comes close to somebody and goes back: from, to (seconds), where, and how close. */
   near?: readonly [number, number, number, number, number];
   /** Height of the grass: 0 none. */
@@ -52,6 +56,20 @@ const gull = (ctx: Ctx, x: number, y: number, t: number, s: number, c: string = 
 const stone = (ctx: Ctx, x: number, y: number, turn: number) => at(ctx, x, y, turn, () => { poly(ctx, [[-50, -12], [-26, -46], [18, -49], [48, -18], [45, 26], [12, 49], [-32, 43]], INK); poly(ctx, [[-42, -10], [-22, -38], [15, -41], [40, -15], [37, 21], [10, 41], [-27, 35]], DEEP); poly(ctx, [[-36, -12], [-20, -33], [13, -35], [2, -14]], SNOW); rod(ctx, [-4, 8], [22, 20], 5, INK); rod(ctx, [-22, 12], [-10, 26], 5, INK); });
 const nest = (ctx: Ctx, x: number, y: number) => { for (let i = 0; i < 9; i++) rod(ctx, [x - 25 + i * 2, y - (i % 3) * 5], [x + 9 + i * 2, y - 9 + (i % 4) * 5], 4, i % 2 ? INK : MID); };
 
+/** The truck on its four wheels (69): pushed from `PUSH`, it runs down the slope and stops with its nose in the high grass at `SUNK`. */
+const PUSH = 9;
+const SUNK = 15.2;
+const SLIDE = 0.8;
+const DOWNHILL = 1900;
+const gone = (t: number) => {
+  const u = clamp01((t - PUSH) / (SUNK - PUSH));
+  const s = clamp01((t - SUNK) / SLIDE);
+  return DOWNHILL * u ** 2 + ((DOWNHILL * 2) / (SUNK - PUSH)) * SLIDE * (s - s ** 2 / 2);
+};
+const ALL_GONE = gone(99);
+/** Level, then down, and a hollow at the end where water stands and the grass is high. */
+const hillside = (dx: number) => 250 * ramp(dx, 120, 1900) + 46 * ramp(dx, 1750, 2130) - 130 * ramp(dx, 2250, 2900);
+
 const scenes: readonly Scene[] = [
   {
     id: 'title', dur: 4.6, sky: SNOW, soil: MID, grass: 16, run: 900,
@@ -65,7 +83,7 @@ const scenes: readonly Scene[] = [
     },
   },
   {
-    id: 'born', age: 0, dur: 7.6, caption: '名前は「これじゃない」。\n悪いものが、まちがえて帰るように。', sky: SNOW, soil: MID, grass: 20, near: [3.2, 6, -150, -150, 1.35],
+    id: 'born', age: 0, dur: 7.6, caption: 'エネビシ、「これじゃない」。\n悪いものがまちがえて帰る名。', sky: SNOW, soil: MID, grass: 20, near: [3.2, 6, -150, -150, 1.35],
     play: (ctx, t) => {
       ger(ctx, 210, 0, 1.28, t);
       const stop = ramp(t, 4.1, 4.5);
@@ -114,7 +132,7 @@ const scenes: readonly Scene[] = [
     },
   },
   {
-    id: 'seventy', age: 8, dur: 9.4, caption: '羊が七十いないと、町へ行く。\n同じヤギを八回、数えさせた。', sky: '#c9834a', soil: SNOW,
+    id: 'seventy', age: 8, dur: 9.4, caption: '残れるのは、七十頭から。\n同じヤギを八回、数えさせた。', sky: '#c9834a', soil: SNOW,
     play: (ctx, t) => {
       ger(ctx, 420, -26, 0.86, t);
       // The goat with the broken horn goes out by the gap, round the outside, and is lifted in again at the back.
@@ -139,10 +157,14 @@ const scenes: readonly Scene[] = [
     },
   },
   {
-    id: 'city', age: 11, dur: 7, caption: '車輪を二つ持って、\n首都のはずれの坂へ。', sky: MID, soil: DEEP, ink: SNOW, high: -250, slope: -0.17, run: 240,
+    id: 'city', age: 11, dur: 7, caption: 'また一軒、車輪を持っていく。\n残る二つと、首都の坂へ。', sky: MID, soil: DEEP, ink: SNOW, high: -250, slope: -0.17, run: 240,
     play: (ctx, t) => {
       const s = -0.17;
       for (const [a, b, z] of [[-420, -46, 0.5], [-190, -66, 0.56], [60, -58, 0.5], [290, -74, 0.58], [520, -60, 0.54], [-330, -150, 0.38], [-90, -160, 0.4], [150, -168, 0.38], [390, -170, 0.4], [620, -160, 0.38]] as const) ger(ctx, a, a * s + b, z, t + a);
+      // On the steppe behind: the right rear goes off with its family, the other way.
+      const off = walk(t, [0, 3.4], [-1010, -1560], 268);
+      const low = (x: number) => road(PLACES[scenes.findIndex((q) => q.id === 'city')]!.x + x) - scenes.find((q) => q.id === 'city')!.high!;
+      if (t < 2.6) { who(ctx, LOOKS.herder, { ...off, y: low(off.x) + 24, t, face: -1, lean: 0.2, near: [25, -46], far: [28, -40] }); wheel(ctx, 'rb', off.x - 92, low(off.x - 92) + 20, rolled(off.x)); }
       const go = lerp(-620, 190, ramp(t, 0.9, 5.8));
       const n = scenes.findIndex((x) => x.id === 'city');
       const g = (x: number) => road(PLACES[n]!.x + x) - scenes[n]!.high!;
@@ -229,25 +251,7 @@ const scenes: readonly Scene[] = [
     },
   },
   {
-    id: 'sea', age: 26, dur: 6.6, caption: '釜山へはたらきに行く。\n海をはじめて、なめてみる。', sky: MID, soil: SNOW, high: 30, near: [2.3, 5.2, 20, -130, 1.75],
-    play: (ctx, t) => {
-      for (const [a, z] of [[-340, 262], [-420, 272]] as const) { const look = t > 4.3 && t < 6.1; who(ctx, a < -400 ? LOOKS.clerk : other(3), { x: a, y: 8, h: z, t, face: look || a < -400 ? 1 : -1, near: look ? [22, -74] : [8, -44], smile: look ? 0.9 : 0.2 }); }
-      const down = ramp(t, 2, 2.5) * (1 - ramp(t, 3.4, 3.8));
-      const taste = ramp(t, 3.7, 4) * (1 - ramp(t, 4.5, 4.65));
-      const hide = ramp(t, 4.6, 4.85);
-      who(ctx, LOOKS.her, { x: 10, y: 10, t, face: hide > 0.5 ? -1 : 1, rise: 1 - down, lean: down * 0.34, near: hide ? [-10, -46] : [lerp(lerp(9, 31, down), 11, taste), lerp(lerp(-44, -2, down), -84, taste)], far: [8, -44], nod: down * 0.2 - taste * 0.1, sing: taste > 0.7 ? 0.5 : 0, smile: hide ? 0.9 : taste ? -0.9 : 0.1 });
-    },
-    front: (ctx, t, v) => {
-      const end = 900;
-      const edge: Pt[] = []; for (let x = 76; x <= end; x += 22) edge.push([x, 12 - 16 * Math.sin(x * 0.016 - t * 1.8) * clamp01((x - 76) / 160)]);
-      poly(ctx, [[66 + Math.sin(t * 1.8) * 16, 20], ...edge, [end + 420, v.hh + 300], [-420, v.hh + 300]], DEEP);
-      for (let i = 0; i < 40; i++) { const x = 110 + ((rand(i) * 760 + t * 22) % 760); const y = 30 + rand(i + 4) * 330; rod(ctx, [x, y], [x + 30 + y * 0.12, y], 5, i % 3 ? MID : SNOW); }
-      box(ctx, 366, -74, 330, 60, 3, INK); poly(ctx, [[330, -40], [740, -40], [700, 16], [372, 16]], INK); for (let i = 0; i < 6; i++) box(ctx, 376 + i * 36, -70 - (i % 2) * 24, 31, 28, 1, i % 2 ? MID : SNOW); box(ctx, 612, -150, 60, 80, 2, SNOW); rod(ctx, [642, -150], [642, -200], 7, INK);
-      for (const [a, b] of [[-60, -300], [180, -336], [300, -270]] as const) gull(ctx, a + Math.sin(t * 0.7 + a) * 60, b, t, 1.2);
-    },
-  },
-  {
-    id: 'returned', age: 29, dur: 7.6, caption: '天幕の家が、アパートにうつる。\n右の前の車輪が返ってくる。', sky: SNOW, soil: MID, high: -430, near: [3.4, 6, -60, -110, 1.35],
+    id: 'returned', age: 29, dur: 7.6, caption: '屋根の重しが、いらなくなる。\n車輪が一つ、返ってきた。', sky: SNOW, soil: MID, high: -430, near: [3.4, 6, -60, -110, 1.35],
     play: (ctx, t) => {
       // Where the tent stood the ground is bare, and its people wave from the new house.
       box(ctx, 150, -392, 300, 392, 0, INK); box(ctx, 158, -384, 284, 384, 0, DEEP);
@@ -282,7 +286,7 @@ const scenes: readonly Scene[] = [
     },
   },
   {
-    id: 'wed', age: 45, dur: 7.6, caption: '結婚の届け。名前を読んだ人に\n「では、どなたと」と聞かれる。', sky: MID, soil: SNOW, high: -120, near: [3.1, 6.2, 130, -190, 1.5],
+    id: 'wed', age: 45, dur: 7.6, caption: '結婚届に「これじゃない」。\n「では、どなたと」', sky: MID, soil: SNOW, high: -120, near: [3.1, 6.2, 130, -190, 1.5],
     play: (ctx, t) => {
       // The window of the office: her name is 「not this one」.
       box(ctx, 118, -366, 360, 366, 0, INK); box(ctx, 126, -358, 344, 358, 0, DEEP);
@@ -298,7 +302,7 @@ const scenes: readonly Scene[] = [
     },
   },
   {
-    id: 'mount', age: 48, dur: 8.8, caption: '草原にのこした車体に、\n車輪を二つはめる。', sky: SNOW, soil: MID, grass: 24,
+    id: 'mount', age: 48, dur: 8.8, silent: '草原にのこした青い車体に、もどった車輪を二つはめる。のこりの二つは、まだ石', sky: SNOW, soil: MID, grass: 24,
     play: (ctx, t) => {
       const lift = ramp(t, 3.3, 3.8) * (1 - ramp(t, 5.1, 5.5));
       const inn = ramp(t, 4, 4.9);
@@ -306,7 +310,7 @@ const scenes: readonly Scene[] = [
       const x = 20;
       const drop = Math.max(0, Math.sin(clamp01((t - 5.5) / 0.7) * Math.PI * 2)) * 5 * (1 - ramp(t, 5.5, 6.2));
       if (!on) wheel(ctx, 'lb', lerp(-330, x + AXLES[0] + PAST, inn), -16 * inn - Math.sin(inn * Math.PI) * 6, rolled(-330 + inn * 250));
-      lorry(ctx, x, 0, { on: { rf: on ? undefined : 'none', lb: on ? undefined : 'none', rb: 'stones', lf: 'stones' }, up: lift * 26 + drop, tilt: on ? 0 : lerp(0.03, 0, lift), inside: () => { nest(ctx, 126, -134); face(ctx, LOOKS.paOld, 150, -22, 196, t, { smile: 0.9, near: undefined }); } });
+      lorry(ctx, x, 0, { on: { rf: on ? undefined : 'none', lb: on ? undefined : 'none', rb: 'stones', lf: 'stones' }, up: lift * 26 + drop, tilt: on ? 0 : lerp(0.03, 0, lift), inside: () => { nest(ctx, 126, -134); } });
       if (!on) wheel(ctx, 'rf', lerp(-440, x + AXLES[1], inn), 6, rolled(-440 + inn * 640));
       // The bird goes out and looks on.
       const fly = ramp(t, 2.6, 4);
@@ -317,7 +321,7 @@ const scenes: readonly Scene[] = [
     },
   },
   {
-    id: 'pen', age: 57, dur: 8.2, caption: '青い車輪は、戸の重しだった。\n鍵の入ったかばんと替える。', sky: SNOW, soil: MID, grass: 26, high: 20, near: [3.2, 6.9, 170, -110, 1.4],
+    id: 'pen', age: 57, dur: 8.2, caption: '青い車輪は、戸の重しだった。\nもっと重い鍵の束と替える。', sky: SNOW, soil: MID, grass: 26, high: 20, near: [3.2, 6.9, 170, -110, 1.4],
     play: (ctx, t) => {
       const take = ramp(t, 3.4, 3.9);
       const put = ramp(t, 5.6, 6.1);
@@ -338,7 +342,7 @@ const scenes: readonly Scene[] = [
     },
   },
   {
-    id: 'key', age: 58, dur: 8.8, caption: '三つめをつけて、鍵を回す。\n動かない。夏に「寒いからな」', sky: MID, soil: SNOW, grass: 22, high: 10, rolls: [['lf', -150, -280]], near: [3.9, 7.9, 120, -190, 1.9],
+    id: 'key', age: 58, dur: 8.8, caption: '父が鍵を回す。動かない。\n真夏に「寒いからな」', sky: MID, soil: SNOW, grass: 22, high: 10, rolls: [['lf', -150, -280]], near: [3.9, 7.9, 120, -190, 1.9],
     play: (ctx, t, v) => {
       disc(ctx, -250, v.hh > v.hw ? -440 : -300, 66, SNOW);
       const inn = ramp(t, 2.7, 3.5);
@@ -367,7 +371,7 @@ const scenes: readonly Scene[] = [
     front: (ctx, t, v, x) => snow(ctx, v, x, t, 6.8, 26),
   },
   {
-    id: 'east', age: 62, dur: 8.8, caption: '夫が東で、最後の一つをさがす。\n合わない車輪ばかり届く。', sky: SNOW, soil: MID, high: -60,
+    id: 'east', age: 62, dur: 8.8, caption: '夫が東へ行って、二年。\n合わない車輪ばかり届く。', sky: SNOW, soil: MID, high: -60,
     play: (ctx, t) => {
       shop(ctx, -170, 0);
       // Three times: a wheel comes, a coat goes.
@@ -406,25 +410,56 @@ const scenes: readonly Scene[] = [
     },
   },
   {
-    id: 'four', age: 69, dur: 9.8, silent: '右のうしろがはまる。四つそろうのは、六つの年からはじめて', sky: SNOW, soil: MID, grass: 26, rolls: [['rb', -8, -400]],
+    id: 'four', age: 69, dur: 19.4, silent: '右のうしろがはまる。四つそろうのは、六つの年からはじめて。エネビシが運転席にすわり、みんなで押すと、トラックは坂をころがりだす。止めるものはない。くぼ地の高い草に、鼻から入って止まる',
+    sky: SNOW, soil: MID, grass: 26, run: ALL_GONE + 60, rolls: [['rb', -8, -400]],
+    ride: (t) => (gone(t) + 30 * ramp(t, MOVE, PUSH) + 30 * ramp(t, SUNK, 19)) / (ALL_GONE + 60), hill: hillside,
     play: (ctx, t, v) => {
       // The rays of her cover, once in the film.
-      const shine = ramp(t, 5, 6) * (1 - ramp(t, 9.8, 10.9));
-      const x = 30;
-      if (shine > 0) for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU + t * 0.05; const far = (v.hw + v.hh) * 1.5 * shine; if (Math.sin(a) > -0.02) continue; const w = 0.07; poly(ctx, [[x + Math.cos(a) * 60, -110 + Math.sin(a) * 60], [x + Math.cos(a - w) * far, -110 + Math.sin(a - w) * far], [x + Math.cos(a + w) * far, -110 + Math.sin(a + w) * far]], i % 2 ? MID : DEEP); }
+      const shine = ramp(t, 5, 6) * (1 - ramp(t, 6.9, 7.7));
+      const far = gone(t);
+      const x = 30 + far;
+      if (shine > 0) for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU + t * 0.05; const long = (v.hw + v.hh) * 1.5 * shine; if (Math.sin(a) > -0.02) continue; const w = 0.07; poly(ctx, [[x + Math.cos(a) * 60, -110 + Math.sin(a) * 60], [x + Math.cos(a - w) * long, -110 + Math.sin(a - w) * long], [x + Math.cos(a + w) * long, -110 + Math.sin(a + w) * long]], i % 2 ? MID : DEEP); }
       const inn = ramp(t, 3.2, 4.4);
       const on = inn >= 1;
-      const hop = Math.abs(Math.sin(clamp01((t - 4.4) / 0.9) * Math.PI * 2)) * 14 * (1 - ramp(t, 4.4, 5.3));
-      const joy = ramp(t, 4.7, 5.1);
+      const hop = Math.abs(Math.sin(clamp01((t - 4.4) / 0.9) * Math.PI * 2)) * 14 * (1 - ramp(t, 4.4, 5.3)) + Math.abs(Math.sin(far * 0.021)) * 9 * clamp01(far / 500) * (1 - ramp(t, SUNK, SUNK + SLIDE));
+      const joy = ramp(t, 4.7, 5.1) * (1 - ramp(t, 6.3, 6.6));
       const up = (i: number): Pt => [lerp(9, 12, joy), lerp(-46, -112 + Math.sin(t * 9 + i) * 7, joy)];
-      lorry(ctx, x, 0, { on: { rb: on ? undefined : 'none' }, up: lerp(8, 0, inn) + hop, tilt: on ? 0 : -0.01 });
-      if (t > 2.5 && !on) wheel(ctx, 'rb', lerp(-400, x + AXLES[0], inn), 10 * (1 - inn), rolled(-400 + inn * 260));
+      // She goes round behind it to the door, and then she is at the wheel.
+      const sat = t > 8.2;
       const push = 1 - inn;
-      who(ctx, LOOKS.old, { x: lerp(-486, -262, inn) - joy * 40, y: 32, t, face: 1, h: 262, walk: on ? undefined : inn * 9, going: on ? 0 : push * 0.7, lean: joy ? 0 : 0.2, near: joy ? up(0) : [25, -42], far: joy ? up(3) : [26, -38], smile: 1, sing: joy * 0.6 });
-      who(ctx, LOOKS.temOld, { x: 466, y: 28, t, face: -1, h: 270, near: up(1), far: [8, -44], smile: 0.8 });
-      who(ctx, LOOKS.bayarOld, { x: 378, y: 26, t, face: -1, h: 266, near: [16, -66], far: up(2), smile: 0.8 });
-      who(ctx, LOOKS.saran, { x: 306, y: 40 - Math.abs(Math.sin(t * 7)) * 22 * joy, h: 136, t, face: -1, near: up(4), far: up(6), smile: 1, sing: joy * 0.7 });
-      who(ctx, LOOKS.herder, { x: 566, y: 30, t, face: -1, h: 268, near: t > 5.6 ? [22, -66 + Math.sin(t * 10) * 6] : [9, -46], sing: talk(t, 5.6, 8), smile: -0.3 });
+      const w = walk(t, [6.5, 8.2], [-302, 150], 262);
+      if (on && !sat) who(ctx, LOOKS.old, { ...w, y: t < 6.5 ? 32 : 4, t, near: joy ? up(0) : undefined, far: joy ? up(3) : undefined, smile: 1, sing: joy * 0.6 });
+      const [a, b] = [hillside(x + AXLES[0]), hillside(x + AXLES[1])];
+      const laugh = ramp(t, 10.6, 11.2);
+      at(ctx, x, (a + b) / 2, Math.atan((b - a) / (AXLES[1] - AXLES[0])), () => lorry(ctx, 0, 0, {
+        on: { rb: on ? undefined : 'none' }, turn: far / R, up: lerp(8, 0, inn) + hop, tilt: on ? 0 : -0.01,
+        inside: sat ? () => face(ctx, LOOKS.old, 128, -22, 198, t, { near: laugh && t < SUNK + 1 ? [24, -98 + Math.sin(t * 15) * 5] : [25, -62], far: [20, -64], sing: t > 10.6 && t < SUNK ? 0.5 + Math.sin(t * 12) * 0.4 : 0, smile: 1, nod: -0.16 * ramp(t, SUNK, SUNK + 0.3) }) : undefined,
+      }));
+      if (t > 2.5 && !on) wheel(ctx, 'rb', lerp(-400, x + AXLES[0], inn), 10 * (1 - inn), rolled(-400 + inn * 260));
+      if (!on) who(ctx, LOOKS.old, { x: lerp(-486, -302, inn), y: 32, t, face: 1, h: 262, walk: inn * 9, going: push * 0.7, lean: 0.2, near: [25, -42], far: [26, -38], smile: 1 });
+      // The others come round to the back and push, until it goes faster than they can run; and when it stands, they push on.
+      const team = [[LOOKS.bayarOld, 378, 26, 266, -342], [LOOKS.saran, 306, 40, 136, -310], [LOOKS.temOld, 466, 28, 270, -430], [LOOKS.herder, 566, 30, 268, -520]] as const;
+      team.forEach(([look, x0, y, h, back], i) => {
+        const come = walk(t, [6.5 + i * 0.1, 8.6 + i * 0.1], [x0, back], h, STRIDE.trousers * 1.5);
+        const late = (330 + i * 70) * ramp(t, 11.4, SUNK) * (1 - ramp(t, SUNK + 0.2, 17.1 + i * 0.12));
+        const px = t < PUSH ? come.x : back + far - late;
+        const here = t >= PUSH;
+        const running = here && t < 17.1 + i * 0.12;
+        const hands = here && late < 30;
+        who(ctx, look, {
+          x: px, y: y + (here ? hillside(px) : 0) - (look === LOOKS.saran ? Math.abs(Math.sin(t * 7)) * 22 * joy : 0), h, t, face: here || t > 8.6 ? 1 : -1,
+          walk: here ? (px / h) * 12 : come.walk, going: here ? (running ? 1 : 0.35) : come.going, lean: here ? 0.3 : 0,
+          near: hands ? [26, -62] : here ? [20 + Math.sin(t * 16 + i) * 10, -74] : i === 3 && t > 5.6 && t < 6.5 ? [22, -66 + Math.sin(t * 10) * 6] : up(i + 1), far: hands ? [26, -54] : here ? [18 - Math.sin(t * 16 + i) * 10, -66] : up(i + 4),
+          smile: i === 3 ? 0.3 : 0.9, sing: here && t < 17 ? talk(t + i * 0.2, PUSH, 17) : joy * 0.6,
+        });
+      });
+    },
+    front: (ctx, t) => {
+      // The high grass of the hollow closes over its nose.
+      const nose = 30 + gone(t) + 290;
+      for (let i = 0; i < 64; i++) { const gx = 2150 + i * 15; const in_ = clamp01((nose - gx + 30) / 90); tuft(ctx, gx, hillside(gx) + 36 + (i % 3) * 16, 210 + (i % 5) * 22, t, i + 300, i % 4 === 0 ? INK : i % 2 ? MID : DEEP, in_ * 0.55); }
+      const fly = t - SUNK - 0.1;
+      if (fly > 0 && fly < 3) for (const q of [0, 1, 2]) gull(ctx, 2420 + fly * (210 + q * 50), -40 - fly * (150 + q * 40), t * 1.5 + q, 1.1);
     },
   },
   {
@@ -455,7 +490,7 @@ const scenes: readonly Scene[] = [
     },
   },
   {
-    id: 'grass', age: 77, dur: 9.6, silent: '草が高く、二十六人でさがしても、トラックが見つからない。次の日の昼、サランが見つける', sky: SNOW, soil: MID, grass: 250, run: 240,
+    id: 'grass', age: 77, dur: 9.6, caption: 'エネビシを送る日。\n草が高くて、トラックがない。', sky: SNOW, soil: MID, grass: 250, run: 240,
     play: (ctx, t) => {
       const seen = ramp(t, 6.3, 7.3);
       lorry(ctx, 260, 10, { on: ALL, inside: () => nest(ctx, 130, -134) });
@@ -504,7 +539,7 @@ const STARTS = (() => { let n = 0; return scenes.map((s) => (n += s.dur) - s.dur
 
 /** The height of the road at x, without a step anywhere. */
 export function road(x: number): number {
-  const own = (i: number) => { const s = scenes[i]!; const dx = Math.min(780, Math.max(-780, x - PLACES[i]!.x)); return (s.high ?? 0) + (s.slope ?? 0) * dx; };
+  const own = (i: number) => { const s = scenes[i]!; if (s.hill) return (s.high ?? 0) + s.hill(x - PLACES[i]!.x); const dx = Math.min(780, Math.max(-780, x - PLACES[i]!.x)); return (s.high ?? 0) + (s.slope ?? 0) * dx; };
   let i = PLACES.findLastIndex((p) => p.x <= x);
   if (i < 0) i = 0;
   const next = PLACES[i + 1];
@@ -519,6 +554,7 @@ export function cameraAt(i: number, t: number): number {
   const p = PLACES[i]!;
   const s = scenes[i]!;
   if (i && t < MOVE) return lerp(PLACES[i - 1]!.to, p.from, ease(t / MOVE));
+  if (s.ride) return lerp(p.from, p.to, clamp01(s.ride(t)));
   const from = i ? MOVE : 0;
   const k = clamp01((t - from) / (s.dur - from));
   return lerp(p.from, p.to, s.run ? lerp(k, ease(k), i ? 1 : 0.5) : k);
@@ -652,7 +688,7 @@ const shots: readonly Shot[] = scenes.map((s, i) => ({
 const hz = (n: number) => 174.6 * 2 ** (n / 12);
 const CHORD = { lb: 0, rf: 7, lf: 4, rb: 12 } as const;
 const HAVE: Readonly<Record<string, readonly (keyof typeof CHORD)[]>> = {
-  title: ['lb', 'rf', 'lf', 'rb'], born: ['lb', 'rf', 'lf', 'rb'], tug: ['lb', 'rf', 'lf', 'rb'], stone: ['lb', 'lf', 'rb'], seventy: ['lb'], city: ['lb', 'lf'], roof: ['rf'], coal: ['lb'], sea: ['lb'],
+  title: ['lb', 'rf', 'lf', 'rb'], born: ['lb', 'rf', 'lf', 'rb'], tug: ['lb', 'rf', 'lf', 'rb'], stone: ['lb', 'lf', 'rb'], seventy: ['lb'], city: ['lb', 'lf'], roof: ['rf'], coal: ['lb'],
   returned: ['lb', 'rf'], shop: ['lb', 'rf'], wed: ['lb', 'rf'], flood: ['lb'], mount: ['lb', 'rf'], pen: ['lf'], key: ['lb', 'rf', 'lf'], east: ['lb', 'rf', 'lf'], back: ['rb'], four: ['lb', 'rf', 'lf', 'rb'], coat: ['lb'], ask: ['lb', 'rf', 'lf', 'rb'], grass: ['lb', 'rf', 'lf', 'rb'], end: ['lb', 'rf', 'lf', 'rb'],
 };
 function score(): Note[] {
@@ -664,7 +700,7 @@ function score(): Note[] {
   // Wheels roll on, knocking over the stones.
   for (const s of scenes) if (s.rolls) knock(s.id, [0.5, 0.9, 1.25, 1.6, 2], 90, 0.14);
   knock('tug', [5.2, 6.1, 7], 62, 0.22, 0.25); knock('stone', [3.2], 58, 0.26, 0.3); knock('roof', [4.9, 5.4, 5.8, 6.3], 70, 0.16);
-  knock('mount', [5, 5.4], 58, 0.24, 0.3); knock('key', [4.4, 5.3, 6.1], 190, 0.14); knock('four', [4.4, 4.85], 56, 0.28, 0.35); knock('pen', [4.3, 5.3, 6], 110, 0.16);
+  knock('mount', [5, 5.4], 58, 0.24, 0.3); knock('key', [4.4, 5.3, 6.1], 190, 0.14); knock('four', [4.4, 4.85], 56, 0.28, 0.35); knock('four', [0.9, 1.9, 2.7, 3.4, 4, 4.5, 4.95, 5.35, 5.7, 6].map((s) => PUSH + s), 74, 0.14, 0.14); knock('four', [SUNK + 0.1], 44, 0.3, 0.5); knock('pen', [4.3, 5.3, 6], 110, 0.16);
   for (const [i, s] of [3.1, 4.25, 5.4, 6.55, 7.9].entries()) notes.push({ at: when('seventy', s), kind: 'pluck', hz: hz(12 + i * 2), len: 0.5, gain: 0.1 });
   for (const s of [4.6, 5.6]) notes.push({ at: when('seat', s), kind: 'bell', hz: 880, len: 0.5, gain: 0.05 });
   for (const s of [2.4, 2.7]) notes.push({ at: when('ask', s), kind: 'bell', hz: 880, len: 0.4, gain: 0.05 });
@@ -676,8 +712,8 @@ function score(): Note[] {
 
 export const enebish: Film = {
   slug: 'dorjiin-enebish', title: 'エネビシの77年', born: 1992,
-  pitch: '四軒で分けたトラックの車輪が、散らばって、77年かけて戻ってくる。一度も切れない、ひとつづきの道の映画。',
+  pitch: '四軒で分けたトラックの車輪が散らばって、63年ぶりに四つそろう。一度も切れない、ひとつづきの道の映画。',
   before: '白い服がエネビシです。四つの車輪が散らばって、また四つそろうまで',
   shots, notes: score(),
-  air: { flood: { river: 1 }, coal: { hum: 0.5 }, sea: { sea: 0.8 }, seat: { snow: 0.5 }, key: { insects: 0.6 }, mount: { insects: 0.5 }, seventy: { snow: 0.6 }, grass: { insects: 0.6, snow: 0.3 }, end: { insects: 0.5, snow: 0.3 } },
+  air: { flood: { river: 1 }, coal: { hum: 0.5 }, seat: { snow: 0.5 }, key: { insects: 0.6 }, mount: { insects: 0.5 }, seventy: { snow: 0.6 }, grass: { insects: 0.6, snow: 0.3 }, end: { insects: 0.5, snow: 0.3 } },
 };
