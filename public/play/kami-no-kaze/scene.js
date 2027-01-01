@@ -1,5 +1,5 @@
 /** 坂の参道の絵。論理の幅は 390、高さは 620。左右は、画面が広ければ、そのまま雪の坂がつづく */
-import { GUST, W, reach, stairX } from './logic.js';
+import { GUST, W, landing, reach, stairX } from './logic.js';
 import { C, LOOKS, cake, dog, person, thingInAir } from './people.js';
 
 export const H = 620;
@@ -133,7 +133,7 @@ export function paint(c, g, v) {
       if (m === 'sleep') word(c, 'Z', 18 + wob(v.t, 2.4) * 3, -72 - ((v.t * 9) % 16), 16, C.ink);
       const n = v.ids?.[p.id];
       if (n) {
-        const top = (L.kid ? -60 : -82) - (held && ['wool', 'hat', 'cap'].includes(held.kind) ? 14 : 0) + (benched ? 9 : 0) - pins.filter(([a, b]) => Math.abs(a - x) < 20 && Math.abs(b - y) < 9).length * 21;
+        const top = (L.kid ? -60 : -82) - (held && ['wool', 'hat', 'cap'].includes(held.kind) ? (v.hint ? 33 : 14) : 0) + (benched ? 9 : 0) - pins.filter(([a, b]) => Math.abs(a - x) < 20 && Math.abs(b - y) < 9).length * 21;
         pins.push([x, y]);
         el(c, 0, top, 9.5, 9.5, C.red); poly(c, [[-4, top + 8], [4, top + 8], [0, top + 14]], C.red); word(c, String(n), 0, top + 0.500, 13, '#fff');
       }
@@ -170,7 +170,9 @@ export function paint(c, g, v) {
     c.globalAlpha = 1;
   }
   for (const a of v.aim ?? []) aim(c, g, a, v);
-  if (v.lit !== undefined && v.t - v.lit < 2.4) for (const it of g.items) ring(c, g, it, v.t - v.lit);
+  if (v.lit !== undefined && (v.hint || v.t - v.lit < 2.4)) for (const it of g.items) ring(c, g, it, v.hint ? (v.t - v.lit) % 2 * 0.785 : v.t - v.lit, v.hint);
+  // たい焼きのにおいも、風で動く
+  if (v.hint) for (const o of g.things) if (o.kind === 'stall') mark(c, o.x, GROUND[o.tier] - 15, 20 + Math.sin(v.t * 5) * 2.5, true);
   for (const w of v.gusts ?? []) gust(c, w, v.t);
   if (v.cursor) cursor(c, v.cursor);
   const taken = [];
@@ -248,6 +250,16 @@ function aim(c, g, a, v) {
     else if (it.kind === 'scarf') ring(p.x, y - 40 * k, 18 + beat);
     else ring(p.x + p.face * 20 * k, y - 36 * k, 18 + beat);
   }
+  // はなす前に、どこへ飛んで落ちるかが見える
+  for (const it of hit.items) {
+    const x = it.on ? g.people.find((q) => q.id === it.on).x : it.x;
+    const to = landing(it.kind, x, a.tier, a.dir);
+    const [y1, y2] = [y - (it.on ? 62 : 14), GROUND[to.tier] - 14];
+    c.setLineDash([1, 9]);
+    for (const [col, w] of [[C.ink, 7], [C.gold, 4]]) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + a.dir * 20, y1); c.quadraticCurveTo(to.x, y1 - 30, to.x, y2 - 12); c.stroke(); }
+    c.setLineDash([]);
+    c.save(); c.globalAlpha = 0.62; c.translate(to.x, y2); thingInAir(c, it, 0.1); c.restore();
+  }
   for (const o of hit.things) ring(o.x, y - (o.kind === 'stall' ? 12 : 62), 26 + beat);
 }
 function gust(c, w, now) {
@@ -270,7 +282,7 @@ function gust(c, w, now) {
   c.globalAlpha = 1;
 }
 /** 風で動く物のしるし。朝のはじめと、風がなににも当たらなかったときに出る。 */
-function ring(c, g, it, age) {
+function ring(c, g, it, age, hint) {
   const p = it.on && g.people.find((q) => q.id === it.on);
   if (it.fly || it.burnt || p?.gone || p?.stair || p?.boarded) return;
   const paper = it.kind === 'paper' || it.kind === 'news';
@@ -279,8 +291,13 @@ function ring(c, g, it, age) {
   const y = GROUND[p ? p.tier : it.tier] - (!p ? 10 : paper ? 42 : it.kind === 'scarf' ? 42 : kid ? 58 : 76);
   const r = 17 + Math.sin(age * 8) * 2.5;
   c.save(); c.globalAlpha = Math.min(1, (2.4 - age) * 3);
-  for (const [col, w] of [[C.ink, 8], [C.gold, 4]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke(); }
+  mark(c, x, y, r, hint);
   c.restore();
+}
+function mark(c, x, y, r, hint) {
+  for (const [col, w] of [[C.ink, 8], [C.gold, 4]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke(); }
+  // 左右の矢: なでると、どちらへも飛ぶ
+  if (hint) for (const d of [-1, 1]) for (const [col, w] of [[C.ink, 8], [C.gold, 4]]) ln(c, [[x + d * (r + 8), y - 8], [x + d * (r + 16), y], [x + d * (r + 8), y + 8]], w, col);
 }
 function cursor(c, u) {
   const y = GROUND[u.tier] - 40;

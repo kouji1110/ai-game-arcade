@@ -24,11 +24,11 @@ export const STAGES = [
   {
     id: 'bus', done: '運転手さん、ごめんなさい。',
     name: '元日 9時', winds: 2, long: 26,
-    wishes: [{ by: 'kaisha', text: '9時のバスに|まにあいますように', ok: (g) => who(g, 'kaisha').boarded === true, no: (g) => !!thing(g, 'bus').left && !who(g, 'kaisha').boarded, why: 'バスは行ってしまいました。' }],
+    wishes: [{ by: 'kaisha', text: '9時のバスに|まにあいますように', ok: (g) => who(g, 'kaisha').boarded === true, no: (g) => !!thing(g, 'bus').left && !who(g, 'kaisha').boarded, why: '運転手さんが乗って、バスは行ってしまいました。' }],
     things: [{ kind: 'bus', tier: 2, x: 330 }],
     people: [
       { id: 'kaisha', look: 'kaisha', tier: 0, x: 170, speed: 66, hurry: true, todo: [['say', 'まにあわない！'], ['go', 2, 312], ['board']] },
-      { id: 'unten', look: 'unten', tier: 2, x: 250, face: -1, item: { kind: 'cap' }, cry: 'ぼうしが！', todo: [['until', 11.5], ['say', '発車します'], ['go', 2, 318], ['drive']] },
+      { id: 'unten', look: 'unten', tier: 2, x: 190, face: 1, item: { kind: 'cap' }, cry: 'ぼうしが！', todo: [['until', 2], ['say', 'わたしが乗ったら発車です'], ['until', 10.5], ['say', '発車します'], ['go', 2, 318], ['drive']] },
       passer('a', 'obasan', 1, 40, [['until', 12], ['go', 1, 200], ['wait', 20]]),
       passer('b', 'gakusei', 0, 60, [['pray', 5], ['wait', 30]]),
     ],

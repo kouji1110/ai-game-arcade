@@ -84,14 +84,15 @@ function wake(g, p) {
   p.asleep = false;
   say(g, p.id, 'んあ？', p.x, p.tier);
 }
-function loft(g, it, x, tier, dir) {
-  let to = x + dir * FLY[it.kind];
-  let t2 = tier;
+/** Where a light thing comes down when it is blown from here. */
+export function landing(kind, x, tier, dir) {
+  const to = x + dir * FLY[kind];
   const open = tier === 0 ? 1 : tier === 1 ? -1 : 0; // どちらのはしから下へ落ちるか
-  if (open === dir && (dir > 0 ? to > W - 16 : to < 16)) {
-    t2 = tier + 1;
-    to = dir > 0 ? W - 48 : 48;
-  } else to = Math.max(16, Math.min(W - 16, to));
+  if (open === dir && (dir > 0 ? to > W - 16 : to < 16)) return { tier: tier + 1, x: dir > 0 ? W - 48 : 48 };
+  return { tier, x: Math.max(16, Math.min(W - 16, to)) };
+}
+function loft(g, it, x, tier, dir) {
+  const { tier: t2, x: to } = landing(it.kind, x, tier, dir);
   it.tier = t2;
   it.x = to;
   it.fly = { x0: x, tier0: tier, t0: g.t, long: FLIGHT + (t2 !== tier ? 0.7 : 0) };
@@ -179,7 +180,8 @@ function onMode(g, p) {
   }
   if (m.kind === 'fetch') {
     const it = item(g, m.item);
-    if (it.burnt || (it.on && it.on !== p.id)) {
+    // 石段のとちゅうでは、やめない（止まったまま動かなくなる）
+    if (!p.stair && (it.burnt || (it.on && it.on !== p.id))) {
       p.mode = null;
       return;
     }

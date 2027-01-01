@@ -82,8 +82,10 @@ function draw() {
   c.setTransform(k * dpr, 0, 0, k * dpr, x * dpr, y * dpr);
   const ids = {};
   g.stage.wishes.forEach((w, i) => (ids[w.by] = i + 1));
-  const aim = mode !== 'run' || demo ? [] : drag?.dir ? [{ ...drag, x: Math.max(0, Math.min(W, drag.x)) }] : cursor ? [-1, 1].map((dir) => ({ ...cursor, dir })) : [];
-  paint(c, g, { t: now, pops, gusts, cursor, ids, aim, lit });
+  const aim = mode !== 'run' || demo ? [] : drag?.dir ? [{ ...drag, x: aimed(drag.tier, drag.x, drag.dir) }] : cursor ? [-1, 1].map((dir) => ({ ...cursor, dir })) : [];
+  // まだかなえていない、はじめの4つの朝は、1回吹くまで、しるしを出したまま
+  const hint = mode === 'run' && !demo && !drag?.dir && n < 4 && !done(n) && !g.winds.length;
+  paint(c, g, { t: now, pops, gusts, cursor, ids, aim, lit, hint });
 }
 
 function open(i, { at = null, winds = [], show = false } = {}) {
@@ -157,6 +159,15 @@ const speed = (v) => {
 };
 
 /* ---- 風 ---- */
+/** 歩いている人の少し前から、うしろへなでても届くように、始まりを26まで寄せる（規則は変えない） */
+function aimed(tier, x, dir) {
+  const hits = (at) => Object.values(reach(g, tier, at, dir)).some((l) => l.length);
+  for (const more of [0, 13, 26]) {
+    const at = Math.max(0, Math.min(W, x - dir * more));
+    if (hits(at)) return at;
+  }
+  return Math.max(0, Math.min(W, x));
+}
 function wind(tier, x, dir) {
   if (mode !== 'run' || demo) return;
   const left = g.stage.winds - g.winds.length;
@@ -196,14 +207,14 @@ cv.addEventListener('pointerdown', (e) => {
 cv.addEventListener('pointermove', (e) => {
   if (!drag || drag.id !== e.pointerId) return;
   const p = spot(e);
-  // なでているあいだは、届く所と飛ぶ物が見えて、時間がゆっくりになる。はなすと吹く
+  // 指をつけているあいだは時間がゆっくりで、なでると、飛ぶ物と落ちる所が見える。はなすと吹く
   drag.dir = Math.abs(p.x - drag.x) < 24 / Math.max(0.8, view.k) ? 0 : p.x > drag.x ? 1 : -1;
 });
 const up = (e) => {
   if (!drag || drag.id !== e.pointerId) return;
   const { tier, x, dir } = drag;
   drag = null;
-  if (dir && e.type === 'pointerup') wind(tier, Math.max(0, Math.min(W, x)), dir);
+  if (dir && e.type === 'pointerup') wind(tier, aimed(tier, x, dir), dir);
   else if (mode === 'run' && !demo) tell('左か右へなでてはなすと、その向きに風が吹く');
 };
 cv.addEventListener('pointerup', up);
@@ -268,7 +279,7 @@ function frame(ms) {
       const wait = !taught && n === 0 && !free && !demo && !g.winds.length && g.t > 3;
       if (wait) teach();
       else {
-        acc += dt * (drag?.dir ? 0.25 : fast ? 3.5 : 1);
+        acc += dt * (drag ? 0.25 : fast ? 3.5 : 1);
         while (acc >= DT && mode === 'run') {
           acc -= DT;
           step();

@@ -56,3 +56,14 @@
 - **Plain prose is indented**: every paragraph that does not open with a bracket begins with a full-width space in the `.md` (review of 2026-12-29; ten stories had none). Stories of a form of their own (notes, seats, receipts, signs) keep theirs. A changed text needs its PDF again: `scripts/hon.mts`.
 - `b: true` in the しおり (`shiori.ts`): it was last read as a book, so 「続き」 (`#tsuzuki`) opens the book there. Reading on in the page takes the mark away.
 - The upright first words of 立ち読み lie in `.ss-hold`, with all four sides given: as a grid item with `height: 100%` they ran over the title in Safari (the owner's iPhone, 2026-12-29).
+
+## 12月25・26日の小説を、何も知らない役に読んでもらった点（第666回。文だけ、1〜2人ずつ。よくあるものを5とする）
+
+| 面白さ | 小説 |
+|---|---|
+| 8以上 | いい送別会の作りかた（8.5・8。表の10本へ）、六畳を半分に（8.5・7.5。図なしで）、おいしかったです（8） |
+| 7〜7.5 | マイク、入ってます（8.5・6.5。人が多い）、※個人の感想です、迷子、五十二歳、前回の議事録の確認、七階で降りるはずだった、ここは私が払う条約 |
+| 6 | じゃあね、から先、弱火で末永く、足が動かないので、まわりを掃除しました（地図なしで読んだので、終わりが伝わっていない） |
+| 5.5 | 押し入れ、満員（直す前。終わりの「五人」がだれか、を直した） |
+
+前からの表の本も4本: 渡しましたよ 8、よくあるご質問 7、松茸の場所 7、消したかどうか 5（表から棚へ）。「弔辞の直し」「タテは夫、ヨコは妻」「冷蔵庫の国境線」は、この回では読んでもらっていない。

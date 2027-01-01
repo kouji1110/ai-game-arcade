@@ -107,7 +107,7 @@ export const SHELVES: readonly StoryShelf[] = [
  * 2027-01-01, as src/lib/ten.ts for the games). By hand: what readers who knew nothing named by themselves, moods and lengths mixed.
  * It stays ten: one comes in only when one goes out.
  */
-export const TEN_STORIES = ['shogatsu-ni-itte', 'chouji-no-naoshi', 'tate-wa-otto', 'douzo-goyukkuri', 'kido-san-no-seki', 'kamisama-wa-ue-kara', 'matsutake-no-basho', 'watashimashita-yo', 'yoku-aru-goshitsumon', 'keshita-kadouka'] as const;
+export const TEN_STORIES = ['shogatsu-ni-itte', 'chouji-no-naoshi', 'tate-wa-otto', 'douzo-goyukkuri', 'kido-san-no-seki', 'kamisama-wa-ue-kara', 'matsutake-no-basho', 'watashimashita-yo', 'yoku-aru-goshitsumon', 'ii-soubetsukai'] as const;
 
 export const groundOf = (id: string): string => OPENINGS.find((o) => o.id === id)?.ground ?? '#14161b';
 
