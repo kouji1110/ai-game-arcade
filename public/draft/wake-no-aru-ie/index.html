@@ -8,7 +8,8 @@
 <style>
 html,body{margin:0;height:100%;background:#26201c}
 svg{display:block;width:100%;height:100%;font-family:'Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-[data-thing]{cursor:pointer;outline:none}
+[data-thing],[data-back]{cursor:pointer;outline:none}
+[data-back]:focus-visible #pill{stroke:#fff;stroke-width:5;paint-order:stroke}
 [data-thing]:focus-visible .hit{stroke:#fff;stroke-width:6}
 .hit{fill:transparent}
 .new{animation:come .5s ease-out;transform-box:fill-box;transform-origin:center}
@@ -28,12 +29,12 @@ svg{display:block;width:100%;height:100%;font-family:'Hiragino Sans','Yu Gothic'
   <rect y="840" width="800" height="160" fill="#26201c"/>
   <g aria-live="polite"><text id="date" x="36" y="894" font-size="30" font-weight="700" fill="#f0c9a0"></text>
   <text id="line" x="36" y="952" font-size="36" font-weight="700" fill="#fff"></text></g>
-  <g id="ask" pointer-events="none"><path d="M236 246h128q24 0 24 24v24q0 24-24 24H270l-34 22 4-22q-28 0-28-24v-24q0-24 24-24Z" fill="#fff"/><text x="300" y="293" font-size="32" font-weight="700" text-anchor="middle" fill="#26201c">なんで？</text>
-  <text x="764" y="893" font-size="26" text-anchor="end" fill="#fff">押すと、そうなった日へ戻ります</text></g>
-  <g id="back" role="button" tabindex="0" data-back style="cursor:pointer"><rect x="560" y="850" width="220" height="64" rx="32" fill="#fff"/><text x="670" y="893" font-size="28" font-weight="700" text-anchor="middle" fill="#26201c">22日へもどる</text></g>
+  <g id="ask" pointer-events="none"><path d="M236 246h128q24 0 24 24v24q0 24-24 24H270l-34 22 4-22q-28 0-28-24v-24q0-24 24-24Z" fill="#fff"/><text id="why" x="300" y="293" font-size="32" font-weight="700" text-anchor="middle" fill="#26201c">なんで？</text>
+  <text id="how" x="764" y="893" font-size="26" text-anchor="end" fill="#fff">押すと、そうなった日へ戻ります</text></g>
+  <g id="back" role="button" tabindex="0" data-back style="cursor:pointer"><rect x="540" y="846" width="240" height="88" fill="transparent"/><rect id="pill" x="560" y="850" width="220" height="64" rx="32" fill="#fff"/><text id="word" x="670" y="893" font-size="28" font-weight="700" text-anchor="middle" fill="#26201c">22日へもどる</text></g>
 </svg>
 <script type="module">
-import { THINGS, FIRST, LAST, stateOn, behind, lineOn, QUIET } from './days.js';
+import { THINGS, FIRST, LAST, stateOn, behind, lineOn, QUIET, ALWAYS, onward } from './days.js';
 const INK='#26201c', BLUE='#2f6fb0', RED='#c8402f';
 const p=(d,f,more='')=>`<path d="${d}" fill="${f}" ${more}/>`;
 const l=(d,c=INK,w=6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -79,9 +80,10 @@ function picture(day,fresh){
   const stove=r(40,620,104,150,'#3a3a3c',10)+r(56,646,72,70,'#e9783a',6)+l('M66 668h52M66 690h52','#ffd28a',6)+r(50,770,16,26,INK)+r(118,770,16,26,INK)+p('M66 620l6-34h40l6 34Z','#b9bdb9')+l('M112 596q20-4 18 16','#b9bdb9',7);
   const rope=l('M196 462Q400 490 596 440','#f3e6c8',5);
   const table=p('M156 646h290v20H156Z','#c98b4b')+r(174,666,16,140,'#a86d35')+r(412,666,16,140,'#a86d35');
+  const still=(id,...a)=>`<g data-always="${id}">${hit(...a)}</g>`;
   const before=['chawan','denkyu'],atBack=has('kago','top')?['kago']:[];
   const catUp=has('neko','shelf'),chairIn=has('isu','table');
-  let out=wall+win+before.map(draw).join('')+rope+draw('migi')+(has('ao','hung')?draw('ao'):'')+(has('aka','hung')||has('aka','cup')?draw('aka'):'')+shelf+atBack.map(draw).join('')+(catUp?draw('neko'):'')+stove;
+  let out=wall+win+still('mado',60,90,250,336)+before.map(draw).join('')+rope+draw('migi')+(has('ao','hung')?draw('ao'):'')+(has('aka','hung')||has('aka','cup')?draw('aka'):'')+shelf+still('tana',596,284,176,470)+atBack.map(draw).join('')+(catUp?draw('neko'):'')+stove+still('stove',40,586,110,210);
   if(chairIn)out+=draw('isu');
   out+=table+(has('kago','table')?draw('kago'):'')+(has('aka','knit')?draw('aka'):'')+(chairIn?'':draw('isu'))+(has('ao','under')?draw('ao'):'');
   out+=draw('houki')+(has('kago','fallen')?draw('kago'):'')+(catUp?'':draw('neko'))+(has('ao','found')?draw('ao'):'');
@@ -91,17 +93,36 @@ function picture(day,fresh){
 let day=Number(new URLSearchParams(location.search).get('day'))||LAST;
 day=Math.min(LAST,Math.max(FIRST,day));
 const date=document.getElementById('date'),line=document.getElementById('line'),back=document.getElementById('back');
-function show(fresh){room.innerHTML=picture(day,fresh);date.textContent=`1月${day}日`;line.textContent=lineOn(day);back.style.display=day===LAST?'none':'';document.getElementById('ask').style.display=day===LAST?'':'none'}
-function go(to){day=to;room.classList.add('away');setTimeout(()=>{show(true);room.classList.remove('away')},220)}
+let end=false,run=0,told=false;
+/** At the end of the thread the button offers the way back as a film of the days: what led to what, in the right order. */
+function button(){
+  const film=end&&!run;
+  document.getElementById('word').textContent=run?'とめる':film?'早回しで22日へ':'22日へもどる';
+  const w=film?270:220,pill=document.getElementById('pill');
+  pill.setAttribute('width',w);pill.setAttribute('x',780-w);pill.setAttribute('fill',film?'#ffe500':'#fff');
+  document.getElementById('word').setAttribute('x',780-w/2);
+}
+function stop(){clearTimeout(run);run=0}
+function film(days){
+  const [to,...rest]=days;
+  if(!to){stop();told=true;return show(false)}
+  go(to);run=setTimeout(()=>film(rest),1900);button();
+}
+function show(fresh){button();const why=document.getElementById('why');why.textContent=told?'というわけ':'なんで？';why.setAttribute('font-size',told?27:32);document.getElementById('how').style.display=told?'none':'';room.innerHTML=picture(day,fresh);date.textContent=`1月${day}日`;line.textContent=lineOn(day);back.style.display=day===LAST?'none':'';document.getElementById('ask').style.display=day===LAST?'':'none'}
+function go(to){day=to;end=false;room.classList.add('away');setTimeout(()=>{show(true);room.classList.remove('away')},220)}
 function press(g){
-  if(g.dataset.back!==undefined)return go(LAST);
+  if(g.dataset.always)return void(line.textContent=ALWAYS[g.dataset.always]);
+  const running=run;stop();
+  if(g.dataset.back!==undefined){if(running)return button();return end?film(onward(day)):go(LAST)}
+  if(running)button();
   const id=g.dataset.thing,to=behind(id,day);
   if(to!==null&&to!==day)return go(to);
   const now=stateOn(id,day);
   line.textContent=QUIET[`${id} ${now.as}`]??`${THINGS[id].name}は、前からここにある。`;
+  if(id==='denkyu'&&now.as==='off'){end=true;button()}
   const a=g.firstElementChild;a.classList.remove('no','new');void a.getBoundingClientRect();a.classList.add('no');
 }
-document.addEventListener('click',(e)=>{const g=e.target.closest('[data-thing],[data-back]');if(g)press(g)});
+document.addEventListener('click',(e)=>{const g=e.target.closest('[data-thing],[data-back],[data-always]');if(g)press(g)});
 document.addEventListener('keydown',(e)=>{const g=e.target.closest?.('[data-thing],[data-back]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();press(g)}});
 show(false);
 </script>

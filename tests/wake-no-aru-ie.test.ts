@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { behind, FIRST, LAST, LINES, stateOn, THINGS } from '../public/draft/wake-no-aru-ie/days.js';
+import { behind, FIRST, LAST, LINES, onward, stateOn, THINGS } from '../public/draft/wake-no-aru-ie/days.js';
 
 interface State { day: number; as: string; why: number | null }
 const things = Object.entries(THINGS) as [string, { name: string; states: State[] }][];
@@ -27,6 +27,8 @@ describe('わけのある家', () => {
     for (const id of ['aka', 'aka', 'aka', 'kago', 'neko', 'isu']) day = behind(id, day);
     expect(day).toBe(13);
     expect(behind('denkyu', day)).toBeNull();
+    // And from there the days run forward again, to the picture one began with.
+    expect(onward(day)).toEqual([15, 16, 17, 18, 20, 21, 22]);
     // The one under the cupboard is for the eye only.
     expect(behind('ao', 20)).toBeNull();
     expect(behind('ao', LAST)).toBe(21);

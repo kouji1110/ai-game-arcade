@@ -12,7 +12,7 @@ export const LINES = {
   18: '落ちてきた毛糸で、なくした片方を編む。',
   20: 'できた。青と赤で1組。',
   21: '毛糸くずを掃いたら、青いのが出てきた。',
-  22: '赤が1つあまった。',
+  22: '赤が1つあまった。茶わんの寒さよけに。',
 };
 export const FIRST = 11;
 export const LAST = 22;
@@ -35,6 +35,10 @@ export const QUIET = {
   'denkyu off': '寿命。わけは、ここまで。',
   'chawan sill': '欠けた茶わんに、土が入れてある。',
 };
+/** Things of the room that never change: pressed, they only answer. */
+export const ALWAYS = { mado: '外は、ずっと雪。', stove: 'やかんの湯が、わいている。', tana: '戸の中は、皿と本。' };
+/** From the end of the thread the days run forward again: every one on which something happened. */
+export const onward = (day) => Object.keys(LINES).map(Number).filter((d) => d > day);
 /** What a thing is on a day, or null when it is not there yet. */
 export const stateOn = (id, day) => THINGS[id].states.findLast((x) => x.day <= day) ?? null;
 /** Where a press leads: the day it came to be so, or from that day on to what led to it. Null at the end of a thread. */

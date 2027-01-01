@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { DAILY_GAMES } from '../lib/daily';
+import { IDEAS } from '../lib/nanpun-ideas';
 import { gamePath, thumbnailPath } from '../lib/paths';
 import { pic } from '../lib/pic';
 import { titleParts } from '../lib/title-parts';
@@ -17,7 +18,7 @@ const { games } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const dailies = DAILY_GAMES.flatMap((d) => {
   const g = games.find((x) => x.id === d.slug);
-  return g ? [{ ...d, label: g.data.title, href: gamePath(base, d.slug) + DAILY_HASH, poster: thumbnailPath(base, g.id, 'poster.jpg') }] : [];
+  return g ? [{ ...d, min: IDEAS.find((x) => x.ref === `game:${d.slug}`)?.min, label: g.data.title, href: gamePath(base, d.slug) + DAILY_HASH, poster: thumbnailPath(base, g.id, 'poster.jpg') }] : [];
 });
 ---
 
@@ -26,7 +27,7 @@ const dailies = DAILY_GAMES.flatMap((d) => {
     <a class="hd-one" href={d.href} data-daily-one={d.slug} hidden={i > 0}>
       <span class="hd-board"><img {...pic(d.poster, 132, 270)} alt="" width="900" height="1200" decoding="async" loading="lazy" /></span>
       <span class="hd-text">
-        <span class="hd-day"><span class="chip chip-ink">今日の問題</span> <small>{d.size && `${d.size}・`}毎日0時にかわります</small></span>
+        <span class="hd-day"><span class="chip chip-ink">今日の問題</span> <small>{[d.min && `約${d.min}分`, d.size, '毎日かわります'].filter(Boolean).join('・')}</small></span>
         <strong>{titleParts(d.label).map((part) => <span class="nw">{part}</span>)}</strong>
         <span class="hd-note">{d.note}</span>
         <span class="hd-more">
