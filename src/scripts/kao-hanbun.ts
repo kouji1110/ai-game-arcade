@@ -85,7 +85,7 @@ export function startKao(signal: AbortSignal): void {
     }
     if (theirs) return 'とどいた顔は半分だけです。残りを押してください。';
     if (p?.[book.me]) return '送った相手が残りの半分を押すと、1つの顔になります。';
-    return begun ? `${when}は、まだだれも押していません。` : '離れている人と1日1回、1つの顔を分けて押します。';
+    return begun ? `${when}は、まだだれも押していません。` : 'きょうの気分を1つ選んで送ると、相手の半分とで1つの顔になります。';
   }
 
   function leadOfMany(p: Pair | undefined, n: number, when: string, whole: boolean, mine: boolean, begun: boolean): string {

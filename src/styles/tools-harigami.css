@@ -66,7 +66,7 @@
 .hg-chips .is-back { padding: 0 16px; background: #3a3950; color: #fff3dc; }
 .hg-chips .is-back b { display: none; }
 
-.hg-cut .hg-own { min-height: 44px; margin-top: 8px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: #fff3dc; color: #1d1c2a; font-size: var(--fs-sm); }
+.hg-cut .hg-own { min-height: 44px; margin-bottom: 14px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: #fff3dc; color: #1d1c2a; font-size: var(--fs-sm); }
 
 .hg-desk { scroll-margin-top: 72px; display: grid; gap: 28px; margin-block: 32px; }
 .hg-desk h2, .hg-desk h3 { margin: 0 0 8px; font-size: var(--fs-base); }

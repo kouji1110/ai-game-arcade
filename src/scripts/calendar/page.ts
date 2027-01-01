@@ -142,7 +142,7 @@ export function calendar(box: HTMLElement, signal: AbortSignal): void {
           ? month < 12
             ? `つづきは${month + 1}月1日に。紙に印刷すると12月まで先に読めます。`
             : 'これで1年ぶんです。'
-          : 'よその家の台所です。3人が予定を書きこんでいます。';
+          : 'よその家の1年を、予定で読むカレンダー。自分の予定を書いて印刷もできます。';
     big.setAttribute('aria-label', `台所の壁にかかった${YEAR}年${month}月のカレンダー。絵は「${pictureOf(month).title}」`);
   }
   let done = 0;

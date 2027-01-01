@@ -18,3 +18,4 @@
 - `.btn-hi` turns dark only under a mouse (`ui.css`): a rule of a tool that sets its colour must leave the hover alone, or the words vanish on black (第594回: three tools did).
 - What `ToolSheet` says lies behind 「使い方としくみ」 (owner request 39); `open` only where the words are part of the answer. A link to an id inside opens it.
 - `wadai` (トークテーマのガチャ, asked for by the owner) has its own notes: `docs/works/tools/wadai.md`.
+- **The first window of a tool must say what it does to somebody who came from a search** (第659回): all 42 were shown to one who knew nothing (phone, pictures only); 36 were understood at once. Of the six others three are (aruku-nenga, harigami, kao-hanbun); calendar, kagi and hatsuhinode were rewritten a second time and not shown again. Say what happens when one presses, before the joke.

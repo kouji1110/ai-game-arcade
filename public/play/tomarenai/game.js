@@ -1,4 +1,4 @@
-import { at, board, dish, drain, dressed, foam, kakera, karui, soap, striped, stuck, tags, wall } from './draw.js';
+import { at, board, dish, drain, dressed, foam, kakera, karui, soap, striped, stuck, tags, unseen, wall } from './draw.js';
 import { DOW, FROM, HUES, POWER, SHORT, dow, lent, label, levelOf, monday, pieces, readDays, retrace, shift, today } from './kyou.js';
 import { CHAPTERS } from './levels.js';
 import { levelFrom, pack, unpack } from './made.js';
@@ -180,6 +180,10 @@ function hud() {
   chips();
 }
 const mid = (x, y) => `translate(${x * 100 + 50} ${y * 100 + 50})`;
+/** はじめて見る物の名前。1手に1枚ずつ出す */
+const lesson = () => ((lv.day && !lv.sunday) || (lv.made && !lv.mine) ? unseen(L, lv.made && count() > 4 ? 'Gomx*=b' : save.seen) : []);
+/** 出した名前は、つぎの面ではもう出さない */
+const learned = () => void (save.seen += lesson().slice(0, past.length).filter((k) => !save.seen.includes(k)).join(''));
 /** いまの形を、はじめから描く。 */
 function paint() {
   svg.setAttribute('viewBox', `70 70 ${(L.w - 2) * 100 + 60} ${(L.h - 2) * 100 + 72}`);
@@ -199,7 +203,7 @@ function paint() {
     if (p >= 0) h += `<g data-crate="${i}" transform="${mid(p % L.w, Math.floor(p / L.w))}">${karui}</g>`;
   });
   if (s.twin) h += `<g class="soap" id="soap2" transform="${mid(...s.twin)}">${soap(false)}</g>`;
-  h += `<g class="soap" id="soap" transform="${mid(s.x, s.y)}">${face()}</g><g id="over">${!past.length && ((lv.day && !lv.sunday) || (lv.made && !lv.mine)) ? tags(L, lv.made && count() > 4 ? 'Gomx*=b' : save.seen) : ''}</g>`;
+  h += `<g class="soap" id="soap" transform="${mid(s.x, s.y)}">${face()}</g><g id="over">${lesson()[past.length] ? tags(L, lesson()[past.length], s) : ''}</g>`;
   svg.innerHTML = h;
 }
 const line = (ways) => ways.map((w) => w.map((p, i) => (p ? `${i && w[i - 1] ? 'L' : 'M'}${p[0] * 100 + 50} ${p[1] * 100 + 50}` : '')).join('')).join('');
@@ -579,7 +583,7 @@ async function finish(el) {
 /** 自分で作った面と、友だちにもらった面 */
 function finishMade(n) {
   $('prize').toggleAttribute('hidden', true);
-  if (!lv.mine) for (const c of new Set(lv.rows.join(''))) if (!'.#'.includes(c) && !save.seen.includes(c)) save.seen += c;
+  learned();
   keep();
   $('head').textContent = n === lv.par ? `${n}手。いちばん短い道` : `${n}手で着いた`;
   const gap = lv.n - n;
@@ -596,7 +600,7 @@ function finishMade(n) {
 function finishDay(n) {
   const old = save.days[lv.day];
   const k = HUES.filter((_, i) => s.used & (1 << i)).length;
-  for (const c of new Set(lv.rows.join(''))) if (!'.#'.includes(c) && !save.seen.includes(c)) save.seen += c;
+  learned();
   const b = lv.sunday ? lent(s.used, pieces(save.days, monday(lv.day))) : 0;
   if (!old || n < old.n || (n === old.n && ((old.hint && !helped) || b < (old.b ?? 0)))) save.days[lv.day] = { n, p: dirs.join(''), ...(lv.sunday ? { k, b } : {}), ...(helped ? { hint: true } : {}) };
   keep();
@@ -862,8 +866,8 @@ addEventListener('pointerup', (e) => {
   const f = from;
   from = null;
   if (f.d !== undefined || !f.room) return;
-  // 物の名前が出ているあいだの最初のひと押しは、名前をとじるだけ
-  if ($('over').querySelector('text')) return void ($('over').innerHTML = '');
+  // はじめのひと押しは、名前をとじるだけ
+  if (!past.length && $('over').querySelector('text')) return void ($('over').innerHTML = '');
   // 押しただけのときは、石けんから見て、その向きへ
   const box = $('soap')?.getBoundingClientRect();
   if (!box) return;

@@ -20,7 +20,7 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
       <div class="hi-top">
         <p class="hi-head"><span class="back"><a href={toolsPath(base)}>← ツール</a></span></p>
         <h1>初日の出を2回見る</h1>
-        <p class="hi-say" data-say aria-live="polite">元日の朝、東の海</p>
+        <p class="hi-say" data-say aria-live="polite">画面でためせます</p>
         <p class="hi-sub" data-sub></p>
       </div>
       <div class="hi-side">
@@ -204,8 +204,8 @@ const first = order.find((x) => x.place.id === 'choshi')!.at;
       tallRow.hidden = state === 'run' || !beach();
       $('[data-n]').textContent = String(run.count);
       if (state === 'done') return;
-      sub.textContent = state === 'ready' ? (beach() ? `太陽が出てから${Math.floor(gapOf(run.rate, run.stand, LIE))}秒のうちにねころぶと、もう一度見えます。` : 'おりてくる日の光を追いこすと、何度でも見えます。') : '';
-      if (state === 'ready') return tell(beach() ? '元日の朝、東の海' : '下へおりるエレベーターの中');
+      sub.textContent = state === 'ready' ? (beach() ? `立って見て、${Math.floor(gapOf(run.rate, run.stand, LIE))}秒のうちにねころぶと、もう一度のぼります。` : 'おりてくる日の光を追いこすと、何度でも見えます。') : '';
+      if (state === 'ready') return tell(beach() ? '画面でためせます' : '下へおりるエレベーターの中');
       if (run.t < 0) return tell(`日の出まであと${Math.ceil(-run.t)}秒`);
       if (beach()) {
         if (run.count >= 2) return tell('2回目の日の出！');

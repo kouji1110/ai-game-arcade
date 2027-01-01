@@ -96,6 +96,19 @@ export const look = () => {
   const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
   const light = (c) => { const [r, g, b] = c.map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const pictures = all.filter((el) => /^(IMG|CANVAS|VIDEO|IFRAME|PICTURE)$/.test(el.tagName)).concat([...document.querySelectorAll('svg')].filter((s) => s.checkVisibility())).map((el) => ({ el, r: el.getBoundingClientRect() })).filter((p) => p.r.width > 60);
+  /** Words laid over a coloured thing that is no parent of theirs (a strip beside them, a ::before): what is under them cannot be read from the parents. */
+  const onSomething = (el, x, y) => {
+    const painted = (k) => k.content !== 'none' && (rgba(k.backgroundColor)[3] > 0 || k.backgroundImage !== 'none');
+    for (let e = el; e; e = e.parentElement) {
+      if (e !== document.body && ['::before', '::after'].some((w) => painted(getComputedStyle(e, w)))) return true;
+      if (rgba(css(e).backgroundColor)[3] === 1) break;
+    }
+    const [sx, sy] = [scrollX, scrollY];
+    scrollTo({ top: y + sy - innerHeight / 2, behavior: 'instant' });
+    const under = document.elementsFromPoint(x + sx - scrollX, y + sy - scrollY);
+    scrollTo({ top: sy, left: sx, behavior: 'instant' });
+    return under.some((e) => !e.contains(el) && !el.contains(e) && (e.closest('svg') || rgba(css(e).backgroundColor)[3] > 0));
+  };
   for (const { el, c, size, lines } of texts) {
     let seeing = 1;
     let known = true;
@@ -118,7 +131,7 @@ export const look = () => {
     const [hi, lo] = [light(letter), light(ground)].toSorted((a, b) => b - a);
     const ratio = (hi + 0.05) / (lo + 0.05);
     const big = size >= 24 || (size >= 18.6 && Number(c.fontWeight) >= 700);
-    if (ratio < (big ? 3 : 4.5)) say('faint', el, `${ratio.toFixed(1)}:1（${size.toFixed(0)}px）「${words(el)}」`);
+    if (ratio < (big ? 3 : 4.5) && !onSomething(el, x, y)) say('faint', el, `${ratio.toFixed(1)}:1（${size.toFixed(0)}px）「${words(el)}」`);
   }
 
   // ---- one thing on top of another

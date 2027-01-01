@@ -485,7 +485,7 @@ for (const [id, now] of [['whenLater', false], ['whenNow', true]]) $(id).onclick
   ideas();
 };
 let writeFrom = openWho;
-if (!newYear(Date.now())) $('lead').textContent = 'えらんだ子が本当に歩いて、あしたの朝7時にとどけます。';
+if (!newYear(Date.now())) $('lead').textContent = 'リンクを送ると、この羊が相手の所まで歩いて、あしたの朝7時に着きます。';
 function openWrite(prev) {
   writeFrom = prev === train ? () => (go('train', { prev: strokes.length && !letter.name ? openDraw : openWho }), put([walking(rig, letter.genes)], { marks: true })) : prev;
   go('write', { prev: writeFrom });

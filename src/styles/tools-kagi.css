@@ -24,15 +24,11 @@
 }
 
 .kg-title {
-  align-self: flex-start;
   margin: 0;
-  padding: 3px 12px;
-  border-radius: var(--r-pill);
-  background: var(--paper);
-  color: var(--line-ink);
-  font-family: var(--sans);
-  font-size: var(--fs-xs);
-  font-weight: 700;
+  font-family: var(--display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.3;
 }
 
 .kg-big,
@@ -41,6 +37,9 @@
   font-size: var(--fs-2xl);
   font-weight: 800;
   line-height: 1.3;
+}
+[data-in='ready'] > .kg-big {
+  font-size: var(--fs-lg);
 }
 .kg-fact,
 .kg-who {

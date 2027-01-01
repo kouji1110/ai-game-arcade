@@ -64,42 +64,41 @@ export function wall(w, high) {
   return s;
 }
 
-/** 盤の物の名前。はじめて見る人に、物のそばへ付ける */
+/** 盤の物の名前。はじめて見る人に、物のそばへ付ける。1手に1枚だけ（4枚いっぺんに出すと、盤が見えなかった） */
 const TAGS = { G: 'ゴール。通るだけでよい', o: '桶。ぶつかる', x: '排水口。大きいと平気', m: 'マット。止まる', '*': '泡。ぜんぶ集める', '=': 'すきま。小さいと通れる', b: '軽い桶。すべる' };
-export function tags(L, seen) {
+/** まだ見ていない物の字を、教える順に。石けん、ゴール、あとは盤にある物 */
+export function unseen(L, seen) {
+  const here = new Set([...L.grid.flat(), 'G', ...(L.big ? ['S'] : []), ...(L.twin ? ['s'] : []), ...(L.crates.length ? ['b'] : [])]);
+  return [...'SsG=xmob*'].filter((k) => here.has(k) && (!seen.includes(k) || (k === 'G' && L.twin && !seen.includes('s'))));
+}
+export function tags(L, only, s) {
   const say = { ...TAGS };
   if (L.big) say.S = `${L.big}回で小さくなる`;
-  if (L.twin && !seen.includes('s')) Object.assign(say, { G: 'くっついてから', s: '2つともすべる' });
+  if (L.twin) Object.assign(say, { G: 'くっついてから', s: '2つともすべる' });
   const all = [];
-  const taken = [];
   for (let y = 1; y < L.h - 1; y++) for (let x = 1; x < L.w - 1; x++) {
-    const k = L.crates.includes(y * L.w + x) ? 'b' : L.grid[y][x];
-    if (k !== '.') all.push([k, x, y]);
+    const p = y * L.w + x;
+    const k = s.crates.includes(p) ? 'b' : L.grid[y][x];
+    if (k !== '.' && !(k === '*' && s.mask & (1 << L.foam.indexOf(p)))) all.push([k, x, y]);
   }
-  all.push(['S', ...L.start]);
-  if (L.twin) all.push(['s', ...L.twin]);
+  all.push(['S', s.x, s.y]);
+  if (s.twin) all.push(['s', ...s.twin]);
   const boxes = all.map(([, x, y]) => [x * 100 + 8, y * 100 + 8, x * 100 + 92, y * 100 + 92]);
   const hit = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
-  let s = '';
-  for (const k of Object.keys(say)) {
-    if (seen.includes(k) && !(k === 'G' && say.s)) continue;
-    const w = say[k].length * 31 + 26;
-    let best = null;
-    // 同じ物がいくつもあれば、ほかの物にいちばんかぶらない所へ
-    for (const [, x, y] of all.filter((a) => a[0] === k)) for (const [dy, tip] of [[96, -1], [-44, 1]]) for (const lean of [0, w / 2 - 34, 34 - w / 2]) {
-      const left = Math.min(Math.max(x * 100 + 50 - w / 2 + lean, 104), (L.w - 1) * 100 - w - 4);
-      const top = y * 100 + dy;
-      const box = [left, top, left + w, top + 48];
-      const bad = boxes.reduce((a, b) => a + hit(box, b), 0) + taken.reduce((a, b) => a + 4 * hit(box, b), 0) + (top < 60 || top + 48 > (L.h - 1) * 100 + 40 ? 1e6 : 0);
-      if (!best || bad < best.bad) best = { bad, box, x: x * 100 + 50, tip };
-    }
-    if (!best) continue;
-    const [l, t, , b] = best.box;
-    taken.push(best.box);
-    const e = best.tip < 0 ? t : b;
-    s += `<path d="M${best.x - 11} ${e}L${best.x} ${e + best.tip * 13}L${best.x + 11} ${e}Z" fill="#fff"/><rect x="${l}" y="${t}" width="${w}" height="48" rx="24" fill="#fff"/><text x="${l + w / 2}" y="${t + 35}" text-anchor="middle" font-size="30" font-weight="700" fill="${INK}">${say[k]}</text>`;
+  const w = say[only].length * 31 + 26;
+  let best = null;
+  // 同じ物がいくつもあれば、ほかの物にいちばんかぶらない所へ
+  for (const [, x, y] of all.filter((a) => a[0] === only)) for (const [dy, tip] of [[96, -1], [-44, 1]]) for (const lean of [0, w / 2 - 34, 34 - w / 2]) {
+    const left = Math.min(Math.max(x * 100 + 50 - w / 2 + lean, 104), (L.w - 1) * 100 - w - 4);
+    const top = y * 100 + dy;
+    const box = [left, top, left + w, top + 48];
+    const bad = boxes.reduce((a, b) => a + hit(box, b), 0) + (top < 60 || top + 48 > (L.h - 1) * 100 + 40 ? 1e6 : 0);
+    if (!best || bad < best.bad) best = { bad, box, x: x * 100 + 50, tip };
   }
-  return s;
+  if (!best) return '';
+  const [l, t, , b] = best.box;
+  const e = best.tip < 0 ? t : b;
+  return `<path d="M${best.x - 11} ${e}L${best.x} ${e + best.tip * 13}L${best.x + 11} ${e}Z" fill="#fff"/><rect x="${l}" y="${t}" width="${w}" height="48" rx="24" fill="#fff"/><text x="${l + w / 2}" y="${t + 35}" text-anchor="middle" font-size="30" font-weight="700" fill="${INK}">${say[only]}</text>`;
 }
 
 /** 動かない物ぜんぶ。plugs: ふさがった排水口 */

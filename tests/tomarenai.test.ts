@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as daily from '../public/play/tomarenai/kyou.js';
 import { WEEKS as weekRows } from '../public/play/tomarenai/daily.js';
 import * as data from '../public/play/tomarenai/levels.js';
+import { tags, unseen } from '../public/play/tomarenai/draw.js';
 import * as made from '../public/play/tomarenai/made.js';
 import * as rules from '../public/play/tomarenai/rules.js';
 
@@ -57,6 +58,15 @@ describe('石けんは止まれない: きょうの1面', () => {
     }
   });
 
+  it('names one new thing a move: the soap, the dish, then what lies on the board, and nothing twice', () => {
+    const teach = unseen as unknown as (l: object, seen: string) => string[];
+    const label = tags as unknown as (l: object, k: string, s: State) => string;
+    const lv = levelOf('2027-01-07');
+    const l = parse(lv.rows, lv.big);
+    expect(teach(l, '')).toEqual(['S', 'G', '=', 'x', 'o']);
+    expect(teach(l, 'SGo')).toEqual(['=', 'x']);
+    for (const k of teach(l, '')) expect(label(l, k, begin(l)).match(/<text/g)).toHaveLength(1);
+  });
   it('turns over at midnight in Japan and begins its weeks on Monday', () => {
     expect([today(Date.parse('2026-12-28T14:59:00Z')), today(Date.parse('2026-12-28T15:00:00Z'))]).toEqual(['2026-12-28', '2026-12-29']);
     expect([monday('2027-01-03'), monday('2027-01-04')]).toEqual(['2026-12-28', '2027-01-04']);
