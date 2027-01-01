@@ -28,6 +28,26 @@ function person(c, x, y, coat, { arms, hop = 0, band, dark, turn = 0, s = 1 } = 
   if (band) { c.fillStyle = HI; c.fillRect(-6.4, -28, 12.8, 2.6); }
   c.restore();
 }
+/** いない係のあと。点線の人と、もどるまでの秒 */
+function ghost(c, x, y, left) {
+  c.save(); c.translate(x, y); c.scale(1.12, 1.12); c.strokeStyle = INK; c.lineWidth = 1.6; c.setLineDash([3, 2.4]);
+  c.beginPath(); c.moveTo(-4.5, -19); c.quadraticCurveTo(0, -22, 4.5, -19); c.lineTo(7.5, 0); c.lineTo(-7.5, 0); c.closePath(); c.fillStyle = 'rgba(255,250,240,.7)'; c.fill(); c.stroke();
+  c.beginPath(); c.arc(0, -25, 7.5, 0, 7); c.fill(); c.stroke(); c.setLineDash([]);
+  c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 11px ${FACE}`; c.fillText(Math.ceil(left), 0, -24.5); c.restore();
+}
+/** 事件の答えで、気を悪くした人のしるし。その人は、品物を受けとっても怒って帰る */
+function cross(c, x, y, k) {
+  c.save(); c.translate(x + 9, y - 33); c.scale(k, k); c.strokeStyle = RED; c.lineWidth = 2.6; c.lineCap = 'round';
+  for (const a of [0, 1, 2, 3]) { c.save(); c.rotate((a * Math.PI) / 2); c.beginPath(); c.moveTo(1.8, -6); c.quadraticCurveTo(1.8, -1.8, 6, -1.8); c.stroke(); c.restore(); }
+  c.restore();
+}
+/** おそくなった・速くなった持ち場の上の板。下の線が、のこりの時間 */
+function pace(c, s, slow, now) {
+  const by = slow.reduce((n, m) => n * m.by, 1), last = slow.reduce((p, q) => (q.until > p.until ? q : p)), fast = by < 1, y = s.y - (s.kind ? 95 : 96);
+  c.fillStyle = fast ? HI : INK; c.beginPath(); c.roundRect(s.x - 47, y, 94, 23, 6); c.fill();
+  c.fillStyle = fast ? INK : PAPER; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 13px ${FACE}`; c.fillText(fast ? '速くなった' : 'おそくなった', s.x, y + 10);
+  c.fillRect(s.x - 40, y + 18, 80 * Math.max(0, (last.until - now) / (last.until - last.at)), 2.5);
+}
 /** もやもや */
 function scribble(c, x, y, t) { c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); for (let a = 0; a < 9; a += 0.5) c.lineTo(x + Math.cos(a + t * 3) * (2 + a * 0.55), y + Math.sin(a * 1.1 + t * 3) * (1.5 + a * 0.4)); c.stroke(); }
 /** カメの部長。机にすわって、サインを書く */
@@ -102,16 +122,19 @@ export function makeView(day, back) {
     const wide = day.stage.spots.length > 2 ? 118 : 150;
     c.fillStyle = back[0]; c.fillRect(0, 0, W, H);
     c.fillStyle = back[1]; for (let i = 0; i < 46; i++) { c.beginPath(); c.ellipse((i * 83) % W, 130 + ((i * 131) % 310), 5 + (i % 4) * 3, 2, 0, 0, 7); c.fill(); }
-    const all = [];
+    const all = [], cheer = day.hit && day.t - day.hit.t < 1.6 ? day.hit.calm : 0;
     for (const s of day.stage.spots) {
       const v = day.spots[s.id], to = s.blocks && seat.get(s.blocks);
       if (s.blocks && v.queue.length > v.room - 4) { c.strokeStyle = RED; c.lineWidth = 3; c.setLineDash([7, 6]); c.beginPath(); const y = s.y + 72 + Math.ceil(v.room / 5) * 25; c.moveTo(s.x - 52, Math.min(y, 420)); c.lineTo(s.x + 52, Math.min(y, 420)); c.stroke(); c.setLineDash([]); }
       if (s.kind) site(c, s, v, wide, t); else if (!s.helps) { booth(c, s, s.name, s.kame ? 150 : wide, v.blocked, t); goods(c, s, v.at.length, t); }
       if (s.kame) for (let i = 0; i < v.fixed; i++) kame(c, s.x - 10 + (i ? 46 : v.fixed > 1 ? -36 : 0), s.y + 10, v.at.length > i, t + i, i > 0);
-      const hands = v.staff + (s.kame ? 0 : v.fixed), gap = Math.min(24, (wide - 34) / Math.max(1, hands));
+      const hands = v.staff + (s.kame ? 0 : v.fixed), gone = day.away.filter((m) => m.to === s.id), gap = Math.min(24, (wide - 34) / Math.max(1, hands + gone.length)), slow = day.slow.filter((m) => m.spot === s.id);
+      // 前がふさがっているあいだは、2つの板をかわるがわる
+      if (slow.length && !(v.blocked && Math.floor(t / 1.4) % 2)) pace(c, s, slow, day.t);
+      gone.forEach((m, i) => { const k = s.kind ? v.staff + i : hands + i, side = k % 2 ? 1 : -1; const [x, y] = s.kind ? [s.x + side * (wide / 2 - 5), s.y + 26 + Math.floor(k / 2) * 17] : [s.x + (k - (hands + gone.length - 1) / 2) * gap, s.y + (s.helps ? 8 + (k % 2) * 14 : 6)]; all.push([s.kind || s.helps ? y : s.y - 40, () => ghost(c, x, y, m.until - day.t)]); });
       // 屋台でない所の係は、中ではなく、わきに立つ
       if (s.kind) for (let i = 0; i < v.staff; i++) { const side = i % 2 ? 1 : -1, x = s.x + side * (wide / 2 - 5), y = s.y + 26 + Math.floor(i / 2) * 17; all.push([y, () => { if (s.kind === 'door') { c.strokeStyle = '#7a4a2c'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x + side * 7, y - 24); c.lineTo(x + side * 9, y); c.stroke(); c.fillStyle = PAPER; c.fillRect(x + side * 9 - 5, y - 3, 10, 6); } person(c, x, y, INK, { band: true, dark: true, s: 1.12, hop: !calm && v.at.length > i ? Math.abs(Math.sin(t * 6 + i)) * 1.6 : 0 }); }]); }
-      else for (let i = 0; i < hands; i++) { const x = s.x + (i - (hands - 1) / 2) * gap, y = s.y + (s.helps ? 8 + (i % 2) * 14 : 6); all.push([s.helps ? y : s.y - 40, () => person(c, x, y - (s.helps ? 0 : -1), i < v.staff ? INK : '#8d8f98', { band: i < v.staff, hop: !calm && v.at.length > i ? Math.abs(Math.sin(t * 9 + i)) * 2.5 : 0, dark: true, s: 1.12 })]); }
+      else for (let i = 0; i < hands; i++) { const x = s.x + (i - (hands + gone.length - 1) / 2) * gap, y = s.y + (s.helps ? 8 + (i % 2) * 14 : 6); all.push([s.helps ? y : s.y - 40, () => person(c, x, y - (s.helps ? 0 : -1), i < v.staff ? INK : '#8d8f98', { band: i < v.staff, hop: !calm && v.at.length > i ? Math.abs(Math.sin(t * 9 + i)) * 2.5 : 0, dark: true, s: 1.12 })]); }
       if (s.helps) { c.fillStyle = INK; c.font = `800 12px ${FACE}`; c.textAlign = 'center'; c.fillText('よぶ係', s.x, s.y - 34); }
       v.queue.forEach((id, i) => { const p = place(s, i, v.room, to); at.set(id, Object.assign(at.get(id) ?? { x: p[0], y: p[1] }, { tx: p[0], ty: p[1] })); });
       v.at.forEach((id, i) => { const x = s.x + (i - (v.at.length - 1) / 2) * gap, y = s.kind === 'door' ? s.y + 20 : s.kind ? s.y - 14 : s.y + 48; at.set(id, Object.assign(at.get(id) ?? { x, y }, { tx: x, ty: y })); });
@@ -130,7 +153,7 @@ export function makeView(day, back) {
       if (g.state === 'served' && seat.get(g.spot).kind === 'door' && Math.abs(p.y - p.ty) < 9) continue; // 個室の中
       const v = out ? 0.045 : g.state === 'walk' ? 0.07 : g.state === 'served' && seat.get(g.spot).kind ? 0.07 : 0.14; if (!paint.still) { p.x += (p.tx - p.x) * v; p.y += (p.ty - p.y) * v; }
       const [x, y] = [p.x, p.y], fed = !out && g.left < 5;
-      all.push([y, () => { person(c, x, y, coat, { arms: g.state === 'angry' || fed || day.stage.all, hop: g.state === 'happy' && !calm ? Math.abs(Math.sin(t * 10 + g.id)) * 8 : 0, turn: g.state === 'happy' ? 0 : 0 }); if (g.state === 'angry' || fed) scribble(c, x + 1, y - 38, calm ? 0 : t + g.id); }]);
+      all.push([y, () => { person(c, x, y, coat, { arms: g.state === 'angry' || fed || day.stage.all, hop: (g.state === 'happy' || (cheer > 0 && !out)) && !calm ? Math.abs(Math.sin(t * 10 + g.id)) * 8 : 0, turn: g.state === 'happy' ? 0 : 0 }); if (g.hurt && g.state !== 'angry') cross(c, x, y, day.hit && day.t - day.hit.t < 1 && !calm ? 1 + Math.sin((day.t - day.hit.t) * Math.PI) * 0.7 : 1); else if (g.state === 'angry' || fed || (cheer < 0 && !out)) scribble(c, x + 1, y - 38, calm ? 0 : t + g.id); }]);
     }
     all.sort((p, q) => p[0] - q[0]).forEach((v) => v[1]());
     // いちどに1つか2つだけ、声を出す

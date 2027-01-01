@@ -1,0 +1,32 @@
+<!-- 本日、止まった回数: 8階建てのエレベーターの押しボタン。題がちょうど8文字。8階から1階へ、右の列から読む。表示は、階と階のあいだ -->
+<style>body{background:#c8ae7b}</style>
+<svg id="s" width="600" height="900" viewBox="0 0 600 900"></svg>
+<script>
+const s=document.getElementById('s'),INK='#231d18',F='font-family="Zen Kaku Gothic New" font-weight="900"';
+// 2列ぶんの太さの、点の数字
+const SEVEN=['1111111','1111111','0000011','0000110','0000110','0001100','0001100','0011000','0011000'],SIX=['0111110','1111111','1100000','1100000','1111110','1100011','1100011','1111111','0111110'];
+const dots=(g,top)=>g.flatMap((r,j)=>[...r].map((v,i)=>v==='1'?`<rect x="${286+i*11}" y="${top+j*10}" width="9.500" height="8.500" rx="2"/>`:'')).join('');
+let h=`<defs>
+<filter id="br" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9 .006" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .32  0 0 0 0 .22  0 0 0 0 .08  0 0 0 1.700 -.72"/></filter>
+<filter id="gl" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="26"/></filter>
+<clipPath id="win"><rect x="84" y="62" width="432" height="132" rx="8"/></clipPath></defs>
+<rect width="600" height="900" fill="#c8ae7b"/><rect width="600" height="900" filter="url(#br)" opacity=".55"/>
+<path d="M0 0H600V900H0z" fill="none" stroke="#8d7442" stroke-width="18"/><path d="M9 891V9H591" fill="none" stroke="#e8d6a8" stroke-width="3"/>`;
+// 四すみのねじ
+for(const [x,y,a] of [[38,38,20],[562,38,75],[38,862,140],[562,862,50]])h+=`<g transform="translate(${x} ${y}) rotate(${a})"><circle r="11" cy="1.500" fill="#7c6436"/><circle r="10" fill="#e0cb98"/><path d="M-8 0H8" stroke="#6b552c" stroke-width="3"/></g>`;
+// 表示: 7と6のあいだで、止まっている
+h+=`<rect x="76" y="54" width="448" height="148" rx="14" fill="#8d7442"/><rect x="84" y="62" width="432" height="132" rx="8" fill="#150d0a"/>
+<g clip-path="url(#win)"><g fill="#ff8a1c">${dots(SEVEN,54)}${dots(SIX,153)}</g>
+<path d="M176 104H236L206 152z" fill="#ff8a1c" opacity=".28"/></g>`;
+const T=[...'本日止まった回数'];
+T.forEach((c,i)=>{
+  const col=i<4?1:0,row=i%4,x=col?424:176,y=308+row*153,on=c==='止',n=8-i;
+  if(on)h+=`<circle cx="${x}" cy="${y}" r="92" fill="#ff7a12" filter="url(#gl)" opacity=".95"/>`;
+  h+=`<circle cx="${x}" cy="${y+5}" r="71" fill="#6f5a30"/><circle cx="${x}" cy="${y}" r="70" fill="#ead9ac"/><circle cx="${x}" cy="${y}" r="62" fill="${on?'#a63c06':'#8f7a4c'}"/>
+  <circle cx="${x}" cy="${y-3}" r="59" fill="${on?'#ffb02e':'#f6efdc'}"/>${on?`<circle cx="${x}" cy="${y-3}" r="40" fill="#ffd873" opacity=".8"/>`:''}
+  <text x="${x}" y="${y+30}" ${F} font-size="92" text-anchor="middle" fill="${on?'#5a1500':INK}">${c}</text>
+  <text x="${x-98}" y="${y+12}" ${F} font-size="32" text-anchor="middle" fill="${INK}">${n}</text>`;
+});
+h+=`<text x="494" y="531" ${F} font-size="74" fill="${INK}">、</text>`;
+s.innerHTML=h;
+</script>

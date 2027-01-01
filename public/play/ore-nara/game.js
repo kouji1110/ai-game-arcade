@@ -1,4 +1,4 @@
-import { answer, call, deal, load, open, posts, reasons, run, spare, tick } from './logic.js';
+import { answer, call, deal, effects, load, open, posts, reasons, run, spare, tick } from './logic.js';
 import { STAGES, WHY } from './stages.js';
 import { AFTER } from './troubles.js';
 import { H, W, band, makeView } from './draw.js';
@@ -72,7 +72,7 @@ function frame(now) {
   if (day.waiting) bank = 0;
   while (bank >= 0.1 && !day.over && !day.waiting) { bank -= 0.1; tick(day); }
   if (day.waiting && !document.querySelector('.trouble')) trouble();
-  if (!mine && day.told > told) { const t = day.troubles[told++]; note = `${t.say}。<br>運営：<b>「${t.choices[t.usual].say}」</b>`; noteUntil = day.t + 9; }
+  if (!mine && day.told > told) { const t = day.troubles[told++]; note = `${t.say}。<br>運営：<b>${quote(t.choices[t.usual].say)}</b>`; noteUntil = day.t + 9; }
   if (day.gone > before && day.gone % 3 === 0) play.grumble();
   size();
   view(c, clock, calm);
@@ -83,26 +83,33 @@ function frame(now) {
 }
 let wasHud = '';
 function hud() {
-  const at = Math.max(0, Math.min(them.line.length, Math.floor(day.t)) - 1), other = day.t < 1 ? 0 : them.line[at];
+  const at = Math.max(0, Math.min(them.line.length, Math.floor(day.t)) - 1), other = day.over ? them.happy : day.t < 1 ? 0 : them.line[at]; // こちらが先に終わっても、運営のその日の数まで出す
   const html = mine
-    ? `<div class="me${day.happy > other ? ' up' : ''}">よろこんだ人<b>${day.happy}</b></div><div>同じころの運営<b>${other}</b></div>`
+    ? `<div class="me${day.happy > other ? ' up' : ''}">よろこんだ人<b>${day.happy}</b></div><div><span>同じころの運営<small>おわりは${them.happy}人</small></span><b>${other}</b></div>`
     : `<div>よろこんだ人<b>${day.happy}</b></div><div class="bad">怒って帰った人<b>${day.gone}</b></div>`;
   if (html !== wasHud) $('score').innerHTML = wasHud = html;
   const text = day.waiting ? `<b>${day.waiting.say}</b>` : day.t < noteUntil && note ? note : mine ? (called ? '混んだ所を押すと、<b>いちばんひまな係</b>が走ります。' : '下の<b>持ち場を押す</b>と、ひまな係が1人、そこへ走ります。') : stage.start;
   if ($('msg').dataset.t !== text) { $('msg').dataset.t = text; $('msg').innerHTML = `<span>${text}</span>`; }
   if (!mine) return;
+  const free = spare(day, null); // つぎに走る係のいる所
   for (const s of stage.spots) {
     const b = document.querySelector(`.post[data-id="${s.id}"]`), v = day.spots[s.id];
     if (!b) continue;
     const coming = day.running.filter((m) => m.to === s.id).length;
-    const key = `${v.staff}.${coming}.${v.queue.length}.${load(v) > 5}`;
+    const off = day.away.filter((m) => m.to === s.id).length;
+    const key = `${v.staff}.${coming}.${off}.${v.queue.length}.${load(v) > 5}.${free === s.id}`;
     if (b.dataset.k === key) continue;
     b.dataset.k = key;
     b.classList.toggle('hot', !s.helps && !s.alone && load(v) > 5);
-    b.innerHTML = `<b>${s.name}</b><span>${'<i></i>'.repeat(v.staff)}${'<i class="on"></i>'.repeat(coming)}</span><small>${s.helps ? '次の人をよぶ' : `待ち ${v.queue.length}人`}</small>`;
+    b.innerHTML = `<b>${s.name}</b><span>${'<i></i>'.repeat(v.staff)}${'<i class="on"></i>'.repeat(coming)}${'<i class="off"></i>'.repeat(off)}</span><small>${s.helps ? (free === s.id ? 'ひま' : '次の人をよぶ') : `待ち ${v.queue.length}人${free === s.id ? '・ひま' : ''}`}</small>`;
     b.setAttribute('aria-label', `${s.name}へ1人よぶ。係${v.staff}人、待ち${v.queue.length}人`);
   }
 }
+/** かぎかっこで始まる言葉には、もう1つ付けない */
+const quote = (v) => (v.startsWith('「') ? v : `「${v}」`);
+/** 答えが、人の気持ちにどう効いたか。持ち場の速さと、いない係は、絵のほうに出る */
+const MARK = '<svg class="mark" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M1.8-6Q1.8-1.8 6-1.8M6 1.8Q1.8 1.8 1.8 6M-1.8 6Q-1.8 1.8-6 1.8M-6-1.8Q-1.8-1.8-1.8-6"/></svg>';
+const felt = (h, back) => [h.hurt ? `${MARK}${h.hurt}人が、むっとした` : h.soon && `${MARK}これから来る${h.soon}人が、むっとする`, h.left && `${h.left}人が帰った`, h.calm >= 1 && !back.includes('待て') ? 'みんな、もう少し待てる' : h.calm < 0 && 'みんな、いらいらした'].filter(Boolean).join('。');
 /** とちゅうの事件。時間は止まっている。答えると、すぐに効く */
 function trouble() {
   Hand.hide();
@@ -114,7 +121,7 @@ function trouble() {
     const i = Number(b.dataset.a);
     play.shout();
     answer(day, i);
-    note = now.choices[i].back; noteUntil = day.t + 7;
+    const how = felt(day.hit, now.choices[i].back); note = now.choices[i].back + (how && `<br><b>${how}</b>`); noteUntil = day.t + 7;
     buttons();
     wasHud = ''; hud();
     document.querySelector('.post')?.focus({ preventScroll: true });
@@ -200,21 +207,19 @@ function result() {
   const head = win ? (me - org >= stage.guests * 0.2 ? '言うだけのことはあった' : '口だけではなかった') : me === org ? '運営と、同じだった' : me < org * 0.6 ? '運営に、腕章を返した' : '運営のほうが、うまかった';
   // 同じ案で、係を走らせなかった日とくらべる
   const saved = me - run(stage, picks, null, { place, troubles, answers: day.answers }).happy;
-  const ran = !called ? '係は、1回も走らせませんでした。' : saved > 0 ? `係を${called}回走らせて、<b>${saved}人</b>が帰らずにすみました。` : saved < 0 ? `係を${called}回走らせました。走らせないほうが、<b>${-saved}人</b>多く残りました。` : `係を${called}回走らせました。人数は変わりませんでした。`;
-  // その日の事件と、自分の答え。運営と同じ答えだったら何人だったかは、係を走らせない同じ日どうしでくらべる
-  const plain = me - saved, day2 = day.answers.map((a, i) => {
-    const t = day.troubles[i], mineSay = t.choices[a];
-    if (a === t.usual) return `<li><b>${t.say}</b><span>俺も運営も「${mineSay.say}」</span><small>${mineSay.back}</small></li>`;
-    const by = plain - run(stage, picks, null, { place, troubles, answers: day.answers.map((v, k) => (k === i ? t.usual : v)) }).happy;
-    return `<li><b>${t.say}</b><span>俺「${mineSay.say}」</span><small>${mineSay.back}</small><span>運営「${t.choices[t.usual].say}」</span><small>${by > 0 ? `俺のほうが、${by}人多く残った。` : by < 0 ? `運営のやり方なら、あと${-by}人残っていた。` : 'どちらでも、人数は同じだった。'}</small></li>`;
-  }).join('');
+  const ran = !called ? '' : saved > 0 ? `係を${called}回走らせて、<b>${saved}人</b>が帰らずにすみました。` : saved < 0 ? `係を${called}回走らせました。走らせないほうが、<b>${-saved}人</b>多く残りました。` : `係を${called}回走らせました。人数は変わりませんでした。`;
+  // 事件の答えが効いたかどうか。数は開いたまま見せ、話は奥に
+  const hits = effects(stage, picks, { place, troubles, day });
+  const sum = hits.map((h) => `<li class="${h.by > 0 ? 'up' : h.by < 0 ? 'down' : ''}"><b>${h.by > 0 ? `+${h.by}` : h.by < 0 ? `−${-h.by}` : '±0'}<small>人</small></b><span>${quote(h.mine.say)}${h.same ? '<small>運営も同じ</small>' : ''}</span></li>`).join('');
+  const day2 = hits.map((h) => `<li><b>${h.t.say}</b><span>俺${h.same ? 'も運営も' : ''}${quote(h.mine.say)}</span><small>${h.mine.back}</small>${h.same ? '' : `<span>運営${quote(h.theirs.say)}</span><small>${h.by > 0 ? `俺のほうが、${h.by}人多く残った。` : h.by < 0 ? `運営のやり方なら、あと${-h.by}人残っていた。` : 'どちらでも、人数は同じだった。'}</small>`}</li>`).join('');
   screen('end');
   $('end').innerHTML = `<h2>${head}</h2>
     <div class="versus"><div${win ? ' class="won"' : ''}>あなたがやった日<b>${me}<small>人</small></b></div><div${!win && me !== org ? ' class="won"' : ''}>運営がやった日<b>${org}<small>人</small></b></div></div>
+    ${sum ? `<div class="did"><h3>事件での一言（運営とくらべて）</h3><ul>${sum}</ul></div>` : ''}
     <div class="backs">${picks.slice(0, 3).map((p) => `<p>${stage.plans.find((v) => v.id === p).back}</p>`).join('')}</div>
     <ul class="why" aria-label="怒って帰った人のわけ">${list.map(([k, v]) => `<li><b>${v}人</b><span>${whyOf(k)}</span></li>`).join('')}</ul>
-    <p class="runs">${ran}<br>見た事件 <b>${save.met.length}</b> / ${TROUBLES}${save.met.length < TROUBLES ? '。次は、ちがう事件が起きます。' : '。ぜんぶ見ました。'}</p>
-    ${day2 ? `<details class="diary"><summary>きょう起きたことを読みかえす</summary><ol>${day2}</ol></details>` : ''}
+    ${ran ? `<p class="runs">${ran}</p>` : ''}
+    ${day2 ? `<details class="diary"><summary>きょうの話を読みかえす<small>見た事件 ${save.met.length} / ${TROUBLES}</small></summary><ol>${day2}</ol></details>` : ''}
     ${win || save.tries[id] >= 3 ? `<p class="memo"><b>運営のメモ</b>${stage.memo}</p>` : ''}
     <div class="row"><button class="btn${win && more ? '' : ' main'}" id="again">${win ? '別の案でも' : '俺なら、次はこうする'}</button>${more ? `<button class="btn${win ? ' main' : ''}" id="next">次の現場へ</button>` : win ? '<button class="btn" id="home">おしまい</button>' : ''}</div>`;
   (win ? play.win : play.lose)();
@@ -225,7 +230,7 @@ function result() {
   send2(me, org, head);
 }
 function send2(me, them, head) {
-  const last = day.troubles[day.answers.length - 1], said = last && `「${last.say}」→「${last.choices[day.answers.at(-1)].say}」`;
+  const last = day.troubles[day.answers.length - 1], said = last && `「${last.say}」→${quote(last.choices[day.answers.at(-1)].say)}`;
   const text = `俺ならこうする「${stage.name}」\n${picks.slice(0, 2).map((p) => `「${stage.plans.find((v) => v.id === p).say}」`).join('')}\n${said ? `${said}\n` : ''}運営 ${them}人、俺 ${me}人。${head}`;
   let image;
   try { image = photo(me, them, head); } catch { /* 文だけ送る */ }

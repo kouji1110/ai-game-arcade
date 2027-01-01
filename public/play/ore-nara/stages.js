@@ -52,7 +52,7 @@ export const STAGES = [
     troubles: [
       { id: 'neta', t: 18, say: '部長が、色紙の上で寝ました', usual: 0, choices: [
         { say: '起きるまで待つ', does: { slow: [{ spot: 'kame', by: 3, for: 6 }], calm: 3 }, back: 'みんなで寝顔を見た。だれも怒らなかった。' },
-        { say: 'ゆすって起こせ', does: { sour: { p: 0.17, why: 'yusuru' } }, back: 'すぐ起きた。見ていた人が、かわいそうだと言った。' },
+        { say: 'ゆすって起こせ', does: { sour: { p: 0.24, why: 'yusuru' } }, back: 'すぐ起きた。見ていた人が、かわいそうだと言った。' },
         { say: '寝顔に、はんこを押させろ', does: { slow: [{ spot: 'kame', by: 0.45, for: 7 }], sour: { p: 0.1, why: 'hanko' } }, back: '列は進んだ。サインではない。', then: 'okita' }] },
       { id: 'juumai', t: 36, say: '「10枚書いて」という人が来ました', usual: 1, choices: [
         { say: '10枚書いてやれ', does: { slow: [{ spot: 'kame', by: 2.2, for: 9 }] }, back: '1人は、とてもよろこんだ。うしろは待った。' },
@@ -136,12 +136,12 @@ export const STAGES = [
     troubles: [
       { id: 'sashizu', t: 15, say: '客が10人、係に指図を始めました', usual: 0, choices: [
         { say: 'はい、はいと聞く', does: { away: { from: 'iken', n: 1, for: 9 } }, back: '係が1人、9秒うなずいていた。' },
-        { say: '「じゃあ、お願いします」', does: { slow: [{ spot: 'meshi', by: 0.6, for: 9 }, { spot: 'iri', by: 0.7, for: 9 }], leave: { spot: 'iri', p: 0.2, why: 'kaeru' } }, back: '半分は手伝った。半分は急に用事を思い出した。', then: 'tebiki' },
-        { say: '指図どうしで話しあわせろ', does: { calm: 3.5, slow: [{ spot: 'iken', by: 1.25, for: 7 }] }, back: '指図する人が、指図する人に指図した。待ち時間を忘れていた。' }] },
+        { say: '「じゃあ、お願いします」', does: { slow: [{ spot: 'meshi', by: 0.6, for: 9 }, { spot: 'iken', by: 0.6, for: 9 }], leave: { spot: 'iri', p: 0.2, why: 'kaeru' } }, back: '半分は手伝った。半分は急に用事を思い出した。', then: 'tebiki' },
+        { say: '指図どうしで話しあわせろ', does: { calm: 3.5, slow: [{ spot: 'iken', by: 2.6, for: 10 }] }, back: '指図する人が、指図する人に指図した。ご意見係の前がふさがった。' }] },
       { id: 'sekinin', t: 34, say: '「責任者を出せ」と言われました', usual: 1, choices: [
-        { say: '俺だ', does: { calm: 2.5, away: { from: 'iken', n: 1, for: 5 } }, back: 'ほんとうに出てくると思っていなかったらしい。' },
+        { say: '俺だ', does: { calm: 2.5, slow: [{ spot: 'iken', by: 2.6, for: 10 }] }, back: '全員が、はじめから言いなおした。' },
         { say: '確認します、と言う', does: { slow: [{ spot: 'iken', by: 1.4, for: 8 }] }, back: '確認には、8秒かかった。' },
-        { say: '「あなたです」', does: { slow: [{ spot: 'iken', by: 0.55, for: 10 }], sour: { p: 0.06, why: 'sekinin' } }, back: 'その人は、腕を組むのをやめて、列をさばいた。' }] },
+        { say: '「あなたです」', does: { slow: [{ spot: 'iken', by: 0.55, for: 10 }], sour: { p: 0.03, why: 'sekinin' } }, back: 'その人は、腕を組むのをやめて、列をさばいた。' }] },
     ],
     memo: 'きょうの客は、去年までの係です。',
   },

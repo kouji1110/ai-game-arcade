@@ -38,8 +38,8 @@ export function deal(stage, r, met = []) {
 }
 /** 答えのつづきが起きるまで */
 const LATER = 12;
-/** troubles: その日の事件（なければ、客として見た2つ）, place: 係の置き方, answers: 事件での答え。どちらもなければ、運営と同じ */
-export function open(stage, picks = [], { place = null, answers = null, ask = false, troubles = stage.troubles } = {}) {
+/** troubles: その日の事件（なければ、客として見た2つ）, place: 係の置き方, answers: 事件での答え（順番どおり）, by: 事件の名前ごとの答え。どれもなければ、運営と同じ */
+export function open(stage, picks = [], { place = null, answers = null, by = null, ask = false, troubles = stage.troubles } = {}) {
   const plans = picks.map((id) => stage.plans.find((p) => p.id === id));
   const all = (key) => plans.flatMap((p) => (p.does[key] ? [p.does[key]] : []));
   const spots = {};
@@ -54,7 +54,7 @@ export function open(stage, picks = [], { place = null, answers = null, ask = fa
   const later = all('later')[0];
   if (later) for (const g of guests) if (g.luck[5] < later.share) g.at += later.by;
   if (later) guests.sort((p, q) => p.at - q.at);
-  return { stage, plans, picks, spots, guests, t: 0, running: [], done: 0, happy: 0, gone: 0, cries: [], over: false, moves: 0, troubles: [...(troubles ?? [])], answers: [...(answers ?? [])], ask, waiting: null, slow: [], away: [], told: 0, turned: 0, all };
+  return { stage, plans, picks, spots, guests, t: 0, running: [], done: 0, happy: 0, gone: 0, cries: [], over: false, moves: 0, troubles: [...(troubles ?? [])], answers: [...(answers ?? [])], by, hit: null, ask, waiting: null, slow: [], away: [], told: 0, turned: 0, all };
 }
 
 const say = (day, g, why) => { day.cries.push({ t: day.t, g: g.id, why, spot: g.spot }); if (day.cries.length > 400) day.cries.shift(); };
@@ -107,23 +107,25 @@ export function answer(day, i) {
   day.told++;
   day.waiting = null;
   if (then) { const at = day.t + LATER, k = day.troubles.findIndex((v, j) => j >= day.told && v.t > at); day.troubles.splice(k < 0 ? day.troubles.length : k, 0, { ...day.stage.after[then], t: at, mine: true }); }
-  const spot = (id) => day.spots[id];
-  for (const v of does.slow ?? []) day.slow.push({ spot: v.spot, by: v.by, until: day.t + v.for });
+  const spot = (id) => day.spots[id], here = (g) => !['happy', 'angry'].includes(g.state);
+  // 画面で見せるための記録: いつ、だれに、どう効いたか
+  const hit = (day.hit = { t: day.t, calm: does.calm ?? 0, hurt: 0, soon: 0, left: 0 });
+  for (const v of does.slow ?? []) day.slow.push({ spot: v.spot, by: v.by, at: day.t, until: day.t + v.for });
   if (does.away) {
     // 頼んだ持ち場にいなければ、いちばん多い所から
     let left = does.away.n;
     for (const s of [spot(does.away.from), ...Object.values(day.spots).sort((p, q) => q.staff - p.staff)]) while (left > 0 && s?.staff > 0) { s.staff--; left--; day.away.push({ to: s.id, until: day.t + does.away.for }); }
   }
-  if (does.calm) for (const g of day.guests) if (!['happy', 'angry'].includes(g.state)) g.left += does.calm;
-  if (does.leave) for (const id of spot(does.leave.spot).queue.slice()) { const g = day.guests.find((v) => v.id === id); if (g.luck[3] < does.leave.p) { spot(does.leave.spot).queue.splice(spot(does.leave.spot).queue.indexOf(id), 1); leave(day, g, does.leave.why); } }
-  if (does.sour) for (const g of day.guests) if (!g.sour && !['happy', 'angry'].includes(g.state) && g.luck[2] < does.sour.p) g.sour = does.sour.why;
+  if (does.calm) for (const g of day.guests) if (here(g)) g.left += does.calm;
+  if (does.leave) for (const id of spot(does.leave.spot).queue.slice()) { const g = day.guests.find((v) => v.id === id); if (g.luck[3] < does.leave.p) { spot(does.leave.spot).queue.splice(spot(does.leave.spot).queue.indexOf(id), 1); hit.left++; leave(day, g, does.leave.why); } }
+  if (does.sour) for (const g of day.guests) if (!g.sour && here(g) && g.luck[2] < does.sour.p) { g.sour = does.sour.why; g.hurt = true; hit[g.state === 'coming' ? 'soon' : 'hurt']++; }
 }
 export function tick(day) {
   if (day.over || day.waiting) return;
   const trouble = day.troubles[day.told];
   if (trouble && day.t >= trouble.t) {
     if (day.ask && day.answers[day.told] === undefined) { day.waiting = trouble; return; }
-    answer(day, day.answers[day.told] ?? trouble.usual);
+    answer(day, day.answers[day.told] ?? day.by?.[trouble.id] ?? trouble.usual);
   }
   day.t = Math.round((day.t + STEP) * 10) / 10;
   const { spots } = day;
@@ -192,6 +194,16 @@ export function run(stage, picks = [], hand = null, how = {}) {
     if (Math.round(day.t * 10) % 10 === 0) line.push(day.happy);
   }
   return { day, line, happy: day.happy };
+}
+/**
+ * その日の事件と、自分の答え。by は、運営と同じ答えにしたときより何人多くよろこんだか（係を走らせない同じ日どうしでくらべる）。
+ * 答えは順番ではなく名前で引く: 答えが変わると、つづきの事件がなくなって、順番がずれるため。
+ */
+export function effects(stage, picks, { place = null, troubles, day }) {
+  const mine = Object.fromEntries(day.answers.map((a, i) => [day.troubles[i].id, a]));
+  const of = (by) => run(stage, picks, null, { place, troubles, by }).happy;
+  const plain = of(mine);
+  return day.answers.map((a, i) => { const t = day.troubles[i]; return { t, mine: t.choices[a], theirs: t.choices[t.usual], same: a === t.usual, by: a === t.usual ? 0 : plain - of({ ...mine, [t.id]: t.usual }) }; });
 }
 /** 見て動かす人のまね: ときどき、いちばん混んだ所へ1人よぶ */
 export const careful = (every = 3) => {

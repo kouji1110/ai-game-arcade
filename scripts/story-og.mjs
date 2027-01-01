@@ -4,7 +4,7 @@
 // The book as it stands on the shelf (covers/, scripts/book-covers.mjs) on the left; the title, the episode and the
 // spoiler-free description beside it. Needs Playwright with Chromium, and for the letters of the site
 // the font M PLUS 1 from the place that scripts/game-posters.mjs tells about (else the system's own).
-// With no arguments, renders every story that is not a draft.
+// With no arguments, renders every story that is not a draft.  A draft has to be named.
 import { SITE_NAME } from '../src/lib/site.ts';
 import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -45,7 +45,7 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 let count = 0;
 for (const slug of slugs) {
   const d = frontmatter(join(storiesDir, `${slug}.md`));
-  if (d.draft === 'true') continue;
+  if (d.draft === 'true' && !wanted.length) continue;
   const kicker = d.series ? `連載「${d.series}」第${d.episode}話` : d.genre || '小説';
   // The book itself; every episode of a serial has the cover of the first.
   const cover = [slug, slug.replace(/-\d\d$/, '-01')].map((id) => join(root, 'public', 'covers', `${id}.jpg`)).find((f) => existsSync(f));

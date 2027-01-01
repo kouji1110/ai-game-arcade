@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RUN, STEP, answer, call, careful, deal, open, posts, reasons, run, spare, tick } from '../public/play/ore-nara/logic.js';
+import { RUN, STEP, answer, call, careful, deal, effects, open, posts, reasons, run, spare, tick } from '../public/play/ore-nara/logic.js';
 import { STAGES, WHY } from '../public/play/ore-nara/stages.js';
 import { AFTER } from '../public/play/ore-nara/troubles.js';
 
@@ -100,5 +100,26 @@ describe('俺ならこうする', () => {
     }
     const day = run(stages[0], [], null, { answers: [1, 1] }).day;
     expect(day.troubles.map((v: Trouble) => v.id)).toEqual(['koge', 'aisatsu', 'kaichou']);
+  });
+  it('compares one answer with the organisers\u2019, by the name of the trouble: a follow-up that is gone must not shift the others', () => {
+    const s = stages[0]!, all = [...s.troubles, ...s.more];
+    // もちを甘酒に入れると、2つめの事件の前に、つづき（yaki）が起きる
+    const troubles = [{ ...all.find((v) => v.id === 'mochi')!, t: 16 }, { ...all.find((v) => v.id === 'koge')!, t: 33 }];
+    const day = run(s, ['tsugi'], null, { troubles, answers: [0, 1, 2] }).day;
+    expect(day.troubles.map((v: Trouble) => v.id)).toEqual(['mochi', 'yaki', 'koge']);
+    const [first] = effects(s, ['tsugi'], { troubles, day });
+    const without = run(s, ['tsugi'], null, { troubles, answers: [2, 2] });
+    expect(without.day.troubles.map((v: Trouble) => v.id)).toEqual(['mochi', 'koge']);
+    expect(first!.by).toBe(day.happy - without.happy);
+  });
+  it('lets an answer be felt in every place: for some plan, most answers move at least two people', () => {
+    for (const s of stages) {
+      const moved = [...s.troubles, ...s.more].flatMap((v) => v.choices.flatMap((_, a) => {
+        if (a === v.usual) return [];
+        const troubles = [{ ...v, t: s.troubles[0]!.t }];
+        return [Math.max(...choices(s).map((p) => Math.abs(run(s, p, null, { troubles, by: { [v.id]: a } }).happy - run(s, p, null, { troubles }).happy)))];
+      }));
+      expect(moved.filter((n) => n >= 2).length / moved.length, s.id).toBeGreaterThanOrEqual(0.8);
+    }
   });
 });

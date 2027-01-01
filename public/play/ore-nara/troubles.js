@@ -21,16 +21,16 @@ export const MORE = {
   sign: [
     { id: 'ink', say: 'サインペンのインクが切れました', usual: 0, choices: [
       { say: '買ってこい', does: { away: { from: 'uke', n: 1, for: 9 }, slow: [{ spot: 'kame', by: 1.4, for: 4 }] }, back: '係が1人走った。赤いペンしか売っていなかった。' },
-      { say: 'そのまま書かせろ', does: { slow: [{ spot: 'kame', by: 0.7, for: 9 }], sour: { p: 0.14, why: 'mienai' } }, back: '速くなった。見えないサインになった。' },
-      { say: '列の人に借りろ', does: { slow: [{ spot: 'kame', by: 1.35, for: 8 }], calm: 2.5 }, back: '全員が自分のペンを使ってほしいと言った。' }] },
+      { say: 'そのまま書かせろ', does: { slow: [{ spot: 'kame', by: 0.7, for: 9 }], sour: { p: 0.24, why: 'mienai' } }, back: '速くなった。見えないサインになった。' },
+      { say: '列の人に借りろ', does: { slow: [{ spot: 'kame', by: 2, for: 9 }], calm: 2.5 }, back: '全員が自分のペンを使ってほしいと言った。' }] },
     { id: 'usagi', say: 'ウサギが「先に着いたのはぼくだ」と言っています', usual: 0, choices: [
       { say: 'ならんでもらう', does: { away: { from: 'uke', n: 1, for: 6 } }, back: '係が1人、昔の話を最後まで聞いた。' },
-      { say: '部長に決めさせろ', does: { slow: [{ spot: 'kame', by: 2, for: 6 }], calm: 3 }, back: '部長はゆっくり首を横にふった。みんなが拍手した。' },
-      { say: '先に入れてやれ', does: { sour: { p: 0.08, why: 'usagi' } }, back: 'サインをもらってすぐ帰った。列の人は見ていた。' }] },
+      { say: '部長に決めさせろ', does: { slow: [{ spot: 'kame', by: 2.4, for: 9 }], calm: 3 }, back: '部長はゆっくり首を横にふった。みんなが拍手した。' },
+      { say: '先に入れてやれ', does: { sour: { p: 0.14, why: 'usagi' } }, back: 'サインをもらってすぐ帰った。列の人は見ていた。' }] },
     { id: 'kanji', say: '名前の漢字が、むずかしい人が来ました', usual: 1, choices: [
-      { say: 'ひらがなで書け', does: { slow: [{ spot: 'kame', by: 0.8, for: 10 }], sour: { p: 0.08, why: 'kana' } }, back: 'それからは、みんなひらがなになった。速くはなった。' },
+      { say: 'ひらがなで書け', does: { slow: [{ spot: 'kame', by: 0.5, for: 10 }], sour: { p: 0.06, why: 'kana' } }, back: 'それからは、みんなひらがなになった。速くはなった。' },
       { say: '最後まで書いてもらう', does: { slow: [{ spot: 'kame', by: 1.8, for: 7 }], calm: 2 }, back: '24画を、1画ずつ書いた。最後の点で、声があがった。' },
-      { say: '係が下書きしろ', does: { away: { from: 'hagasu', n: 1, for: 9 }, slow: [{ spot: 'kame', by: 0.8, for: 9 }] }, back: '係が1人、下書きをした。字は係のほうがうまかった。' }] },
+      { say: '係が下書きしろ', does: { away: { from: 'hagasu', n: 1, for: 9 }, slow: [{ spot: 'kame', by: 0.5, for: 9 }] }, back: '係が1人、下書きをした。字は係のほうがうまかった。' }] },
   ],
   fes: [
     { id: 'daruma', say: '入口のまん中に雪だるまができています', usual: 1, choices: [
@@ -63,16 +63,16 @@ export const MORE = {
   ore: [
     { id: 'tsukurikata', say: 'カレーの列で「俺の作り方」が始まりました', usual: 0, choices: [
       { say: '聞いておく', does: { slow: [{ spot: 'meshi', by: 1.35, for: 8 }] }, back: 'かくし味は、3つあった。かくしていなかった。' },
-      { say: 'おたまをわたせ', does: { slow: [{ spot: 'meshi', by: 0.55, for: 11 }], sour: { p: 0.09, why: 'oreaji' } }, back: '速かった。カレーはその人の家の辛さになった。' },
-      { say: 'となりの人に言わせろ', does: { calm: 2.5, slow: [{ spot: 'meshi', by: 1.2, for: 7 }] }, back: 'となりの人にも作り方があった。' }] },
+      { say: 'おたまをわたせ', does: { slow: [{ spot: 'meshi', by: 0.55, for: 11 }], sour: { p: 0.11, why: 'oreaji' } }, back: '速かった。カレーはその人の家の辛さになった。' },
+      { say: 'となりの人に言わせろ', does: { slow: [{ spot: 'iken', by: 0.6, for: 10 }], calm: 1 }, back: 'となりの人にも作り方があった。言いおわった人は、ご意見係ですぐすんだ。' }] },
     { id: 'kosan', say: '「俺は30年前から来ている」という人が2人います', usual: 1, choices: [
-      { say: '2人とも先頭にしろ', does: { sour: { p: 0.07, why: 'kosan' } }, back: '先頭が2人になった。どちらも、ゆずらなかった。' },
+      { say: '2人とも先頭にしろ', does: { sour: { p: 0.11, why: 'kosan' } }, back: '先頭が2人になった。どちらも、ゆずらなかった。' },
       { say: '話を書きとる', does: { away: { from: 'iken', n: 1, for: 7 }, calm: 1.5 }, back: '係が1人、年表にした。1人は、29年だった。' },
-      { say: '2人で話させろ', does: { calm: 3, slow: [{ spot: 'iken', by: 1.3, for: 8 }] }, back: '昔はよかったらしい。列の全員が聞き入った。' }] },
+      { say: '2人で話させろ', does: { calm: 3, slow: [{ spot: 'iken', by: 0.75, for: 10 }] }, back: '昔はよかったらしい。聞いているうちに、言うことを忘れた人がいた。' }] },
     { id: 'retsu', say: '列のならび方が、3通りになりました', usual: 0, choices: [
       { say: '1列にもどす', does: { away: { from: 'iri', n: 1, for: 6 } }, back: '係が1人で、頭を下げながら1列にした。' },
-      { say: '3通りのままでいい', does: { slow: [{ spot: 'iri', by: 0.6, for: 10 }, { spot: 'meshi', by: 1.3, for: 8 }] }, back: '入口は速くなった。カレーの前で、3通りがぶつかった。' },
-      { say: '好きな列をえらばせろ', does: { calm: 2.5, sour: { p: 0.06, why: 'tonari' } }, back: 'みんな、となりの列ばかり見ていた。' }] },
+      { say: '3通りのままでいい', does: { slow: [{ spot: 'iri', by: 0.6, for: 10 }, { spot: 'iken', by: 2, for: 10 }] }, back: '入口は速くなった。ご意見係の前で、3通りがぶつかった。' },
+      { say: '好きな列をえらばせろ', does: { calm: 2.5, sour: { p: 0.1, why: 'tonari' } }, back: 'みんな、となりの列ばかり見ていた。' }] },
   ],
 };
 
