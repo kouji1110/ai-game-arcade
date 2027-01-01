@@ -28,8 +28,8 @@
 
 .lw h1 {
   margin: 0 0 4px;
-  font-size: clamp(1.875rem, 3.6vw, 3.25rem);
-  line-height: 1.15;
+  font-size: var(--room-title);
+  line-height: 1.1;
   letter-spacing: -0.03em;
 }
 

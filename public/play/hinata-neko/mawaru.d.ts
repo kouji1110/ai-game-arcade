@@ -19,6 +19,7 @@ export function thinkThrough(p: SunPuzzle): { solved: boolean; hard: number; sun
 export const SUN_LEVELS: { n: number; s: number; hard: [number, number]; noon?: boolean }[];
 export function sunPuzzle(seed: number, level: number): SunPuzzle;
 export const SUN_FROM: string;
-export const SUN_DAILY_LEVEL: number;
-export function dailySun(ymd: string): SunPuzzle;
+export const SUN_ALL_FROM: string;
+export function sunLevelOf(ymd: string, i: number): number;
+export function dailySun(ymd: string, i?: number): SunPuzzle;
 export const SUN_FIRST: SunPuzzle;

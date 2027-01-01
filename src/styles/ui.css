@@ -46,6 +46,43 @@
   }
 }
 
+/* The name on top of a room (/games/, /stories/, /gallery/, /tools/, /mysteries/, /lives/): always here, on the left where
+   the header begins, always this large, one line beside it. The wall behind it is the page's own. */
+:root {
+  --room-title: clamp(2rem, 1.5rem + 1.9vw, 3.25rem);
+  --room-edge: max(20px, calc(50vw - 620px));
+}
+
+.room-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 28px;
+  padding: 18px 0 20px;
+}
+
+.room-head h1 {
+  margin: 0;
+  font-size: var(--room-title);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.room-head p {
+  margin: 0;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --room-edge: 16px;
+  }
+
+  .room-head {
+    padding-block: 14px;
+  }
+}
+
 .eyebrow {
   display: inline-flex;
   align-items: center;

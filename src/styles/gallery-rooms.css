@@ -51,10 +51,10 @@
   grid-column: 2;
   align-self: start;
   margin: 0;
-  font-size: clamp(2.5rem, 4.4vw, 3.9rem);
+  font-size: var(--room-title);
   line-height: 1.1;
   white-space: nowrap;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
 }
 
 .daily-print figcaption {
@@ -664,16 +664,17 @@
   }
 }
 
-/* On a computer: the print, and beside it one column: the name and the label from its top edge, yesterday's and tomorrow's at its foot. */
+/* On a computer: the print, and beside it one column: the label from its top edge, yesterday's and tomorrow's at its foot. */
 @media (min-width: 1000px) {
   .daily-print {
-    grid-template: auto auto 1fr / auto 320px;
+    grid-template: 0 auto 1fr / auto 320px;
     gap: 0 calc(56 * var(--u));
+    padding: calc(var(--room-title) * 1.1 + 36px) 24px 40px;
   }
 
   .daily-print-stage {
     grid-area: 1 / 1 / -1 / 2;
-    width: min(100vw - 320px - 48px - 56 * var(--u), calc(min(100svh - var(--header-h) - 176px, 760px) * var(--ratio, 1.333)));
+    width: min(100vw - 320px - 48px - 56 * var(--u), calc(min(100svh - var(--header-h) - 202px, 760px) * var(--ratio, 1.333)));
   }
 
   .daily-print-meta {
@@ -681,15 +682,16 @@
     --ph: 1;
   }
 
+  /* The name stands on the wall where every room has it, the print under it. */
   .daily-print h1 {
-    grid-area: 1 / 2;
-    font-size: var(--fs-xl);
-    letter-spacing: 0;
+    grid-area: auto;
+    position: absolute;
+    top: 18px;
+    left: var(--room-edge);
   }
 
   .daily-print figcaption {
     grid-area: 2 / 2;
-    margin-top: clamp(16px, 4svh, 40px);
   }
 
   .daily-print figcaption strong {

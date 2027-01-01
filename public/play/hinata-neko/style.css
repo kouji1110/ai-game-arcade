@@ -283,4 +283,6 @@ body { word-break: auto-phrase; --ph: 1; }
 /* もう片方の時刻の、ひなたの境目 */
 .yoso { fill: none; stroke: var(--wood-deep); stroke-width: 1.8; stroke-dasharray: 1 5; stroke-linecap: round; opacity: 0; transition: opacity 0.3s; }
 #board[data-when='0'] .yoso[data-in='0'], #board[data-when='1'] .yoso[data-in='1'], #board[data-when='2'] .yoso[data-in='2'] { opacity: 0.75; transition-delay: 0.6s; }
+.yoso.kado { stroke-width: 0.9; stroke-dasharray: none; stroke-linejoin: round; }
+#board[data-when='0'] .kado[data-in='0'], #board[data-when='1'] .kado[data-in='1'], #board[data-when='2'] .kado[data-in='2'] { opacity: 1; }
 #board.solved .yoso { opacity: 0; transition: none; }

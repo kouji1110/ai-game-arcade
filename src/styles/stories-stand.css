@@ -1,23 +1,4 @@
 /* 立ち読み (StoryStand.astro): a row of open books, each as large as the window and in the colour of its cover. */
-.ss-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 14px;
-  padding: 10px 0;
-}
-
-.ss-head h1 {
-  margin: 0;
-  font-size: var(--fs-md);
-}
-
-.ss-head p {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-
 .ss {
   position: relative;
   margin: 0 calc(50% - 50vw) 28px;
@@ -70,7 +51,7 @@
   grid-template: minmax(0, 1fr) auto / minmax(0, auto) minmax(260px, 1fr);
   gap: 24px clamp(32px, 5vw, 88px);
   box-sizing: border-box;
-  height: clamp(480px, 100svh - 250px, 720px);
+  height: clamp(480px, 100svh - 295px, 720px);
   padding: clamp(28px, 5svh, 56px) clamp(32px, 6vw, 112px);
   color: var(--t);
   text-decoration: none;
@@ -245,7 +226,7 @@
   .ss-row a {
     grid-template: minmax(0, 1fr) auto / 118px minmax(0, 1fr);
     gap: 18px 16px;
-    height: clamp(470px, 100svh - 250px, 600px);
+    height: clamp(470px, 100svh - 272px, 600px);
     padding: 24px 20px 20px;
   }
 
@@ -329,7 +310,7 @@
   }
 
   html[data-text='large'] .ss-row a {
-    height: clamp(520px, 100svh - 220px, 660px);
+    height: clamp(520px, 100svh - 242px, 660px);
   }
 }
 

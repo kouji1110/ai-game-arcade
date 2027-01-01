@@ -31,7 +31,7 @@ export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'oshiire', note: '荷物をすきまなくしまう、形のパズル' },
   { slug: 'jubako-zume', note: 'おせちを重箱にならべる、カードのパズル' },
   { slug: 'nagashi-somen', note: '流れを分けて注文どおりにする、数のパズル' },
-  { slug: 'hinata-neko', note: 'ひなたにねこを1匹ずつ置くパズル', size: '3問' },
+  { slug: 'hinata-neko', note: '窓の光が動くパズル。朝も夕方も1色にねこ1匹', size: '3問' },
   { slug: 'kousui-kakuritsu', note: '空のしるしを読んで、あしたの雨を%で言う', size: '7日ぶん' },
   { slug: 'mae-neko-yoko-sakana', note: '2つの影をのこして、木を軽くけずるパズル' },
   { slug: 'ichijiya', note: '1字かえて、ねこをたこにするパズル' },

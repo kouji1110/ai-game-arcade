@@ -22,25 +22,8 @@
   }
 }
 
-/* The name of the shop, small like a label on a wall. */
 .st-shop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: center;
-  gap: 2px 16px;
-  padding: 14px 16px 12px;
-}
-
-.st-shop h1 {
-  margin: 0;
-  font-size: var(--fs-xl);
-}
-
-.st-shop p {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--fs-xs);
+  padding-inline: var(--room-edge);
 }
 
 .st-bar {
@@ -49,17 +32,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
   gap: 4px 16px;
   min-height: 80px;
   margin: 0;
-  padding: 10px 16px 4px;
+  padding: 10px var(--room-edge) 4px;
   background: var(--iron);
   color: var(--on-ink);
   font-size: clamp(1.7rem, 4.2vw, 2.9rem);
   line-height: 1.25;
   letter-spacing: 0.04em;
-  text-align: center;
 }
 
 .st-now {

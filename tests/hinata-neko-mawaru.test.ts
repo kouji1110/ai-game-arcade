@@ -1,7 +1,7 @@
 /** ひなたねこ「日がまわる」: the light slides over cats that stay; both lights together, and only together, have one answer. */
 import { describe, expect, it } from 'vitest';
-import { conflicts } from '../public/play/hinata-neko/logic.js';
-import { SUN_FIRST, SUN_LEVELS, countAnswers, dailySun, isNoon, stepOf, sunPuzzle, thinkThrough, viewsOf, type SunPuzzle } from '../public/play/hinata-neko/mawaru.js';
+import { conflicts, dailyBase, hash32 } from '../public/play/hinata-neko/logic.js';
+import { SUN_ALL_FROM, SUN_FIRST, SUN_LEVELS, countAnswers, dailySun, isNoon, stepOf, sunLevelOf, sunPuzzle, thinkThrough, viewsOf, type SunPuzzle } from '../public/play/hinata-neko/mawaru.js';
 
 const good = (p: SunPuzzle) => {
   expect(p.strip).toHaveLength(p.n * (p.n + p.shift * (p.views.length - 1)));
@@ -40,6 +40,15 @@ describe('日がまわる', () => {
     for (let d = 1; d <= 14; d++) good(dailySun(`2027-01-${String(d).padStart(2, '0')}`));
     expect(dailySun('2026-12-29')).toEqual(dailySun('2026-12-29'));
     expect(dailySun('2026-12-30').strip).not.toEqual(dailySun('2026-12-29').strip);
+  });
+  it('has the sun in all three of a day from 2 January 2027, a little larger each time, and leaves the days before as they were', () => {
+    expect([0, 1, 2].map((i) => sunLevelOf('2027-01-01', i))).toEqual([0, 0, 6]);
+    expect(dailySun('2027-01-01')).toEqual(sunPuzzle(hash32(dailyBase('2027-01-01') + 0x5a17) % 1000003, 6));
+    for (const day of [SUN_ALL_FROM, '2027-01-20', '2027-03-03']) {
+      const three = [0, 1, 2].map((i) => dailySun(day, i));
+      three.forEach(good);
+      expect(three.map((p) => p.n)).toEqual([5, 6, 7]);
+    }
   });
   it('begins with four cats: two ways in the morning, one by the evening', () => {
     good(SUN_FIRST);

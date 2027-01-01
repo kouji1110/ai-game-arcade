@@ -2,7 +2,7 @@
 import { FACE, LIGHTS, floor, meltOf } from './hinata.js';
 import { photoOfBoard, photoOfDay } from './photo.js';
 import { DAILY_LEVELS, conflicts, dailyPuzzle, endlessPuzzle, hash32, nextStep, params } from './logic.js';
-import { SUN_DAILY_LEVEL, SUN_FIRST, SUN_FROM, SUN_LEVELS, dailySun, stepOf, sunPuzzle, whenNames } from './mawaru.js';
+import { SUN_FIRST, SUN_LEVELS, dailySun, stepOf, sunLevelOf, sunPuzzle, whenNames } from './mawaru.js';
 import { openSun } from './hi.js';
 
 const SLUG = 'hinata-neko';
@@ -176,16 +176,16 @@ function levelOptions() {
   return opts;
 }
 const sizeOf = (lv) => params(lv).n;
-/** 今日の3問め（2026-12-29 から）は、日がまわる盤。 */
-const daySun = (ymd, i) => i === 2 && ymd >= SUN_FROM;
-const daySize = (ymd, i) => (daySun(ymd, i) ? SUN_LEVELS[SUN_DAILY_LEVEL - 1].n : sizeOf(DAILY_LEVELS[i]));
-const dayPuzzle = (ymd, i) => (daySun(ymd, i) ? dailySun(ymd) : dailyPuzzle(ymd, i));
+/** 今日の問題は、3問とも日がまわる盤（2027-01-02 から。その前は3問めだけ）。 */
+const daySun = (ymd, i) => sunLevelOf(ymd, i) > 0;
+const daySize = (ymd, i) => (daySun(ymd, i) ? SUN_LEVELS[sunLevelOf(ymd, i) - 1].n : sizeOf(DAILY_LEVELS[i]));
+const dayPuzzle = (ymd, i) => (daySun(ymd, i) ? dailySun(ymd, i) : dailyPuzzle(ymd, i));
 const sunBest = () => Math.min(9999, Math.max(0, parseInt(lsGet(SLUG + ':sun') || '0', 10) || 0));
 function renderTitle() {
   const ymd = jstYmd();
   const d = loadDaily(ymd);
   const best = loadBest();
-  let sub = '3問・だれでも同じ問題';
+  let sub = daySun(ymd, 0) ? '3問・窓の光が動く' : '3問・だれでも同じ問題';
   if (d.finished) sub = '今日は済み・' + fmtClock(d.done.reduce((a, r) => a + r.t, 0)) ;
   else if (d.done.length) sub = 'つづきから（' + (d.done.length + 1) + '問目）';
   $('dailySub').textContent = sub;
@@ -364,6 +364,12 @@ function drawBase() {
     });
     return q;
   };
+  // つぎの時刻の色を、マスの右下の角に。点線だけでは何色になるか分からず、行き来して覚えることになった（第658回の2人）
+  const corners = (now, then) => {
+    const g = el('g', { class: 'yoso kado', 'data-in': now }, board);
+    then.forEach((c, i) => c !== p.views[now][i] && el('path', { fill: LIGHTS[c % 10], d: 'M' + ((i % n) * CELL + 38) + ' ' + (((i / n) | 0) * CELL + 20) + 'v18h-18z' }, g));
+  };
+  if (p.views) p.views.forEach((_, k) => corners(k, p.views[(k + 1) % p.views.length]));
   if (p.views) p.views.forEach((_, k) => el('path', { class: 'yoso', 'data-in': k, d: line(p.views[(k + 1) % p.views.length]) }, board));
   el('rect', { class: 'frame', x: 0, y: 0, width: n * CELL, height: n * CELL }, board);
   layers = { bad: el('g', {}, board), marks: el('g', {}, board), top: el('g', {}, board) };
@@ -512,7 +518,7 @@ function renderInfo(cats, bad, later) {
   else if (game.teach && !cur.turned) info.textContent = '上の日をおして、夕方にしてみよう';
   else if (game.teach && !cats.length) info.textContent = '光が1マスずれました。ねこは1日じゅう動きません。朝も夕方も、どの色にも1匹ずつ';
   else if (game.teach) info.textContent = cats.length < cur.p.n ? '朝の光も見くらべて' : '';
-  else if (cur.p.views && !cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = whenNames(cur.p).join('も') + 'も、どの色にも1匹ずつ。点線は、' + whenNames(cur.p)[(cur.when + 1) % cur.p.views.length] + 'の光';
+  else if (cur.p.views && !cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = whenNames(cur.p).join('も') + 'も、どの色にも1匹ずつ。すみの色と点線は' + whenNames(cur.p)[(cur.when + 1) % cur.p.views.length] + 'の光';
   else if (game.mode === 'first') info.textContent = lead().say;
   else if (!cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = '1回押すと ×、2回で ねこ。な\u2060ぞると × をまとめて付けられます';
   else info.textContent = '';
@@ -894,7 +900,7 @@ function showSolved(result) {
     const nx = daySize(g.date, g.results.length);
     return show(
       asleep() + statLine(result) +
-        '<div class="btns"><button class="btn primary" data-act="next">次の問題へ（' + (daySun(g.date, g.results.length) ? '日がまわる' : nx + '×' + nx) + '）</button></div>',
+        '<div class="btns"><button class="btn primary" data-act="next">次の問題へ（' + (daySun(g.date, g.results.length) && !daySun(g.date, 0) ? '日がまわる' : nx + '×' + nx) + '）</button></div>',
       { next },
       { clear: true },
     );

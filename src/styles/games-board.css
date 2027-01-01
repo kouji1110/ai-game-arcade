@@ -43,24 +43,8 @@
 }
 
 .ten-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 28px;
-  padding: 18px max(20px, calc(50vw - 620px)) 20px;
+  padding-inline: var(--room-edge);
   color: #ffffff;
-}
-
-.ten-head h1 {
-  margin: 0;
-  font-size: clamp(2rem, 1.5rem + 2.4vw, 3.4rem);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-
-.ten-head p {
-  margin: 0;
-  font-weight: 700;
 }
 
 /* Two presses at the foot of the window, and what hangs there is no longer the ten. */
@@ -779,10 +763,6 @@ body:has(.board-kinds) .town {
 
   .pb:is(.is-few, .is-ten) {
     --cols: 2;
-  }
-
-  .ten-head {
-    padding: 14px 16px;
   }
 
   .pb li {

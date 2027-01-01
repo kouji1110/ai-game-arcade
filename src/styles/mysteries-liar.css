@@ -3,7 +3,7 @@
 .liar {
   --wall: #3a1717;
   margin: 16px calc(50% - 50vw) 0;
-  padding: clamp(18px, 2.4vw, 36px) clamp(16px, 3vw, 48px) 36px;
+  padding: 18px clamp(16px, 3vw, 48px) 36px;
   background: var(--wall);
   color: #ffffff;
   scroll-margin-top: var(--header-h);
@@ -16,17 +16,7 @@
 }
 
 .liar-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 24px;
-}
-
-.liar h1 {
-  margin: 0;
-  font-size: clamp(2.2rem, 4vw, 3.8rem);
-  line-height: 1.2;
-  letter-spacing: -0.03em;
+  padding-block: 0 6px;
 }
 
 .liar h2 {
@@ -334,11 +324,7 @@
 @media (max-width: 640px) {
   .liar {
     margin-top: 10px;
-    padding-top: 8px;
-  }
-
-  .liar h1 {
-    font-size: var(--fs-2xl);
+    padding-top: 12px;
   }
 
   .liar h2 {

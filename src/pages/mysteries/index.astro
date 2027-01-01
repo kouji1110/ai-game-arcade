@@ -28,7 +28,7 @@ const group = publishedMysteries(await getCollection('mysteries'));
 
 <BaseLayout roomsOn="dark" title="ミステリー" description="ひとりで読んで解く「うそさがし」と、集まって遊ぶマーダーミステリー。どちらもAIが書いたオリジナルです。">
   <section class="liar" data-liar={JSON.stringify(wall.map(({ title, nick }) => ({ title, nick })))} style={`--wall:${WALLS[wall[0]!.slug] ?? '#3a1717'}`} aria-labelledby="solo-title">
-    <div class="liar-head">
+    <div class="room-head liar-head">
       <h1>ミステリー</h1>
       <h2 id="solo-title">町の記録に<span class="nw">うそが1行。</span></h2>
     </div>
