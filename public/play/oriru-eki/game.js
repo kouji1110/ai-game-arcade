@@ -5,6 +5,7 @@ import { at, draw, fit, headTop } from './train.js';
 import { NAP_HALT, NEED, beginNap, makeNaps, napPoints, rouse, stepNap } from './nap.js';
 import { run, sfx, sound } from './sound.js';
 import { LESSON, reasonOf } from './netafuri.js';
+import { ENDS, GUEST, makeGift, tellGuest } from './gift.js';
 import { makeFinale } from './saturday.js';
 
 const $ = (id) => document.getElementById(id);
@@ -39,7 +40,7 @@ const save = (() => {
     seen: Array.isArray(d.seen) ? d.seen.slice(0, 5) : [],
     end: d.end === true,
     best: Number.isInteger(d.best) ? d.best : 0, // はじめの1週間
-    other: d.other && Number.isInteger(d.other.seed) ? { seed: d.other.seed, pts: ok(d.other.pts), seen: Array.isArray(d.other.seen) ? d.other.seen.slice(0, 5) : [] } : null,
+    other: d.other && Number.isInteger(d.other.seed) ? { seed: d.other.seed, pts: ok(d.other.pts), seen: Array.isArray(d.other.seen) ? d.other.seen.slice(0, 5) : [], gift: d.other.gift === true } : null,
     top: Number.isInteger(d.top) ? d.top : 0, // 別の車両
     // みんなを起こす。seed 0 は、いつもの電車の人たち
     nap: d.nap && Number.isInteger(d.nap.seed) ? { seed: d.nap.seed, pts: naps(d.nap.pts), late: Array.isArray(d.nap.late) ? d.nap.late.filter((x) => typeof x === 'string').slice(0, 12) : [], top: Number.isInteger(d.nap.top) ? d.nap.top : 0 } : null,
@@ -72,14 +73,17 @@ const week = () => (mode.other ? makeWeek(save.other.seed).days : WEEK);
 function newLook(day) {
   return { day, leg: 1, stop: 0, far: 0, clock: 0, speed: 0, home: 0, sway: 0, door: 0, rise: [], enter: Array(SEATS).fill(1), told: Array(SEATS).fill(0), leaving: [], label: true };
 }
-function start(other, day) {
+function start(other, day, six = null) {
   sfx.start();
   closeSheet();
   mode = { other, day };
   finale = null;
   app.dataset.screen = 'play';
-  s = begin(week()[day]);
+  gift = six;
+  s = begin(six ? six.plan : week()[day]);
+  if (six) s.leg = six.leg;
   look = newLook(day);
+  if (six) look.stop = six.leg - 1;
   if (memoOn) Object.assign(look, { memo: known(other, day), odd: (p) => !!p.has && (other || USUAL[p.id] !== p.has) });
   first = !other && day === 0 && !read(`${SLUG}:rules`) ? 1 : 0;
   ending = 0;
@@ -97,6 +101,77 @@ function start(other, day) {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(frame);
 }
+/* ---- 別の車両の6日め（gift.js） ---- */
+let gift = null; // { a, b, leg, plan, ask: 'who' | 'seat' | '', end }
+function sixth() {
+  const { cast } = makeWeek(save.other.seed);
+  const seen = Object.assign({}, ...save.other.seen.map((d) => d ?? {}));
+  start(true, 5, { ...makeGift(cast, seen, save.other.seed), ask: '', end: '' });
+}
+const inGift = (id) => LOOKS[id]?.say ?? '';
+function askGift() {
+  gift.ask = gift.end ? 'seat' : 'who';
+  if (gift.ask === 'who') return say('「つぎに降りるのは、どの人ですか」\n押して、教える。', true);
+  say(gift.end === 'right' ? `「お礼に。つぎは${inGift(gift.b)}です」` : `「いいんですよ。つぎは${inGift(gift.b)}。どうぞ」`, true);
+}
+function pressGift(i) {
+  if (gift.ask === 'who') {
+    const end = tellGuest(s, gift, i);
+    if (!end) return sfx.no();
+    gift.end = end;
+    say(`${inGift(s.seats[i].id) || 'その人'}を教えた。`);
+  } else if (gift.ask === 'seat') {
+    if (s.seats[i]?.id !== gift.b) return sfx.no();
+    go(s, i);
+    say('');
+  } else return;
+  gift.ask = '';
+  sfx.step();
+  spots();
+  $('fast').hidden = false;
+}
+function onGift(e) {
+  if (e.what === 'arrive') { sfx.door(); say(`${STOPS[e.at]}に着いた。`); }
+  if (e.what === 'left') {
+    look.leaving.push({ id: e.who.id, has: e.who.has, seat: e.seat, dir: e.seat < 3 ? -1 : 1, k: 0 });
+    say(`${nameOf(e.who)}が${STOPS[s.leg]}で降りた。`);
+  }
+  if (e.what === 'sit') {
+    look.enter[e.seat] = 0;
+    if (e.who.id === GUEST) {
+      sfx.sit();
+      say('「すわれました」', true);
+      if (gift.end === 'early') ending = look.clock + 2.8;
+    }
+  }
+  if (e.what === 'mine') {
+    sfx.sit();
+    say('すわれた。');
+    ending = look.clock + 2.2;
+  }
+  if (e.what === 'go') {
+    sfx.chime();
+    route();
+    if (gift.end === 'early') say('「1駅くらい、待ちますよ」', true);
+    else say(`つぎは${STOPS[s.leg]}。`);
+  }
+  spots();
+}
+function giftEnd() {
+  held = true;
+  save.other.gift = true;
+  keep();
+  const [head, text] = ENDS[gift.end];
+  sheet(head, '', [['もう1週間、別の車両', () => fresh()], ...(gift.end === 'right' ? [] : [['6日めをもう一度', sixth]]), ['ここまでにする', title]]);
+  const mid = document.createElement('div');
+  const p = document.createElement('p');
+  p.textContent = text;
+  const faces = document.createElement('div');
+  faces.className = 'faces';
+  faces.append(figure({ id: gift.a }, STOPS[gift.leg]), figure({ id: gift.b }, STOPS[gift.leg + 1]), figure({ id: GUEST }, '中央', gift.end === 'wrong' ? 'unseen' : ''));
+  mid.append(p, faces);
+  $('card').insertBefore(mid, $('card').lastElementChild);
+}
 /** おぼえ書き: 前の日までに、自分で見た駅。物を持っていた日は、数えない */
 let memoOn = read(`${SLUG}:memo`) === true;
 function known(other, day) {
@@ -112,6 +187,7 @@ function startNap() {
   mode = { nap: true, day };
   finale = null;
   app.dataset.screen = 'play';
+  gift = null;
   s = beginNap(makeNaps(save.nap.seed).days[day], day, save.nap.late);
   look = newLook(day);
   first = day === 0 && !read(`${SLUG}:naprules`) ? 10 : 0;
@@ -285,6 +361,7 @@ function press(i) {
   if (finale) return finale.press(i);
   if (!s || s.over || s.sat || held) return;
   if (s.nap) return pressNap(i);
+  if (gift) return pressGift(i);
   const here = s.me.to === i;
   if (here && first === 1) return;
   if (here && first !== 2) return $('fast').onclick(); // もういる所をまた押したら、次の駅まで早送り
@@ -357,11 +434,13 @@ function tick(dt) {
     if (idle > 20 && idle - dt <= 20) FirstHand.show({ at: () => $('spots').children[s.seats.findIndex((p) => p?.id === 'gaku')], text: 'この人の前へ', y: 0.4, key: 1 });
     return;
   }
+  if (gift?.ask) return;
+  if (gift && s.phase === 'ride' && s.t > 2.2 && !s.sat && (!gift.end || (gift.end !== 'early' && s.leg === gift.leg + 1 && s.seats[s.me.to]?.id !== gift.b))) return askGift();
   if (fast && s.phase !== 'ride') hurry(false);
   // すわってから見ているあいだと、「次の駅まで」を押したあとは、早送り
   for (let k = s.peek || fast ? 4 : 1; k > 0; k--) {
     const events = s.over ? [] : (s.nap ? stepNap : step)(s, dt);
-    for (const e of events) (s.nap ? onNap : on)(e);
+    for (const e of events) (s.nap ? onNap : gift ? onGift : on)(e);
     motion(dt);
     if (held) return;
   }
@@ -371,7 +450,7 @@ function tick(dt) {
   }
   if (ending && look.clock > ending) {
     ending = 0;
-    s.nap ? summaryNap() : summary();
+    s.nap ? summaryNap() : gift ? giftEnd() : summary();
   }
 }
 function motion(dt) {
@@ -524,7 +603,7 @@ function summary() {
   const seen = plan.seats.filter((p) => s.seen.some((x) => x.id === p.id));
   const not = plan.seats.filter((p) => !seen.includes(p));
   const next = lastDay
-    ? mode.other ? ['もう1週間、別の車両', () => fresh()] : save.end ? ['1週間の記録', record] : ['土曜日へ', saturday]
+    ? mode.other ? ['6日めへ', sixth] : save.end ? ['1週間の記録', record] : ['土曜日へ', saturday]
     : [mode.other ? `${mode.day + 2}日めへ` : `${DAYS[mode.day + 1]}へ`, () => start(mode.other, mode.day + 1)];
   sheet(n ? (s.peek ? `見ながら、${n}駅ぶん休めた` : `${n}駅ぶん、すわれた`) : '中央まで立っていた', '', [next, mode.other ? ['ここまでにする', title] : [`${DAYS[mode.day]}をもう一度`, () => start(false, mode.day)], ...(mode.other ? [] : [['ここまでにする', title]])]);
   const card = $('card');
@@ -590,6 +669,7 @@ function record() {
 /* ---- 土曜日 ---- */
 function saturday() {
   mode = { other: false, day: 5 };
+  gift = null;
   app.dataset.screen = 'play';
   held = false;
   ending = 0;
@@ -661,7 +741,7 @@ function title() {
   $('go').firstElementChild.textContent = !n ? 'はじめる' : save.end ? 'もう一度、月曜日から' : 'つづき';
   $('goNote').textContent = !n || save.end ? '' : DAYS[n];
   const o = save.other?.pts.length ?? 0;
-  $('otherNote').textContent = o && o < 5 ? `つづき ${o + 1}日め` : save.top ? `さいこう ${save.top}駅` : '降りる駅がみんなちがう';
+  $('otherNote').textContent = o && (o < 5 || !save.other.gift) ? `つづき ${o + 1}日め` : save.top ? `さいこう ${save.top}駅` : '降りる駅がみんなちがう';
   $('goWeek').hidden = !save.end;
   const w = save.nap?.pts.length ?? 0;
   $('napNote').textContent = w && w < 5 ? `つづき ${w + 1}日め` : save.nap?.top ? `さいこう ${save.nap.top}点` : '寝言で駅をあてる';
@@ -689,7 +769,7 @@ $('go').onclick = () => {
   if (save.end) { save.pts = []; start(false, 0); } else if (save.pts.length >= 5) saturday();
   else start(false, save.pts.length);
 };
-$('goOther').onclick = () => (save.other && save.other.pts.length < 5 ? start(true, save.other.pts.length) : fresh());
+$('goOther').onclick = () => (!save.other ? fresh() : save.other.pts.length < 5 ? start(true, save.other.pts.length) : save.other.gift ? fresh() : sixth());
 $('goNap').onclick = startNap;
 $('goWeek').onclick = record;
 $('goHelp').onclick = help;
@@ -715,5 +795,5 @@ new ResizeObserver(() => { if (app.dataset.screen === 'play' && s) { resize(); s
 document.addEventListener('visibilitychange', () => { last = 0; if (document.hidden) run(0); });
 shown();
 title();
-if (query.has('look')) window.look = { startNap, start, saturday, state: () => s, record, skip: (n) => { for (let i = 0; i < n * 20; i++) tick(0.05); } };
+if (query.has('look')) window.look = { sixth, startNap, start, saturday, state: () => s, record, skip: (n) => { for (let i = 0; i < n * 20; i++) tick(0.05); } };
 if (query.has('day')) start(false, Number(query.get('day')) - 1);

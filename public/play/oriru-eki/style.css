@@ -105,8 +105,8 @@ figcaption { font: 400 16px/1.2 Eki, sans-serif; white-space: nowrap; }
 .acts .btn.main { flex: 1 1 auto; }
 
 @media (max-height: 500px) {
-  #line { top: 4px; width: min(560px, calc(100% - 190px)); padding: 5px 4px; }
-  #where { left: 52px; translate: none; }
+  #line { top: 4px; width: min(560px, calc(100% - 232px)); padding: 5px 4px; }
+  #where { left: 47px; translate: none; width: 64px; font-size: 15px; }
   #say { min-height: 44px; padding: 6px 14px; font-size: 15px; bottom: 6px; }
 }
 @media (min-width: 900px) and (min-height: 600px) {

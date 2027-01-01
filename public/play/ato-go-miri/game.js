@@ -1,5 +1,5 @@
-import { FRIENDS, SAID, STAGES, TITLE } from './stages.js';
-import { LAG, cut, judge, lineAt, open, rootY, shown, sway, tipOf, wob } from './logic.js';
+import { FRIENDS, PINNED, SAID, STAGES, TITLE } from './stages.js';
+import { LAG, cut, judge, lineAt, open, pin, pinSpot, rootY, shown, sway, tipOf, wob } from './logic.js';
 import { INK, RED, TILE, face, fringe, hat, lipstick, photo, scissors, scrap } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -33,7 +33,7 @@ const save = (() => {
   const pics = {};
   for (const s of ALL) {
     const p = d[s.id];
-    if (Array.isArray(p?.len) && p.len.length === (s.n ?? 54) && p.len.every((v) => Number.isFinite(v) && v >= 0 && v < 130)) pics[s.id] = { len: p.len, grade: clamp(Math.floor(p.grade) || 0, 0, 3) };
+    if (Array.isArray(p?.len) && p.len.length === (s.n ?? 54) && p.len.every((v) => Number.isFinite(v) && v >= 0 && v < 130)) pics[s.id] = { len: p.len, grade: clamp(Math.floor(p.grade) || 0, 0, 3), ...(Number.isFinite(p.pin) && Math.abs(p.pin) <= 44 ? { pin: p.pin } : {}) };
   }
   return pics;
 })();
@@ -51,6 +51,7 @@ function kept(stage) {
     l.len = save[stage.id].len[i] / (1 - l.s);
     l.cut = l.len < 90;
   });
+  pin(g, save[stage.id].pin);
   return g;
 }
 
@@ -76,6 +77,7 @@ let stuck = [];
 let busy = 0; // かわかしている残り秒
 let react = 0;
 let told = '';
+let was0 = ''; // くしゃみの前に出ていた言葉
 let keys = new Set();
 let ended = false;
 let start = 0;
@@ -127,6 +129,7 @@ function buttons() {
   $('dryB').disabled = busy > 0 || aim === 0 || g.dries < 1;
   $('left').textContent = g.dries > 8 ? '' : `あと${g.dries}`;
   $('done').disabled = !g.snips || busy > 0;
+  $('pinB').hidden = busy > 0 || aim === 1 || !g.snips || pinSpot(g) === null;
 }
 /** はじめの回だけ: 線の上を横になぞる。2回めは、かわかす所まで */
 function teach() {
@@ -139,6 +142,8 @@ function teach() {
     FirstHand.show({ at, text: '線を横になぞる', label: () => ({ x: innerWidth / 2, y: V.y + 128 * V.s }) });
   } else if (no === 1 && !save.gakugei && g.dries === g.stage.dries && g.snips > 2 && !hold && t - run > 0.8) {
     FirstHand.show({ at: () => (app.dataset.screen === 'play' && !busy && aim === 1 && !hold ? $('dryB') : null), text: 'かわかして見る' });
+  } else if (no === 1 && !save.gakugei && g.dries === g.stage.dries - 1 && seen && aim === 0 && !busy && judge(g).mean > 4) {
+    FirstHand.show({ at: () => (app.dataset.screen === 'play' && !busy && aim === 0 && !hold ? $('wetB') : null), text: 'ぬらして、残りを切る' });
   }
 }
 
@@ -210,7 +215,6 @@ function snipping() {
       return;
     }
     armed = true;
-    last = { x: last.x, y: p.y };
   }
   const fell = cut(g, last, p);
   snap += Math.hypot(p.x - last.x, p.y - last.y);
@@ -229,7 +233,8 @@ function snipping() {
       else bits.push({ x, y, l, a: 0, vx: 10 * wob(f.lock.no, 8), vy: 10, va: 2.4 * wob(f.lock.no, g.snips) });
     }
     buttons();
-    if (seen && aim === 0) tell('');
+    if (aim === 1 && told.startsWith('あと')) tell('');
+    if (aim === 0 && g.stage.s) tell('かわいた髪は、はさみから逃げる。');
     if (no === 0) {
       FirstHand.hide();
       if (g.locks.every((l) => l.cut)) tell('よければ「これで行く」。');
@@ -240,11 +245,16 @@ function snipping() {
 /* ---- ぬらす・かわかす ---- */
 function wetten() {
   if (!g || busy > 0 || aim === 1) return;
-  // ぬらす前の毛先を、白い丸で残す
-  if (!g.snips) seen = g.locks.map((l) => tipOf(l, 0));
   sfx.spray();
   aim = 1;
   release();
+  FirstHand.hide();
+  // かわかして見た長さから、あと何ミリ
+  if (seen && g.stage.line) {
+    const { mean } = judge(g);
+    if (mean > 2) tell(`あと${Math.round(mean)}ミリだけ切る。`);
+    else tell('');
+  }
   buttons();
 }
 function blow() {
@@ -273,6 +283,15 @@ function dried() {
 $('wetB').onclick = wetten;
 $('dryB').onclick = blow;
 $('done').onclick = finish;
+$('pinB').onclick = () => {
+  if (!g || ended || busy > 0) return;
+  pin(g, pinSpot(g));
+  sfx.hop();
+  react = 1.2;
+  tell('短い所は、もう見えない。');
+  buttons();
+  cv.focus({ preventScroll: true });
+};
 
 addEventListener('keydown', (e) => {
   if (e.key === 'm' || e.key === 'M') return toggle();
@@ -301,7 +320,7 @@ addEventListener('keyup', (e) => {
 /* ---- できあがり ---- */
 const saidOf = (r) => {
   if (friend(g.stage)) return g.stage[r.grade >= 2 ? 'good' : 'bad'];
-  const all = [SAID[r.shape]].flat();
+  const all = [g.pin !== undefined && r.grade >= 1 ? PINNED : SAID[r.shape]].flat();
   return all[no % all.length];
 };
 function finish() {
@@ -315,7 +334,7 @@ function finish() {
   const r = judge(g);
   g.wet = aim = 0;
   const grade = st.line ? r.grade : 3;
-  save[st.id] = { len: g.locks.map((l) => Math.round(shown(l, 0) * 10) / 10), grade };
+  save[st.id] = { len: g.locks.map((l) => Math.round(shown(l, 0) * 10) / 10), grade, ...(g.pin === undefined ? {} : { pin: g.pin }) };
   const only = (list) => Object.fromEntries(list.filter((s) => save[s.id]).map((s) => [s.id, save[s.id]]));
   if (friend(st)) write(`${SLUG}:friends`, only(FRIENDS));
   else {
@@ -327,7 +346,9 @@ function finish() {
   const lines = $('endLines');
   lines.replaceChildren();
   const words = saidOf(r);
-  const talk = friend(st) ? [[st.who, words]] : st.line ? [[st.who, words], ...(grade >= 2 && st.fine ? st.fine : st.after)] : st.after;
+  const talk = friend(st) ? [[st.who, words]] : st.line ? [[st.who, words], ...(grade >= 2 && st.fine ? st.fine : st.after).map((x) => [...x])] : st.after;
+  // 長く残ったのに「短い。」とは言わない
+  if (st.ifLong && r.mean > 2) talk.find(([who]) => who === '娘')[1] = st.ifLong;
   talk.forEach(([who, s], k) => {
     const p = document.createElement('p');
     const b = document.createElement('b');
@@ -487,12 +508,15 @@ function frame(ms) {
   const moved = sway(g.stage, t);
   if (moved.sign && !was.sign) {
     sfx.sniff();
+    was0 = told;
     tell('は……　は……');
   }
   if (moved.go && !was.go) {
     sfx.sneeze();
     tell(hold ? 'くしゅん！　あっ。' : 'くしゅん！');
   }
+  // くしゃみのあとは、さっきまでの言葉にもどす
+  if (was.go && !moved.go && told.startsWith('くしゅん')) tell(was0);
   // 矢印のはさみ
   const step = (keys.has('Shift') ? 26 : 72) * V.s * dt;
   const flip = mirror() ? -1 : 1;
@@ -511,12 +535,13 @@ function frame(ms) {
       busy = 0;
       dried();
       buttons();
+      if (no === 1) teach();
     }
   }
   react = Math.max(0, react - dt);
   g.wet += clamp(aim - g.wet, -dt * (calm ? 99 : 1.5), dt * (calm ? 99 : 2.2));
   snipping();
-  if (no === 1 && !(t % 0.5 > dt)) teach();
+  if (no === 1 && aim === 1 && !(t % 0.5 > dt)) teach();
 
   const real = remember();
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -561,18 +586,7 @@ function frame(ms) {
   if (g.stage.line) lipstick(c, (x) => lineAt(g.stage, x), { own: g.stage.own, faint: g.stage.id === 'dosokai' });
   // 前にかわかしたときの毛先
   if (seen && aim === 1) {
-    c.fillStyle = '#ffffff';
-    c.strokeStyle = INK;
-    c.lineWidth = 0.7;
-    seen.forEach((q, i) => {
-      if (i % 2) return;
-      const l = g.locks[i];
-      if (rootY(l.x) + shown(l, 0) < q.y - 0.6) return;
-      c.beginPath();
-      c.arc(q.x, q.y, 1.7, 0, 7);
-      c.fill();
-      c.stroke();
-    });
+    drySeen();
   }
   c.restore();
   done();
@@ -581,6 +595,38 @@ function frame(ms) {
   else hands();
   if (g.stage.twist === 'blur') blurred(dt); // 刃も点線も、いっしょにぼやける
   if (real) real.back();
+}
+/** 前にかわかしたときの毛先。そのあと切った所は、もうちがうので消える */
+function drySeen() {
+  const at = seen.map((q, i) => ({ x: g.locks[i].x, y: q.y, ok: !g.locks[i].pin && rootY(g.locks[i].x) + shown(g.locks[i], 0) >= q.y - 0.6 }));
+  const mean = (i) => {
+    const q = at.slice(Math.max(0, i - 1), i + 2).filter((p) => p.ok);
+    return q.reduce((a, b) => a + b.y, 0) / q.length;
+  };
+  c.lineJoin = c.lineCap = 'round';
+  c.beginPath();
+  at.forEach((p, i) => {
+    if (!p.ok) return;
+    if (at[i - 1]?.ok) c.lineTo(p.x, mean(i));
+    else c.moveTo(p.x, mean(i));
+  });
+  c.strokeStyle = INK;
+  c.lineWidth = 3.4;
+  c.stroke();
+  c.strokeStyle = '#ffffff';
+  c.lineWidth = 1.7;
+  c.stroke();
+  const end = at.findLast((p) => p.ok);
+  if (!end || at.filter((p) => p.ok).length < at.length / 3) return;
+  c.font = "400 7px 'Lip', sans-serif";
+  c.textAlign = 'right';
+  c.textBaseline = 'middle';
+  c.lineWidth = 2.6;
+  c.strokeStyle = INK;
+  c.fillStyle = '#ffffff';
+  const text = 'かわくと、ここ';
+  c.strokeText(text, 58, end.y + 7);
+  c.fillText(text, 58, end.y + 7);
 }
 /** 画面を鏡にした回: 半秒前の髪と刃を、いまの場面のかわりに見せる。切れるのは、いまの所 */
 function remember() {
@@ -673,6 +719,22 @@ function hands() {
     c.lineTo(V.x + 76 * s, blade.y);
     c.stroke();
     c.setLineDash([]);
+    // いま切ると、ここの毛先が何ミリ短くなるか
+    const p = onFace(blade);
+    const l = g.locks.reduce((a, b) => (Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? b : a));
+    const mm = Math.round(rootY(l.x) + shown(l, g.wet) - p.y);
+    if (!armed && mm > 0 && !l.pin) {
+      c.font = `400 ${clamp(9 * s, 18, 30)}px 'Lip', sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.lineJoin = 'round';
+      c.lineWidth = 6;
+      c.strokeStyle = '#ffffff';
+      c.fillStyle = INK;
+      const [x, y] = [clamp(blade.x, V.x - 62 * s, V.x + 62 * s), blade.y - 15 * s];
+      c.strokeText(`${mm}ミリ`, x, y);
+      c.fillText(`${mm}ミリ`, x, y);
+    }
   }
   c.save();
   c.translate(blade.x, blade.y);
@@ -751,7 +813,7 @@ function look(i) {
 }
 $('goAlbum').onclick = album;
 $('goHelp').onclick = () =>
-  card('<h2 id="cardTitle">遊び方</h2><ul><li>髪の上を横になぞると、なぞった高さで切れます。点線がいま切っている高さです。</li><li>かわいたときの毛先が口紅の線にそろえば成功。</li><li>ぬれた髪は長く見えます。線より下で切って、かわかして、残りを切る。白い丸は前にかわかしたときの毛先です。</li><li>かわいたまま切ると、毛先が少しばらばらになります。</li><li class="keys">キーボード：矢印ではさみ（Shift でゆっくり）、スペースを押しながら左右で切る、W でぬらす、D でかわかす、Enter で「これで行く」。</li></ul><button class="btn" data-close>とじる</button>');
+  card('<h2 id="cardTitle">遊び方</h2><ul><li>髪の上を横になぞると、なぞった高さで切れます。点線がいま切っている高さです。</li><li>かわいたときの毛先が口紅の線にそろえば成功。</li><li>ぬれた髪は長く見えます。線より下で切って、かわかして、残りを切る。白い線は前にかわかしたときの毛先です。</li><li>1か所だけ短くなりすぎたら、1回だけ髪どめでかくせます。</li><li>かわいたまま切ると、髪がはさみから逃げて、ばらばらになります。</li><li class="keys">キーボード：矢印ではさみ（Shift でゆっくり）、スペースを押しながら左右で切る、W でぬらす、D でかわかす、Enter で「これで行く」。</li></ul><button class="btn" data-close>とじる</button>');
 $('go').onclick = () => {
   sfx.wake();
   if (all()) album();

@@ -34,7 +34,7 @@ export function begin(plan) {
     phase: 'ride',
     t: 0,
     seats: plan.seats.map((p) => ({ ...p })),
-    others: plan.others.map((o) => ({ id: o.id, x: o.at, to: o.at, wait: o.wait })),
+    others: plan.others.map((o) => ({ id: o.id, x: o.at, to: o.at, wait: o.wait, calm: o.calm })),
     me: { x: plan.me, to: plan.me },
     plan,
     sat: 0, // すわれた駅。0 はまだ
@@ -129,6 +129,7 @@ export function step(s, dt) {
     // 空いた席へ、急ぐ
     if (!s.over && passed(FREE + 0.3)) {
       for (const o of s.others) {
+        if (o.calm) continue;
         const i = s.seats.map((p, k) => (p ? 99 : Math.abs(k - o.x))).reduce((m, d, k, a) => (d < a[m] ? k : m), 0);
         if (!s.seats[i] && Math.abs(i - o.x) <= 3.2 && !s.others.some((v) => v !== o && v.to === i)) o.to = i;
       }

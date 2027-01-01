@@ -146,6 +146,19 @@ button {
 #dryB {
   flex-grow: 1.25;
 }
+/* 短くなりすぎた所があるときだけ出る */
+#pinB {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 64px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 22px;
+  background: #f2c230;
+}
+#pinB[hidden] {
+  display: none;
+}
 .small i {
   margin-left: 4px;
   font-size: 0.8em;

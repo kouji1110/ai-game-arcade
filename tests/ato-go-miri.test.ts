@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cut, judge, lineAt, open, rootY, shown, sway, SNEEZE } from '../public/play/ato-go-miri/logic.js';
+import { cut, judge, lineAt, open, pin, pinSpot, rootY, shown, sway, SNEEZE } from '../public/play/ato-go-miri/logic.js';
 import { FRIENDS, SAID, STAGES } from '../public/play/ato-go-miri/stages.js';
 
 type Stage = (typeof STAGES)[number];
@@ -13,6 +13,12 @@ function stroke(g: ReturnType<typeof open>, y: (x: number) => number, shake = 1.
     a = b;
   }
 }
+/** Cut wet so that it hangs at `y` once dry. */
+const level = (g: ReturnType<typeof open>, y: (x: number) => number) => {
+  wetten(g);
+  stroke(g, (x) => rootY(x) + (y(x) - rootY(x)) / (1 - g.stage.s), 0);
+  wetten(g, 0);
+};
 const wetten = (g: ReturnType<typeof open>, wet = 1) => ((g.wet = wet), g);
 /** Cuts a good deal below the line, looks at it dry, and takes off what is still too long: more where the hair is longer when wet. */
 function careful(stage: Stage) {
@@ -38,6 +44,13 @@ describe('あと5ミリだけ切る', () => {
       stroke(g, (x) => lineAt(s, x)!);
       expect(judge(g).grade, `${s.id} ${judge(g).off}`).toBeLessThan(2);
       expect(judge(g).mean).toBeLessThan(0);
+    }
+  });
+  it('does not let anybody dry the hair first and simply follow the line', () => {
+    for (const s of lined.filter((q) => q.s)) {
+      const g = open(s);
+      stroke(g, (x) => lineAt(s, x)!);
+      expect(judge(g).grade, `${s.id} ${judge(g).off}`).toBeLessThan(2);
     }
   });
   it('lets each of the five customers be pleased only by somebody who looks at it dry', () => {
@@ -70,6 +83,28 @@ describe('あと5ミリだけ切る', () => {
     expect(shape((g) => stroke(g, (x) => (Math.abs(x - 10) < 5 ? 200 : 52)))).toBe('left');
     expect(shape((g) => stroke(g, (x) => 52 + 9 * Math.sin(x * 0.5)))).toBe('saw');
     for (const k of ['long', 'good', 'bald', 'short', 'slant', 'window', 'left', 'saw', 'more']) expect(SAID).toHaveProperty(k);
+  });
+  it('hides one place that came out too short, for a good picture but never the best', () => {
+    const stage = STAGES.find((s) => s.id === 'gakugei')!;
+    const g = open(stage);
+    level(g, (x) => (Math.abs(x + 10) < 9 ? 34 : 52));
+    expect(judge(g).shape).toBe('window');
+    const x = pinSpot(g)!;
+    expect(Math.abs(x + 10)).toBeLessThan(8);
+    pin(g, x);
+    expect(judge(g).grade).toBe(2);
+    expect(judge(g).tips).toHaveLength(54);
+    expect(pinSpot(g)).toBe(null);
+    const held = g.locks.filter((l) => l.pin).map((l) => l.len);
+    stroke(g, () => 20);
+    expect(g.locks.filter((l) => l.pin).map((l) => l.len)).toEqual(held);
+  });
+  it('offers no pin for a fringe that is short all along, or level', () => {
+    for (const y of [30, 52]) {
+      const g = open(STAGES.find((s) => s.id === 'gakugei')!);
+      level(g, () => y);
+      expect(pinSpot(g)).toBe(null);
+    }
   });
   it('warns before every sneeze', () => {
     const s = STAGES.find((q) => q.twist === 'sneeze')!;

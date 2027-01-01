@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { HALT, LEG, MINE, SEATS, STOPS, THINGS, WEEK, begin, earliest, go, makeWeek, points, step, taken, telling } from '../public/play/oriru-eki/logic.js';
 import { LAST, NAP_HALT, NEED, SORRY, TALK, VAGUE, beginNap, makeNaps, napPoints, playNap, rouse, stepNap } from '../public/play/oriru-eki/nap.js';
 import { PRETEND, REASONS } from '../public/play/oriru-eki/netafuri.js';
+import { ENDS, GUEST, answer, makeGift, tellGuest } from '../public/play/oriru-eki/gift.js';
 import { play } from '../public/play/oriru-eki/players.js';
 
+type Person = { id: string; to: number };
 const weeks = Array.from({ length: 80 }, (_, i) => makeWeek(i + 1));
 const mean = (who: string) => weeks.reduce((a, w, i) => a + play(w, who, i + 1).total, 0) / weeks.length;
 const run = (s: ReturnType<typeof begin>, seconds: number) => {
@@ -38,6 +40,31 @@ describe('降りる駅だけ知っている', () => {
       expect(usual.get(p.id) ?? p.to, p.id).toBe(p.to);
       usual.set(p.id, p.to);
     }
+  });
+  it('別の車両の6日め: three ends, each really reached, and the one asked about has been seen when anybody was', () => {
+    weeks.forEach(({ cast }, n) => {
+      const near = cast.filter((p) => p.to <= 5);
+      const met = near[n % near.length]!;
+      const gift: { a: string; b: string; leg: number; plan: { seats: Person[] } } = makeGift(cast, { [met.id]: met.to }, n);
+      expect(gift.a).toBe(met.id);
+      expect(new Set(gift.plan.seats.filter((p) => p.id !== 'new').map((p) => p.to)).size).toBeGreaterThan(2);
+      expect(gift.plan.seats.filter((p) => p.to === gift.leg || p.to === gift.leg + 1)).toHaveLength(2);
+      const ends = gift.plan.seats.flatMap((p, i) => {
+        const s = begin(gift.plan);
+        s.leg = gift.leg;
+        const end = tellGuest(s, gift, i);
+        if (!end) return [];
+        expect(end).toBe(answer(gift, p.id));
+        const ride = run(s, LEG + HALT + 0.1);
+        expect(ride.some((e) => e.what === 'sit' && e.who.id === GUEST)).toBe(end === 'right');
+        if (end !== 'early') go(s, s.seats.findIndex((q: Person | null) => q?.id === gift.b));
+        const more = run(s, LEG + HALT);
+        expect(more.some((e) => e.what === 'mine')).toBe(end !== 'early');
+        expect(more.some((e) => e.what === 'sit' && e.who.id === GUEST)).toBe(end === 'early');
+        return [end];
+      });
+      expect(new Set(ends)).toEqual(new Set(Object.keys(ENDS)));
+    });
   });
   it('starts every day with six people sitting and nobody in anybody else’s place', () => {
     for (const d of [...WEEK, ...weeks.flatMap((w) => w.days)]) {

@@ -369,6 +369,7 @@ export function fringe(c, g, id) {
   const order = g.locks.map((l, i) => i).sort((a, b) => wob(a, 5) - wob(b, 5));
   for (const i of order) {
     const l = g.locks[i];
+    if (l.pin) continue;
     const r = rootY(l.x);
     const d = shown(l, g.wet);
     const k = 0.5 + 0.5 * wob(i, 2);
@@ -404,7 +405,51 @@ export function fringe(c, g, id) {
     }
     c.stroke();
   }
+  if (g.pin !== undefined) pinned(c, g, id, w);
 }
+/** 横へながして、とめた所 */
+function pinned(c, g, id, w) {
+  const dir = g.pin < 0 ? -1 : 1;
+  const p = { x: g.pin + dir * 11, y: rootY(g.pin) + 17 };
+  c.lineCap = 'round';
+  g.locks.forEach((l, i) => {
+    if (!l.pin) return;
+    const u = (l.x - g.pin) * dir; // 外がわほど大きい
+    const k = 0.5 + 0.5 * wob(i, 2);
+    c.strokeStyle = mix(mix(LOOK[id].hair, '#000000', 0.18), '#a58a94', k * 0.42);
+    c.lineWidth = w;
+    c.beginPath();
+    c.moveTo(l.x * 0.42, -44 + 10 * Math.abs(l.x / HALF));
+    c.quadraticCurveTo(l.x * 0.92, -26, l.x, rootY(l.x));
+    const y = p.y - u * 0.3;
+    c.quadraticCurveTo(l.x, y - 6, p.x, y);
+    c.quadraticCurveTo(p.x + dir * 8, y + 4, p.x + dir * (13 + u * 0.2), y + 9 + 3 * wob(i, 3));
+    c.stroke();
+  });
+  c.save();
+  c.translate(p.x, p.y);
+  c.rotate(dir * 0.5);
+  c.strokeStyle = INK;
+  c.lineJoin = 'round';
+  c.lineWidth = 1.6;
+  c.beginPath();
+  if (STAR.includes(id)) {
+    for (let k = 0; k < 10; k++) {
+      const r = k % 2 ? 4.6 : 9.6;
+      c.lineTo(r * Math.sin((k * Math.PI) / 5), -r * Math.cos((k * Math.PI) / 5));
+    }
+    c.closePath();
+    c.fillStyle = '#f2c230';
+  } else {
+    c.roundRect(-3.4, -11, 6.8, 22, 3.4);
+    c.fillStyle = id === 'menkyo' || id === 'mensetsu' ? '#4c4655' : RED;
+  }
+  c.fill();
+  c.stroke();
+  c.restore();
+}
+/** 同じ星の髪どめが出てくる年 */
+const STAR = ['gakugei', 'musume', 'kanreki'];
 /** 前髪の上にのる物。はえぎわより上だけ */
 export function hat(c, id) {
   const kind = LOOK[id].hat;
