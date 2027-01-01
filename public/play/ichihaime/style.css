@@ -180,10 +180,31 @@ button {
   text-align: center;
   background: var(--ink);
 }
+@media (max-height: 499px) {
+  #end {
+    inset: 0 0 0 auto;
+    width: 50%;
+    justify-content: center;
+  }
+  #play:has(#end:not([hidden])) #bar {
+    right: 50%;
+  }
+}
 #endTitle {
   margin: 0;
   font: 500 clamp(32px, 9vmin, 60px)/1.15 'Kiwi', sans-serif;
   color: var(--sun);
+}
+/* だめだったとき: 1行の題と、だれに何が入ったかの帯 */
+.bad #endTitle {
+  font-size: clamp(27px, 7.6vmin, 48px);
+}
+.bad #endLines p {
+  white-space: pre-line;
+}
+.trace {
+  display: block;
+  margin: 2px 0;
 }
 #endLines {
   margin: 8px 0 10px;

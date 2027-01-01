@@ -66,8 +66,9 @@ function booth(c, s, name, wide, blocked, t) {
   const y = s.y - 34, h = wide / 2;
   c.fillStyle = 'rgba(27,37,71,.13)'; c.fillRect(s.x - h + 5, s.y + 26, wide, 6);
   c.fillStyle = '#c9935a'; c.fillRect(s.x - h + 4, s.y + 6, wide - 8, 22); c.fillStyle = '#a8743f'; c.fillRect(s.x - h + 4, s.y + 6, wide - 8, 4);
-  c.fillStyle = TOPS[s.id]; c.beginPath(); c.moveTo(s.x - h + 7, y - 32); c.lineTo(s.x + h - 7, y - 32); c.lineTo(s.x + h, y - 6); c.lineTo(s.x - h, y - 6); c.closePath(); c.fill();
-  for (let i = 0; i < wide / 12; i++) { c.fillStyle = i % 2 ? PAPER : TOPS[s.id]; c.beginPath(); c.arc(s.x - h + 6 + i * 12, y - 6, 6, 0, Math.PI); c.fill(); }
+  const top = s.goods ? '#2f8f6b' : TOPS[s.id];
+  c.fillStyle = top; c.beginPath(); c.moveTo(s.x - h + 7, y - 32); c.lineTo(s.x + h - 7, y - 32); c.lineTo(s.x + h, y - 6); c.lineTo(s.x - h, y - 6); c.closePath(); c.fill();
+  for (let i = 0; i < wide / 12; i++) { c.fillStyle = i % 2 ? PAPER : top; c.beginPath(); c.arc(s.x - h + 6 + i * 12, y - 6, 6, 0, Math.PI); c.fill(); }
   c.fillStyle = PAPER; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${name.length > 6 ? 13 : name.length > 4 ? 15 : 17}px ${FACE}`; c.fillText(name, s.x, y - 18);
   if (blocked) { c.fillStyle = RED; c.beginPath(); c.roundRect(s.x - 47, y - 62 + Math.sin(t * 8) * 1.5, 94, 22, 6); c.fill(); c.fillStyle = PAPER; c.font = `900 13px ${FACE}`; c.fillText('前がふさがった', s.x, y - 51 + Math.sin(t * 8) * 1.5); }
 }
@@ -106,7 +107,11 @@ function site(c, s, v, wide, t) {
 function goods(c, s, busy, t) {
   const y = s.y + 7, puff = (x) => { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i < 9; i++) c.lineTo(x + Math.sin(i * 0.9 + t * 3) * 3, y - 14 - i * 2.4); c.stroke(); };
   if (s.id === 'ama' || s.id === 'meshi') { const x = s.x + 50 * (s.id === 'ama' ? 1 : 0.88); c.fillStyle = INK; c.beginPath(); c.roundRect(x - 13, y - 13, 26, 15, 4); c.fill(); c.fillStyle = s.id === 'ama' ? '#f6efe0' : '#c98a1c'; c.beginPath(); c.ellipse(x, y - 13, 12, 4, 0, 0, 7); c.fill(); puff(x); }
-  if (s.id === 'yaki') { c.fillStyle = INK; c.fillRect(s.x - 50, y - 4, 100, 5); c.strokeStyle = '#a5632a'; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i < 34; i++) c.lineTo(s.x - 44 + i * 2.7, y - 7 + Math.sin(i * 2.1) * 2.4); c.stroke(); if (busy) puff(s.x + 40); }
+  if (s.goods === 'onigiri') {
+    // 台の手前に三角がならび、右におひつ
+    for (let i = 0; i < 5; i++) { const x = s.x - 40 + i * 15, b = s.y + 21; c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 1.6; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x, b - 14); c.lineTo(x + 7.5, b); c.lineTo(x - 7.5, b); c.closePath(); c.fill(); c.stroke(); c.fillStyle = INK; c.fillRect(x - 2.6, b - 6, 5.2, 6); }
+    c.fillStyle = '#e0a765'; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.roundRect(s.x + 32, y - 13, 24, 15, 3); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(s.x + 44, y - 13, 11, 4.5, 0, 0, 7); c.fill(); c.stroke(); if (busy) puff(s.x + 44);
+  } else if (s.id === 'yaki') { c.fillStyle = INK; c.fillRect(s.x - 50, y - 4, 100, 5); c.strokeStyle = '#a5632a'; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i < 34; i++) c.lineTo(s.x - 44 + i * 2.7, y - 7 + Math.sin(i * 2.1) * 2.4); c.stroke(); if (busy) puff(s.x + 40); }
 }
 function bubble(c, x, y, text, a, warn) {
   c.save(); c.globalAlpha = a; c.font = `800 13.500px ${FACE}`.replace('13.500', '13.5'); const w = c.measureText(text).width + 18, l = Math.min(W - w - 4, Math.max(4, x - w / 2));
@@ -157,7 +162,7 @@ export function makeView(day, back) {
     }
     all.sort((p, q) => p[0] - q[0]).forEach((v) => v[1]());
     // いちどに1つか2つだけ、声を出す
-    for (; heard < day.cries.length; heard++) { const v = day.cries[heard]; if (day.t - lastTalk < 1.6) continue; lastTalk = day.t; talk.push({ g: v.g, t: day.t, text: v.why.startsWith('wait:') ? [day.stage.cry, '俺ならこうするのに', 'もう帰る', '何分待たせるんだ'][lines++ % 4] : (WHY[v.why]?.[1] ?? '') }); }
+    for (; heard < day.cries.length; heard++) { const v = day.cries[heard]; if (day.t - lastTalk < 1.6) continue; lastTalk = day.t; talk.push({ g: v.g, t: day.t, text: v.why.startsWith('wait:') ? [day.stage.cry, '俺ならこうするのに', 'もう帰る', '何分待たせるんだ'][lines++ % 4] : day.word(WHY[v.why]?.[1] ?? '') }); }
     for (const b of talk) { const age = day.t - b.t, p = at.get(b.g); if (age > 3 || !p || p.y > H + 4) continue; bubble(c, Math.min(W - 20, Math.max(20, p.x)), Math.max(170, Math.min(H - 14, p.y - 44)), b.text, Math.min(1, (3 - age) * 2), b.text.startsWith('俺なら')); }
     return talk.length;
   };

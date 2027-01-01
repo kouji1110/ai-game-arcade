@@ -56,4 +56,23 @@ describe('1杯めはうすい', () => {
       expect(line.length).toBeLessThanOrEqual(40);
     }
   });
+  it('after a failure it shows two parts to change places: in the first four sittings that always leads to the end', () => {
+    all.forEach((s, n) => {
+      const want = L.wants(s);
+      for (const o of orders(seats(s)).slice(0, 6)) {
+        let g = L.follow(s, o.map((i) => [i, want[i].ml]));
+        for (let k = 0; k < 2 && !g.ok; k++) {
+          const fix = L.mend(g);
+          if (n < 4) expect(fix).not.toBeNull();
+          if (!fix) break;
+          expect(fix.way.reduce((a: number, w: number[]) => a + w[1]!, 0)).toBe(L.total(s.pot));
+          // It never says "everybody is content" of a way that does not do.
+          const next = L.follow(s, fix.way);
+          expect(next.ok).toBe(fix.ok);
+          g = next;
+        }
+        if (n < 4) expect(g.ok).toBe(true);
+      }
+    });
+  });
 });

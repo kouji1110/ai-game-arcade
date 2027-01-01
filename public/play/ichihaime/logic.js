@@ -178,3 +178,74 @@ export function follow(stage, way = stage.way, dt = 1 / 60) {
   for (let k = 0; k < 120 && !g.over; k += 1) tick(g, dt, false, way.at(-1)[0]);
   return g;
 }
+
+const CELL = 5; // ならべかえを考えるときの、1こまの ml
+/** 急須を CELL ml ずつに切って、だれに入ったか */
+function cellsOf(g) {
+  return Array.from({ length: Math.round(g.all / CELL) }, (_, k) => {
+    const v = (k + 0.5) * CELL;
+    return g.log.find((l) => v >= l.a && v < l.b)?.i ?? -1;
+  });
+}
+/** だれに入ったかの列から、つぎかた（way の形）へ */
+const wayOf = (own) => own.reduce((w, i) => (w.at(-1)?.[0] === i ? w.at(-1)[1] += CELL : w.push([i, CELL]), w), []);
+/** ほしいお茶から、みんなでどれだけ離れているか。0 なら、全員ちょうどいい */
+function offBy(stage, want, teas, own) {
+  const cups = want.map(() => ({ ml: 0, sum: 0 }));
+  own.forEach((i, k) => {
+    if (i < 0) return;
+    cups[i].ml += CELL;
+    cups[i].sum += teas[k] * CELL;
+  });
+  let off = 0;
+  stage.who.forEach((w, i) => {
+    if (w.mine) return;
+    off += Math.max(0, Math.abs(cups[i].ml - want[i].ml) - OFF_ML / 2) / 60;
+    const s = w.like === undefined ? want[i].s : strengthOf(cups[w.like]);
+    off += Math.max(0, Math.abs(strengthOf(cups[i]) - s) - OFF_S / 2) * 3;
+  });
+  if (stage.stem && own[Math.floor(stage.stem.at / CELL)] !== stage.stem.to) off += 1;
+  return off;
+}
+/**
+ * だめだったつぎかたを、1か所だけ直すならどこか。2人の分をとりかえるか、1人の分をもう1人へまわす。
+ * 直したあとの全員を計算して、いちばん近づくものを返す（あまり良くならないときは null）。
+ * { a: { i, from, to }, b: { i, from, to } | null（まわすだけ）, to: まわす先, way, ok: これで全員ちょうどいいか }
+ */
+export function mend(g) {
+  const { stage, want } = g;
+  const own = cellsOf(g);
+  const n = own.length;
+  const teas = own.map((_, k) => strengthAt(stage.pot, (k + 0.5) * CELL));
+  const may = (i, k) => (stage.who[i].from ?? 0) <= k * CELL + 1e-6 && (k + 1) * CELL <= (stage.who[i].until ?? Infinity) + 1e-6;
+  const fits = (i, at, len) => may(i, at) && may(i, at + len - 1);
+  const run = own.map((i, k) => {
+    let e = k;
+    while (e < n && own[e] === i) e += 1;
+    return e - k; // ここから、同じ人がいくつ続くか
+  });
+  const start = offBy(stage, want, teas, own);
+  let best = null;
+  const weigh = (next, make) => {
+    const off = offBy(stage, want, teas, next);
+    const score = off + wayOf(next).length * 0.05; // つぐ回数の少ないほう。こま切れの直しかたは、考えかたが伝わらない
+    if (!best || score < best.score - 1e-9) best = { off, score, next, ...make() };
+  };
+  for (let len = 3; len <= 20; len += 1) {
+    for (let p = 0; p + len <= n; p += 1) {
+      if (run[p] < len || own[p] < 0) continue;
+      const a = { i: own[p], from: p * CELL, to: (p + len) * CELL };
+      stage.who.forEach((_, i) => {
+        if (i === own[p] || !fits(i, p, len)) return;
+        weigh(own.map((o, k) => (k >= p && k < p + len ? i : o)), () => ({ a, b: null, to: i }));
+      });
+      for (let q = p + len; q + len <= n; q += 1) {
+        if (run[q] < len || own[q] < 0 || own[q] === own[p] || !fits(own[q], p, len) || !fits(own[p], q, len)) continue;
+        weigh(own.map((o, k) => (k >= p && k < p + len ? own[q] : k >= q && k < q + len ? own[p] : o)), () => ({ a, b: { i: own[q], from: q * CELL, to: (q + len) * CELL }, to: own[q] }));
+      }
+    }
+  }
+  if (!best || best.off > start * 0.6) return null;
+  const way = wayOf(best.next);
+  return { a: best.a, b: best.b, to: best.to, way, ok: follow(stage, way).ok };
+}

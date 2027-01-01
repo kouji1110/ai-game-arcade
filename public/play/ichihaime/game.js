@@ -1,7 +1,7 @@
 import { STAGES } from './stages.js';
-import { FAST, blame, isOpen, keepOf, model, open, pours, stateOf, tick, undo } from './logic.js';
+import { FAST, OFF_ML, blame, isOpen, keepOf, mend, model, open, pours, stateOf, tick, undo } from './logic.js';
 import { WHO } from './people.js';
-import { INK, WALL, cupOf, place, pressAt, scene } from './draw.js';
+import { INK, WALL, cupOf, place, pressAt, scene, trace } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -57,7 +57,7 @@ let to = 0; // 急須を動かす先の席
 let x = 0;
 let come = [];
 let lost = 0; // この席で、つづけてだめだった回数
-let hint = false;
+let hint = null; // 帯の下に出すつぎかた。直した自分のか、お手本
 let ended = false;
 let last = [];
 let unlock = 0;
@@ -66,7 +66,7 @@ let backs = []; // つぐ前の写し
 function begin(i, again = false) {
   if (!again || i !== no) {
     lost = 0;
-    hint = false;
+    hint = null;
   }
   no = i;
   g = open(STAGES[i]);
@@ -82,9 +82,9 @@ function begin(i, again = false) {
   app.dataset.screen = 'play';
   $('sheet').hidden = $('end').hidden = true;
   $('foot').hidden = false;
-  $('hint').hidden = lost < 2 || hint;
+  $('hint').hidden = lost < 2 || hint === g.stage.way;
   $('where').textContent = `${i + 1}杯め`;
-  tell(g.stage.say);
+  tell(hint ? '帯の名前の順につぐ。' : g.stage.say);
   layout();
   x = G.xs[to];
   teach();
@@ -237,10 +237,17 @@ function why() {
     thin: g.stage.turned ? '下の帯の、色のこい所をもっと足す。' : '出はじめはうすく、あとになるほどこい。もっとあとの分を足す。',
     dark: g.stage.turned ? '下の帯の、色のうすい所をもっと足す。' : '出はじめはうすく、あとになるほどこい。もっと早いうちの分を入れる。',
   };
+  // うすい人とこい人がいるなら、2人のあいだの話にする
+  const [thin, dark] = ['thin', 'dark'].map((s) => g.stage.who.findIndex((_, i) => stateOf(g, i) === s));
+  if (['thin', 'dark'].includes(b.why) && thin >= 0 && dark >= 0) return [`${name}のお茶${LESS[b.why]}`, `${WHO[g.stage.who[thin].id].name}にもっとこい所を。\n${WHO[g.stage.who[dark].id].name}にもっとうすい所を。`];
+  // さいごの人が多すぎるのは、たいてい、先の人たちの少しずつの足りなさ
+  const short = g.stage.who.reduce((n, w, i) => n + (w.mine || i === b.i ? 0 : Math.max(0, g.want[i].ml - g.cups[i].ml)), 0);
+  if (b.why === 'more' && g.v >= g.all && short > OFF_ML) return [`${name}のお茶${LESS.more}`, 'ほかの人のが少しずつ足りない。その分が、ここに残った。'];
   return [`${name}のお茶${LESS[b.why]}`, tips[b.why]];
 }
 function finish() {
   ended = true;
+  $('end').classList.toggle('bad', !g.ok);
   $('say').textContent = '';
   FirstHand.hide();
   sfx.pour(0, 0);
@@ -277,9 +284,14 @@ function finish() {
   } else {
     lost += 1;
     const [a, b] = why();
+    // 1回めは、だれに何が足りないかまで。直す所を1つ見せるのは、2回めから
+    const fix = lost >= 2 ? mend(g) : null;
+    if (hint !== g.stage.way) hint = fix?.way ?? null;
     $('endTitle').textContent = a;
+    lines.append(drawn(fix));
     const p = document.createElement('p');
-    p.textContent = b;
+    const nameOf = (i) => WHO[g.stage.who[i].id].name;
+    p.textContent = !fix ? b : `${nameOf(fix.a.i)}のここ${fix.b ? `と、${nameOf(fix.b.i)}のここをとりかえる` : `を${nameOf(fix.to)}にまわす`}。${fix.ok ? '\nこれで全員ちょうどいい。' : ''}`;
     lines.append(p);
     $('endNote').textContent = '';
     $('on').textContent = 'いれなおす';
@@ -292,6 +304,28 @@ function finish() {
   layout();
   $('live').textContent = `${$('endTitle').textContent}。${lines.textContent}`;
   report(ok, n);
+}
+/** 濃さのちがう人たち。いなければ、だめだったわけの人 */
+function wrong() {
+  const b = blame(g);
+  const off = g.stage.who.map((_, i) => i).filter((i) => ['thin', 'dark'].includes(stateOf(g, i)));
+  return ['thin', 'dark'].includes(b?.why) ? off : b && b.i >= 0 ? [b.i] : [];
+}
+/** だれに、どこのお茶が入ったかの帯 */
+function drawn(fix) {
+  const el = document.createElement('canvas');
+  const w = Math.min((innerHeight < 500 ? innerWidth / 2 : innerWidth) - 40, 560);
+  const h = fix ? 66 : 45;
+  el.className = 'trace';
+  el.width = Math.round(w * dpr);
+  el.height = Math.round(h * dpr);
+  el.style.width = `${w}px`;
+  el.style.height = `${h}px`;
+  el.setAttribute('aria-hidden', 'true');
+  const q = el.getContext('2d');
+  q.scale(dpr, dpr);
+  trace(q, w, h, g, { who: wrong(), fix });
+  return el;
 }
 function report(ok, n) {
   try {
@@ -323,7 +357,7 @@ $('on').onclick = () => {
 $('again').onclick = () => {
   if ($('again').textContent === '席をえらぶ') return seats();
   if ($('again').textContent === '1つもどす') return back();
-  if (!g.ok) hint = true;
+  if (!g.ok) hint = g.stage.way;
   begin(no, true);
 };
 /** さいごの1回を、つがなかったことに */
@@ -352,7 +386,7 @@ $('redo').onclick = () => {
   begin(no, true);
 };
 $('hint').onclick = () => {
-  hint = true;
+  hint = g.stage.way;
   $('hint').hidden = true;
   begin(no, true);
 };
@@ -364,7 +398,9 @@ function layout() {
   cv.height = Math.round(innerHeight * dpr);
   const end = $('end').hidden ? 0 : $('end').offsetHeight;
   // 結果が出ているあいだは、帯をしまって、その分だけ上へ
-  G = place(innerWidth, innerHeight, g.stage.who.length, end ? 54 : 112, end ? end - 74 : 62);
+  // 横向きのスマホでは、結果は右の半分に出る（style.css）。絵は左の半分へ
+  const beside = end && innerHeight < 500;
+  G = place(beside ? innerWidth / 2 : innerWidth, innerHeight, g.stage.who.length, end ? 54 : 112, beside ? -50 : end ? end - 74 : 62);
 }
 addEventListener('resize', () => {
   if (app.dataset.screen !== 'play' || !g) return;

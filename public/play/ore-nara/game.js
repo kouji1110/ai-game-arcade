@@ -1,4 +1,5 @@
 import { answer, call, deal, effects, load, open, posts, reasons, run, spare, tick } from './logic.js';
+import { dress } from './dress.js';
 import { STAGES, WHY } from './stages.js';
 import { AFTER } from './troubles.js';
 import { H, W, band, makeView } from './draw.js';
@@ -92,7 +93,7 @@ function hud() {
   if ($('msg').dataset.t !== text) { $('msg').dataset.t = text; $('msg').innerHTML = `<span>${text}</span>`; }
   if (!mine) return;
   const free = spare(day, null); // つぎに走る係のいる所
-  for (const s of stage.spots) {
+  for (const s of day.stage.spots) {
     const b = document.querySelector(`.post[data-id="${s.id}"]`), v = day.spots[s.id];
     if (!b) continue;
     const coming = day.running.filter((m) => m.to === s.id).length;
@@ -147,7 +148,7 @@ function send(id) {
   call(day, id);
   called++;
   play.run();
-  tell(`<b>${stage.spots.find((v) => v.id === from).name}</b>から1人、走っています。`);
+  tell(`<b>${day.stage.spots.find((v) => v.id === from).name}</b>から1人、走っています。`);
 }
 
 /* ---- 案 ---- */
@@ -179,7 +180,7 @@ function ask() {
 function stand() {
   const usual = posts(stage, picks), total = Object.values(usual).reduce((a, b) => a + b, 0);
   place = { ...usual };
-  const can = stage.spots.filter((s) => !s.alone);
+  const can = dress(stage, picks).stage.spots.filter((s) => !s.alone);
   const paint = (focus) => {
     const left = total - Object.values(place).reduce((a, b) => a + b, 0);
     $('plan').innerHTML = `<h2>係を、どこに置く？</h2><p class="lead">係は${total}人。はじめは、運営と同じ置き方です。${left ? `<b>あと${left}人</b>` : '−でへらすと、ほかの所へ回せます。'}</p>
@@ -195,7 +196,7 @@ function stand() {
 }
 
 /* ---- 結果 ---- */
-const whyOf = (k) => (k.startsWith('wait:') ? `「${stage.spots.find((s) => s.id === k.slice(5)).name}」で待ちきれなかった` : WHY[k][0]);
+const whyOf = (k) => (k.startsWith('wait:') ? `「${day.stage.spots.find((s) => s.id === k.slice(5)).name}」で待ちきれなかった` : day.word(WHY[k][0]));
 function result() {
   const [me, org] = [day.happy, them.happy], win = me > org, id = stage.id;
   if (win && !save.won.includes(id)) save.won.push(id);
@@ -216,7 +217,7 @@ function result() {
   $('end').innerHTML = `<h2>${head}</h2>
     <div class="versus"><div${win ? ' class="won"' : ''}>あなたがやった日<b>${me}<small>人</small></b></div><div${!win && me !== org ? ' class="won"' : ''}>運営がやった日<b>${org}<small>人</small></b></div></div>
     ${sum ? `<div class="did"><h3>事件での一言（運営とくらべて）</h3><ul>${sum}</ul></div>` : ''}
-    <div class="backs">${picks.slice(0, 3).map((p) => `<p>${stage.plans.find((v) => v.id === p).back}</p>`).join('')}</div>
+    <div class="backs">${picks.slice(0, 3).map((p) => `<p>${day.word(stage.plans.find((v) => v.id === p).back)}</p>`).join('')}</div>
     <ul class="why" aria-label="怒って帰った人のわけ">${list.map(([k, v]) => `<li><b>${v}人</b><span>${whyOf(k)}</span></li>`).join('')}</ul>
     ${ran ? `<p class="runs">${ran}</p>` : ''}
     ${day2 ? `<details class="diary"><summary>きょうの話を読みかえす<small>見た事件 ${save.met.length} / ${TROUBLES}</small></summary><ol>${day2}</ol></details>` : ''}

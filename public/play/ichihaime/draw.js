@@ -209,7 +209,7 @@ function ruler(c, G, g, i) {
   const name = WHO[who.id].name;
   const short = g.want[i].ml - cup.ml;
     // 好みは消さずに、いまのようすは湯のみの上に
-  const now = st === 'ok' && short > 3 ? 'あと少し' : st === 'ok' ? 'いいね' : st === 'more' ? '多い' : st === 'less' && short > 0 && short < 28 ? 'もう少し' : st === 'thin' && who.cup !== 'yunomi' ? 'うすい' : st === 'dark' && who.cup !== 'yunomi' ? 'こい' : '';
+  const now = st === 'ok' && short > 3 && !g.over ? 'あと少し' : st === 'ok' ? 'いいね' : st === 'more' ? '多い' : st === 'less' && short > 0 && short < 28 ? 'もう少し' : st === 'thin' && who.cup !== 'yunomi' ? 'うすい' : st === 'dark' && who.cup !== 'yunomi' ? 'こい' : '';
   const red = ['more', 'thin', 'dark'].includes(st);
   const small = name.length > 3 ? Math.max(13, size * 0.82) : size;
   text(c, name, G.xs[i], y + 36 + size * 0.1, small, INK);
@@ -272,7 +272,79 @@ function pot(c, G, x, y, tilt, U) {
   c.stroke();
   c.restore();
 }
-/** 急須の中を、出る順に横へならべた帯 */
+/** 帯の中に書く、その人のしるし */
+const initial = (id) => (id === 'watashi' ? '空' : WHO[id].name.slice(0, WHO[id].name === 'おじさん' ? 2 : 1));
+/**
+ * だめだったときの帯: だれに、どこのお茶が入ったか。上の細い線がお茶の濃さ。
+ * fix があれば、とりかえる2か所に黄色いわくと矢印。なければ、だめだった人たち（who）のところだけを明るく。
+ */
+export function trace(c, w, h, g, { who = [], fix = null } = {}) {
+  const SUN = '#ffd94a';
+  const top = fix ? 24 : 3;
+  const at = (v) => 3 + ((w - 6) * v) / g.all;
+  c.clearRect(0, 0, w, h);
+  c.save();
+  rr(c, 3, top, w - 6, h - top - 3, 8);
+  c.clip();
+  for (let k = 0; k < 90; k += 1) {
+    c.fillStyle = tea(strengthAt(g.stage.pot, ((k + 0.5) / 90) * g.all));
+    c.fillRect(3 + ((w - 6) * k) / 90, top, (w - 6) / 90 + 1, 10);
+  }
+  const bits = [];
+  for (const l of g.log) {
+    const old = bits.at(-1);
+    if (old?.i === l.i) old.b = l.b;
+    else bits.push({ ...l });
+  }
+  for (const { i, a, b } of bits) {
+    c.globalAlpha = fix || !who.length || who.includes(i) ? 1 : 0.35;
+    c.fillStyle = i < 0 ? '#b9a58d' : WHO[g.stage.who[i].id].col;
+    c.fillRect(at(a), top + 10, Math.max(1.5, at(b) - at(a) - 1.5), h);
+    if (i >= 0 && at(b) - at(a) > 17) text(c, initial(g.stage.who[i].id), at((a + b) / 2), top + 10 + (h - top - 13) / 2 + 6, 16, '#fff');
+  }
+  const st = g.stage.stem;
+  if (st) {
+    // 茶柱が出た所
+    c.lineCap = 'round';
+    for (const [lw, col] of [[9, CREAM], [4, '#7a5520']]) {
+      c.lineWidth = lw;
+      c.strokeStyle = col;
+      c.beginPath();
+      c.moveTo(at(st.at), top + 8);
+      c.lineTo(at(st.at), h - 9);
+      c.stroke();
+    }
+  }
+  c.restore();
+  if (!fix) return;
+  const mid = (q) => at((q.from + q.to) / 2);
+  c.lineJoin = c.lineCap = 'round';
+  c.lineWidth = 3.5;
+  c.strokeStyle = c.fillStyle = SUN;
+  for (const q of [fix.a, fix.b]) {
+    if (!q) continue;
+    rr(c, at(q.from) + 1, top - 1, at(q.to) - at(q.from) - 2, h - top, 7);
+    c.stroke();
+  }
+  const head = (x) => {
+    c.beginPath();
+    c.moveTo(x, top - 3);
+    c.lineTo(x - 6, top - 12);
+    c.lineTo(x + 6, top - 12);
+    c.fill();
+  };
+  if (!fix.b) return;
+  const [x0, x1] = [mid(fix.a), mid(fix.b)];
+  c.beginPath();
+  c.moveTo(x0, top - 10);
+  c.quadraticCurveTo(x0, 4, x0 + 14, 4);
+  c.lineTo(x1 - 14, 4);
+  c.quadraticCurveTo(x1, 4, x1, top - 10);
+  c.stroke();
+  head(x0);
+  head(x1);
+}
+/** 急須の中を、出る順に横へならべた帯。hint は、下に出すつぎかた（way の形） */
 function strip(c, G, g, hint) {
   const { x, y, w, h } = G.bar;
   const at = (v) => x + (w * v) / g.all;
@@ -295,10 +367,10 @@ function strip(c, G, g, hint) {
   }
   if (hint) {
     let v = 0;
-    for (const [i, ml] of g.stage.way) {
+    for (const [i, ml] of hint) {
       const a = Math.max(v, g.v);
       if (v + ml > g.v) {
-        c.fillStyle = WHO[g.stage.who[i].id].col;
+        c.fillStyle = i < 0 ? '#b9a58d' : WHO[g.stage.who[i].id].col;
         c.fillRect(at(a) + 1, y + h - 11, at(v + ml) - at(a) - 2, 11);
         c.fillStyle = '#fff';
         c.fillRect(at(v + ml) - 1, y, 2, h);
@@ -313,9 +385,8 @@ function strip(c, G, g, hint) {
   c.stroke();
   if (hint) {
     let v = 0;
-    for (const [i, ml] of g.stage.way) {
-      const id = g.stage.who[i].id;
-      if (v + ml > g.v) text(c, id === 'watashi' ? '空' : WHO[id].name.slice(0, WHO[id].name === 'おじさん' ? 2 : 1), at(v + ml / 2), y + h - 14, 14, INK, 'center', CREAM);
+    for (const [i, ml] of hint) {
+      if (i >= 0 && v + ml > g.v) text(c, initial(g.stage.who[i].id), at(v + ml / 2), y + h - 14, 14, INK, 'center', CREAM);
       v += ml;
     }
   }

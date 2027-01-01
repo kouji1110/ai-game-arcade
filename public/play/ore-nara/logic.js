@@ -3,6 +3,7 @@
  * 客は1人ずつ、来て、ならんで、待ちきれなくなると帰る。同じ番号の客は、だれが運営しても同じ時刻に同じ気持ちで来る。
  * 案（plan）は、stages.js の plans。よいことと、裏目が、どちらも数字で書いてある。
  */
+import { dress } from './dress.js';
 export const rng = (seed) => { let a = (seed * 2654435761) >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 export const CLOSE = 60;
 export const STEP = 0.1;
@@ -54,7 +55,9 @@ export function open(stage, picks = [], { place = null, answers = null, by = nul
   const later = all('later')[0];
   if (later) for (const g of guests) if (g.luck[5] < later.share) g.at += later.by;
   if (later) guests.sort((p, q) => p.at - q.at);
-  return { stage, plans, picks, spots, guests, t: 0, running: [], done: 0, happy: 0, gone: 0, cries: [], over: false, moves: 0, troubles: [...(troubles ?? [])], answers: [...(answers ?? [])], by, hit: null, ask, waiting: null, slow: [], away: [], told: 0, turned: 0, all };
+  // 店の品が変わる案なら、看板と事件の言葉も
+  const look = dress(stage, picks);
+  return { stage: look.stage, word: look.word, dressed: look.trouble, plans, picks, spots, guests, t: 0, running: [], done: 0, happy: 0, gone: 0, cries: [], over: false, moves: 0, troubles: (troubles ?? []).map(look.trouble), answers: [...(answers ?? [])], by, hit: null, ask, waiting: null, slow: [], away: [], told: 0, turned: 0, all };
 }
 
 const say = (day, g, why) => { day.cries.push({ t: day.t, g: g.id, why, spot: g.spot }); if (day.cries.length > 400) day.cries.shift(); };
@@ -106,7 +109,7 @@ export function answer(day, i) {
   day.answers[day.told] = i;
   day.told++;
   day.waiting = null;
-  if (then) { const at = day.t + LATER, k = day.troubles.findIndex((v, j) => j >= day.told && v.t > at); day.troubles.splice(k < 0 ? day.troubles.length : k, 0, { ...day.stage.after[then], t: at, mine: true }); }
+  if (then) { const at = day.t + LATER, k = day.troubles.findIndex((v, j) => j >= day.told && v.t > at); day.troubles.splice(k < 0 ? day.troubles.length : k, 0, { ...day.dressed(day.stage.after[then]), t: at, mine: true }); }
   const spot = (id) => day.spots[id], here = (g) => !['happy', 'angry'].includes(g.state);
   // 画面で見せるための記録: いつ、だれに、どう効いたか
   const hit = (day.hit = { t: day.t, calm: does.calm ?? 0, hurt: 0, soon: 0, left: 0 });

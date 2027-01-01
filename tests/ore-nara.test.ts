@@ -5,7 +5,7 @@ import { AFTER } from '../public/play/ore-nara/troubles.js';
 
 interface Plan { id: string; say: string; note: string; back: string; does: Record<string, unknown> }
 interface Choice { say: string; back: string; then?: string; does: Record<string, unknown> }
-interface Trouble { id: string; t: number; usual: number; choices: Choice[] }
+interface Trouble { id: string; say: string; t: number; usual: number; choices: Choice[] }
 interface Stage { troubles: Trouble[]; more: Trouble[]; id: string; guests: number; picks: number; plans: Plan[]; memo: string; spots: { id: string; staff?: number }[] }
 const stages = STAGES as Stage[];
 const choices = (s: Stage) => s.plans.flatMap((p, i) => (s.picks === 1 ? [[p.id]] : s.plans.slice(i + 1).map((q) => [p.id, q.id])));
@@ -121,5 +121,17 @@ describe('俺ならこうする', () => {
       }));
       expect(moved.filter((n) => n >= 2).length / moved.length, s.id).toBeGreaterThanOrEqual(0.8);
     }
+  });
+  it('a plan that changes what the stall sells changes its sign and the words of the troubles, not the numbers', () => {
+    const fes = stages.find((s) => s.id === 'fes')!;
+    const day = open(fes, ['onigiri'], { troubles: [...fes.troubles, ...fes.more] });
+    expect(day.stage.spots.find((s: { id: string }) => s.id === 'yaki').name).toBe('おにぎり');
+    const words = (list: Trouble[]) => list.map((v) => [v.say, ...v.choices.flatMap((c) => [c.say, c.back])].join()).join();
+    expect(words([...day.troubles, day.dressed(AFTER.kaien)])).not.toMatch(/焼|ソース|鉄板/);
+    expect(day.word(WHY.soba[0])).toBe('焼きそばが食べたかった');
+    // Every phrase to be changed is still somewhere in the game.
+    const said = JSON.stringify([fes, AFTER, WHY]);
+    for (const [before] of (fes.plans.find((p) => p.id === 'onigiri') as unknown as { turns: { words: string[][] } }).turns.words) expect(said).toContain(`${before}`);
+    expect(open(fes, ['hiroge']).stage).toBe(fes);
   });
 });
