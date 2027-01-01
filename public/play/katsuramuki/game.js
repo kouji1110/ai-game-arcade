@@ -1,5 +1,5 @@
 /* 大根、向かいの鍋まで: 画面と操作。決まりは logic.js、絵は draw.js */
-import { GOAL, begin, bowls, dish, mend, metres, nextPlace, placeAt, show, step, thickness } from './logic.js';
+import { GOAL, begin, bowls, dish, mend, metres, nextPlace, placeAt, reach, show, step, thickness } from './logic.js';
 import { camFor, lens, scene } from './draw.js';
 import { hush, peel, sfx, sound } from './sound.js';
 
@@ -11,7 +11,7 @@ const keep = (k, v) => { try { localStorage.setItem(`${SLUG}:${k}`, JSON.stringi
 const num = (v) => (Number.isFinite(v) && v > 0 ? v : 0);
 let best = num(read('best', 0));
 let tries = num(read('tries', 0));
-let st = null, hold = false, started = false, cam = -0.5, look = 90, drop = 0, tornAt = 0, seen = null, said = 0, flagAt = 0, shown = '';
+let st = null, hold = false, started = false, cam = -0.5, look = 90, drop = 0, tornAt = 0, seen = null, said = 0, flagAt = 0, shown = '', pulled = '', soon = false, heldAt = 0;
 let clock = 0, last = 0;
 
 const view = $('view');
@@ -37,6 +37,7 @@ function picks() {
 
 function start() {
   // 1本めは、でこぼこの少ない大根。あとは毎回ちがう
+  pulled = '';
   st = begin(tries ? (tries * 7919 + 13) % 99991 : 5, tries ? 2.9 : 1.7);
   flagAt = best;
   hold = started = false;
@@ -68,7 +69,7 @@ function press() {
   if (!st || st.done || hold) return;
   sfx.wake();
   if (st.torn) {
-    if (clock - tornAt < 0.22) return;
+    if (clock - tornAt < 0.22) { soon = true; return; }
     mend(st);
     drop = 0;
     sfx.pick();
@@ -77,7 +78,8 @@ function press() {
   started = true;
   hold = true;
 }
-const release = () => { hold = false; };
+/** 指をはなす */
+const release = () => { hold = false; soon = false; };
 
 function finish() {
   tries++;
@@ -96,22 +98,26 @@ function finish() {
   toNext(m);
   const n = bowls(m);
   const thick = thickness(st);
-  $('endKind').textContent = m >= GOAL ? '向かいの鍋にとどきました' : st.done === 'core' ? '芯までむききりました' : 'つまようじがなくなりました';
+  $('endKind').textContent = m >= GOAL ? '向かいの鍋にとどきました' : st.done === 'core' ? '芯までむききりました' : `${torn(st.torn?.who)}切れました`;
   $('endTitle').textContent = `${show(m)} m`;
   $('endLine').innerHTML = `${place.m ? `${place.name}まで。<br>` : ''}${n ? `向かいの3人が、おかわり${n}杯。` : place.say}`;
   const next = nextPlace(m);
-  $('endNote').innerHTML = `平均の厚さ ${thick.toFixed(1)}mm。${dish(thick)}<br>${more && !first && m - flagAt >= 0.01 ? `これまでより ${show(m - flagAt)}m 長い。` : next ? `${next.name}まで、あと ${far(next)}m。` : ''}`;
+  $('endNote').innerHTML = `平均の厚さ ${thick.toFixed(1)}mm。${dish(thick)}<br>${more && !first && m - flagAt >= 0.01 ? `これまでより ${show(m - flagAt)}m 長い。` : !more && best - m >= 0.01 ? `いちばんは ${show(best)}m。` : next ? `${next.name}まで、あと ${far(next)}m。` : ''}`;
   $('live').textContent = `${show(m)}メートル。${place.name}まで。`;
   setTimeout(() => { if (st?.done) { say(''); $('end').hidden = false; $('again').focus({ preventScroll: true }); } }, 700);
   const text = `大根、向かいの鍋まで\n大根1本を${thick.toFixed(1)}mmの厚さにむいて ${show(m)}m。\n${place.m ? `${place.name}にとどいた。` : ''}${n ? `向かいの家が、おかわり${n}杯` : place.say}`;
   try { if (parent !== window) parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin); } catch { /* なし */ }
 }
 
+/** 切れたわけ */
+const torn = (who) => (!who ? 'うすすぎて' : who === '風' ? '風にあおられて' : `${who}に引っぱられて`);
 function advance(dt) {
   if (!st || !started || st.done) { peel(0); return; }
-  if (st.torn) return;
-  const was = st.turns;
+  if (st.torn) { if (soon && clock - tornAt >= 0.22) { soon = false; press(); } return; }
+  const was = st.turns, wasTug = st.tug > 0, wasHeld = st.held;
   for (let left = dt; left > 0 && !st.torn && !st.done; left -= 1 / 120) step(st, Math.min(left, 1 / 120), hold);
+  if (st.tug > 0 && !wasTug) { sfx.tug(); navigator.vibrate?.(18); }
+  if (st.held > wasHeld && !st.torn) sfx.pick();
   const m = metres(st);
   peel(st.torn || st.done ? 0 : st.now);
   if (st.torn) {
@@ -119,7 +125,7 @@ function advance(dt) {
     sfx.tear();
     picks();
     navigator.vibrate?.(30);
-    if (!st.done) say(`うすすぎて切れた。<br>押すと、つまようじでつなぐ。`);
+    if (!st.done) say(`${torn(st.torn.who)}切れた。<br>押すと、つまようじでつなぐ。`);
     hold = false;
   }
   if (st.done) { if (st.done === 'core') sfx.done(); finish(); return; }
@@ -130,6 +136,12 @@ function advance(dt) {
   if (p !== seen) {
     seen = p;
     if (p.m >= GOAL) { sfx.goal(); said = clock; say('向かいの鍋に入った！'); } else sfx.place();
+  }
+  // はじめの1本は、だれかが手をのばすたびに、こらえ方を言う。ほかの言葉より先
+  if (tries < 1 && p.m < GOAL) {
+    const who = st.tug > 0 ? st.who : reach(st) > 0 ? st.pulls[st.next].who : '';
+    if (who) { if (!pulled) heldAt = st.held; pulled = who; say(who === '風' ? '風がくる。<br>あおられたら、押してこらえる。' : `${who}がつかむ。<br>引っぱられたら、押してこらえる。`); return; }
+    if (pulled) { const kept = st.held > heldAt; pulled = ''; said = clock - 2; say(kept ? 'こらえた！' : ''); }
   }
   // 教えるのは、要るときに1行ずつ
   if (tries < 2 && p.m < GOAL) {
@@ -197,7 +209,7 @@ function tell() {
 function help(open) {
   $('sheet').hidden = !open;
   if (!open) return $('goHelp').focus();
-  $('card').innerHTML = '<h2 id="cardTitle">遊び方</h2><p>画面のどこでも、押すと刃が深く入り、はなすと浮く。</p><p>うすくむくほど帯は長くなる。うすすぎると切れて、つまようじを1本使う。</p><p>大根は回っている。1周すると、さっき自分でむいた形がもどってくる。</p><button class="btn main" id="shut">とじる</button>';
+  $('card').innerHTML = '<h2 id="cardTitle">遊び方</h2><p>画面のどこでも、押すと刃が深く入り、はなすと浮く。</p><p>うすくむくほど帯は長くなる。うすすぎると切れて、つまようじを1本使う。</p><p>とどいた先で、弟やねこが帯をつかむ。引っぱられたら、押してこらえる。</p><p>大根は回っている。1周すると、さっき自分でむいた形がもどってくる。</p><button class="btn main" id="shut">とじる</button>';
   $('shut').onclick = () => help(false);
   $('shut').focus();
 }

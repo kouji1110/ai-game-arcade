@@ -56,6 +56,7 @@ export const sfx = {
   place: () => (tone(620, 590, 0.09, 0.22, 'triangle'), tone(930, 900, 0.14, 0.14, 'triangle', 0.06)),
   turn: () => tone(300, 290, 0.06, 0.16, 'triangle'),
   tear: () => (tone(1900, 240, 0.07, 0.3, 'square'), tone(150, 70, 0.22, 0.4, 'sine', 0.03)),
+  tug: () => (tone(210, 390, 0.3, 0.3, 'triangle'), tone(95, 120, 0.3, 0.3, 'sine')),
   pick: () => tone(1250, 1180, 0.04, 0.22, 'triangle'),
   goal: () => [392, 523, 659, 784].forEach((f, i) => tone(f, f, 0.34, 0.16, 'triangle', i * 0.09)),
   done: () => tone(170, 110, 0.3, 0.32, 'triangle'),

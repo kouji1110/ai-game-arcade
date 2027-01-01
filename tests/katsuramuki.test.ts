@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CORE, GOAL, GUARD, HELD, N, PLACES, START, begin, bowls, mend, metres, nextPlace, placeAt, skinAt, step, thickness } from '../public/play/katsuramuki/logic.js';
+import { CORE, GOAL, GUARD, HELD, N, LIFT, PLACES, START, TUG, begin, bowls, mend, metres, reach, nextPlace, placeAt, skinAt, step, thickness } from '../public/play/katsuramuki/logic.js';
 
 /** A steady hand that wants `want` mm. */
 function peel(seed: number, want: number) {
@@ -46,6 +46,21 @@ describe('大根、向かいの鍋まで', () => {
     expect(st.mm).toBeGreaterThanOrEqual(GUARD);
     for (let i = 0; i < 2; i++) { expect(st.done).toBeNull(); const was = st.mm; mend(st); while (!st.torn) step(st, 1 / 120, false); expect(st.mm - was).toBeGreaterThanOrEqual(HELD); }
     expect(st.done).toBe('torn');
+  });
+  it('whoever holds the band is seen before pulling, lifts the knife, and only pressing keeps it from tearing', () => {
+    const upTo = () => {
+      const st: any = begin(5);
+      while (st.mm < 2235) { step(st, 1 / 120, st.knife + st.v * 0.1 > skinAt(st, st.at + 6) - 3); if (st.torn) mend(st); }
+      return st;
+    };
+    const a = upTo(), b = upTo();
+    expect(reach(a)).toBeGreaterThan(0.9);
+    expect(a.pulls[a.next].who).toBe('弟');
+    for (let i = 0; i < 70; i++) { step(a, 1 / 120, i % 2 === 0); step(b, 1 / 120, i % 5 !== 0); }
+    expect(a.torn?.who).toBe('弟');
+    expect(b.torn).toBeNull();
+    expect(b.held).toBe(1);
+    expect(LIFT * TUG).toBeGreaterThan(4);
   });
   it('knows where the band has come to', () => {
     expect(PLACES.map((p) => p.m)).toEqual([...PLACES.map((p) => p.m)].sort((a, b) => a - b));

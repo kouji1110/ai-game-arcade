@@ -5,6 +5,9 @@
  *   むけた厚さ = skin[いまの角度] - knife。むいたあとの skin は、刃の通った所になる。
  * だから、1周すると、さっき自分がつけたでこぼこが、そのままもどってくる。このゲームの決まりは、これだけ。
  * 帯の長さは、本当に「むいた面積 ÷ 厚さ」になる。うすくむくほど長い。
+ *
+ * もう1つ。帯がとどいた先で、弟やねこが引っぱる（PULLS）。引っぱられているあいだ、刃は上へ持っていかれる。
+ * 押してこらえる。こらえそこねたあとは、1周して、でこぼことしてもどってくる。
  */
 export const N = 720;
 export const START = 92; // はじめの半径
@@ -17,7 +20,25 @@ export const HELD = 300; // つないだあと30cmは、つまようじが支え
 export const speedAt = (metres) => 165 + 75 * Math.min(1, metres / 16);
 const TOP = 20; // 刃の上がり下がりの速さ（mm/秒）
 const DEEP = 17; // 刃は、これより深くは入らない。押しっぱなしだと1.4mでおしまい
-const LAG = 0.11; // 押してから、その速さになるまで（秒）
+const LAG = 0.1; // 押してから、その速さになるまで（秒）
+
+/** 帯を引っぱるもの。at はとどいてから引っぱるまでの間をふくむ場所（m） */
+export const WARN = 0.24; // 手がのびはじめてから、引っぱるまで（帯の長さ、m。1秒と少し）
+export const TUG = 0.42; // 引っぱっている時間（秒）
+export const LIFT = 15; // そのあいだ、刃が上へ持っていかれる速さ（mm/秒）
+export const PULLS = [
+  { who: '弟', at: [2.24] },
+  { who: 'ねこ', at: [3.19, 3.75] },
+  { who: '父', at: [4.94, 5.42] },
+  { who: 'おばあちゃん', at: [6.84, 7.3] },
+  { who: '風', at: [8.24, 8.8, 9.4] },
+  { who: '向かいの家', at: Array.from({ length: 24 }, (_, i) => 10.3 + i * 0.5) },
+];
+/** 2回めからの場所は、大根ごとに少しちがう */
+export function pulls(seed) {
+  const rnd = rng(seed + 77);
+  return PULLS.flatMap(({ who, at }) => at.map((m, i) => ({ who, at: (i ? m + (rnd() - 0.5) * 0.2 : m) * 1000 })));
+}
 
 export function rng(seed) {
   let a = (seed * 48271 + 11) % 2147483647 || 1;
@@ -45,7 +66,7 @@ export function begin(seed, rough) {
   const skin = daikon(seed, rough);
   const top = skin[0];
   slope(skin, N - 1);
-  return { skin, at: 0, knife: top - BITE, v: 0, mm: 0, area: 0, time: 0, turns: 0, picks: PICKS, torn: null, tears: [], safe: GUARD, thin: 99, done: null, mean: avg(skin) };
+  return { skin, at: 0, knife: top - BITE, v: 0, mm: 0, area: 0, time: 0, turns: 0, picks: PICKS, torn: null, tears: [], safe: GUARD, thin: 99, done: null, pulls: pulls(seed), next: 0, tug: 0, who: null, held: 0, marks: [], lately: BITE, mean: avg(skin) };
 }
 const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length;
 export const skinAt = (st, at) => {
@@ -53,14 +74,22 @@ export const skinAt = (st, at) => {
   const i = Math.floor(x);
   return st.skin[i] + (st.skin[(i + 1) % N] - st.skin[i]) * (x - i);
 };
+/** つぎに引っぱる手が、どこまで来ているか。0 はまだ、1 でつかむ */
+export const reach = (st) => { const p = st.pulls[st.next]; return p ? Math.max(0, 1 - (p.at - st.mm) / (WARN * 1000)) : 0; };
 export const metres = (st) => st.mm / 1000;
 export const thickness = (st) => (st.mm ? st.area / st.mm : 0);
+
+/** いまの厚さのままむいたら、ぜんぶで何mになるか。のこりの面積 ÷ 厚さ */
+export const hope = (st) => metres(st) + Math.max(0, (Math.PI * (st.mean ** 2 - CORE ** 2)) / Math.max(TEAR, st.lately)) / 1000;
 
 /** dt 秒すすめる（dt は 1/60 くらいまで）。torn のあいだは止まっていて、mend で続く */
 export function step(st, dt, hold) {
   if (st.done || st.torn) return st;
   st.v += ((hold ? -TOP : TOP) - st.v) * Math.min(1, dt / LAG);
-  st.knife += st.v * dt;
+  if (st.tug <= 0 && st.mm >= (st.pulls[st.next]?.at ?? Infinity)) { st.tug = TUG; st.who = st.pulls[st.next++].who; st.marks = [...st.marks.slice(-2), { at: st.at, turns: st.turns, who: st.who }]; }
+  const lift = st.tug > 0 ? LIFT * Math.sin((1 - st.tug / TUG) * Math.PI) : 0; // じわっと来て、ふっとゆるむ
+  if (st.tug > 0) { st.tug -= dt; if (st.tug <= 0) st.held++; }
+  st.knife += (st.v + lift) * dt;
   const go = speedAt(metres(st)) * dt;
   const turn = (go / (2 * Math.PI * st.mean)) * N;
   const from = st.at;
@@ -78,7 +107,8 @@ export function step(st, dt, hold) {
   if (t < TEAR) {
     const at = metres(st);
     st.tears.push(at);
-    st.torn = { at };
+    st.torn = { at, who: st.tug > 0 ? st.who : null };
+    st.tug = 0;
     if (st.picks > 0) st.picks--;
     else st.done = 'torn';
     return st;
@@ -95,6 +125,7 @@ export function step(st, dt, hold) {
   st.turns += turn / N;
   st.at = to % N;
   st.now = t;
+  st.lately += (t - st.lately) * Math.min(1, dt / 0.7);
   st.thin = Math.min(st.thin, t);
   st.mm += go;
   st.area += go * t;
@@ -137,8 +168,9 @@ export const bowls = (m) => Math.max(0, Math.floor((m - GOAL) / 0.5 + 1e-9));
 export function dish(mm) {
   if (mm >= 5.6) return 'おでんにするなら、ちょうどいい厚さ。';
   if (mm >= 4.2) return 'みそ汁の具くらいの厚さ。';
-  if (mm >= 3) return 'サラダくらいの厚さ。';
-  if (mm >= 2.2) return '新聞の見出しが、透けて読めます。';
-  return '新聞の小さい字まで、透けて読めます。';
+  if (mm >= 3.3) return 'サラダくらいの厚さ。';
+  if (mm >= 2.8) return '向こうの明かりが透けます。';
+  if (mm >= 2.2) return '新聞の見出しが透けます。';
+  return '新聞の小さい字まで透けます。';
 }
 export const show = (m) => (Math.floor(m * 100 + 1e-6) / 100).toFixed(2);

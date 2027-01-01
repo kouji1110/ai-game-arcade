@@ -1,6 +1,7 @@
 ---
 /** 「木戸さんの席」: what was said at each meeting, and the seating plan drawn anew. Whoever changes places walks there when the plan comes into the window. */
 import { isPhoto, moveText, parseSeats, planOf } from '../lib/seats';
+import { photoOf } from '../lib/seats-photo';
 
 const { body } = Astro.props as { body: string };
 const drafts = parseSeats(body);
@@ -24,6 +25,11 @@ const drafts = parseSeats(body);
         <figcaption>{isPhoto(d) ? <span><b>{d.moves.length}人</b>出口のわき</span> : d.moves.map((m) => <span><b>{d.names.get(m.who)}</b>{moveText(m)}</span>)}</figcaption>
       </figure>
     </section>
+  ))}
+  {drafts.filter(isPhoto).map((d) => (
+    <div class="sk-photo">
+      <svg viewBox="0 0 720 500" role="img" aria-label="出口のわきに集まった33人の写真。うしろの列で新郎がから揚げの皿を持っている。木戸さんはいない"><Fragment set:html={photoOf(d)} /></svg>
+    </div>
   ))}
   <p class="sk-end">おわり</p>
 </div>
@@ -91,6 +97,8 @@ const drafts = parseSeats(body);
   .is-moved { transition: transform 1.5s 0.35s ease-in-out; }
   .is-before .is-moved { transform: translate(var(--dx), var(--dy)); transition: none; }
   .is-before .sk-pen { stroke-dashoffset: 1; transition: none; }
+  .sk-photo { max-width: 880px; margin: 24px auto 64px; padding: 0 12px; }
+  .sk-photo svg { display: block; width: 100%; border: clamp(8px, 1.6vw, 16px) solid #fff; border-radius: 3px; rotate: -1.2deg; }
   .sk-end { text-align: center; font: 800 var(--fs-md)/1 var(--display); }
 
   @media (min-width: 900px) {

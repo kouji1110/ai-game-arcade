@@ -152,6 +152,7 @@
   font-size: var(--fs-2xs);
   font-weight: 700;
   line-height: 1;
+  white-space: nowrap;
   pointer-events: none;
 }
 .sn-now::after {

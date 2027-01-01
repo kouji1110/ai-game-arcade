@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { LOOKS, photoOf, places } from '../src/lib/seats-photo';
 import { START, parseSeats, placeOf, planOf, seatsText } from '../src/lib/seats';
 
 const drafts = parseSeats(readFileSync('src/content/stories/kido-san-no-seki.md', 'utf8').replace(/^---\n[\s\S]*?\n---\n/, ''));
@@ -29,6 +30,17 @@ describe('木戸さんの席', () => {
       const at = [...d.seats.values()].map(placeOf);
       at.forEach((a, i) => at.slice(i + 1).forEach((b) => expect(Math.abs(a.x - b.x) >= 54 || Math.abs(a.y - b.y) >= 25, d.no).toBe(true)));
     }
+  });
+  it('has the same 33 in the photograph, each with a face that can be seen, and not the one who took it', () => {
+    const last = drafts.at(-1)!;
+    const at = places(last);
+    expect(at.map((p) => p.who).sort()).toEqual([...last.seats.keys()].filter((w) => w !== '木戸').sort());
+    expect(Object.keys(LOOKS)).toHaveLength(33);
+    const svg = photoOf(last);
+    expect(svg).not.toMatch(/NaN|undefined/);
+    expect(svg.match(/data-who/g)).toHaveLength(33);
+    for (const p of at) expect(p.x > 20 && p.x < 700, p.who).toBe(true);
+    at.forEach((a, i) => at.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.who} ${b.who}`).toBeGreaterThan(36)));
   });
   it('lets him want one place only, and say why with his last words', () => {
     const said = drafts.flatMap((d) => d.said).filter((x) => x.who === '木戸').map((x) => x.text);

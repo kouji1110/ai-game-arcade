@@ -1,5 +1,5 @@
 /* 絵はぜんぶキャンバス。上半分は家の断面（帯が進む）、下半分は刃先の大写し（ここを見て、むく）。 */
-import { CORE, GOAL, N, START, bowls, metres, show, skinAt } from './logic.js';
+import { CORE, GOAL, N, START, bowls, hope, metres, reach, show, skinAt } from './logic.js';
 
 const M = 300; // 1m が何目もりか（場面の高さは 360）
 const H = 360;
@@ -222,6 +222,8 @@ const THINGS = [
   }],
 ];
 
+const WHOSE = { 2: '弟', 2.95: 'ねこ', 4.7: '父', 6.6: 'おばあちゃん' };
+
 /** 場面。x,y,w,h は画面の中の場所 */
 export function scene(g, w, h, t, st, cam, o = {}) {
   const k = h / H;
@@ -241,7 +243,9 @@ export function scene(g, w, h, t, st, cam, o = {}) {
     const x = at * M;
     if (x + wide * M < x0 || x - wide * M > x1) continue;
     g.save();
-    g.translate(x, 0);
+    // 引っぱる人は、手がのびるあいだ前へ、引っぱるときは後ろへ
+    const pull = WHOSE[at] && st.pulls ? (st.tug > 0 && st.who === WHOSE[at] ? 9 + Math.sin(t * 50) * 2 : st.pulls[st.next]?.who === WHOSE[at] ? -7 * reach(st) : 0) : 0;
+    g.translate(x + pull, 0);
     draw(g, t, m >= (at > 10 ? GOAL : at) && m > 0, st, m);
     g.restore();
   }
@@ -277,6 +281,38 @@ function band(g, m, st, drop, x0, x1, t) {
   g.restore();
 }
 
+/** 帯をつかむ手。(0,0) がつかむ所で、上からのびてくる */
+const SLEEVE = { 弟: ['#e07f35', '#f2c9a4', 0.85], 父: ['#6d7f4b', '#e6b18c', 1.12], おばあちゃん: ['#8a6aa0', '#ecc4a4', 0.95] };
+function hand(g, who, t, tug) {
+  if (who === '風') {
+    for (let i = 0; i < 5; i++) { const y = -96 + i * 27, x = ((t * 420 + i * 71) % 260) - 130; line(g, [[x - 46, y + 8], [x, y], [x + 40, y - 9]], 4, 'rgba(255,255,255,.75)'); dot(g, x + 60, y + 14, 4, 4, '#fff'); }
+    return;
+  }
+  if (who === '向かいの家') {
+    line(g, [[-14, 5], [46, -190]], 8, C.red);
+    line(g, [[16, 9], [72, -186]], 8, '#b93422');
+    return;
+  }
+  if (who === 'ねこ') {
+    line(g, [[0, -8], [26, -210]], 40, '#39332f');
+    dot(g, 0, -4, 27, 23, '#39332f');
+    for (const x of [-15, 0, 15]) dot(g, x, 12, 9, 9, '#39332f');
+    if (tug) for (const x of [-15, 0, 15]) line(g, [[x, 18], [x - 2, 27]], 3, C.white);
+    return;
+  }
+  const [cloth, skin, s] = SLEEVE[who];
+  g.save();
+  g.scale(s, s);
+  line(g, [[12, -62], [34, -230]], 46, cloth);
+  line(g, [[2, -14], [10, -48]], 25, skin);
+  box(g, -24, -24, 46, 32, 13, skin);
+  for (const y of [-15, -5, 5]) line(g, [[-20, y], [4, y + 2]], 10, skin);
+  for (const y of [-10, 0]) line(g, [[-22, y], [2, y + 2]], 2, 'rgba(120,60,30,.55)');
+  g.restore();
+}
+/** 3次の曲線の上の点 */
+const on3 = (q, u) => [0, 1].map((k) => (1 - u) ** 3 * q[0][k] + 3 * (1 - u) ** 2 * u * q[1][k] + 3 * (1 - u) * u * u * q[2][k] + u ** 3 * q[3][k]);
+
 /** 刃先の大写し */
 export function lens(g, w, h, t, st, look) {
   g.save();
@@ -300,6 +336,21 @@ export function lens(g, w, h, t, st, look) {
   body(0, '#c8d09c');
   body(3.5, C.body);
   body(26, C.white);
+  // 1周前に引っぱられた跡が、だれのだったか
+  g.font = '800 15px sans-serif';
+  g.textAlign = 'center';
+  for (const k of st.marks ?? []) {
+    const gone = st.turns - k.turns;
+    const x = kx + (1 - gone) * N / perPx;
+    if (gone < 0.15 || x < kx + 30 || x > w + 40) continue;
+    const y = Y(skinAt(st, st.at + (x - kx) * perPx)) - 22;
+    const label = k.who === '風' ? '風の跡' : `${k.who}の跡`;
+    const wide = g.measureText(label).width + 16;
+    box(g, x - wide / 2, y - 17, wide, 24, 4, C.ink);
+    shape(g, `M${x - 6} ${y + 6}h12l-6 9Z`, C.ink);
+    g.fillStyle = C.white;
+    g.fillText(label, x, y);
+  }
   // 身のすじ。むく速さで流れる
   g.strokeStyle = 'rgba(190,190,140,.4)';
   g.lineWidth = 2;
@@ -316,11 +367,21 @@ export function lens(g, w, h, t, st, look) {
   // むけた帯: 刃の上から左上へ
   if (!st.torn) {
     const e = [kx - 30, ky - pxT / 2 - 8];
-    const q = [[kx + 3, ky - pxT / 2], e, [kx - 104, ky - 66], [kx - 130, -40]];
+    const tug = st.tug > 0;
+    const shake = tug ? Math.sin(t * 60) * 2.5 : 0;
+    const q = tug ? [[kx + 3, ky - pxT / 2], [kx - 22, ky - 30], [kx - 46 + shake, ky - 74], [kx - 62 + shake, -40]] : [[kx + 3, ky - pxT / 2], e, [kx - 104, ky - 66], [kx - 130, -40]];
     const ribbon = (wd, c) => { g.strokeStyle = c; g.lineWidth = wd; g.lineCap = 'butt'; g.beginPath(); g.moveTo(...q[0]); g.bezierCurveTo(...q[1], ...q[2], ...q[3]); g.stroke(); };
     const clear = Math.max(0, Math.min(1, (4.5 - (st.now ?? 4)) / 3.5));
     ribbon(pxT + 4, (st.now ?? 4) < 1.3 ? C.red : 'rgba(200,208,156,.9)');
     ribbon(pxT, `rgba(247,244,230,${1 - clear * 0.42})`);
+    const r = tug ? 1 : reach(st);
+    if (r > 0) {
+      const [x, y] = on3(q, 0.55);
+      g.save();
+      g.translate(x, y - (tug ? 8 : 0) - (1 - r) * (y + 40));
+      hand(g, tug ? st.who : st.pulls[st.next].who, t, tug);
+      g.restore();
+    }
   } else {
     // 切れたはし
     g.strokeStyle = C.white;
@@ -354,6 +415,21 @@ export function lens(g, w, h, t, st, look) {
     g.textAlign = 'left';
     g.fillStyle = risky ? '#ffb4a6' : C.white;
     g.fillText(`${st.now.toFixed(1)}mm`, kx + 16, Math.min(ky, Y(skinAt(st, st.at + 1))) - 46);
+  }
+  // のこりの大根と、いまのうすさでむききったときの長さ
+  if (st.mm > 300) {
+    const R = Math.min(34, h * 0.1), x = w - R - 18, y = R + 16;
+    dot(g, x, y, R, R, C.leaf2);
+    dot(g, x, y, R * (st.mean / START), R * (st.mean / START), C.white);
+    dot(g, x, y, R * (CORE / START), R * (CORE / START), C.shade);
+    const far = hope(st);
+    g.textAlign = 'right';
+    g.fillStyle = C.white;
+    g.font = '700 14px sans-serif';
+    g.fillText('このうすさなら', x - R - 10, y - 6);
+    g.font = '800 24px sans-serif';
+    g.fillStyle = far >= GOAL ? '#ffe08a' : C.white;
+    g.fillText(`${Math.min(30, far).toFixed(1)}m`, x - R - 10, y + 20);
   }
   g.restore();
 }
