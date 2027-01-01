@@ -57,6 +57,19 @@ describe('降りる駅だけ知っている', () => {
     expect(points(s)).toBe(5);
     expect(STOPS[s.sat]).toBe('学園');
   });
+  it('leaves the first guess to the player: one pupil at the school, one working coat at the factory, and a wrong guess loses only that station', () => {
+    const monday = WEEK[0]!;
+    expect(monday.seats.filter((p) => p.to === 2).map((p) => p.id)).toEqual(['gaku']);
+    expect(monday.seats.filter((p) => p.to === 3).map((p) => p.id)).toEqual(['kouba']);
+    const s = begin(monday);
+    run(s, LEG + HALT + 2.2);
+    expect(go(s, 4)).toBe(true); // ちがう人
+    run(s, LEG + HALT - 2.2 + 1);
+    expect(s.sat).toBe(0);
+    expect(go(s, 1)).toBe(true);
+    run(s, LEG + 2);
+    expect(s.sat).toBe(3);
+  });
   it('nobody takes a strap that is held, and a fidget is not a farewell', () => {
     const s = begin(WEEK[1]!);
     expect(taken(s, 4)).toBe(true);

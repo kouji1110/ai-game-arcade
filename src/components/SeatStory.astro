@@ -1,10 +1,17 @@
 ---
 /** 「木戸さんの席」: what was said at each meeting, and the seating plan drawn anew. Whoever changes places walks there when the plan comes into the window. */
-import { isPhoto, moveText, parseSeats, planOf } from '../lib/seats';
+import { emptyPlan, guestName, isPhoto, journeyOf, journeyPlan, journeyText, moveText, parseSeats, planOf } from '../lib/seats';
 import { photoOf } from '../lib/seats-photo';
 
 const { body } = Astro.props as { body: string };
 const drafts = parseSeats(body);
+const last = drafts.at(-1)!;
+/** Each guest's year, for whoever presses somebody in the photograph; the one who took it has one too. */
+const years = Object.fromEntries([...last.seats.keys()].map((who) => {
+  const stops = journeyOf(drafts, who);
+  const name = guestName(last, who);
+  return [who, { name, text: journeyText(stops), plan: journeyPlan(stops, last.names.get(who)!) }];
+}));
 ---
 
 <div class="seats">
@@ -28,7 +35,16 @@ const drafts = parseSeats(body);
   ))}
   {drafts.filter(isPhoto).map((d) => (
     <div class="sk-photo">
-      <svg viewBox="0 0 720 500" role="img" aria-label="出口のわきに集まった33人の写真。うしろの列で新郎がから揚げの皿を持っている。木戸さんはいない"><Fragment set:html={photoOf(d)} /></svg>
+      <svg viewBox="0 0 720 500" role="img" aria-label="出口のわきに集まった33人の写真。うしろの列で新郎がから揚げの皿を持っている。木戸さんはいない" data-seat-photo><Fragment set:html={photoOf(d)} /></svg>
+      <div class="sk-year" data-seat-year hidden>
+        <p class="sk-ask" data-seat-ask>写真の人を押すと、来た席が見えます。</p>
+        <div data-seat-of hidden>
+          <p class="sk-who" aria-live="polite"><b data-seat-name></b><span data-seat-text></span></p>
+          <svg viewBox="-10 0 380 482" aria-hidden="true"><Fragment set:html={emptyPlan(drafts.at(-2)!)} /><g data-seat-line></g></svg>
+        </div>
+        <button class="sk-taker" type="button" data-seat-taker>写真をとった人</button>
+      </div>
+      <script type="application/json" data-seat-years set:html={JSON.stringify(years).replaceAll('<', '\\u003c')}></script>
     </div>
   ))}
   <p class="sk-end">おわり</p>
@@ -36,6 +52,65 @@ const drafts = parseSeats(body);
 
 <script>
   import { onPage } from '../lib/page-life';
+  onPage('seat-photo', (signal) => {
+    const photo = document.querySelector<SVGSVGElement>('[data-seat-photo]');
+    const data = document.querySelector('[data-seat-years]');
+    const part = <T extends Element = HTMLElement>(name: string) => document.querySelector<T>(`[data-seat-${name}]`)!;
+    if (!photo || !data) return;
+    const years = JSON.parse(data.textContent!) as Record<string, { name: string; text: string; plan: string }>;
+    const people = [...photo.querySelectorAll<SVGGElement>('[data-who]')];
+    const taker = part('taker');
+    const show = (who: string) => {
+      const y = years[who];
+      if (!y) return;
+      for (const p of people) p.classList.toggle('is-on', p.dataset.who === who);
+      const own = who === '木戸';
+      // From behind the camera all of them are in the light.
+      photo.classList.toggle('is-asked', !own);
+      taker.hidden = own;
+      part('ask').hidden = true;
+      part('of').hidden = false;
+      part('name').textContent = y.name;
+      part('text').replaceChildren(...y.text.split(/(?<=→ )/).map((t) => Object.assign(document.createElement('i'), { textContent: t })));
+      const line = part<SVGGElement>('line');
+      line.innerHTML = y.plan;
+      const pens = [...line.querySelectorAll<SVGPathElement>('.sk-pen')];
+      pens.forEach((p, i) => p.style.setProperty('--i', String(i)));
+      // On a phone the plan opens below the window: photograph and plan are brought into it together.
+      const over = part('of').getBoundingClientRect().bottom - innerHeight;
+      const room = photo.getBoundingClientRect().top - 12;
+      if (over > 0 && room > 0) scrollBy({ top: Math.min(over + 12, room), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+    /** A head is small on a phone: the nearest head counts, not what lies under the finger. */
+    const nearest = (x: number, y: number) => people
+      .map((p) => { const b = p.getBoundingClientRect(); return { p, d: Math.hypot(b.left + b.width / 2 - x, (b.top + b.width * 0.35 - y) * 0.8) }; })
+      .sort((a, b) => a.d - b.d)[0]!.p;
+    photo.addEventListener('click', (e) => {
+      const on = e.detail ? nearest(e.clientX, e.clientY) : (e.target as Element).closest<SVGGElement>('[data-who]');
+      if (on) { on.focus({ preventScroll: true }); show(on.dataset.who!); }
+    }, { signal });
+    photo.setAttribute('role', 'group');
+    // One stop for the Tab key; the arrows go from guest to guest.
+    people.forEach((p, i) => {
+      p.setAttribute('role', 'button');
+      p.setAttribute('aria-label', years[p.dataset.who!]!.name);
+      p.setAttribute('tabindex', i ? '-1' : '0');
+    });
+    photo.addEventListener('keydown', (e) => {
+      const i = people.indexOf(document.activeElement as unknown as SVGGElement);
+      if (i < 0) return;
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      const to = step ? people[(i + step + people.length) % people.length]! : e.key === 'Enter' || e.key === ' ' ? people[i]! : null;
+      if (!to) return;
+      e.preventDefault();
+      for (const p of people) p.setAttribute('tabindex', p === to ? '0' : '-1');
+      to.focus({ preventScroll: true });
+      show(to.dataset.who!);
+    }, { signal });
+    taker.addEventListener('click', () => show('木戸'), { signal });
+    photo.classList.add('is-ready');
+    part('year').hidden = false;
+  });
   onPage('seat-story', (signal) => {
     const plans = [...document.querySelectorAll<SVGElement>('[data-seat-plan]')];
     if (!plans.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -99,10 +174,32 @@ const drafts = parseSeats(body);
   .is-before .sk-pen { stroke-dashoffset: 1; transition: none; }
   .sk-photo { max-width: 880px; margin: 24px auto 64px; padding: 0 12px; }
   .sk-photo svg { display: block; width: 100%; border: clamp(8px, 1.6vw, 16px) solid #fff; border-radius: 3px; rotate: -1.2deg; }
+  .sk-photo svg.is-ready { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .sk-photo [data-who] { outline: none; }
+  .is-asked [data-who]:not(.is-on) .sk-guest { filter: brightness(0.62) saturate(0.55); }
+  .sk-photo [data-who]:focus-visible .sk-guest { stroke: #ffe23d; stroke-width: 3; }
+  .sk-year { margin-top: 26px; text-align: center; }
+  .sk-who { display: grid; gap: 4px; justify-items: center; }
+  .sk-who b { font: 800 var(--fs-xl)/1.2 var(--display); }
+  .sk-who i { display: inline-block; white-space: pre; font-style: normal; }
+  .sk-who span { line-height: 1.6; text-wrap: balance; }
+  .sk-year svg { width: min(100%, 300px); margin: 14px auto 0; border: 0; rotate: none; background: #fff; border-radius: 4px; padding: 8px; }
+  .sk-year text { text-anchor: middle; fill: var(--sk-ink); font: 700 13px/1 var(--display); }
+  .sk-year .sk-word { font-size: 12px; }
+  .sk-year .sk-free rect { stroke: #c3cae6; }
+  .sk-was { fill: #fff; stroke: var(--sk-red); stroke-width: 3; }
+  .sk-taker { min-height: 48px; margin-top: 18px; padding: 0 22px; border: 2px solid #fff; border-radius: 4px; background: none; color: #fff; font: 700 var(--fs-md)/1 var(--sans); cursor: pointer; }
+  .sk-year [hidden], .sk-taker[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sk-year .sk-pen { animation: sk-draw 0.7s calc(var(--i, 0) * 0.55s) ease-in-out both; }
+    @keyframes sk-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  }
   .sk-end { text-align: center; font: 800 var(--fs-md)/1 var(--display); }
 
   @media (min-width: 900px) {
     .sk-draft { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; align-items: center; min-height: 88svh; }
+    .sk-photo:has(.is-ready) { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: center; max-width: 1120px; }
+    .sk-year { min-height: 560px; margin: 0; display: grid; align-content: center; justify-items: center; }
     .sk-sheet { justify-self: center; width: min(100%, 60svh + 60px); min-width: 400px; }
   }
 </style>

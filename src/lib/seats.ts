@@ -147,3 +147,43 @@ export function planOf(d: Draft): string {
   for (const m of d.moves) if (m.to === AWAY) { const { x, y } = placeOf(m.from); cards += card('sk-card is-gone', x, y, d.names.get(m.who)) + `<path class="sk-cross" d="M${x - 24} ${y - 9}L${x + 24} ${y + 9}M${x + 24} ${y - 9}L${x - 24} ${y + 9}"/>`; }
   return o + lines + cards;
 }
+
+/** Every chair somebody was given before the photograph, in order; a chair kept is told once. */
+export function journeyOf(drafts: readonly Draft[], who: string): string[] {
+  const first = drafts.flatMap((d) => d.moves).find((m) => m.who === who)?.from ?? '';
+  const all = [first, ...drafts.filter((d) => !isPhoto(d)).map((d) => d.seats.get(who) ?? '')];
+  return all.filter((at, i) => at !== '' && at !== all[i - 1]);
+}
+/** The same in words: tables, not chairs, so that somebody who only slid along stays where he was. */
+export const journeyText = (stops: readonly string[]): string => {
+  const at = stops.map(placeName);
+  const tables = at.filter((t, i) => t !== at[i - 1]);
+  return tables.length > 1 ? tables.join(' → ') : `ずっと${tables[0]}`;
+};
+/** The hall with nobody's name on the cards: the ground on which one guest's year is drawn. */
+export function emptyPlan(d: Draft): string {
+  let o = `<path class="sk-wall" d="M-6 474V8H366V474H40"/><path class="sk-door" d="M-6 474l28-28"/><rect class="sk-top" x="102" y="30" width="156" height="36" rx="3"/>`;
+  TABLES.forEach((t, i) => {
+    const [x, y] = [CX[i % 2]!, CY[Math.floor(i / 2)]!];
+    o += `<circle class="sk-table" cx="${x}" cy="${y}" r="${R}"/><text class="sk-word" x="${x}" y="${y - 2}">${t.slice(0, 2)}</text><text class="sk-word" x="${x}" y="${y + 13}">${t.slice(2)}</text>`;
+  });
+  for (const at of d.seats.values()) { const { x, y } = placeOf(at); o += card('sk-free', x, y); }
+  return o;
+}
+/** One guest's year over that ground: the red pen from chair to chair, and the card on the last of them. */
+export function journeyPlan(stops: readonly string[], name: string): string {
+  const at = stops.map(placeOf);
+  const last = at.at(-1)!;
+  let o = '';
+  at.slice(1).forEach((b, i) => {
+    const a = at[i]!;
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const bow = 14 + (i % 3) * 7;
+    o += `<path class="sk-pen" pathLength="1" d="M${a.x} ${a.y}Q${((a.x + b.x) / 2 + ((a.y - b.y) / len) * bow).toFixed(1)} ${((a.y + b.y) / 2 + ((b.x - a.x) / len) * bow).toFixed(1)} ${b.x} ${b.y}"/>`;
+  });
+  for (const p of at.slice(0, -1)) o += `<circle class="sk-was" cx="${p.x}" cy="${p.y}" r="6"/>`;
+  return o + card('sk-card is-moved', last.x, last.y, name);
+}
+/** Who it is, under the photograph: a card that only says 「父」 is not enough there. */
+export const guestName = (d: Draft, who: string): string =>
+  /^(父|母|祖母|姉)$/.test(who) ? `新郎の${who}` : who === '弟' ? '新婦の弟' : who.startsWith('新婦の') ? who : d.names.get(who) ?? who;

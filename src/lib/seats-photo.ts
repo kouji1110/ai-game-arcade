@@ -90,7 +90,7 @@ export function photoOf(last: Draft): string {
   places(last).forEach((p, i) => {
     const l = LOOKS[p.who];
     if (!l) throw new Error(`No face for ${p.who}`);
-    o += `<g data-who="${p.who}" transform="translate(${p.x.toFixed(1)} ${p.y}) scale(${p.size.toFixed(3)})">${person(l, i)}</g>`;
+    o += `<g data-who="${p.who}" transform="translate(${p.x.toFixed(1)} ${p.y}) scale(${p.size.toFixed(3)})"><g class="sk-guest">${person(l, i)}</g></g>`;
   });
   return o;
 }

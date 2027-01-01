@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LOOKS, photoOf, places } from '../src/lib/seats-photo';
-import { START, parseSeats, placeOf, planOf, seatsText } from '../src/lib/seats';
+import { START, guestName, journeyOf, journeyPlan, journeyText, parseSeats, placeOf, planOf, seatsText } from '../src/lib/seats';
 
 const drafts = parseSeats(readFileSync('src/content/stories/kido-san-no-seki.md', 'utf8').replace(/^---\n[\s\S]*?\n---\n/, ''));
 const groom = new Set(Object.entries(START).filter(([t]) => t.startsWith('新郎')).flatMap(([, who]) => who.filter(Boolean)));
@@ -41,6 +41,22 @@ describe('木戸さんの席', () => {
     expect(svg.match(/data-who/g)).toHaveLength(33);
     for (const p of at) expect(p.x > 20 && p.x < 700, p.who).toBe(true);
     at.forEach((a, i) => at.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.who} ${b.who}`).toBeGreaterThan(36)));
+  });
+  it('can tell for everybody in the photograph which chair they came from, and for him who took it', () => {
+    const last = drafts.at(-1)!;
+    const before = drafts.at(-2)!;
+    const names = [...last.seats.keys()].map((w) => guestName(last, w));
+    expect(new Set(names).size).toBe(34);
+    for (const who of last.seats.keys()) {
+      const stops = journeyOf(drafts, who);
+      expect(stops.at(-1), who).toBe(before.seats.get(who));
+      expect(journeyPlan(stops, who), who).not.toMatch(/NaN|undefined/);
+    }
+    // He goes to five tables, the front one last; the groom begins there and ends beside the door.
+    expect(journeyText(journeyOf(drafts, '木戸')).split(' → ')).toHaveLength(5);
+    expect(journeyText(journeyOf(drafts, '木戸'))).toMatch(/新郎の席$/);
+    expect(journeyText(journeyOf(drafts, '遠山'))).toMatch(/^新郎の席 .* 出口のわき$/);
+    expect(journeyText(journeyOf(drafts, '沢'))).toBe('ずっと新郎上司の席');
   });
   it('lets him want one place only, and say why with his last words', () => {
     const said = drafts.flatMap((d) => d.said).filter((x) => x.who === '木戸').map((x) => x.text);

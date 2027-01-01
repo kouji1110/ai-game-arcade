@@ -61,6 +61,7 @@ let look = null;
 let last = 0;
 let raf = 0;
 let first = 0; // はじめの日の、教える順番
+let idle = 0; // だれの前に立つか、考えている時間
 let finale = null;
 let held = false; // 紙が出ているあいだ、止まる
 let joint = 0;
@@ -284,8 +285,10 @@ function press(i) {
   if (finale) return finale.press(i);
   if (!s || s.over || s.sat || held) return;
   if (s.nap) return pressNap(i);
-  if (s.me.to === i) return;
-  if (!go(s, i)) {
+  const here = s.me.to === i;
+  if (here && first === 1) return;
+  if (here && first !== 2) return $('fast').onclick(); // もういる所をまた押したら、次の駅まで早送り
+  if (!here && !go(s, i)) {
     sfx.no();
     const b = $('spots').children[i];
     b.classList.remove('no');
@@ -294,11 +297,13 @@ function press(i) {
     return say('そこはもう人が立っている。');
   }
   sfx.step();
-  if (first === 1 && s.seats[i]?.id === 'gaku') first = 3;
   if (first === 2) {
+    // 当たりかどうかは、言わない。着けば分かる
     first = 3;
     FirstHand.hide();
-    say(`つぎは${STOPS[s.leg]}。`);
+    $('fast').hidden = false;
+    $('fast').classList.add('look');
+    say(`つぎは${STOPS[s.leg]}。\n右上の ≫ で、早く着く。`);
   }
   spots();
 }
@@ -330,6 +335,7 @@ function frame(now) {
 let fast = false;
 function hurry(on) {
   fast = on;
+  if (on) $('fast').classList.remove('look');
   $('fast').setAttribute('aria-pressed', String(on));
 }
 $('fast').onclick = () => {
@@ -344,7 +350,13 @@ function tick(dt) {
     FirstHand.show({ at: () => $('spots').children[3], text: '押して起こす', y: 0.62, key: 4 });
   }
   if (first === 11) return;
-  if (first === 2 && s.phase === 'ride' && s.t > 2.2) return;
+  if (first === 2 && s.phase === 'ride' && s.t > 2.2) {
+    // だれが降りるかは自分で考える。手が止まったままのときだけ、助ける
+    idle += dt;
+    if (idle > 9 && idle - dt <= 9) say(`${STOPS[s.leg]}は学校のある駅。\nだれが降りそう？`);
+    if (idle > 20 && idle - dt <= 20) FirstHand.show({ at: () => $('spots').children[s.seats.findIndex((p) => p?.id === 'gaku')], text: 'この人の前へ', y: 0.4, key: 1 });
+    return;
+  }
   if (fast && s.phase !== 'ride') hurry(false);
   // すわってから見ているあいだと、「次の駅まで」を押したあとは、早送り
   for (let k = s.peek || fast ? 4 : 1; k > 0; k--) {
@@ -355,7 +367,7 @@ function tick(dt) {
   }
   if (first === 1 && s.leg === 1 && s.phase === 'ride' && s.t > 3 && !told) {
     told = true;
-    say('手前の背中はほかに立っている人。みんな、席をねらっている。');
+    say('手前の背中は、ほかに立っている人。\nみんな、席をねらっている。');
   }
   if (ending && look.clock > ending) {
     ending = 0;
@@ -393,6 +405,8 @@ const nameOf = (p) => LOOKS[p.id]?.say || '';
 function on(e) {
   if (e.what === 'arrive') { sfx.door(); say(`${STOPS[e.at]}に着いた。`); }
   if (e.what === 'left') {
+    // 立って待っていた所の人が降りた。読みが当たった
+    if ((!s.sat || s.seat === e.seat) && s.me.to === e.seat) look.hit = e.who;
     look.leaving.push({ id: e.who.id, has: e.who.has, seat: e.seat, dir: e.seat < 3 ? -1 : 1, k: 0 });
     const gone = s.seen.filter((x) => x.at === s.leg).map(nameOf).filter(Boolean);
     say(`${gone.join('と')}が${STOPS[s.leg]}で降りた。`);
@@ -403,7 +417,7 @@ function on(e) {
   }
   if (e.what === 'mine') {
     sfx.sit();
-    choose(MINE - e.at);
+    choose(MINE - e.at, why(look.hit));
     write(`${SLUG}:rules`, 1);
     FirstHand.hide();
   }
@@ -413,10 +427,9 @@ function on(e) {
     say(`つぎは${STOPS[s.leg]}。`);
     if (first === 1) {
       first = 2;
-      say(`つぎは${STOPS[s.leg]}。制服の人が降りそう。`);
-      const i = s.seats.findIndex((p) => p?.id === 'gaku');
-      FirstHand.show({ at: () => $('spots').children[i], text: 'この人の前へ', y: 0.4, key: 1 });
-    }
+      idle = 0;
+      say(`つぎは${STOPS[s.leg]}。だれが降りそう？\n押すと、その人の前に立つ。`);
+    } else if (first === 3 && s.leg === 3 && !s.sat) say(`つぎは${STOPS[s.leg]}。こんどはだれ？`);
   }
   if (e.what === 'end' && s.peek) ending = look.clock + 1;
   else if (e.what === 'end') {
@@ -427,15 +440,25 @@ function on(e) {
   }
   spots();
 }
+const odd = (p) => !!p.has && (mode.other || USUAL[p.id] !== p.has);
+/** 前の日までに、その人の降りる駅を見た日。見ていなければ -1 */
+const sawOn = (p) => (odd(p) ? -1 : ((mode.other ? save.other.seen : save.seen) ?? []).slice(0, mode.day).findLastIndex((d) => d?.[p.id] !== undefined));
+/** なぜ、すわれたか。覚えていた日と、物から読んだ日は、そう言う */
+function why(p) {
+  if (!p) return '';
+  const d = sawOn(p);
+  if (d >= 0) return `${mode.other ? `${d + 1}日め` : DAYS[d]}に見た人。`;
+  return p.has && HAS[p.has] && p.has !== 'hon' ? `${HAS[p.has]}は${STOPS[p.to] ?? '中央'}。` : '読みどおり。';
+}
 /** すわれた。ねむるか、うす目で見ているか */
-function choose(n) {
+function choose(n, because = '') {
   if (!n || n < 2) {
-    say(`すわれた。あと${n}駅、ねむれる。`);
+    say(`${because}すわれた。\nあと${n}駅、ねむれる。`);
     ending = look.clock + 2.2;
     return;
   }
   held = true;
-  say('すわれた！');
+  say(`${because}すわれた！`);
   const row = document.createElement('span');
   row.className = 'pick';
   $('say').append(row);
@@ -444,7 +467,7 @@ function choose(n) {
     say(`あと${n}駅、おやすみなさい。`);
     ending = look.clock + 1.8;
   }));
-  button(row, `うす目で見ている（${rest(n, true)}駅ぶん）`, '', end(() => {
+  button(row, `うす目で見て、覚える（${rest(n, true)}駅ぶん）`, '', end(() => {
     peek(s);
     say('だれがどこで降りるかな。');
   }));
@@ -518,7 +541,9 @@ function summary() {
   };
   const order = seen.map((p) => [p, s.seen.find((x) => x.id === p.id).at]).sort((a, b) => a[1] - b[1]);
   row(lastDay ? '降りるのを見た人' : '降りるのを見た人（同じ持ちものの日は、いつもここ）', order.map(([p, k]) => figure(p, STOPS[k])));
-  row(n && !s.peek ? '見ていない人' : '中央ではまだ乗っていた人', not.map((p) => figure(p, '？', 'unseen')));
+  // きょうは見ていなくても、前の日に見た人の駅は出す
+  const before = known(mode.other, mode.day);
+  row(n && !s.peek ? 'きょうは見ていない人' : '中央ではまだ乗っていた人', not.map((p) => figure(p, (!odd(p) && before[p.id]) || '？', 'unseen')));
   card.insertBefore(mid, card.lastElementChild);
   send(n, total, lastDay);
 }
@@ -618,7 +643,7 @@ function closeSheet() {
 }
 $('sheet').onclick = (ev) => { if (ev.target === $('sheet') && app.dataset.screen === 'title') closeSheet(); };
 function help() {
-  sheet('遊び方', `<ul class="help"><li>つり革を押すと、その席の前へ行く。前の人が降りたら、すわれる。早くすわるほど点が多い。</li><li>降りる駅は人ごとに決まっている。きのう見た人はきょうも同じ駅で降りる。</li></ul><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">くわしく</summary><ul class="help"><li>いつもとちがう物を持っている人は、ちがう駅で降りる。花たばなら病院、つりざおなら港、旅行かばんなら、遠くまで。</li><li>降りる人は少し前にかばんを持つ。顔を上げるだけの人は、降りないかもしれない。</li><li>ほかの人も席をねらっている。すわってねむると、そのあとに降りた人は見られない。うす目で見ていると、点は半分。</li><li>立つ所を決めたら、右上の「≫」で、次の駅まで早く進む。</li></ul></details><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">みんなを起こす</summary><ul class="help"><li>みんなねている。つぎの駅で降りる人を、着く前に押して起こす。</li><li>寝言が、その人の降りる駅の手がかり。いつもとちがう物を持っていたら、その用事の駅。</li><li>人ちがいは1点ひく。どこの人か分からない寝言は、中央まで行く人。</li><li>2日めからは、ねたふりの人もいる。目をあける、足をよける、返事をする、寝言がきれいすぎる。起こさなくても、自分で降りる。起こすと1点ひく。</li></ul></details><p class="keys">キーボード: ← → で動く（1〜6 でも）／Esc はじめの画面へ／M 音</p>`);
+  sheet('遊び方', `<ul class="help"><li>つり革を押すと、その席の前へ行く。前の人が降りたら、すわれる。早くすわるほど点が多い。</li><li>降りる駅は人ごとに決まっている。きのう見た人はきょうも同じ駅で降りる。</li></ul><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">くわしく</summary><ul class="help"><li>いつもとちがう物を持っている人は、ちがう駅で降りる。花たばなら病院、つりざおなら港、旅行かばんなら、遠くまで。</li><li>降りる人は少し前にかばんを持つ。顔を上げるだけの人は、降りないかもしれない。</li><li>ほかの人も席をねらっている。すわってねむると、そのあとに降りた人は見られない。うす目で見ていると、点は半分。</li><li>立つ所を決めたら、右上の「≫」か、自分をもう一度押すと、次の駅まで早く進む。</li></ul></details><details class="more"><summary style="padding:12px 0;font-weight:700;cursor:pointer">みんなを起こす</summary><ul class="help"><li>みんなねている。つぎの駅で降りる人を、着く前に押して起こす。</li><li>寝言が、その人の降りる駅の手がかり。いつもとちがう物を持っていたら、その用事の駅。</li><li>人ちがいは1点ひく。どこの人か分からない寝言は、中央まで行く人。</li><li>2日めからは、ねたふりの人もいる。目をあける、足をよける、返事をする、寝言がきれいすぎる。起こさなくても、自分で降りる。起こすと1点ひく。</li></ul></details><p class="keys">キーボード: ← → で動く（1〜6 でも）／Esc はじめの画面へ／M 音</p>`);
 }
 function fresh() {
   save.other = { seed: 1 + Math.floor(Math.random() * 1e6), pts: [], seen: [] };
