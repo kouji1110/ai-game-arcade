@@ -4,6 +4,7 @@ import { photoOfBoard, photoOfDay } from './photo.js';
 import { DAILY_LEVELS, conflicts, dailyPuzzle, endlessPuzzle, hash32, nextStep, params } from './logic.js';
 import { SUN_FIRST, SUN_LEVELS, dailySun, stepOf, sunLevelOf, sunPuzzle, whenNames } from './mawaru.js';
 import { openSun } from './hi.js';
+import { besideHtml, besideSize, edges } from './narabe.js';
 
 const SLUG = 'hinata-neko';
 const $ = (id) => document.getElementById(id);
@@ -355,16 +356,8 @@ function drawBase() {
     }
   el('path', { class: 'wall', d }, pane);
   hi.pane(pane);
-  // つぎの時刻の境目を、うすい点線で（0 は朝に出す線）
-  const line = (v) => {
-    let q = '';
-    v.forEach((g, i) => {
-      if (i % n < n - 1 && v[i + 1] !== g) q += 'M' + ((i % n) + 1) * CELL + ' ' + ((i / n) | 0) * CELL + 'v' + CELL;
-      if (i < n * (n - 1) && v[i + n] !== g) q += 'M' + (i % n) * CELL + ' ' + (((i / n) | 0) + 1) * CELL + 'h' + CELL;
-    });
-    return q;
-  };
-  if (p.views) p.views.forEach((_, k) => el('path', { class: 'yoso', 'data-in': k, d: line(p.views[(k + 1) % p.views.length]) }, board));
+  // つぎの時刻の境目を、うすい点線で（0 は朝に出す線）。小さい盤がとなりに出ているあいだは出さない（style.css）
+  if (p.views) p.views.forEach((_, k) => el('path', { class: 'yoso', 'data-in': k, d: edges(p.views[(k + 1) % p.views.length], n) }, board));
   el('rect', { class: 'frame', x: 0, y: 0, width: n * CELL, height: n * CELL }, board);
   layers = { bad: el('g', {}, board), marks: el('g', {}, board), top: el('g', {}, board) };
 }
@@ -428,6 +421,7 @@ function update() {
     }
   }
   layers.marks.innerHTML = h;
+  if (cur.beside && !cur.solved) $('narabe').innerHTML = besideHtml(p, cur.when, cur.marks, blocked);
   let t = '';
   // ヒントが指す場所: 関わる範囲の外を暗くし、範囲を太い点線で囲み、手を置くマスに黒と黄色の輪（2026-12-19: 黄色をうすく塗るだけでは、黄色っぽいひなたとまざって見えなかった）
   if (cur.hint >= 0 && cur.hintArea) {
@@ -512,7 +506,7 @@ function renderInfo(cats, bad, later) {
   else if (game.teach && !cur.turned) info.textContent = '上の日をおして、夕方にしてみよう';
   else if (game.teach && !cats.length) info.textContent = '光が1マスずれました。ねこは1日じゅう動きません。朝も夕方も、どの色にも1匹ずつ';
   else if (game.teach) info.textContent = cats.length < cur.p.n ? '朝の光も見くらべて' : '';
-  else if (cur.p.views && !cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = whenNames(cur.p).join('も') + 'も、どの色にも1匹ずつ。点線は、' + whenNames(cur.p)[(cur.when + 1) % cur.p.views.length] + 'の光';
+  else if (cur.p.views && !cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = whenNames(cur.p).join('も') + 'も、どの色にも1匹ずつ' + (cur.beside ? '' : '。点線は' + whenNames(cur.p)[(cur.when + 1) % cur.p.views.length] + 'の光');
   else if (game.mode === 'first') info.textContent = lead().say;
   else if (!cats.length && cur.marks.every((m) => m === EMPTY)) info.textContent = '1回押すと ×、2回で ねこ。な\u2060ぞると × をまとめて付けられます';
   else info.textContent = '';
@@ -885,7 +879,7 @@ function showSolved(result) {
   if (g.mode === 'first')
     return show(
       asleep() + '<p class="strong">どの列にもどの色にも1匹ずつ。<br />となりどうしはだめ。きまりはこれで全部です。</p>' +
-        '<div class="btns"><button class="btn primary" data-act="go">' + (g.go === startDaily ? '今日の問題へ' : g.go === startSun ? '日がまわる盤へ' : '次の問題へ') + '</button></div>',
+        '<div class="btns"><button class="btn primary" data-act="go">' + (g.go === startDaily ? (daySun(jstYmd(), loadDaily(jstYmd()).done.length) && lsGet(SLUG + ':sun-rules') !== '1' ? 'もう1問、4匹の盤へ' : '今日の問題へ') : g.go === startSun ? '日がまわる盤へ' : '次の問題へ') + '</button></div>',
       { go: g.go },
       { clear: true },
     );
@@ -1109,6 +1103,22 @@ function paintFloor() {
 function layout() {
   if (!cur) return;
   const wrap = $('boardwrap');
+  const box = $('narabe');
+  const views = cur.p.views;
+  // 小さい盤は、大きい盤を1ドットも小さくしないで入るときだけ出す
+  app.dataset.beside = 'false';
+  box.hidden = true;
+  const wide = innerWidth >= innerHeight;
+  if (views && !game.teach) {
+    const room = wide ? [$('info').clientWidth, wrap.clientHeight - $('hi').offsetHeight - $('info').offsetHeight - document.querySelector('.actions').offsetHeight - 54] : [wrap.clientWidth - 130, wrap.clientHeight - 8 - Math.min(wrap.clientWidth, 760) + $('info').offsetHeight - (views.length > 2 ? 28 : 6)];
+    const few = views.length - 1;
+    // 横長の画面では、2枚を縦に積むほうが大きくなることがある
+    const s = Math.max(besideSize(few, room[0], room[1], wide ? 300 : 210), wide ? besideSize(1, room[0], room[1] / few - (few > 1 ? 22 : 0), 300) : 0);
+    cur.beside = s > 0;
+    box.style.setProperty('--s', s + 'px');
+    box.hidden = !s;
+    app.dataset.beside = String(s > 0);
+  } else cur.beside = false;
   const w = wrap.clientWidth;
   const h = wrap.clientHeight - 8;
   if (w <= 0 || h <= 0) return;
@@ -1118,6 +1128,7 @@ function layout() {
 }
 window.addEventListener('resize', () => {
   layout();
+  if (cur) update();
   paintFloor();
 });
 /** 日がまわる盤の、上の帯。押すか横へ動かすと、光がすべる。 */
@@ -1141,6 +1152,10 @@ const hi = openSun($('hi'), {
     sfx.mark();
     update();
   },
+});
+$('narabe').addEventListener('click', (e) => {
+  const one = e.target.closest('[data-when]');
+  if (one && cur && !cur.solved && !sheetOpen) hi.turn(Number(one.dataset.when), true);
 });
 paintFloor();
 sunAt(0);

@@ -87,7 +87,7 @@
   margin-top: 18px;
 }
 
-/* Yesterday's print, and tomorrow's under a cloth: a corner of it can be lifted (DailyPrint.astro). */
+/* Yesterday's print, and tomorrow's under a cloth, its foot in sight (a grey sheet over all of it looked like a picture that had not loaded): a corner of it can be lifted (DailyPrint.astro). */
 .dp-side {
   overflow-x: clip;
   overflow-clip-margin: 6px;
@@ -151,16 +151,16 @@
   inset: -3% -3% -4%;
   width: 106%;
   max-width: none;
-  height: 107%;
+  height: 76%;
   overflow: visible;
-  color: color-mix(in oklab, var(--on-mat) 34%, var(--mat));
+  color: #cbb994;
   fill: currentColor;
   transform-origin: 0 0;
   transition: transform 0.55s var(--ease);
 }
 
 .dp-cloth g {
-  fill: color-mix(in oklab, var(--mat) 26%, currentColor);
+  fill: #a8946c;
 }
 
 .dp-next:hover .dp-cloth {
@@ -192,11 +192,16 @@
 
 .gal-room[data-gal-room='kurashi'],
 .gal-room[data-gal-room='todoita'],
-.gal-tab[data-gal-tab='kurashi'] {
+.gal-tab:is([data-gal-tab='kurashi'], [data-gal-tab='todoita']) {
   --wall: #e9e3d5;
   --floor: #c9b28d;
   --on: #0f1014;
   --on-soft: rgb(15 16 20 / 0.74);
+}
+
+.gal-room[data-gal-room='mazu'] {
+  --wall: #2f4468;
+  --floor: #1e2d47;
 }
 
 .gal-room[data-gal-room='sawaru'],
@@ -224,7 +229,7 @@
 @media (prefers-color-scheme: dark) {
   .gal-room[data-gal-room='kurashi'],
   .gal-room[data-gal-room='todoita'],
-  .gal-tab[data-gal-tab='kurashi'] {
+  .gal-tab:is([data-gal-tab='kurashi'], [data-gal-tab='todoita']) {
     --wall: #35302a;
     --floor: #4b4132;
     --on: #f3f4f6;
@@ -343,6 +348,34 @@
 
 .gal-work.is-new .gal-new {
   display: inline-flex;
+}
+
+.gal-rooms {
+  scroll-margin-top: var(--header-h);
+}
+
+/* まずこの10点 is the wall everybody sees; the rooms come with its button, which stands on its floor. */
+.gal-all {
+  display: none;
+}
+
+@media (scripting: enabled) {
+  .gal:not(.has-all) .gal-rooms {
+    display: none;
+  }
+
+  .gal:not(.has-all) .gal-all {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+    padding: 20px;
+    background: var(--floor);
+  }
+}
+
+/* A work that hangs on two walls may have its name for the change of pages only once. */
+.gal.has-all [data-gal-room='mazu'] img {
+  view-transition-name: none !important;
 }
 
 /* The floor, and who stands on it. */
@@ -493,6 +526,11 @@
     color: var(--on);
     line-height: 1.4;
     text-decoration: none;
+  }
+
+  .gal-tab.is-fresh {
+    display: flex;
+    grid-column: 1 / -1;
   }
 
   .gal-tab.is-out {
@@ -725,14 +763,14 @@
     display: contents;
   }
 
-  .gal-room {
+  .gal-rooms .gal-room {
     display: none;
     flex: 1 1 0;
     min-width: 0;
     padding-top: 40px;
   }
 
-  .gal-room.is-out {
+  .gal-rooms .gal-room.is-out {
     display: flex;
     flex-direction: column;
     animation: gal-in 0.4s var(--ease);

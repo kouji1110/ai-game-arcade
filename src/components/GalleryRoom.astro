@@ -35,7 +35,7 @@ const count = hung.length;
     <section class:list={['gal-room', tab && 'is-tabbed', tab?.out && 'is-out']} data-gal-room={room.id} style={`order: ${place}`} aria-labelledby={`gal-${room.id}`}>
       <div class="gal-name">
         <h2 id={`gal-${room.id}`} tabindex="-1">{room.name}</h2>
-        <p>{room.note}</p>
+        {room.note && <p>{room.note}</p>}
       </div>
       <div class="gal-hang">
         {room.columns.map((c) => (
@@ -63,13 +63,14 @@ const count = hung.length;
             <span>{h.says}</span>
           </p>
         ))}
-        {room.id === 'iku' && (
+        {(room.id === 'iku' || room.id === 'mazu') && (
           <p class="gal-guest" style="--x: 46%" data-gal-guard hidden>
             <Fragment set:html={visitorSvg(GUARD.who)} />
             <span>{GUARD.says}</span>
           </p>
         )}
       </div>
+      <slot />
       {tab && (
         <a class="gal-next" href={`#gal-${tab.next.id}`} data-gal-to={tab.next.id}>
           <span>次の部屋へ</span>

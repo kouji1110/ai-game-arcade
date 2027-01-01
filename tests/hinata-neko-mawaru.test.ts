@@ -1,6 +1,7 @@
 /** ひなたねこ「日がまわる」: the light slides over cats that stay; both lights together, and only together, have one answer. */
 import { describe, expect, it } from 'vitest';
 import { conflicts, dailyBase, hash32 } from '../public/play/hinata-neko/logic.js';
+import { besideHtml, besideSize } from '../public/play/hinata-neko/narabe.js';
 import { SUN_ALL_FROM, SUN_FIRST, SUN_LEVELS, countAnswers, dailySun, isNoon, stepOf, sunLevelOf, sunPuzzle, thinkThrough, viewsOf, type SunPuzzle } from '../public/play/hinata-neko/mawaru.js';
 
 const good = (p: SunPuzzle) => {
@@ -66,5 +67,25 @@ describe('日がまわる', () => {
     }
     expect(marks.filter((m) => m === 2)).toHaveLength(p.n);
     expect(seen.has(0) && seen.has(1)).toBe(true);
+  });
+});
+
+describe('となりの小さい盤', () => {
+  const p = sunPuzzle(5, 4); // morning, noon, evening
+  const none = p.regions.map(() => false);
+  it('shows the lights one does not see, with the same cats, and wakes those that meet there', () => {
+    const marks = p.regions.map((_, i) => (p.solution.includes(i) ? 2 : 0));
+    const html = besideHtml(p, 0, marks, none);
+    expect([...html.matchAll(/data-when="(\d)"/g)].map((m) => m[1])).toEqual(['1', '2']);
+    expect(html.match(/#neko"/g)).toHaveLength(p.n * 2);
+    expect(html).not.toContain('#neko-up');
+    const two = p.views[2]!.flatMap((g, i) => (g === p.views[2]![0] ? [i] : [])).slice(0, 2);
+    expect(besideHtml(p, 0, marks.map((_, i) => (two.includes(i) ? 2 : 0)), none)).toContain('#neko-up');
+  });
+  it('is left out where it would be too small to read', () => {
+    expect(besideSize(1, 236, 104)).toBe(104);
+    expect(besideSize(1, 236, 80)).toBe(0);
+    expect(besideSize(2, 180, 200)).toBe(0);
+    expect(besideSize(1, 900, 900)).toBe(210);
   });
 });

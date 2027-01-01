@@ -22,6 +22,8 @@ export interface Room {
   columns: readonly { wide: number; works: readonly Hung[] }[];
 }
 
+export const hungIn = (room: Room): Hung[] => room.columns.flatMap((c) => [...c.works]);
+
 const PLACES: Room = {
   id: 'iku',
   name: '行ってみる',
@@ -95,6 +97,31 @@ const LIGHT: Room = {
 };
 export const ROOMS: readonly Room[] = [PLACES, HOMES, HANDS, LIGHT];
 
+/** What stands on two walls at once: one of the rooms and the ten. */
+const again = (id: string, phone?: Hung['phone']): Hung => ({ ...ROOMS.flatMap(hungIn).find((h) => h.id === id)!, phone });
+/**
+ * まずこの10点: the wall everybody sees, chosen by hand (weekly review of 2027-01-01, as on /games/, /stories/ and /tools/); all the rooms
+ * lie behind one button. Pictures one understands at a glance and that do something when touched, and two traced from light. It stays ten.
+ */
+export const TEN_WALL: Room = {
+  id: 'mazu',
+  name: 'まずこの10点',
+  note: '',
+  columns: [
+    { wide: 320, works: [again('domino', 'wide'), again('koori-no-shita', 'wide')] },
+    { wide: 205, works: [
+      { id: 'mizutamari', ratio: 3 / 4, who: 'okami', says: 'この水たまり、昔もここにあったわ。', phone: 'tall' },
+      again('hodoite-amu'),
+    ] },
+    { wide: 205, works: [again('neko-no-ue', 'tall'), again('awase-kagami', 'tall')] },
+    { wide: 320, works: [again('kumori-garasu', 'wide'), again('kotatsu-no-mikan')] },
+    { wide: 205, works: [
+      again('madogawa-no-seki', 'tall'),
+      { id: 'me-wo-tsuburu', ratio: 3 / 4, who: 'shougakusei', says: '見てないよ。ほんとだよ。', phone: 'tall' },
+    ] },
+  ],
+};
+
 /** The wall of works nobody has chosen a room for yet: they hang there by themselves. */
 export function arrivals(works: readonly { id: string; data: { aspectRatio: string } }[]): Room {
   const placed = new Set(ROOMS.flatMap(hungIn).map((h) => h.id));
@@ -105,8 +132,6 @@ export function arrivals(works: readonly { id: string; data: { aspectRatio: stri
   });
   return { id: 'todoita', name: '届いたばかり', note: 'まだ部屋が決まっていません。', columns };
 }
-
-export const hungIn = (room: Room): Hung[] => room.columns.flatMap((c) => [...c.works]);
 
 export const GUARD = { who: 'motobuchou', says: '閉館です。でも、見ていっていいですよ。' } as const;
 

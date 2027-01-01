@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { hourInJapan, isShut, turnOf } from '../src/lib/gallery-clock';
-import { GUARD, ROOMS, arrivals, hungIn } from '../src/lib/gallery-rooms';
+import { GUARD, ROOMS, TEN_WALL, arrivals, hungIn } from '../src/lib/gallery-rooms';
 import { bodyOf } from '../src/lib/bus/people';
 
 describe('the rooms of the gallery', () => {
@@ -15,13 +15,19 @@ describe('the rooms of the gallery', () => {
     expect(out.length - hung.length).toBeLessThanOrEqual(2);
   });
 
+  it('begin with ten that are out', () => {
+    const ten = hungIn(TEN_WALL);
+    expect(new Set(ten.map((h) => h.id)).size).toBe(10);
+    for (const { id } of ten) expect(JSON.parse(readFileSync(`public/art/${id}/work.json`, 'utf8')).draft, id).not.toBe(true);
+  });
+
   it('hang a new work by itself until its room is chosen', () => {
     const wall = arrivals([{ id: 'kirikabu', data: { aspectRatio: '1:1' } }, { id: 'atarashii', data: { aspectRatio: '3:2' } }]);
     expect(hungIn(wall).map((h) => [h.id, h.ratio])).toEqual([['atarashii', 1.5]]);
   });
 
   it('are visited by people who are drawn and say little', () => {
-    for (const { who, says } of [...hung, GUARD]) {
+    for (const { who, says } of [...hung, ...hungIn(TEN_WALL), GUARD]) {
       expect(bodyOf(who), who).not.toBe('');
       expect([...says].length, says).toBeLessThanOrEqual(22);
     }

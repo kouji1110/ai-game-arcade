@@ -81,6 +81,8 @@ export const GAMES_PICKED_KEY = 'aga-games-picked';
 export const GAMES_ALL_KEY = 'aga-games-all';
 /** The shelves behind the ten stories were asked for (this tab only). */
 export const STORIES_ALL_KEY = 'aga-stories-all';
+/** The rooms behind the ten pictures of /gallery/ were asked for (this tab only). */
+export const GALLERY_ALL_KEY = 'aga-gallery-all';
 /** The tools behind the ten of /tools/ were asked for (this tab only). */
 export const TOOLS_ALL_KEY = 'aga-tools-all';
 /** 「鍵しめたっけ？をなくす」: who is minding the house, when it was locked, and the other things to check. */

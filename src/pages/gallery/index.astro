@@ -8,7 +8,7 @@ import { SIGNS } from '../../lib/kanban';
 import { PHOTOS } from '../../lib/kanban-photo';
 import { artFilePath, joinBase } from '../../lib/paths';
 import { pic } from '../../lib/pic';
-import { ROOMS, arrivals, hungIn } from '../../lib/gallery-rooms';
+import { ROOMS, TEN_WALL, arrivals, hungIn } from '../../lib/gallery-rooms';
 
 /** The street of signs, between the first wall and the rooms: some of those that look like photographs. */
 const base = import.meta.env.BASE_URL;
@@ -27,14 +27,11 @@ const shown = rooms.filter((r) => r.room !== fresh);
 <BaseLayout roomsOn="dark" title="ギャラリー" description="AIがプログラムで描いた絵の展示室。行ってみる絵、さわると変わる絵、写真にしか見えない絵。多くは、ひらくたびにちがう絵になります。">
   <div class="gal" data-gal>
     <DailyPrint works={works} />
-    <a class="gal-kanban" href={joinBase(base, 'gallery/kanban/')}>
-      <span class="gal-kanban-row" aria-hidden="true">
-        {strip.map((p) => <img {...pic(joinBase(base, `kanban/photo/${p.id}.jpg`), 195, p.tall ? 260 : 480)} class:list={[p.tall && 'is-tall']} alt="" loading="lazy" decoding="async" />)}
-      </span>
-      <span class="gal-kanban-say"><b>となり町の看板</b><span>写真のような{PHOTOS.length}枚と、夜に字が消えて別の言葉になる{SIGNS.length}枚。</span></span>
-    </a>
+    <GalleryRoom room={TEN_WALL} works={works}>
+      <p class="gal-all"><button type="button" class="btn btn-hi" data-gal-all>{works.length}点ぜんぶ見る</button></p>
+    </GalleryRoom>
     <div class="gal-rooms" style={`--doors: ${rooms.length - 1}`}>
-    <GalleryRoom room={fresh} works={works} place={1} />
+    <GalleryRoom room={fresh} works={works} place={1} tab={{ out: false, next: shown[0]!.room }} />
     <nav class="gal-tabs" aria-label="展示室をえらぶ">
       {rooms.map(({ room, count, seen }, i) => (
         <a class:list={['gal-tab', room === shown[0]!.room && 'is-out', room === fresh && 'is-fresh']} style={`order: ${i * 2}`} href={`#gal-${room.id}`} data-gal-tab={room.id} data-gal-to={room.id}>
@@ -46,12 +43,19 @@ const shown = rooms.filter((r) => r.room !== fresh);
     </nav>
     {shown.map(({ room }, i) => <GalleryRoom room={room} works={works} place={(i + rooms.length - shown.length) * 2 + 1} tab={{ out: i === 0, next: shown[(i + 1) % shown.length]!.room }} />)}
     </div>
+    <a class="gal-kanban" href={joinBase(base, 'gallery/kanban/')}>
+      <span class="gal-kanban-row" aria-hidden="true">
+        {strip.map((p) => <img {...pic(joinBase(base, `kanban/photo/${p.id}.jpg`), 195, p.tall ? 260 : 480)} class:list={[p.tall && 'is-tall']} alt="" loading="lazy" decoding="async" />)}
+      </span>
+      <span class="gal-kanban-say"><b>となり町の看板</b><span>写真のような{PHOTOS.length}枚と、夜に字が消えて別の言葉になる{SIGNS.length}枚。</span></span>
+    </a>
   </div>
 </BaseLayout>
 
 <script>
   import { watchDay } from '../../lib/day-turn';
   import { onPage } from '../../lib/page-life';
+  import { GALLERY_ALL_KEY } from '../../lib/storage-keys';
   import { hourInJapan, isShut, turnOf } from '../../lib/gallery-clock';
 
   onPage('gallery-rooms', (signal) => {
@@ -72,7 +76,7 @@ const shown = rooms.filter((r) => r.room !== fresh);
     };
     show();
 
-    // On a phone and on a computer one room is out at a time (on a phone 「届いたばかり」 always stands above it). The address keeps which, so that coming back from a work finds the same wall.
+    // On a phone and on a computer one room is out at a time. The address keeps which, so that coming back from a work finds the same wall.
     const single = matchMedia('(max-width: 640px), (min-width: 1200px)');
     const tabs = [...gal.querySelectorAll<HTMLElement>('[data-gal-tab]')];
     const open = (id: string) => {
@@ -100,7 +104,28 @@ const shown = rooms.filter((r) => r.room !== fresh);
     }
     const first = tabs.find((t) => !t.classList.contains('is-fresh'))?.dataset.galTab ?? '';
     const asked = new URLSearchParams(location.search).get('room');
-    if (!asked || (asked === 'todoita' && innerWidth < 1200) || !open(asked)) open(first);
+    const found = asked !== null && open(asked);
+    if (!found) open(first);
+
+    // The ten first, all the rooms behind the button; out until the tab is closed, so that the way back from a work finds its wall.
+    const all = gal.querySelector<HTMLButtonElement>('[data-gal-all]')!;
+    const walk = () => gal.classList.add('has-all');
+    try {
+      if (found || location.hash.startsWith('#gal-') || sessionStorage.getItem(GALLERY_ALL_KEY)) walk();
+    } catch {
+      /* the ten, then */
+    }
+    all.addEventListener('click', () => {
+      walk();
+      const room = [...gal.querySelectorAll<HTMLElement>('.gal-rooms .gal-room h2')].find((h) => h.checkVisibility());
+      room?.focus({ preventScroll: true });
+      gal.querySelector('.gal-rooms')!.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      try {
+        sessionStorage.setItem(GALLERY_ALL_KEY, '1');
+      } catch {
+        /* for this visit */
+      }
+    }, { signal });
 
     const timer = setInterval(show, 60_000);
     signal.addEventListener('abort', () => clearInterval(timer));
