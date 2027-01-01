@@ -1,4 +1,4 @@
-/* 町の人がかいた、あなたの似顔絵 (/machi/nigaoe/): the sheet on the blue of the town's sign, as large as the window. */
+/* 町の人がかいた、あなたの似顔絵 (/machi/nigaoe/): one sheet on the blue of the town's sign, as large as the window. */
 .ng {
   width: 100vw;
   margin-inline: calc(50% - 50vw);
@@ -19,71 +19,12 @@
   background: #2c5f9e;
   color: #ffffff;
 }
-/* The paper is as long as it has been unfolded; its place in the room is there from the start. */
 .ng-sheet {
-  position: relative;
+  display: block;
   height: var(--tall);
   min-height: 420px;
   aspect-ratio: 900 / 1500;
-}
-/* What is still folded: five strips, so that the first one does not look like a page that failed to load. */
-.ng-sheet::before {
-  position: absolute;
-  inset: 0;
-  background: #3b6eae;
-  background-image: linear-gradient(#2c5f9e, #2c5f9e), linear-gradient(#2c5f9e, #2c5f9e), linear-gradient(#2c5f9e, #2c5f9e), linear-gradient(#2c5f9e, #2c5f9e);
-  background-position: 0 20%, 0 38%, 0 55.33%, 0 82%;
-  background-repeat: no-repeat;
-  background-size: 100% 3px;
-  content: '';
-}
-.ng-sheet canvas {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
   background: #ffffff;
-  clip-path: inset(0 0 calc(100% - var(--open, 0) * 100%) 0);
-  transition: clip-path 0.45s ease-out;
-}
-/* Whose turn it is, on each strip that is still folded */
-.ng-folded {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-rows: 20fr 18fr 17.33fr 26.67fr 18fr;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  pointer-events: none;
-}
-.ng-folded li {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: center;
-  min-height: 0;
-  color: #ffffff;
-  font-family: var(--sans);
-  font-size: var(--fs-lg);
-  font-weight: 700;
-}
-.ng-folded svg {
-  width: 56px;
-  height: 60px;
-}
-.ng-folded .is-open {
-  visibility: hidden;
-}
-/* The folds, on the paper already open */
-.ng-sheet::after {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#c9ced8, #c9ced8) 0 20% / 100% 1px no-repeat, linear-gradient(#c9ced8, #c9ced8) 0 38% / 100% 1px no-repeat, linear-gradient(#c9ced8, #c9ced8) 0 55.33% / 100% 1px no-repeat,
-    linear-gradient(#c9ced8, #c9ced8) 0 82% / 100% 1px no-repeat;
-  clip-path: inset(0 0 calc(100% - var(--open, 0) * 100%) 0);
-  content: '';
-  pointer-events: none;
 }
 .ng-back {
   margin: 0 0 8px;
@@ -104,10 +45,6 @@
 .ng h1 span {
   display: inline-block;
 }
-.ng-lead {
-  margin: 12px 0 0;
-  font-weight: 700;
-}
 .ng-says {
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr);
@@ -115,12 +52,6 @@
   align-items: end;
   min-height: 148px;
   margin-top: 36px;
-}
-.ng-face:empty {
-  display: none;
-}
-.ng-face:empty + .ng-words {
-  grid-column: 1 / -1;
 }
 .ng-face svg {
   display: block;
@@ -139,13 +70,10 @@
   --ph: 1;
 }
 .ng-do {
-  min-height: 108px;
-  margin-top: 24px;
-}
-.ng-ask {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  margin-top: 24px;
 }
 .ng-after {
   max-width: var(--page, 1080px);
@@ -155,36 +83,17 @@
 .ng-after h2 {
   margin: 0 0 16px;
 }
-.ng-after ul {
+.ng-after dl {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 10px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 20px;
+  margin: 0 0 20px;
+}
+.ng-after dt {
+  font-weight: 700;
+}
+.ng-after dd {
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ng-after li a {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-  min-height: 84px;
-  padding: 10px 12px;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  color: inherit;
-  text-decoration: none;
-}
-.ng-after li b,
-.ng-after li small {
-  display: block;
-}
-.ng-after li small {
-  color: var(--muted);
-}
-.ng-after li svg {
-  display: block;
-  width: 56px;
 }
 .ng-after > p {
   color: var(--muted);
@@ -205,8 +114,7 @@
   .ng-side {
     width: 100%;
   }
-  .ng-back,
-  .ng-lead {
+  .ng-back {
     display: none;
   }
   .ng h1 {
@@ -225,21 +133,13 @@
     font-size: var(--fs-base);
     line-height: 1.5;
   }
-  .is-whole .ng-says {
-    align-content: center;
-    text-align: center;
-  }
   .ng-do {
-    min-height: 50px;
-    margin-top: 6px;
-    text-align: center;
-  }
-  .ng-ask {
     flex-wrap: nowrap;
     justify-content: center;
     gap: 6px;
+    margin-top: 6px;
   }
-  .ng-ask .btn {
+  .ng-do .btn {
     padding-inline: 14px;
     white-space: nowrap;
   }

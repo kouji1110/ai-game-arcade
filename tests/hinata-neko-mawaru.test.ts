@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { conflicts, dailyBase, hash32 } from '../public/play/hinata-neko/logic.js';
 import { besideHtml, besideSize } from '../public/play/hinata-neko/narabe.js';
-import { SUN_ALL_FROM, SUN_FIRST, SUN_LEVELS, countAnswers, dailySun, isNoon, stepOf, sunLevelOf, sunPuzzle, thinkThrough, viewsOf, type SunPuzzle } from '../public/play/hinata-neko/mawaru.js';
+import { onlyHere, wakeOf } from '../public/play/hinata-neko/wake.js';
+import { SUN_ALL_FROM, SUN_FIRST, SUN_LEVELS, countAnswers, dailySun, isNoon, stepOf, sunLevelOf, sunPuzzle, thinkThrough, viewsOf, whenNames, type SunPuzzle } from '../public/play/hinata-neko/mawaru.js';
 
 const good = (p: SunPuzzle) => {
   expect(p.strip).toHaveLength(p.n * (p.n + p.shift * (p.views.length - 1)));
@@ -67,6 +68,36 @@ describe('日がまわる', () => {
     }
     expect(marks.filter((m) => m === 2)).toHaveLength(p.n);
     expect(seen.has(0) && seen.has(1)).toBe(true);
+  });
+});
+
+describe('「ここだけです」のわけ', () => {
+  it('always names why every other square of the row, column or patch is out', () => {
+    let told = 0;
+    for (const p of [1, 2, 3, 4, 5, 6].flatMap((seed) => [2, 3, 4, 5].map((level) => sunPuzzle(seed, level)))) {
+      const marks = new Array<number>(p.n * p.n).fill(0);
+      const suns = p.views.map((view, k) => ({ name: whenNames(p)[k] + 'に', view }));
+      for (let s = stepOf(p, marks); s; s = stepOf(p, marks)) {
+        if (s.put === 'cat') {
+          const wake = wakeOf(p.n, marks, s.area, s.cell, suns)!;
+          expect(wake).not.toBeNull();
+          expect(wake.words.length > 0).toBe(s.area.length > 1);
+          expect(wake.from.every((c) => marks[c] === 2)).toBe(true);
+          expect(onlyHere(wake).length).toBeLessThanOrEqual(48);
+          told += wake.from.length;
+        }
+        marks[s.cell] = s.put === 'cat' ? 2 : 1;
+      }
+    }
+    expect(told).toBeGreaterThan(20);
+  });
+  it('says it in one plain sentence', () => {
+    // A cat in the corner: the rest of the row is out by the row itself, whatever the colours are
+    const suns = [{ name: '', view: [0, 0, 1, 1, 2, 2, 3, 3, 3] }];
+    const wake = wakeOf(3, [2, 0, 0, 0, 0, 0, 0, 0, 0], [3, 4, 5], 5, suns)!;
+    expect(onlyHere(wake)).toBe('囲んだほかのマスは、ねこのとなり。だからここです');
+    expect(wake.from).toEqual([0]);
+    expect(onlyHere(wakeOf(3, new Array(9).fill(0), [5], 5, suns))).toBe('このひなたは1マスだけ。だからここです');
   });
 });
 

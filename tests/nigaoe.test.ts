@@ -6,59 +6,56 @@ import { HELD_THINGS, shift, strokesOf } from '../src/lib/nigaoe-draw';
 import { mulberry } from '../src/lib/radio/rng';
 import { TOWNSPEOPLE } from '../src/lib/soudan';
 
-const TOWN: Opened[] = PLACES.map((p) => ({ ref: p.ref, title: 'あ'.repeat(30), kind: p.kind ?? (p.ref.startsWith('game:') ? '遊ぶ' : p.ref.startsWith('art:') ? '見る' : '読む'), at: p.district.id, area: p.district.name }));
-const nobody: Facts = { opened: [], recent: 0, favs: 0, spoke: false, solved: 0, hour: 13 };
+const TOWN: Opened[] = PLACES.map((p) => ({ ref: p.ref, title: 'あ'.repeat(30), kind: p.kind ?? (p.ref.startsWith('game:') ? '遊ぶ' : p.ref.startsWith('art:') ? '見る' : '読む'), at: p.district.id }));
+const nobody: Facts = { opened: [], favs: 0, spoke: false, solved: 0, hour: 13 };
 const visitor = (seed: number): Facts => {
   const dice = mulberry(seed);
   const n = Math.floor(dice() ** 2 * 80);
-  return { opened: Array.from({ length: n }, () => TOWN[Math.floor(dice() * TOWN.length)]!).filter((o, i, all) => all.indexOf(o) === i), recent: Math.min(n, 6), favs: Math.floor(dice() * 3), spoke: dice() < 0.3, solved: Math.floor(dice() * 2), hour: Math.floor(dice() * 24) };
+  return { opened: Array.from({ length: n }, () => TOWN[Math.floor(dice() * TOWN.length)]!).filter((o, i, all) => all.indexOf(o) === i), ...(n > 0 && { last: 'い'.repeat(30) }), favs: Math.floor(dice() * 3), spoke: dice() < 0.3, solved: Math.floor(dice() * 2), hour: Math.floor(dice() * 24) };
 };
 
 describe('町の人がかいた、あなたの似顔絵', () => {
-  it('has every part drawn by somebody else with a tool of their own, in words that fit under them', () => {
+  it('is drawn whole by one person, and every clue is short', () => {
     const shapes = new Set<string>();
-    for (let s = 0; s < 500; s++) {
-      const five = portraitOf(visitor(s), s % 4);
-      expect(five.map((p) => p.part)).toEqual([...PARTS]);
-      expect(new Set(five.map((p) => p.tool)).size).toBe(5);
-      expect(new Set(five.map((p) => p.by.id)).size).toBe(5);
-      for (const p of five) {
-        expect([...p.say].length, p.say).toBeLessThanOrEqual(52);
-        const { under, over } = strokesOf(p);
-        for (const q of [...under, ...over]) expect(q.d, `${p.part} ${p.shape} ${p.held}`).toMatch(/^M[-\d]/);
-        expect(JSON.stringify([under, over])).not.toMatch(/NaN|undefined/);
-        shapes.add(`${p.part}:${p.shape}`);
-      }
+    for (let n = 0; n < 500; n++) {
+      const one = portraitOf(visitor(n), n % 4);
+      for (const { part, say } of one.why) expect([...say].length, `${part} ${say}`).toBeLessThanOrEqual(52);
+      expect([...one.say].length, one.say).toBeLessThanOrEqual(52);
+      expect(one.say).not.toBe('');
+      const { under, over } = strokesOf(one);
+      for (const q of [...under, ...over]) expect(q.d, JSON.stringify(one.shapes)).toMatch(/^M[-\d]/);
+      expect(JSON.stringify([under, over])).not.toMatch(/NaN|undefined/);
+      for (const part of PARTS) shapes.add(`${part}:${one.shapes[part]}`);
     }
     // Every shape that was drawn can come out, but those of an empty browser
     expect(shapes.size).toBeGreaterThanOrEqual(5 + 5 + 5 + 1 + 5);
   });
 
   it('says only what this browser really holds', () => {
-    const [head, , mouth, body] = portraitOf(nobody);
-    expect(head!.shape).toBe('plain');
-    expect([mouth!.shape, body!.shape, body!.held]).toEqual(['shut', 'blank', undefined]);
+    const empty = portraitOf(nobody);
+    expect(empty.shapes).toMatchObject({ head: 'plain', mouth: 'shut' });
+    expect([empty.held, empty.why]).toEqual([undefined, []]);
     const one = TOWN.find((o) => o.ref === 'game:takoage')!;
-    const kite = portraitOf({ ...nobody, opened: [{ ...one, title: '凧あげ' }], recent: 1 });
-    expect(kite[3]!.held).toBe('tako');
-    expect(kite[3]!.say).toContain('『凧あげ』');
-    expect(kite[1]!.say).toContain('1軒');
-    expect(portraitOf({ ...nobody, hour: 1 })[1]!.shape).toBe('sleepy');
+    const kite = portraitOf({ ...nobody, opened: [{ ...one, title: '凧あげ' }], last: '凧あげ' });
+    expect(kite.held).toBe('tako');
+    expect(kite.say).toContain('『凧あげ』');
+    expect(kite.why[1]!.say).toContain('1つ');
+    expect(portraitOf({ ...nobody, hour: 1 }).shapes.eyes).toBe('sleepy');
   });
 
-  it('is the same drawing until one says that it is not like oneself, and then others come', () => {
+  it('is the same drawing until one asks for somebody else, who has another tool', () => {
     const v = visitor(7);
-    const who = (turn: number) => portraitOf(v, turn).map((p) => p.by.id).join();
-    expect(who(0)).toBe(who(0));
-    expect(who(1)).not.toBe(who(0));
+    expect(portraitOf(v)).toEqual(portraitOf(v));
+    for (let n = 0; n < 60; n++) {
+      const turns = [0, 1, 2, 3, 4, 5].map((t) => portraitOf(visitor(n), t));
+      expect(new Set(turns.map((t) => t.tool)).size).toBe(6);
+    }
+    expect(new Set(Object.keys(ARTISTS).map((_, t) => portraitOf(v, t).by.id)).size).toBe(Object.keys(ARTISTS).length);
     // They go by something else that is just as true
-    const [game, story] = [TOWN.find((o) => o.ref === 'game:takoage')!, TOWN.find((o) => o.ref === 'story:mikan-ga-hitotsu')!];
-    const two = { ...nobody, opened: [game, game, story].map((o, i) => (i === 1 ? TOWN.find((q) => q.ref === 'game:sekken-suberi')! : o)), favs: 1 };
-    const seen = [0, 1].map((turn) => portraitOf(two, turn).map((p) => `${p.shape}${p.held ?? ''}`));
-    expect(seen[0]![0]).toBe('run');
-    expect(seen[1]![0]).toBe('pile');
-    expect([seen[0]![2], seen[1]![2]]).toEqual(['eat', 'smile']);
-    expect(seen[0]![3]).not.toBe(seen[1]![3]);
+    const two = { ...nobody, opened: ['game:takoage', 'game:sekken-suberi', 'story:mikan-ga-hitotsu'].map((ref) => TOWN.find((o) => o.ref === ref)!), favs: 1 };
+    const [a, b] = [portraitOf(two, 0), portraitOf(two, 1)];
+    expect([a.shapes.head, b.shapes.head, a.shapes.mouth, b.shapes.mouth]).toEqual(['run', 'pile', 'eat', 'smile']);
+    expect(a.held).not.toBe(b.held);
   });
 
   it('knows only people, houses and districts that exist', () => {

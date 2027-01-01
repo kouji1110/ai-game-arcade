@@ -3,6 +3,7 @@ import { FACE, LIGHTS, floor, meltOf } from './hinata.js';
 import { photoOfBoard, photoOfDay } from './photo.js';
 import { DAILY_LEVELS, conflicts, dailyPuzzle, endlessPuzzle, hash32, nextStep, params } from './logic.js';
 import { SUN_FIRST, SUN_LEVELS, dailySun, stepOf, sunLevelOf, sunPuzzle, whenNames } from './mawaru.js';
+import { onlyHere, wakeOf } from './wake.js';
 import { openSun } from './hi.js';
 import { besideHtml, besideSize, edges } from './narabe.js';
 
@@ -431,7 +432,7 @@ function update() {
       const x = (i % n) * CELL;
       const y = ((i / n) | 0) * CELL;
       if (!inA.has(i)) {
-        if (i !== cur.hint) t += '<rect class="hintdim" x="' + x + '" y="' + y + '" width="' + CELL + '" height="' + CELL + '"/>';
+        if (i !== cur.hint && !cur.hintFrom.includes(i)) t += '<rect class="hintdim" x="' + x + '" y="' + y + '" width="' + CELL + '" height="' + CELL + '"/>';
         continue;
       }
       const r = (i / n) | 0;
@@ -649,7 +650,7 @@ function hint() {
   const sol = new Set(p.solution);
   cur.hints++;
   cur.hintArea = null;
-  const extra = game.mode === 'daily' ? '（今日の問題では +10秒）' : '';
+  const extra = game.mode === 'daily' ? '（+10秒）' : '';
   if (game.mode === 'daily') cur.elapsed += HINT_PENALTY * 1000;
   const wrongCat = cur.marks.findIndex((m, i) => m === CAT && !sol.has(i));
   if (wrongCat >= 0) {
@@ -667,6 +668,9 @@ function hint() {
   const step = p.views ? stepOf(p, cur.marks) : nextStep(p, cur.marks);
   if (step) {
     if (step.when >= 0) hi.turn(step.when); // どちらの光を見れば分かるかも、ヒントのうち
+    // 「ここだけ」の手は、ほかのマスに置けないわけも言い、わけになったねこは暗くしない
+    const suns = p.views ? p.views.map((view, k) => ({ name: whenNames(p)[k] + 'に', view })) : [{ name: '', view: p.regions }];
+    const wake = step.put === 'cat' ? wakeOf(n, cur.marks, step.area, step.cell, suns) : null;
     snapshot();
     cur.marks[step.cell] = step.put === 'cat' ? CAT : MARK;
     if (step.put === 'cat') {
@@ -675,7 +679,8 @@ function hint() {
     }
     cur.hint = step.cell;
     cur.hintArea = step.area;
-    cur.note = step.why + extra;
+    cur.hintFrom = wake ? wake.from : [];
+    cur.note = (step.put === 'cat' ? onlyHere(wake) : step.why) + extra;
     return update();
   }
   // まだ ねこのいないひなたのうち、空いているマスがいちばん少ないところ

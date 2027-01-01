@@ -9,9 +9,9 @@ const site = process.env.OG_SITE ?? 'http://localhost:3000';
 const poster = (s) => ({ href: `/games/${s}/`, title: s, pic: `/play/${s}/poster.jpg`, up: true });
 const cover = (s) => ({ href: `/stories/${s}/`, title: s, pic: `/covers/${s}.jpg`, up: true });
 const VISITORS = [
-  { been: ['/stories/negiri-jizo/', '/stories/juunikai-kara/', '/stories/matsutake-no-basho/', '/games/yofuke-oden/'], recent: ['negiri-jizo', 'matsutake-no-basho'].map(cover), at: '2026-12-25T13:00' },
-  { been: ['/games/kagefumi/', '/games/poi-ichimai/', '/games/takoage/', '/games/sekken-suberi/', '/games/hinata-neko/', '/radio/'], recent: ['kagefumi', 'takoage', 'hinata-neko', 'poi-ichimai'].map(poster), at: '2026-12-25T13:00' },
-  { been: ['/gallery/rousoku/', '/gallery/toji-no-kage/', '/gallery/kumori-garasu/', '/gallery/oki-no-asa/', '/games/cake-wa-buji/'], recent: ['yomawari', 'zenbu-ka', 'monkiri-gata'].map(poster), at: '2026-12-25T01:30' },
+  { been: ['/stories/negiri-jizo/', '/stories/juunikai-kara/', '/stories/matsutake-no-basho/', '/games/yofuke-oden/'], recent: ['negiri-jizo', 'matsutake-no-basho'].map(cover), at: '2026-12-25T13:00', turn: 0 },
+  { been: ['/games/kagefumi/', '/games/poi-ichimai/', '/games/takoage/', '/games/sekken-suberi/', '/games/hinata-neko/', '/radio/'], recent: ['kagefumi', 'takoage', 'hinata-neko', 'poi-ichimai'].map(poster), at: '2026-12-25T13:00', turn: 1 },
+  { been: ['/gallery/rousoku/', '/gallery/toji-no-kage/', '/gallery/kumori-garasu/', '/gallery/oki-no-asa/', '/games/cake-wa-buji/'], recent: ['yomawari', 'zenbu-ka', 'monkiri-gata'].map(poster), at: '2026-12-25T01:30', turn: 2 },
 ];
 const browser = await chromium.launch();
 const sheets = await Promise.all(
@@ -20,7 +20,7 @@ const sheets = await Promise.all(
     await context.addInitScript(({ been, recent }) => { localStorage.setItem('aga-machi', JSON.stringify(been)); localStorage.setItem('aga-recent', JSON.stringify(recent)); }, v);
     const page = await context.newPage();
     await page.goto(`${site}/machi/nigaoe/?at=${v.at}`);
-    for (let i = 0; i < 4; i++) { await page.waitForTimeout(400); await page.click('[data-ng-next]'); }
+    for (let i = 0; i < v.turn; i++) await page.click('[data-ng-other]');
     await page.waitForTimeout(600);
     return page.evaluate(() => document.querySelector('[data-ng-canvas]').toDataURL('image/jpeg', 0.92));
   }),

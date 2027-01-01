@@ -193,7 +193,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'page:lives/futari', min: 6, feel: 'watch', say: { hitori: '同じ日を、2人の目で。12組、見くらべます。', futari: '1人1人ずつ受けもって、見えるものを言いあいます。', kodomo: '黄色いものは何かな、と言いながら絵を押します。' } },
   { ref: 'page:machi/bus', min: 8, feel: 'watch', say: { hitori: '窓の外を見ているだけで、町を1周します。', kodomo: '羊も、かかしも乗ってきます。次にだれが乗るか、当てっこします。', futari: '次の停留所で乗ってくるのがだれか、当てっこします。' } },
   { ref: 'page:machi/kanransha', min: 3, feel: 'watch', say: { hitori: '1周、2分半。上がるほど、町が遠くまで見えてきます。', kodomo: '「あの家はなに？」と、窓の中の家を押していきます。', futari: 'いちばん上までだまって乗ります。夜がおすすめです。' } },
-  { ref: 'page:machi/nigaoe', min: 2, feel: 'watch', say: { hitori: '町の5人が会ったことのないあなたをかきます。', futari: 'それぞれのスマホでかいてもらって、見せあいます。', minna: 'みんなの似顔絵をならべて、だれか当てます。' } },
+  { ref: 'page:machi/nigaoe', min: 2, feel: 'watch', say: { hitori: '町の人が会ったことのないあなたをかきます。', futari: 'それぞれのスマホでかいてもらって、見せあいます。', minna: 'みんなの似顔絵をならべて、だれか当てます。' } },
   { ref: 'page:gallery/kanban', min: 3, feel: 'watch', say: { hitori: '看板に1枚ずつ近づいて、小さい字を読みます。', kodomo: '夜になる前に、どの字が消えるか当てっこします。', futari: '消える字を先に言って、当たったら1点。' } },
   { ref: 'tool:stamp', min: 1, feel: 'watch', say: { hitori: '18個ならんだ部長から、きょうの返事を1つ。', futari: 'スタンプだけで会話してみます。先に文字を打ったら負け。' } },
   { ref: 'page:machi/saigo-no-1pun', min: 1, feel: 'think', say: { hitori: '60から数えて、答えの数字で押します。1分で8問。', futari: '答えだと思う数字で「いま」と言います。遠かったほうが負け。', kodomo: 'ねこの指は何本？ 数えながら、その数で押します。', minna: '1人1問ずつ受け持って、来たと思ったら声を出します。' } },

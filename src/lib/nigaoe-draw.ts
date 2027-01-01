@@ -1,12 +1,11 @@
 /**
- * The shapes of 町の人がかいた、あなたの似顔絵, on a sheet of 900×1500 folded at FOLDS. They say only where a line runs and
- * what is filled; how it looks is the business of the tool (scripts/machi/nigaoe.ts). What crosses a fold must meet it
- * at the same places in every version: the head at 270 and 630, the neck at 390 and 510, the coat at 196 and 704.
+ * The shapes of 町の人がかいた、あなたの似顔絵, on a sheet of 900×1500. They say only where a line runs and what is filled;
+ * how it looks is the business of the tool (scripts/machi/nigaoe-tools.ts). One hand draws the whole figure, so skin and
+ * outline run through in one piece from the hair to the neck.
  */
-import type { Drawn } from './nigaoe';
+import type { Part } from './nigaoe';
 
 export const SHEET = { w: 900, h: 1500 } as const;
-export const FOLDS = [0, 300, 570, 830, 1230, 1500] as const;
 
 export interface Stroke {
   d: string;
@@ -53,9 +52,10 @@ const HEAD: Readonly<Record<string, readonly Stroke[]>> = {
   ],
   plain: [ln('M270 300C264 178 340 112 450 112C560 112 636 178 630 300'), ln('M450 112C442 76 462 56 484 58M428 114C410 86 416 64 432 52M476 116C492 92 514 88 526 98')],
 };
-/** Hair or bare skin: the face goes on under the fold either way. */
-const face: Stroke = fill('M270 300L630 300C638 400 632 480 624 570L276 570C268 480 262 400 270 300Z', SKIN);
-const sides = ln('M270 300C262 400 268 480 276 570M630 300C638 400 632 480 624 570');
+/** Skin from the top of the head to the collar: a bald head is larger than one under hair, and a pile of hats sits on the brow. */
+const CROWN: Readonly<Record<string, string>> = { plain: 'C264 178 340 112 450 112C560 112 636 178 630 300', pile: 'L272 262L628 262L630 300' };
+const face = (head: string): Stroke => fill(`M270 300${CROWN[head] ?? 'C262 200 340 150 450 150C560 150 638 200 630 300'}C638 400 632 480 624 570C616 690 560 762 508 778L510 860L390 860L392 778C340 762 284 690 276 570C268 480 262 400 270 300Z`, SKIN);
+const outline = ln('M270 300C262 400 268 480 276 570C284 690 340 762 392 778L390 836M630 300C638 400 632 480 624 570C616 690 560 762 508 778L510 836');
 const ears = (big: boolean): Stroke[] =>
   big
     ? [both('M270 372C180 300 96 356 122 446C140 520 216 540 274 490Z', SKIN), ln('M244 400C200 376 164 396 174 440C182 470 210 480 236 466', 0.7), both('M630 372C720 300 804 356 778 446C760 520 684 540 626 490Z', SKIN), ln('M656 400C700 376 736 396 726 440C718 470 690 480 664 466', 0.7)]
@@ -70,22 +70,19 @@ const EYES: Readonly<Record<string, readonly Stroke[]>> = {
   sleepy: pair((x) => [both(`M${x - 56} 438L${x + 56} 438C${x + 50} 500 ${x - 50} 500 ${x - 56} 438Z`, '#ffffff'), both(`M${x - 22} 438L${x + 22} 438C${x + 20} 478 ${x - 20} 478 ${x - 22} 438Z`, INK), ln(`M${x - 62} 438L${x + 62} 438`, 1.6), ln(`M${x - 38} 512q38 22 76 0M${x - 26} 534q26 14 52 0`, 0.7)]),
   wink: [both(o(362, 440, 48), '#ffffff'), both(o(366, 446, 20), INK), ln('M322 374q38-22 78 0'), ln('M488 440q50 36 100 0', 1.6), ln('M502 462l-10 18M538 472v20M574 462l10 18', 0.7)],
 };
-const JAW = [fill('M276 570C284 690 340 762 392 778L390 830L510 830L508 778C560 762 616 690 624 570Z', SKIN), ln('M276 570C284 690 340 762 392 778L390 830M624 570C616 690 560 762 508 778L510 830')];
 const NOSE = ln('M452 574C440 604 422 624 436 638C450 646 464 642 472 634');
 const BLUSH = [fill(o(330, 664, 30, 20), '#f0a08e'), fill(o(570, 664, 30, 20), '#f0a08e')];
 const MOUTH: Readonly<Record<string, readonly Stroke[]>> = {
-  shut: [...JAW, NOSE, ln('M388 702L512 702', 1.4)],
-  talk: [...JAW, NOSE, both('M382 684C420 668 480 668 518 684C512 750 388 750 382 684Z', '#b8362f'), fill('M412 722C432 706 468 706 488 722C470 738 430 738 412 722Z', '#f0a08e'), ln('M668 650L724 622M682 694L744 694M668 736L722 762', 1.2)],
-  eat: [...JAW, both('M300 634C248 640 238 716 292 738C336 742 366 716 360 676', SKIN), both('M600 634C652 640 662 716 608 738C564 742 534 716 540 676', SKIN), NOSE, ...BLUSH, ln('M418 704q16-14 32 0t32 0', 1.3), fill(o(520, 742, 6), '#a8743c'), fill(o(394, 750, 5), '#a8743c'), fill(o(540, 766, 5), '#a8743c')],
-  smile: [...JAW, NOSE, ...BLUSH, both('M366 676C392 752 508 752 534 676Z', '#ffffff'), ln('M356 668q8 14 18 12M544 668q-8 14-18 12', 0.8), ln('M450 678V732M410 678V720M490 678V720', 0.5)],
-  think: [...JAW, NOSE, ln('M394 720C420 690 480 690 506 720', 1.4), ln('M424 748q26 10 52 0', 0.6), both('M700 600q-20 34 0 46q20-12 0-46Z', '#8fc4e6')],
+  shut: [NOSE, ln('M388 702L512 702', 1.4)],
+  talk: [NOSE, both('M382 684C420 668 480 668 518 684C512 750 388 750 382 684Z', '#b8362f'), fill('M412 722C432 706 468 706 488 722C470 738 430 738 412 722Z', '#f0a08e'), ln('M668 650L724 622M682 694L744 694M668 736L722 762', 1.2)],
+  eat: [both('M300 634C248 640 238 716 292 738C336 742 366 716 360 676', SKIN), both('M600 634C652 640 662 716 608 738C564 742 534 716 540 676', SKIN), NOSE, ...BLUSH, ln('M418 704q16-14 32 0t32 0', 1.3), fill(o(520, 742, 6), '#a8743c'), fill(o(394, 750, 5), '#a8743c'), fill(o(540, 766, 5), '#a8743c')],
+  smile: [NOSE, ...BLUSH, both('M366 676C392 752 508 752 534 676Z', '#ffffff'), ln('M356 668q8 14 18 12M544 668q-8 14-18 12', 0.8), ln('M450 678V732M410 678V720M490 678V720', 0.5)],
+  think: [NOSE, ln('M394 720C420 690 480 690 506 720', 1.4), ln('M424 748q26 10 52 0', 0.6), both('M700 600q-20 34 0 46q20-12 0-46Z', '#8fc4e6')],
 };
 
-/** The coat, and the six places on it where the pictures of the last works are sewn on. */
+/** The coat, and the place on its front where the picture of the last work is printed. */
 export const COAT = 'M390 836C350 862 250 868 214 930L196 1230L704 1230L686 930C650 868 550 862 510 836C490 872 410 872 390 836Z';
-export const PATCHES: readonly (readonly [x: number, y: number, w: number, h: number, turn: number])[] = [
-  [206, 872, 176, 176, -3], [366, 880, 178, 170, 2], [532, 872, 176, 178, -2], [196, 1044, 178, 190, 2], [364, 1046, 180, 190, -2], [534, 1046, 176, 190, 3],
-];
+export const PRINT = { x: 300, y: 904, w: 300, h: 300 } as const;
 const HAND = { x: 802, y: 1108 } as const;
 const arms = [
   both('M214 930C160 980 134 1080 146 1180L204 1184C204 1110 212 1050 226 1000Z', '#6d7f8f'), both(o(174, 1204, 26, 24), SKIN),
@@ -135,21 +132,18 @@ const FEET: Readonly<Record<string, readonly Stroke[]>> = {
   deep: [...LEGS, both('M296 1404L408 1404L380 1470L200 1480Z', '#2f8f86'), both('M492 1404L604 1404L700 1480L520 1470Z', '#2f8f86'), ln(o(120, 1290, 16), 0.8), ln(o(160, 1250, 10), 0.8), ln(o(770, 1320, 18), 0.8), ln(o(806, 1270, 10), 0.8), ln('M80 1496C60 1450 104 1420 84 1370M110 1496C96 1460 130 1440 116 1400M800 1496C780 1450 824 1420 804 1370', 1.4, '#4f8f4a')],
 };
 
-/** Everything one of them drew. The body comes in two halves, for the pictures lie between them. */
-export function strokesOf({ part, shape, held, ears: big }: Pick<Drawn, 'part' | 'shape' | 'held' | 'ears'>): { under: readonly Stroke[]; over: readonly Stroke[] } {
-  const none: readonly Stroke[] = [];
-  if (part === 'head') return { under: none, over: [...(shape === 'plain' ? [] : [fill('M268 300C262 200 340 150 450 150C560 150 638 200 632 300Z', SKIN)]), ...HEAD[shape]!] };
-  if (part === 'eyes') return { under: none, over: [...ears(!!big), face, sides, ...EYES[shape]!] };
-  if (part === 'mouth') return { under: none, over: MOUTH[shape]! };
-  if (part === 'feet') return { under: none, over: FEET[shape]! };
+export interface Figure {
+  /** Which of the shapes above. */
+  shapes: Readonly<Record<Part, string>>;
+  /** What the hand holds. */
+  held?: string;
+  /** Large ears: somebody who has been at the radio. */
+  ears?: boolean;
+}
+/** The whole figure from the top down, in two halves: the print on the coat lies between them. */
+export function strokesOf({ shapes, held, ears: big }: Figure): { under: readonly Stroke[]; over: readonly Stroke[] } {
   return {
-    under: [fill('M390 830L390 860L510 860L510 830Z', SKIN), fill(COAT, '#dfe3ea')],
-    over: [
-      ln(COAT, 1.2),
-      ...(shape === 'blank' ? [ln('M380 880L372 1226M530 880L536 1226M206 1050L694 1050', 0.6)] : []),
-      ...arms,
-      ...(held ? place(HAND.x, HAND.y - 8, THINGS[held]!) : []),
-      both(o(HAND.x, HAND.y + 8, 27, 24), SKIN),
-    ],
+    under: [...ears(!!big), face(shapes.head), outline, ...EYES[shapes.eyes]!, ...MOUTH[shapes.mouth]!, ...HEAD[shapes.head]!, fill(COAT, '#dfe3ea')],
+    over: [ln(COAT, 1.2), ...arms, ...(held ? place(HAND.x, HAND.y - 8, THINGS[held]!) : []), both(o(HAND.x, HAND.y + 8, 27, 24), SKIN), ...FEET[shapes.feet]!],
   };
 }

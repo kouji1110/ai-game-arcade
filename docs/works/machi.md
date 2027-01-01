@@ -52,7 +52,8 @@
 
 ## 町の人がかいた、あなたの似顔絵 (`/machi/nigaoe/`)
 
-- A sheet folded in five; five people of the town (`ARTISTS` in `src/lib/nigaoe.ts`, each with one of six tools) draw one part each of a visitor none of them has seen. What decides the shapes is only what this browser holds (houses opened, last works, favourites, notes and votes, the hour), so **every line said must be true of it**; nothing is stored or sent. Shapes are in `nigaoe-draw.ts` (900×1500, they must meet the folds at the same places), the tools in `src/scripts/machi/nigaoe-tools.ts`. A new work may get something to hold in `HELD`. Share pictures: `node scripts/nigaoe-pics.mjs`, then `node scripts/pics.mjs`.
+- **One townsperson draws the whole visitor in three seconds, with one tool, and nothing has to be pressed (第662回).** Until then five drew a part each on a folded sheet (five presses, five tools, a coat sewn of six pictures), and a visitor wrote 「凝りすぎ」. Do not bring back folds, steps, or a second hand in one picture; whatever is added has to replace something. 「別の人にかいてもらう」 goes through the six tools before one comes again.
+- What decides the shapes is only what this browser holds (houses opened, the last work on the coat, favourites, notes and votes, the hour), so **every line said must be true of it**; nothing is stored or sent. People and clues: `src/lib/nigaoe.ts`; shapes: `nigaoe-draw.ts` (900×1500); tools: `src/scripts/machi/nigaoe-tools.ts`. A new work may get something to hold in `HELD`. Share pictures: `node scripts/nigaoe-pics.mjs`, then `node scripts/pics.mjs`.
 
 ## 町ができるまで (`/machi/dekiru-made/`)
 
