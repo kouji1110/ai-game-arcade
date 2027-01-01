@@ -9,7 +9,7 @@ export const TEN = ['uchidokoro', 'kaiyaku', 'oyayubi', 'hiza-neko', 'tsukkomi',
  * Behind the ten, newest first would bury what is good under what is new. These come first there: both of two strangers, or the one
  * who tried it, gave it 8 or more without being told anything (docs/works/games.md, 「試した人の点」). Those at 5 or below come last.
  */
-export const GOOD = ['kabe-don', 'pinto-ga-au-to', 'mou-nai-mise', 'hatsuyume', 'moto-wa'] as const;
+export const GOOD = ['kabe-don', 'kami-no-kaze', 'pinto-ga-au-to', 'mou-nai-mise', 'hatsuyume', 'moto-wa'] as const;
 export const LAST = ['zenbu-ka', 'shikisha-kame'] as const;
 /** The games behind the ten, in the order in which they hang. */
 export function behind<T extends { id: string }>(games: readonly T[]): T[] {

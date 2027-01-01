@@ -3,6 +3,7 @@ import { STAGES } from './stages.js';
 import { WAYS } from './ways.js';
 import { GROUND, H, backdrop, paint, skyOf, word } from './scene.js';
 import { C, LOOKS, head } from './people.js';
+import { pace } from './pace.js';
 import { HELP } from './help.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -50,6 +51,9 @@ let mode = 'off'; // run / end
 let free = false;
 let demo = null;
 let fast = false;
+let calm = false; // 「早送り」を押して、ひとりでに進むのを止めた
+let blown = 0; // さいごに吹いた時
+let stir = 0; // さいごに何かが起きた時
 let now = 0;
 let acc = 0;
 let heard = 0;
@@ -83,8 +87,8 @@ function draw() {
   const ids = {};
   g.stage.wishes.forEach((w, i) => (ids[w.by] = i + 1));
   const aim = mode !== 'run' || demo ? [] : drag?.dir ? [{ ...drag, x: aimed(drag.tier, drag.x, drag.dir) }] : cursor ? [-1, 1].map((dir) => ({ ...cursor, dir })) : [];
-  // まだかなえていない、はじめの4つの朝は、1回吹くまで、しるしを出したまま
-  const hint = mode === 'run' && !demo && !drag?.dir && n < 4 && !done(n) && !g.winds.length;
+  // まだかなえていない、はじめの4つの朝は、風がのこっているあいだ、しるしを出したまま（吹いたあとの少しのあいだは消して、起きたことを見せる）
+  const hint = mode === 'run' && !demo && !drag?.dir && n < 4 && !done(n) && (!g.winds.length || (g.winds.length < g.stage.winds && now - blown > 2.5 && !g.states?.every((v) => v === true)));
   paint(c, g, { t: now, pops, gusts, cursor, ids, aim, lit, hint });
 }
 
@@ -103,6 +107,8 @@ function open(i, { at = null, winds = [], show = false } = {}) {
   lit = now;
   lost = 0;
   acc = 0;
+  calm = false;
+  stir = now;
   mode = 'run';
   if (at === null && !show) speed(false);
   $('place').textContent = st.name;
@@ -157,6 +163,16 @@ const speed = (v) => {
   fast = v;
   $('fast').setAttribute('aria-pressed', String(v));
 };
+/** 風を使いきって、もう待つだけか */
+const waiting = () => !free && !calm && (demo ? !demo.length : g.winds.length >= g.stage.winds);
+
+/** 「早送り」。ひとりでに進んでいるときは、ふつうの速さにもどす */
+function quick() {
+  if (fast || waiting()) {
+    calm = true;
+    speed(false);
+  } else speed(true);
+}
 
 /* ---- 風 ---- */
 /** 歩いている人の少し前から、うしろへなでても届くように、始まりを26まで寄せる（規則は変えない） */
@@ -180,6 +196,7 @@ function wind(tier, x, dir) {
   blow(g, tier, x, dir, free);
   FirstHand.hide();
   speed(false);
+  stir = blown = now;
   tell('');
   bar();
 }
@@ -237,7 +254,7 @@ addEventListener('keydown', (e) => {
     if (k === 'arrowup') cursor.tier = Math.max(0, cursor.tier - 1);
     if (k === 'arrowdown') cursor.tier = Math.min(2, cursor.tier + 1);
   } else if (cursor && !e.repeat && (k === 'z' || k === 'x')) wind(cursor.tier, cursor.x, k === 'x' ? 1 : -1);
-  else if (k === 'f' && !e.repeat) speed(!fast);
+  else if (k === 'f' && !e.repeat) quick();
   else if (k === ' ') { if (e.target === cv) e.preventDefault(); }
 });
 
@@ -246,6 +263,7 @@ const HEAR = { land: 'land', worn: 'worn', bump: 'bump', sold: 'sold', bell: 'be
 function listen() {
   for (; heard < g.log.length; heard++) {
     const l = g.log[heard];
+    stir = now;
     if (l.text) {
       pops = pops.filter((p) => p.id !== l.id && now - p.at < p.long);
       pops.push({ id: l.id, text: l.text, at: now, long: fast ? 0.9 : 2 });
@@ -259,11 +277,12 @@ function step() {
     blow(g, tier, x, dir, true);
     gusts.push({ tier, x, dir, at: now });
     sfx.wind();
+    stir = now;
   }
   tick(g);
   listen();
   if (!free && g.states.includes(false)) lost += DT;
-  if (g.over || lost > 2.6) {
+  if (g.over || lost > 2) {
     if (free) return open(n);
     finish();
   }
@@ -279,7 +298,9 @@ function frame(ms) {
       const wait = !taught && n === 0 && !free && !demo && !g.winds.length && g.t > 3;
       if (wait) teach();
       else {
-        acc += dt * (drag ? 0.25 : fast ? 3.5 : 1);
+        const v = pace({ drag: !!drag, fast, waiting: waiting(), since: now - stir, failing: g.states?.includes(false) });
+        $('fast').setAttribute('aria-pressed', String(fast || waiting()));
+        acc += dt * v;
         while (acc >= DT && mode === 'run') {
           acc -= DT;
           step();
@@ -464,7 +485,7 @@ $('goList').onclick = list;
 $('home').onclick = title;
 $('sound').onclick = $('titleSound').onclick = mute;
 $('undo').onclick = undo;
-$('fast').onclick = () => speed(!fast);
+$('fast').onclick = quick;
 $('model').onclick = () => open(n, { show: true });
 addEventListener('resize', () => layout());
 document.addEventListener('visibilitychange', () => (before = performance.now()));

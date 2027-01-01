@@ -3,6 +3,7 @@ import { W, begin, blow, reach, replay, tick, who, won } from '../public/play/ka
 import { STAGES } from '../public/play/kami-no-kaze/stages.js';
 import { WAYS } from '../public/play/kami-no-kaze/ways.js';
 import { LOOKS } from '../public/play/kami-no-kaze/people.js';
+import { LOOK, pace } from '../public/play/kami-no-kaze/pace.js';
 import { careless } from '../scripts/kami-no-kaze-ways.mjs';
 
 type Gust = [number, number, number, number];
@@ -21,6 +22,18 @@ describe('神さまは風しか吹かせられない', () => {
   it('grants nothing by itself, and seldom to somebody who blows at whatever flutters', () => {
     for (const s of STAGES) expect(won(replay(s, [])), s.name).toBe(false);
     for (const s of STAGES.slice(4)) expect(careless(s, 60), s.name).toBeLessThan(0.2);
+  });
+  it('runs on by itself only while there is nothing left to do and nothing to see', () => {
+    const idle = { drag: false, fast: false, waiting: true, since: LOOK, failing: false };
+    expect(pace(idle)).toBeGreaterThan(2);
+    for (const held of [{ waiting: false }, { since: 0 }, { failing: true }]) expect(pace({ ...idle, ...held })).toBe(1);
+    expect(pace({ ...idle, drag: true })).toBeLessThan(1);
+  });
+  it('says so when the cap of the driver was blown off too early', () => {
+    const s = stage('bus');
+    const why = (s.wishes[0] as unknown as { why: (g: unknown) => string }).why;
+    expect(why(replay(s, [[4, 2, 176, -1]]))).toContain('早すぎて');
+    expect(why(replay(s, []))).not.toContain('早すぎて');
   });
   it('does the same whenever the same gusts blow, and can go back to before the last one', () => {
     const s = stage('inu');

@@ -24,7 +24,7 @@ export const STAGES = [
   {
     id: 'bus', done: '運転手さん、ごめんなさい。',
     name: '元日 9時', winds: 2, long: 26,
-    wishes: [{ by: 'kaisha', text: '9時のバスに|まにあいますように', ok: (g) => who(g, 'kaisha').boarded === true, no: (g) => !!thing(g, 'bus').left && !who(g, 'kaisha').boarded, why: '運転手さんが乗って、バスは行ってしまいました。' }],
+    wishes: [{ by: 'kaisha', text: '9時のバスに|まにあいますように', ok: (g) => who(g, 'kaisha').boarded === true, no: (g) => !!thing(g, 'bus').left && !who(g, 'kaisha').boarded, why: (g) => (g.winds.some((w) => w[1] === 2) && g.winds.findLast((w) => w[1] === 2)[0] < 10.5 ? 'ぼうしが落ちるのが早すぎて、運転手さんもまにあいました。' : '運転手さんが乗って、バスは行ってしまいました。') }],
     things: [{ kind: 'bus', tier: 2, x: 330 }],
     people: [
       { id: 'kaisha', look: 'kaisha', tier: 0, x: 170, speed: 66, hurry: true, todo: [['say', 'まにあわない！'], ['go', 2, 312], ['board']] },

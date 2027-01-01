@@ -175,8 +175,13 @@ function drawStage(now, slap) {
     const on = can.includes(s);
     return `<button class="sign${gone ? ' gone' : ''}${sel === s ? ' on' : ''}${show && nextLetter && s !== sel && headOf(s) === nextLetter ? ' next' : ''}${tell === s ? ' tell' : ''}" data-s="${s}" ${on ? '' : 'disabled'} aria-label="${s}、${KIND[wordOf[s].k]}">${ICON[wordOf[s].k]}${cut(s)}</button>`;
   }).join('');
-  $('msg').innerHTML = busy ? '' : note || (sel ? sayLine(will, nextLetter, now) : now.letter ? `${ruleLine(now)}<b>「${now.letter}」</b>から始まる言葉をえらぶ` : '');
+  $('msg').innerHTML = busy ? '' : note || (sel ? sayLine(will, nextLetter, now) : now.letter ? `${markLine(now)}${ruleLine(now)}<b>「${now.letter}」</b>から始まる言葉をえらぶ` : '');
   $('msg').hidden = !$('msg').innerHTML;
+}
+/** はじめの5つでは、しるしの決まりを、言葉をえらぶ前から出しておく */
+function markLine(now) {
+  if (mode.n > 4) return '';
+  return now.papers.length ? '<b>同じしるし</b>の紙がつく。なければ勝ち<br>' : '紙がないので、つぎを言えば勝ち<br>';
 }
 /** その帰り道だけの決まりを、1行で */
 function ruleLine(now) {
