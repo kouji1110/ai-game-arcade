@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ASKS, placeOf } from '../public/play/self-timer/asks.js';
-import { FAILS, STAGES, begin, failsOf, granted, passed, play, send, tick } from '../public/play/self-timer/logic.js';
+import { FAILS, STAGES, begin, failsOf, granted, passed, play, send, spareOf, tick } from '../public/play/self-timer/logic.js';
 import { LEAVE, askReason, noteOf, reason, tagOf, titleOf } from '../public/play/self-timer/words.js';
+import { HEADS, YEARS, beginYear, effect, headsOf, lineOf, lostOf, summary, yearOf } from '../public/play/self-timer/years.js';
+import { ends } from '../scripts/self-timer-years.mjs';
 import { asked, runner } from '../scripts/self-timer-ways.mjs';
 
 type Way = [number, number | string][];
@@ -23,6 +25,19 @@ describe('セルフタイマー10秒', () => {
       expect(passed(play(st, []).shot), st.name).toBe(false);
       expect(passed(play(st, [[0, 'me']]).shot), st.name).toBe(false);
     }
+  });
+  it('tells beforehand how many seconds are left after the whole round', () => {
+    const g = begin(0);
+    for (const id of [0, 1]) send(g, id);
+    const said = spareOf(g);
+    expect(g.t).toBe(0);
+    send(g, 'me');
+    while (!g.you.there) tick(g, 1 / 60);
+    expect(said).toBeCloseTo(10 - g.t, 0);
+    const late = begin(0);
+    while (late.t < 9.6) tick(late, 1 / 60);
+    send(late, 0);
+    expect(spareOf(late)).toBe(-1);
   });
   it('lets a beginner through the first place', () => {
     expect(leaves.some((at) => passed(runner(STAGES[0], at, 0.6).shot))).toBe(true);
@@ -110,5 +125,45 @@ describe('セルフタイマー10秒', () => {
         expect(askReason(g, ask, wrong), ask.id).toMatch(/^(?!.*(undefined|NaN)).{8,}$/);
       }
     }
+  });
+
+  describe('4年に1枚', () => {
+    const fewest = (n: number, last: string[]) => ends(n, last)[0]!.lost.length;
+    it('lets everybody be right in the first photograph, and never again without somebody who was given up before', () => {
+      expect(fewest(0, [])).toBe(0);
+      for (let n = 1; n < YEARS.length; n++) expect(fewest(n, []), `${n}`).toBe(1);
+    });
+    it('pays for giving up the right one: the next photograph can have everybody', () => {
+      for (const [n, who] of [[1, '弟'], [3, 'いとこ'], [4, 'じいちゃん'], [5, 'じいちゃん'], [6, 'わたし']] as [number, string][]) expect(fewest(n, [who]), `${n} ${who}`).toBe(0);
+    });
+    it('keeps whoever was out of order in the last photograph in order in this one', () => {
+      const g = beginYear(1, ['弟', 'わたし']);
+      while (!g.over) tick(g, 1 / 60);
+      expect(lostOf(g)).not.toContain('弟');
+      expect(lostOf(g)).toContain('ばあちゃん');
+      expect(tagOf(yearOf(1, ['弟']).people[2])).toBe('きょうはまじめ');
+      // one of two who talk is enough: nobody talks alone
+      expect(yearOf(5, ['赤いおばさん']).people.filter((p: { calm?: string }) => p.calm)).toHaveLength(2);
+    });
+    it('has a line for everybody who can be lost, and says whole seconds for what the clock does', () => {
+      YEARS.forEach((y, n) => {
+        for (const p of y.people) {
+          expect(lineOf(n, [p.who]), `${n} ${p.who}`).toBeTruthy();
+          for (const s of [...(p.pings ?? []), ...(p.gusts ?? [])]) expect(Number.isInteger(s)).toBe(true);
+          expect(Math.abs(p.x) / p.z).toBeLessThan(0.45);
+        }
+        expect(lineOf(n, [y.by?.who ?? 'わたし'])).toBeTruthy();
+        expect(lineOf(n, [])).toBeTruthy();
+      });
+      expect(HEADS).toBe(YEARS.reduce((s, _, n) => s + headsOf(n), 0));
+      expect(effect(1, ['ばあちゃん'])).toBe('ばあちゃんは、つぎの写真に来ない');
+      expect(effect(5, ['わたし'])).toBe('わたしは、こりたので つぎはくずれない');
+      expect(effect(2, ['いとこ', 'じいちゃん', '弟', 'お父さん', 'わたし']).split('\n')).toEqual(['いとこ・じいちゃん・弟は、こりたので つぎはくずれない', 'お父さんは、つぎの写真に来ない', 'わたしは、つぎは速く走る']);
+      // who runs in the last one does come, and the baby comes under another name
+      expect(effect(5, ['赤ちゃん', 'じいちゃん', 'ねこ'])).toBe('ねこは、つぎの写真に来ない');
+      expect(effect(6, ['弟'])).toBe('');
+      expect(summary([[], ['弟'], ['弟']])).toContain('弟');
+      expect(summary([[], []])).toContain('だれも');
+    });
   });
 });

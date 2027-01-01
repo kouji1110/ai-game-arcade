@@ -96,7 +96,7 @@ function you(g, dt) {
   }
   const to = goal(g, job);
   const d = far(y, to);
-  const pace = SPEED * (y.carry >= 0 ? 0.8 : 1) * dt;
+  const pace = (g.st.speed ?? SPEED) * (y.carry >= 0 ? 0.8 : 1) * dt;
   if (d > pace) {
     y.dir = Math.sign(to.x - y.x) || 1;
     y.x += ((to.x - y.x) / d) * pace;
@@ -251,6 +251,14 @@ export function tick(g, dt) {
     g.events.push({ type: 'flash' });
   }
   return g;
+}
+
+/** いまの行き先を全部まわって自分の場所に着いたとき、何秒のこるか。間に合わなければ -1 */
+export function spareOf(g) {
+  const s = structuredClone(g);
+  send(s, 'me');
+  while (!s.over && !s.you.there) tick(s, 1 / 30);
+  return s.you.there ? TOTAL - s.t : -1;
 }
 
 /* ---- 写ったもの ---- */

@@ -1,7 +1,8 @@
 import { ASKS, placeOf } from './asks.js';
-import { FAILS, STAGES, TOTAL, begin, failsOf, granted, passed, send, tallOf, tick } from './logic.js';
+import { FAILS, STAGES, TOTAL, begin, failsOf, granted, passed, send, spareOf, tallOf, tick } from './logic.js';
 import { INK, NUMBER, PAPER, at, boxOf, frameOf, paint, scenery } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
+import { HEADS, YEARS, beginYear, effect, headsOf, lineOf, lostOf, summary } from './years.js';
 import { AFTER, CRY, LEAVE, askReason, noteOf, reason, tagOf, titleOf } from './words.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,6 +33,8 @@ const save = (() => {
   return {
     spots: STAGES.map((_, n) => ({ tries: num(d.spots?.[n]?.tries), best: num(d.spots?.[n]?.best), ok: d.spots?.[n]?.ok === true, full: d.spots?.[n]?.full === true })),
     album: d.album && typeof d.album === 'object' ? d.album : {},
+    years: Array.isArray(d.years) ? d.years.slice(0, YEARS.length) : [],
+    bestYears: num(d.bestYears),
     told: Array.isArray(d.told) ? d.told : [],
     asks: Object.fromEntries(ASKS.map(({ id }) => [id, { tries: num(d.asks?.[id]?.tries), shot: d.asks?.[id]?.shot ?? null }])),
   };
@@ -48,7 +51,9 @@ function keep() {
   write(`${SLUG}:rolls`, save);
   const n = save.spots.filter((s) => s.full).length;
   const m = given();
-  if (save.spots[0].tries) write(`arcade:record:${SLUG}`, { label: `全員写った ${n}枚・${m ? `たのまれた ${m}枚・` : ''}失敗アルバム ${kept()}枚`, updatedAt: Date.now() });
+  const old = save.spots[0].tries ? `全員写った ${n}枚・${m ? `たのまれた ${m}枚・` : ''}失敗 ${kept()}枚` : '';
+  const label = [save.bestYears ? `4年に1枚 ${save.bestYears}／${HEADS}人` : '', old].filter(Boolean).join('・');
+  if (label) write(`arcade:record:${SLUG}`, { label, updatedAt: Date.now() });
 }
 
 /* ---- いまの場所 ---- */
@@ -69,11 +74,17 @@ let lesson = null; // はじめての場所で時計を止めて教えている�
 let demo = null;
 let ask = null; // たのまれた1枚
 let after = 0;
+let [spare, spareAt, spareFor] = [0, -1, ''];
+let year = null; // 「4年に1枚」の何枚めか
+const mineName = () => g.st.by?.who ?? 'わたし';
+/** その場面の人たちの、もつ秒数がもう分かっているか */
+const known = () => (year === null ? save.spots[i].tries : year || save.bestYears);
 
 const targets = () => [...g.all.filter((q) => !['dog', 'still'].includes(q.kind)).map((q) => q.i), 'me', ...(g.st.tilt ? ['cam'] : [])];
 const order = () => `${ask.from}「${ask.say}」`;
 function open(n, model = false, asked = null) {
   i = n;
+  year = null;
   ask = asked;
   $('sheet').hidden = $('end').hidden = true;
   app.dataset.screen = 'play';
@@ -92,13 +103,34 @@ function open(n, model = false, asked = null) {
   $('live').textContent = `${g.st.name}。${g.all.length + 1}人の写真。${ask ? order() : ''}シャッターを押すと10秒。`;
   if (model) press();
 }
+/** 「4年に1枚」の n 枚め。撮りなおしはないので、とったところで記録する */
+function openYear(n) {
+  i = 0;
+  year = n;
+  ask = demo = null;
+  $('sheet').hidden = $('end').hidden = true;
+  app.dataset.screen = 'play';
+  g = beginYear(n, save.years[n - 1]?.lost ?? []);
+  mode = 'set';
+  acc = beat = foot = 0;
+  pops = [];
+  pick = lesson = null;
+  $('shutter').hidden = false;
+  const [old, kid] = YEARS[n].ages;
+  $('place').textContent = `${n + 1}／${YEARS.length}枚め じいちゃん${old}さい 弟${kid}さい`;
+  const first = g.st.by ? 'こんどは、じいちゃんが走る。足はおそい' : n === 0 ? '赤い服が わたし。シャッターを押すと10秒' : YEARS[n].next;
+  tell(first, 1e9);
+  fit();
+  $('shutter').focus({ preventScroll: true });
+  $('live').textContent = `${n + 1}枚め。${headsOf(n)}人の写真。${first}。シャッターを押すと10秒。`;
+}
 function fit() {
   if (!g) return;
   const px = Math.min(2, devicePixelRatio || 1);
   cv.width = Math.round(innerWidth * px);
   cv.height = Math.round(innerHeight * px);
   v = frameOf(innerWidth, innerHeight, px, $('bar').offsetHeight || 50);
-  sc = scenery(v, g.st.bg, g.st.tilt ? Math.round(Math.max(innerWidth, innerHeight) * 0.42) : 0);
+  sc = scenery(v, g.st.bg, g.st.tilt ? Math.round(Math.max(innerWidth, innerHeight) * 0.42) : 0, g.st.age);
 }
 addEventListener('resize', fit);
 document.fonts?.ready.then(fit);
@@ -161,7 +193,7 @@ function hit(X, Y) {
 function choose(id) {
   if (id === null || id === undefined || demo) return;
   if (mode === 'set') {
-    if (typeof id === 'number') tell(save.spots[i].tries || g.all[id].kind === 'warau' ? noteOf(g.all[id].p) : `${g.all[id].p.who}。まずシャッターを押す`, 4);
+    if (typeof id === 'number') tell(known() || g.all[id].kind === 'warau' ? noteOf(g.all[id].p) : `${g.all[id].p.who}。まずシャッターを押す`, 4);
     return;
   }
   if (mode !== 'run') return;
@@ -215,7 +247,7 @@ addEventListener('keyup', (e) => e.key.toLowerCase() === 'f' && (skip = false));
 
 /* ---- はじめての1枚: くずれたところで時計を止めて、1つずつ ---- */
 function teach() {
-  if (demo || ask || i !== 0 || lesson || g.you.job || g.you.queue.length) return;
+  if (demo || ask || year || i !== 0 || lesson || g.you.job || g.you.queue.length) return;
   const said = (k) => save.told.includes(k);
   const at0 = (q) => () => {
     const b = boxOf(v, q, tallOf(q));
@@ -229,7 +261,7 @@ function teach() {
     $('live').textContent = text;
   };
   const old = g.all[0];
-  const kid = g.all[1];
+  const kid = g.all.find((q) => q.kind === 'face');
   if (old.bad && !said('wake')) show('wake', 0, old, '押すと、起こしに走る');
   else if (kid.bad && said('wake') && !said('kid') && g.t < 7) show('kid', 1, kid, 'こっちも');
   else if (g.t > 6.4 && (said('kid') || (said('wake') && g.t >= 7)) && !said('me') && !g.you.there) show('me', 'me', { ...old, x: g.st.me.x, z: g.st.me.z, p: {}, kind: '' }, '自分も写る');
@@ -318,7 +350,7 @@ function over() {
     c.fill();
     word(String(n + 1), x, y - 11.5, 16, '#ffd02e', null);
   });
-  if ((mode === 'set' || mode === 'run') && save.spots[i].tries && !demo) {
+  if ((mode === 'set' || mode === 'run') && known() && !demo) {
     for (const q of g.all) {
       const text = tagOf(q.p);
       if (!text || q.bad || q.away || q.held || all.includes(q.i)) continue;
@@ -338,9 +370,15 @@ function over() {
       label(LEAVE[q.kind], b.x, b.top - 13, 14, '#ffd02e', INK);
     }
   }
+  // まわる人をえらんだら、自分が写るまでのよゆうが出る
+  if (mode === 'run' && !demo && !g.you.there && all.length) {
+    if (!(Math.abs(g.t - spareAt) < 0.2) || spareFor !== all.join()) [spareAt, spareFor, spare] = [g.t, all.join(), spareOf(g)];
+    const b = boxOf(v, g.st.me, 1.55);
+    label(spare < 0 ? '間に合わない' : `よゆう ${spare.toFixed(1)}秒`, b.x, b.top + b.s * 0.85, 14, spare < 0 ? '#f2452f' : '#ffd02e', INK);
+  }
   if (!g.you.there && !all.includes('me')) {
     const b = boxOf(v, g.st.me, 1.55);
-    word('わたし', b.x, b.top - 10, 15);
+    word(mineName(), b.x, b.top - 10, 15);
   }
   if (pick !== null && pick !== 'cam') {
     const s = spotOf(pick);
@@ -401,7 +439,7 @@ function frame(ms) {
   now = t;
   if (app.dataset.screen !== 'play' || !g || !v || mode === 'end') return;
   if (hold > 0 && (hold -= dt) <= 0) ask && mode === 'set' && !demo ? tell(order(), 1e9) : ($('say').textContent = '');
-  $('skip').hidden = mode !== 'run' || !!demo || !save.spots[i].tries || !!g.you.job || g.you.there;
+  $('skip').hidden = mode !== 'run' || !!demo || !known() || !!g.you.job || g.you.there;
   if (mode === 'run' && !lesson) {
     acc += skip && !$('skip').hidden ? dt * 3 : dt;
     while (acc >= 1 / 60 && !g.over) {
@@ -424,7 +462,7 @@ function frame(ms) {
   }
   // 写ったあとは、その場面のまま
   const still = mode === 'shot';
-  paint(c, g, v, sc, still ? after : t, still ? { shot: true, eyes: true } : { sky, over, busy: mode === 'run' || !!save.spots[i].tries, eyes: mode === 'set' || TOTAL - g.t < 1.2 });
+  paint(c, g, v, sc, still ? after : t, still ? { shot: true, eyes: true } : { sky, over, busy: mode === 'run' || !!known(), eyes: mode === 'set' || TOTAL - g.t < 1.2 });
   if (!still) {
     c.setTransform(v.px, 0, 0, v.px, 0, 0);
     camera();
@@ -441,6 +479,15 @@ function shoot() {
   const el = $('flash');
   el.getAnimations().forEach((a) => a.cancel());
   el.animate([{ opacity: 1 }, { opacity: 1, offset: 0.12 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' });
+  if (year !== null) {
+    const mine = g;
+    const lost = lostOf(g);
+    save.years[year] = { lost, shot: { ...snap(g), y: year, last: save.years[year - 1]?.lost ?? [] } };
+    if (year === YEARS.length - 1) save.bestYears = Math.max(save.bestYears, HEADS - save.years.flatMap((y) => y.lost).length);
+    keep();
+    setTimeout(() => g === mine && mode === 'shot' && afterYear(lost), 1250);
+    return;
+  }
   const shot = g.shot;
   const ids = demo ? [] : failsOf(g);
   const fresh = ids.filter((id) => !save.album[id]);
@@ -474,7 +521,7 @@ const snap = (s) => ({
   all: s.all.map((q) => [r2(q.x), r2(q.z), q.bad ? 1 : 0, q.away ? 1 : 0, q.held ? 1 : 0, q.up ? 2 : q.moving ? 1 : 0, q.side, ...(q.hat ? [q.hat.on ? 1 : 0, r2(q.hat.x), r2(q.hat.z), r2(q.hat.fly)] : [])]),
 });
 function wake(d) {
-  const s = begin(d.n);
+  const s = d.y === undefined ? begin(d.n) : beginYear(d.y, d.last);
   s.cam.tilt = d.tilt;
   Object.assign(s.you, d.you, { job: d.you.id === null ? null : { id: d.you.id, step: d.you.step, work: d.you.work ? 1 : 0 } });
   s.all.forEach((q, k) => {
@@ -490,7 +537,7 @@ function print(el, s, t, marks = []) {
   const f = frameOf(el.width, el.height, 1, 0);
   f.f = el.width * 0.97;
   f.hy = el.height * 0.44;
-  paint(p, s, f, scenery(f, s.st.bg, s.cam.tilt ? Math.round(el.width * 0.6) : 0), t, { shot: true, eyes: true, over: marks.length ? () => pencil(p, s, f, marks) : undefined });
+  paint(p, s, f, scenery(f, s.st.bg, s.cam.tilt ? Math.round(el.width * 0.6) : 0, s.st.age), t, { shot: true, eyes: true, over: marks.length ? () => pencil(p, s, f, marks) : undefined });
   p.setTransform(1, 0, 0, 1, 0, 0);
 }
 /** 赤えんぴつの丸: だめだった人を、ひとりずつかこむ。写真を送るときは付けない */
@@ -523,9 +570,87 @@ function pencil(p, s, f, marks) {
     p.textBaseline = 'middle';
     p.lineWidth = 0.05 * k;
     p.strokeStyle = '#fffdf7';
-    p.strokeText('わたし', x, y);
+    const name = s.st.by?.who ?? 'わたし';
+    p.strokeText(name, x, y);
     p.fillStyle = '#e02418';
-    p.fillText('わたし', x, y);
+    p.fillText(name, x, y);
+  }
+}
+/** 「4年に1枚」を1枚とったあと */
+function afterYear(lost) {
+  mode = 'end';
+  const n = year;
+  const name = titleOf(g, '');
+  lost.length ? sfx.ok() : sfx.win();
+  print($('print'), g, after, [...g.shot.people.filter((p) => !p.ok).map((p) => p.i), ...(g.shot.me ? [] : ['me'])]);
+  $('print').setAttribute('aria-label', `写真。${name}`);
+  $('endTitle').textContent = name;
+  $('endCount').textContent = `${headsOf(n)}人のうち ${headsOf(n) - lost.length}人`;
+  $('endLine').textContent = lineOf(n, lost);
+  $('endNote').textContent = effect(n, lost);
+  const last = n === YEARS.length - 1;
+  $('on').textContent = last ? '7枚をならべる' : '4年後の写真へ';
+  $('on').onclick = () => (last ? yearsAlbum() : openYear(n + 1));
+  $('again').hidden = $('model').hidden = $('asked').hidden = true;
+  showEnd(name);
+  if (last) postYears();
+}
+const yearsLeft = () => HEADS - save.years.flatMap((y) => y.lost).length;
+/** 7枚を1枚の紙に。送る絵も、画面のアルバムも同じ写真 */
+function yearsAlbum() {
+  const pic = (n) => `<div class="shot${n === YEARS.length - 1 ? ' big' : ''}"><canvas width="${n === YEARS.length - 1 ? 720 : 360}" height="${n === YEARS.length - 1 ? 540 : 270}" data-y="${n}"></canvas><span>弟 ${YEARS[n].ages[1]}さい</span></div>`;
+  card(
+    `<h2 id="cardTitle">4年に1枚</h2><div class="years">${YEARS.map((_, n) => pic(n)).join('')}</div><p class="sum"><b>${HEADS}人のうち ${yearsLeft()}人</b>${save.bestYears > yearsLeft() ? `　さいこう ${save.bestYears}人` : ''}<br />${summary(save.years.map((y) => y.lost))}</p><div class="row"><button class="btn main" id="yearsAgain">1枚めから</button><button class="btn" data-close>とじる</button></div>`,
+    () => {
+      for (const el of $('card').querySelectorAll('[data-y]')) printYear(el);
+      $('yearsAgain').onclick = () => {
+        save.years = [];
+        keep();
+        openYear(0);
+      };
+      $('card').querySelector('[data-close]').onclick = title;
+    },
+  );
+}
+function printYear(el) {
+  try {
+    const d = save.years[Number(el.dataset.y)].shot;
+    print(el, wake(d), d.t);
+  } catch {
+    /* 読めない写真は、白いまま */
+  }
+}
+function postYears() {
+  const text = `セルフタイマー10秒「4年に1枚」\n家族の写真を7枚。${HEADS}人のうち${yearsLeft()}人が、ちゃんと写った\n${summary(save.years.map((y) => y.lost))}`;
+  let image = null;
+  try {
+    const q = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
+    const p = q.getContext('2d');
+    p.fillStyle = INK;
+    p.fillRect(0, 0, 1280, 800);
+    YEARS.forEach((_, n) => {
+      const big = n === YEARS.length - 1;
+      const el = Object.assign(document.createElement('canvas'), { width: big ? 680 : 264, height: big ? 510 : 198 });
+      el.dataset.y = n;
+      printYear(el);
+      const [x, y] = big ? [574, 136] : [20 + (n % 2) * 276, 78 + Math.floor(n / 2) * 222];
+      p.fillStyle = '#fffdf7';
+      p.fillRect(x - 6, y - 6, el.width + 12, el.height + 12);
+      p.drawImage(el, x, y);
+    });
+    p.fillStyle = '#ffd02e';
+    p.font = `400 40px ${FONT}`;
+    p.textAlign = 'center';
+    p.fillText('4年に1枚', 914, 96);
+    p.fillText(`${HEADS}人のうち ${yearsLeft()}人`, 914, 716);
+    image = q.toDataURL('image/jpeg', 0.86);
+  } catch {
+    /* 絵がなくても、文は送る */
+  }
+  try {
+    parent.postMessage({ type: 'arcade:result', slug: SLUG, text, ...(image ? { image } : {}) }, location.origin);
+  } catch {
+    /* ひとりで開いているとき */
   }
 }
 function finish(name, fresh) {
@@ -582,6 +707,7 @@ function handOver(name, fresh, wish) {
   if (!demo) post(name, wish.yes ? `${ask.from}「${ask.say}」\nたのまれたとおりに写った` : `${ask.from}「${ask.say}」\nちがうところ ${wish.wrong.length}つ`);
 }
 function showEnd(name) {
+  $('end').classList.toggle('years', year !== null);
   $('live').textContent = `${name}。${$('endCount').textContent}。${$('endLine').textContent}`;
   $('end').hidden = false;
   $('end').querySelector('figure').animate([{ transform: 'translateY(-60px) rotate(5deg)', opacity: 0 }, { transform: 'rotate(-1.2deg)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
@@ -671,7 +797,7 @@ $('goAlbum').onclick = () =>
     }
   });
 $('goHelp').onclick = () =>
-  card(`<h2 id="cardTitle">遊び方</h2><ul><li>シャッターを押すと、10秒あとに写る。それまでに家族がつぎつぎにくずれる。</li><li>くずれた人を押すと、直しに走る。つづけて押すと、押した順にまわる。</li><li>直しても、またくずれる。何秒もつかは人と場所で決まっている。いちどとると、頭の上に出る。</li><li>さいごに点線の場所を押して、自分も写る。くずれた人が1人までなら、つぎの場所へ行ける。</li><li>失敗した写真もいいのはアルバムに残る。</li><li>つぎへ行けた場所では、「じいちゃんは寝たままで」のような1枚をたのまれる。「寝顔で」のように黄色い字が出ている人は、くずれたところを写す。</li><li class="keys">キーボードは左右の矢印でえらんで、スペースで走る。Fで早送り。</li></ul>${CLOSE}`);
+  card(`<h2 id="cardTitle">遊び方</h2><ul><li>シャッターを押すと、10秒あとに写る。それまでに家族がつぎつぎにくずれる。</li><li>くずれた人を押すと、直しに走る。つづけて押すと、押した順にまわる。</li><li>直しても、またくずれる。何秒もつかは人と場所で決まっている。いちどとると、頭の上に出る。</li><li>さいごに点線の場所を押して、自分も写る。くずれた人が1人までなら、つぎの場所へ行ける。</li><li>「4年に1枚」は7枚つづき。撮りなおしはない。くずれて写った人は、つぎの写真ではくずれない。</li><li>失敗した写真もいいのはアルバムに残る。通った場所では、「じいちゃんは寝たままで」のような1枚をたのまれる。</li><li class="keys">キーボードは左右の矢印でえらんで、スペースで走る。Fで早送り。</li></ul>${CLOSE}`);
 const nextSpot = () => {
   const n = STAGES.findIndex((_, k) => !save.spots[k].ok && isOpen(k));
   const m = STAGES.findIndex((_, k) => !save.spots[k].full);
@@ -679,17 +805,21 @@ const nextSpot = () => {
 };
 /** 11の場所がぜんぶ写ったら、大きいボタンは たのまれた1枚へ */
 const askNow = () => (save.spots.every((s) => s.full) ? nextAsk() : null);
-$('go').onclick = () => {
+$('go').onclick = () => (save.years.length === YEARS.length ? yearsAlbum() : openYear(save.years.length));
+$('goNext').onclick = () => {
   const k = askNow();
   k ? open(spotIx(k), false, k) : open(nextSpot());
 };
 function title() {
   app.dataset.screen = 'title';
+  year = null;
   g = null;
   FirstHand.hide();
   $('sheet').hidden = $('end').hidden = true;
   const k = askNow();
-  $('goNote').textContent = k ? `${k.from}にたのまれた` : STAGES[nextSpot()].name;
+  const n = save.years.length;
+  $('goNote').textContent = n === YEARS.length ? '7枚のアルバム' : n ? `${n + 1}枚めから` : '撮りなおしなし';
+  $('goNext').textContent = k ? `${k.from}にたのまれた` : `場所で遊ぶ（${STAGES[nextSpot()].name}）`;
   $('goAsks').hidden = !ASKS.some(came);
   $('goAlbum').hidden = !kept();
 }
@@ -711,6 +841,12 @@ requestAnimationFrame(frame);
 {
   // ?basho=9 で、その場所からひらく
   const a = Number(new URLSearchParams(location.search).get('basho'));
+  // ?toshi=3 で、「4年に1枚」の3枚めからひらく（前の写真は、全員そろったことに）
+  const b = Number(new URLSearchParams(location.search).get('toshi'));
+  if (b >= 1 && b <= YEARS.length) {
+    save.years = Array.from({ length: b - 1 }, (_, n) => save.years[n] ?? { lost: [], shot: null });
+    openYear(b - 1);
+  }
   // &tanomu=1 で、その場所のたのまれた1枚
   if (a >= 1 && a <= STAGES.length) open(a - 1, false, new URLSearchParams(location.search).has('tanomu') ? ASKS.find((k) => spotIx(k) === a - 1) : null);
 }

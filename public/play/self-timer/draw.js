@@ -62,6 +62,9 @@ const LOOKS = {
     sx: 0.96, sy: 0.98, jaw: 'round', eye: 'dot', nose: 'dango', lip: 'one' },
 };
 
+/** 写真の年で着るものが変わる人は dress を持つ */
+const lookOf = (p) => (p.dress ? { ...(LOOKS[p.who] ?? LOOKS['弟']), ...p.dress } : LOOKS[p.who]);
+
 /* ---- 小さい道具 ---- */
 let c = null;
 const path = (fn, fill, line = 0.022) => {
@@ -526,12 +529,23 @@ function hatAlone(col, spin) {
   c.restore();
 }
 
+/** 柿の木。1枚めは苗、7枚めは屋根より高い */
+function kaki(age) {
+  const h = 0.5 + age * 0.5;
+  limb([[0, 0], [0.05, -h * 0.5], [0, -h]], 0.035 + age * 0.018, '#7a5238');
+  const twigs = [[0.3, -0.72], [-0.32, -0.6], [0.2, -1], [-0.2, -0.94], [0, -1.12]].slice(0, 2 + Math.min(3, age));
+  for (const [x, y] of twigs) limb([[0, y * h * 0.72], [x * h * 0.5, y * h]], 0.022 + age * 0.006, '#7a5238');
+  for (const [x, y] of twigs) oval(x * h * 0.5, y * h, 0.1 + age * 0.045, 0.085 + age * 0.036, '#5f8f4a', 0.022);
+  for (const [i, [x, y]] of twigs.entries()) if (age > 1 && i < age - 1) oval(x * h * 0.5 + 0.05, y * h + 0.07 + age * 0.02, 0.075, 0.068, '#ff7a22', 0.018);
+}
+
 /* ---- うしろの景色 ---- */
 const GROUND = { genkan: '#d9cbb0', engawa: '#b8ad86', eki: '#c5c3cf', kouen: '#c9b27a', umi: '#ead9ad', gakkou: '#c78f52', kekkon: '#a8323e', hashi: '#3b3560', hinode: '#c9a184', ima: '#b9b56a', homu: '#c9c6cf' };
 const SKYC = { genkan: '#f4b63f', engawa: '#8ecbd6', eki: '#f7a98b', kouen: '#9fd8e8', umi: '#bfe3ea', gakkou: '#f1dcae', kekkon: '#e9b94c', hashi: '#1d1a3f', hinode: '#ffb48a', ima: '#e7d3a4', homu: '#a9bdf0' };
 /** その場面で、上の大きな数字の色 */
 export const NUMBER = { genkan: '#fff3cf', engawa: '#ffffff', eki: '#fff1e6', kouen: '#ffffff', umi: '#ffffff', gakkou: '#fff8e6', kekkon: '#fff3cf', hashi: '#ffd02e', hinode: '#fff6e0', ima: '#fff8e6', homu: '#ffffff' };
-export function scenery(v, bg, pad = 0) {
+/** age: 「4年に1枚」の何枚めか。家の前の柿の木が、写真ごとに大きくなる */
+export function scenery(v, bg, pad = 0, age) {
   const el = document.createElement('canvas');
   el.width = Math.ceil((v.w + pad * 2) * v.px);
   el.height = Math.ceil((v.h + pad * 2) * v.px);
@@ -571,6 +585,7 @@ export function scenery(v, bg, pad = 0) {
     }
     rect(-9, 2.75, 18, 0.28, '#3f4a63');
     for (let x = -9; x < 9; x += 0.42) place(x, 2.75, () => oval(0.2, 0, 0.2, 0.11, '#56637f', 0.02));
+    if (age !== undefined) place(-1.95, 0, () => kaki(age));
     // 表札、ポスト、植木ばち
     rect(1.75, 1.35, 0.16, 0.5, '#fff8ea');
     place(-2.35, 1.05, () => { box(-0.24, -0.3, 0.48, 0.42, 0.06, '#f2452f', 0.03); box(-0.15, -0.2, 0.3, 0.06, 0.02, INK, 0); });
@@ -947,7 +962,7 @@ function ghost(t) {
 }
 function me(g, t, o) {
   const y = g.you;
-  const k = LOOKS['わたし'];
+  const k = lookOf(g.st.by ?? { who: 'わたし' });
   const job = y.job;
   const toCam = y.run && job && (job.id === 'cam' || (job.id !== 'me' && g.all[job.id].z < y.z - 0.2) || (job.id !== 'me' && g.all[job.id].hat && !g.all[job.id].hat.on && job.step === 'go' && g.all[job.id].hat.z < y.z));
   const idle = !y.there && !y.run;
@@ -958,17 +973,17 @@ function me(g, t, o) {
   if (y.hat >= 0) (c.save(), c.translate(0.32, -0.95), c.scale(0.8, 0.8), hatAlone(LOOKS[g.all[y.hat].p.who].hat, 0.3), c.restore());
 }
 function one(g, q, t, o, eye) {
-  const k = LOOKS[q.p.who];
+  const k = lookOf(q.p);
   // 走る人を、みんなの目が追う。さいごだけカメラを見る
   const face = [q.x / q.z, (EYE - 1.3) / q.z];
   const d = [eye[0] - face[0], (eye[1] - face[1]) * 1.5 + 0.12];
   const m = Math.hypot(...d) || 1;
   const look = o.eyes || g.you.there ? [0, 0.1] : [d[0] / Math.max(m, 0.35), d[1] / Math.max(m, 0.35)];
   if (q.held) c.translate(0.02, -0.72);
-  if (q.kind === 'cat') return cat(q.side, q.moving && !q.held, t, false);
+  if (q.kind === 'cat') return cat(q.side, q.moving && !q.held && !(o.shot && !q.bad), t, false);
   if (q.kind === 'dog') return dog(q.side, q.moving, t);
   if (q.p.who === '部長') return tortoise(-1);
-  if (q.kind === 'baby') return baby(k, q.away && !q.held, q.up ? [0, 0.1] : look, t, q.up);
+  if (q.kind === 'baby') return baby(k, q.away && !q.held && !(o.shot && !q.bad), q.up ? [0, 0.1] : look, t, q.up);
   const mood = !q.bad || q.kind === 'sun' ? 'ok' : q.kind === 'hat' ? 'gasp' : q.kind;
   const turn = q.kind === 'chat' ? Math.sign(g.all[q.p.with].x - q.x) : 0;
   person(k, { tall: q.p.tall, sit: q.p.sit, mood, view: q.bad && q.kind === 'sun' ? 'back' : 'front', look, turn: q.bad ? turn : 0, hat: !!q.hat?.on, v: q.p.who === '弟' && !q.bad }, t + q.i);

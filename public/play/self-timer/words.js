@@ -6,7 +6,10 @@ const left = (t) => TOTAL - t;
 export const CRY = { sleep: 'ぐう', face: 'べー', phone: 'ブブッ', chat: 'それでね', cat: 'すたすた', baby: 'だあ', hat: 'あっ', sun: 'わあ', yawn: 'ふわあ', warau: 'わはは' };
 
 /** 1度とったあと、その人の頭の上に出る短い札 */
+/** 「4年に1枚」で、前の写真でくずれた人。こんどは くずれないわけ */
+const CALM = { sleep: 'よく寝てきた', face: 'きょうはまじめ', phone: '電話は家', chat: '話はすんだ', cat: 'おなかいっぱい', baby: 'もう寝てきた', hat: 'ぼうしはぬいだ' };
 export function tagOf(p) {
+  if (p.calm) return CALM[p.calm];
   if (p.kind === 'phone') return `${p.pings.map(left).join('と')}で鳴る`;
   if (p.kind === 'hat') return `${p.gusts.map(left).join('と')}で風がふく`;
   if (p.kind === 'warau') return `笑うと${p.hold}秒`;
@@ -16,6 +19,7 @@ export function tagOf(p) {
 /** 押すと出る、もう少しくわしい1行 */
 export function noteOf(p) {
   const w = p.who;
+  if (p.calm) return `${w}は、きょうはくずれない`;
   switch (p.kind) {
     case 'sleep': return `${w}は起こしても${p.hold}秒でまた寝る`;
     case 'face': return `${w}は言われても${p.hold}秒でまたやる`;
@@ -37,7 +41,7 @@ export function reason(g) {
   if (!s.cam) return `カメラがかたむいた。始まるのは数字が${left(g.st.tilt.at)}のとき。カメラを押すと、直しにもどる。`;
   if (!s.me) {
     const d = Math.hypot(g.you.x - g.st.me.x, g.you.z - g.st.me.z);
-    return `わたしが間に合わなかった。あと${Math.max(0.1, d / SPEED).toFixed(1)}秒早く、自分の場所へ。`;
+    return `${g.st.by?.who ?? 'わたし'}が間に合わなかった。あと${Math.max(0.1, d / SPEED).toFixed(1)}秒早く、自分の場所へ。`;
   }
   const bad = s.people.find((p) => !p.ok);
   if (!bad) return '';
@@ -69,7 +73,7 @@ export function titleOf(g, fail) {
   if (fail) return fail;
   if (!s.cam) return 'かたむいた記念写真';
   const bad = s.people.filter((p) => !p.ok);
-  if (!s.me && !bad.length) return 'わたしだけまだ';
+  if (!s.me && !bad.length) return `${g.st.by?.who ?? 'わたし'}だけまだ`;
   if (bad.length === 2 && bad.every((p) => p.why === 'chat')) return 'おしゃべりの最中';
   if (bad.length > 2) return `ちゃんとしているのは${s.ok}人`;
   return bad.map((p) => { const w = g.all[p.i].p.who; return p.why === 'face' ? `${w}の${WHAT.face}` : `${w}、${WHAT[p.why]}`; })[0];
