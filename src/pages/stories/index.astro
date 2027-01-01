@@ -16,7 +16,11 @@ import StoryStand from '../../components/StoryStand.astro';
 import HonDoor from '../../components/HonDoor.astro';
 import ShelfMarks from '../../components/ShelfMarks.astro';
 
-const stories = publishedStories(await getCollection('stories'));
+const every = await getCollection('stories');
+const stories = publishedStories(every);
+/** The serial of February stands here with its first day until its page opens (約束, 第720回まで). */
+const soon = every.find((s) => s.id === 'honjitsu-tomatta' && s.data.draft);
+const SOON_WALL = '#c8ad78';
 const shelf = shelfEntries(stories);
 // Each work appears once on this page: serials in their own row (they need the episode list),
 // standalone stories on the shelf of covers.
@@ -78,6 +82,16 @@ const shelfData = shelf.flatMap((entry) =>
     serials.length > 0 && (
       <section class="sr" id="rensai" aria-labelledby="rensai-title">
         <h2 id="rensai-title" class="sr-only">連載</h2>
+        {soon && (
+          <article class={`sr-one sr-soon sr-${inkOn(SOON_WALL)}`} style={`--g:${SOON_WALL}`}>
+            <span class="sr-cover"><img {...pic(coverPath(base, soon.id), 121, 240)} alt="" width="400" height="600" loading="lazy" decoding="async" /></span>
+            <div class="sr-say">
+              <p class="sr-facts"><span>つぎの連載・2月1日から毎日</span></p>
+              <h3>{soon.data.title}</h3>
+              <p class="sr-desc">エレベーターの横の白い板に、毎日、だれかが書きたします。</p>
+            </div>
+          </article>
+        )}
         {serials.map(({ latest, episodes, complete, series }) => {
           const first = episodes[0];
           const total = episodes.reduce((n, e) => n + countChars(e.body ?? ''), 0);

@@ -76,6 +76,7 @@
 }
 .hd-own {
   flex-basis: 100%;
+  text-wrap: balance;
   font-size: var(--fs-md);
 }
 .hd-more:not(:has(> :not([hidden]))) {

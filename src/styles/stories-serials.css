@@ -202,3 +202,7 @@
     justify-content: stretch;
   }
 }
+/* The serial that has not begun: a band over the others, so that no quarter of the wall stays empty. */
+.sr-soon {
+  grid-column: 1 / -1;
+}

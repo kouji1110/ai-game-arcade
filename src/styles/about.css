@@ -88,7 +88,8 @@
 .label-warn a,
 .label dd a {
   display: inline-block;
-  padding-block: 6px;
+  padding-block: 10px;
+  margin-block: -4px;
 }
 
 .label .label-code {

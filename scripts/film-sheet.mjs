@@ -13,7 +13,7 @@ const n = at < 0 ? 0 : Number(args.splice(at, 2)[1]);
 const [out, slug, ...shots] = args;
 const dir = mkdtempSync(join(tmpdir(), 'sheet-'));
 const film = resolve('src/lib/film');
-writeFileSync(join(dir, 'in.ts'), `export { FILMS } from '${film}';\nexport { drawFilm, shotStarts } from '${film}/engine';\nexport { INKS, leanOf, makePress } from '${film}/print';\n`);
+writeFileSync(join(dir, 'in.ts'), `export { ALL_FILMS as FILMS } from '${film}';\nexport { drawFilm, shotStarts } from '${film}/engine';\nexport { INKS, leanOf, makePress } from '${film}/print';\n`);
 execFileSync('node_modules/.bin/rolldown', [join(dir, 'in.ts'), '--format', 'iife', '--name', 'F', '--file', join(dir, 'out.js')], { stdio: 'ignore' });
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

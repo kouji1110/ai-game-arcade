@@ -76,6 +76,8 @@ export const INKS: Readonly<Record<string, Inks>> = {
   'edna-piercey': { light: '#8580d8', dark: '#36346f' },
   // Green as on his cover; the lake, the sheet and the sea are printed from the blue block.
   'nguyen-thi-thu': { light: '#7d9905', dark: '#3f4d06' },
+  // The orange of her cover; the truck, the nights and the sea are printed from the blue block.
+  'dorjiin-enebish': { light: '#cb6f12', dark: '#24437a' },
   'iwanaga-teruyo': { light: '#8a6fd6', dark: '#43346f' },
   'toribio-condori': { light: '#429b3c', dark: '#1f4c8a', warm: 0.14 },
 };

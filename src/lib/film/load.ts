@@ -13,5 +13,6 @@ export const LOAD: Readonly<Record<string, () => Promise<Film>>> = {
   'edna-piercey': () => import('./edna').then((m) => m.edna),
   'toribio-condori': () => import('./toribio').then((m) => m.toribio),
   'nguyen-thi-thu': () => import('./thu').then((m) => m.thu),
+  'dorjiin-enebish': () => import('./enebish').then((m) => m.enebish),
   'iwanaga-teruyo': () => import('./teruyo').then((m) => m.teruyo),
 };

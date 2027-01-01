@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { showings } from '../src/lib/eiga';
 import { PAUSE, SLOT, nextShowing, onScreen, wallClock } from '../src/lib/eiga-now';
-import { FILMS } from '../src/lib/film';
+import { ALL_FILMS } from '../src/lib/film';
 import { LOAD } from '../src/lib/film/load';
 
 const at = (iso: string) => Date.parse(iso) / 1000;
@@ -34,6 +34,6 @@ it('begins at whole minutes of the clock in Japan', () => {
 });
 
 it('can fetch every film by itself', async () => {
-  expect(Object.keys(LOAD).toSorted()).toEqual(Object.keys(FILMS).toSorted());
+  expect(Object.keys(LOAD).toSorted()).toEqual(Object.keys(ALL_FILMS).toSorted());
   for (const [slug, load] of Object.entries(LOAD)) expect((await load()).slug).toBe(slug);
 });

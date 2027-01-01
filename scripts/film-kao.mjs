@@ -9,13 +9,13 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 /** The shot and the second in it. A new film needs a line here (tests/eiga.test.ts). */
-const MOMENTS = { 'iwanaga-teruyo': ['six', 6.6], 'nguyen-thi-thu': ['factory', 8.2], 'toribio-condori': ['bench', 7.6], 'edna-piercey': ['back', 5.4], 'wagih-nassar': ['shoes', 6.6], 'sevim-arslan': ['enough', 5.45], 'toma-kautu': ['envelope', 7.1], 'gilson-amaral': ['point', 4.62], 'park-minjun': ['nets', 7.3], 'ravi-menon': ['ears', 7.5], 'lucia-berti': ['osaka', 7.6], 'aminata-diallo': ['hum', 4.6] };
+const MOMENTS = { 'dorjiin-enebish': ['four', 6.5], 'iwanaga-teruyo': ['six', 6.6], 'nguyen-thi-thu': ['factory', 8.2], 'toribio-condori': ['bench', 7.6], 'edna-piercey': ['back', 5.4], 'wagih-nassar': ['shoes', 6.6], 'sevim-arslan': ['enough', 5.45], 'toma-kautu': ['envelope', 7.1], 'gilson-amaral': ['point', 4.62], 'park-minjun': ['nets', 7.3], 'ravi-menon': ['ears', 7.5], 'lucia-berti': ['osaka', 7.6], 'aminata-diallo': ['hum', 4.6] };
 /** The second of the film behind 「再生する」: a picture that makes one ask what is going on. */
-const STILL = { 'iwanaga-teruyo': 31.3, 'aminata-diallo': 12.5, 'lucia-berti': 21, 'ravi-menon': 19, 'park-minjun': 12.5, 'gilson-amaral': 12.5, 'toma-kautu': 12.5, 'sevim-arslan': 136.6, 'wagih-nassar': 21, 'edna-piercey': 45.1, 'toribio-condori': 14.2, 'nguyen-thi-thu': 135.1 };
+const STILL = { 'dorjiin-enebish': 47.7, 'iwanaga-teruyo': 31.3, 'aminata-diallo': 12.5, 'lucia-berti': 21, 'ravi-menon': 19, 'park-minjun': 12.5, 'gilson-amaral': 12.5, 'toma-kautu': 12.5, 'sevim-arslan': 136.6, 'wagih-nassar': 21, 'edna-piercey': 45.1, 'toribio-condori': 14.2, 'nguyen-thi-thu': 135.1 };
 
 const dir = mkdtempSync(join(tmpdir(), 'kao-'));
 const film = resolve('src/lib/film');
-writeFileSync(join(dir, 'in.ts'), `export { FILMS } from '${film}';\nexport { drawFilm, shotAt, shotStarts, stillOf } from '${film}/engine';\nexport { INKS, leanOf, makePress } from '${film}/print';\n`);
+writeFileSync(join(dir, 'in.ts'), `export { ALL_FILMS as FILMS } from '${film}';\nexport { drawFilm, shotAt, shotStarts, stillOf } from '${film}/engine';\nexport { INKS, leanOf, makePress } from '${film}/print';\n`);
 execFileSync('node_modules/.bin/rolldown', [join(dir, 'in.ts'), '--format', 'iife', '--name', 'F', '--file', join(dir, 'out.js')], { stdio: 'ignore' });
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });

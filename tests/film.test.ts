@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { MARK_GAP, MARKS, planMarks } from '../src/lib/film/parade-marks';
-import { FILMS } from '../src/lib/film';
+import { ALL_FILMS as FILMS } from '../src/lib/film';
 import { AMINATA_ENTER, AMINATA_MOVES, EDNA_ENTER, EDNA_MOVES, GILSON_MOVES, LUCIA_ENTER, LUCIA_MOVES, MINJUN_ENTER, MINJUN_MOVES, RAVI_ENTER, RAVI_MOVES, SEVIM_MOVES, THU_ENTER, THU_MOVES, TOMA_MOVES, TORIBIO_ENTER, TORIBIO_MOVES, WAGIH_MOVES, camAt, withNear } from '../src/lib/film/moves';
 import { FLOW, POINTS, ageAt, captionAt, clock, drawFilm, filmLength, flow, mix, phrases, resample, shotAt, shotStarts, stillOf, type Pt } from '../src/lib/film/engine';
 import { INKS } from '../src/lib/film/print';
