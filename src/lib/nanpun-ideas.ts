@@ -52,6 +52,7 @@ export const IDEAS: readonly Idea[] = [
   { ref: 'game:moto-wa', min: 5, feel: 'think', laugh: true, say: { hitori: '散らかった部屋を、最後に起きたことから巻きもどします。もとは、だれのせい？', futari: '先に1人ずつ、あやしいものを言ってから。近かったほうの勝ち。', kodomo: 'カメやねこのしたことが、つぎつぎにつながります。字は読んであげてください。' } },
   { ref: 'game:uchidokoro', min: 5, feel: 'think', laugh: true, say: { hitori: '貼り紙に「、」を1つ打つと、そのとおりのことが起きます。', futari: '声に出して読みながら、交代で1つずつ打ちます。', kodomo: 'ひらがなだけの貼り紙です。いっしょに声に出して。' } },
   { ref: 'game:tomarenai', min: 5, feel: 'think', say: { hitori: '石けんは何かに当たるまで止まりません。小さくなると、通れる所が変わります。', futari: '1手ずつ交代で。止まる所を先に言ってから、なぞります。' } },
+  { ref: 'game:katsuramuki', min: 2, feel: 'action', say: { hitori: '大根を切れないようにむきます。むいた帯が、向かいの家の鍋まで届くか。' } },
   { ref: 'game:sekken-suberi', min: 4, feel: 'action', laugh: true, say: { hitori: '石けん1個で、銭湯の全員をすべらせます。', futari: '1回ずつ交代で。何人すべるか、先に言ってから。', minna: '交代で1回ずつ。いちばん多くすべらせた人の勝ち。' } },
   { ref: 'game:jubako-zume', min: 5, feel: 'think', say: { hitori: 'おせちのカードを縦と横の役がそろうようにつめます。' } },
   { ref: 'game:yofuke-oden', min: 10, feel: 'think', calm: true, say: { hitori: '出した具で常連の思い出す話が変わります。1晩で6つまで。' } },

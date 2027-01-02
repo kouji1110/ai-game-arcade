@@ -102,11 +102,31 @@ function finish() {
   $('endTitle').textContent = `${show(m)} m`;
   $('endLine').innerHTML = `${place.m ? `${place.name}まで。<br>` : ''}${n ? `向かいの3人が、おかわり${n}杯。` : place.say}`;
   const next = nextPlace(m);
-  $('endNote').innerHTML = `平均の厚さ ${thick.toFixed(1)}mm。${dish(thick)}<br>${more && !first && m - flagAt >= 0.01 ? `これまでより ${show(m - flagAt)}m 長い。` : !more && best - m >= 0.01 ? `いちばんは ${show(best)}m。` : next ? `${next.name}まで、あと ${far(next)}m。` : ''}`;
+  $('endNote').innerHTML = `平均の厚さ ${thick.toFixed(1)}mm。<br>${dish(thick)}<br>${more && !first && m - flagAt >= 0.01 ? `これまでより ${show(m - flagAt)}m 長い。` : !more && best - m >= 0.01 ? `いちばんは ${show(best)}m。` : next ? `${next.name}まで、あと ${far(next)}m。` : ''}`;
   $('live').textContent = `${show(m)}メートル。${place.name}まで。`;
   setTimeout(() => { if (st?.done) { say(''); $('end').hidden = false; $('again').focus({ preventScroll: true }); } }, 700);
   const text = `大根、向かいの鍋まで\n大根1本を${thick.toFixed(1)}mmの厚さにむいて ${show(m)}m。\n${place.m ? `${place.name}にとどいた。` : ''}${n ? `向かいの家が、おかわり${n}杯` : place.say}`;
-  try { if (parent !== window) parent.postMessage({ type: 'arcade:result', slug: SLUG, text }, location.origin); } catch { /* なし */ }
+  try { if (parent !== window) parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image: photo(m) }, location.origin); } catch { /* なし */ }
+}
+
+/** 送る絵: 帯がとどいた所と、長さ */
+function photo(m) {
+  try {
+    const c = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 });
+    const g = c.getContext('2d');
+    g.scale(2, 2);
+    scene(g, 640, 400, clock, st, camFor(m, 640, 400), { best: 0, drop: 0 });
+    g.fillStyle = '#1d2420';
+    g.beginPath();
+    g.roundRect(20, 20, 210, 76, 18);
+    g.fill();
+    g.fillStyle = '#fff';
+    g.font = '800 46px sans-serif';
+    g.textBaseline = 'middle';
+    g.textAlign = 'center';
+    g.fillText(`${show(m)} m`, 125, 60);
+    return c.toDataURL('image/jpeg', 0.86);
+  } catch { return undefined; }
 }
 
 /** 切れたわけ */
@@ -152,15 +172,7 @@ function advance(dt) {
 }
 
 function draw() {
-  if (!st) {
-    const [g, w, h] = fit($('art'));
-    if (w < 2) return;
-    const show1 = { mean: 60, turns: clock * 0.2, tears: [], torn: null, mm: 1 };
-    const m = Math.min(4.9, 3.2 + ((clock * 0.12) % 2.4));
-    g.clearRect(0, 0, w, h);
-    scene(g, w, h, clock, show1, camFor(m, w, h), { m });
-    return;
-  }
+  if (!st) return;
   const [g, w, h] = fit(view);
   const top = Math.round(h * 0.46);
   cam += (camFor(metres(st), w, top) - cam) * 0.12;

@@ -39,6 +39,7 @@ export const HANGS = {
   kagefumi: { walls: true, letters: true, row: '#ffffff' },
   kairanban: { at: 'right' },
   kaiyaku: { at: 'middle', walls: true, soft: true, up: 40, sheet: ['#fff3e3', '#0f1014'], btn: '#f6dfc3' },
+  katsuramuki: { at: 'right', wide: true, sheet: ['#1f4a38', '#ffffff'] },
   'kami-no-kaze': { at: 'middle', walls: true, top: 31, up: 14 },
   'ki-no-tonari': { at: 'right', walls: true, ink: '#0f1014' },
   'kinou-no-jibun': { at: 'middle', walls: true, up: 22, ink: '#ffffff' },

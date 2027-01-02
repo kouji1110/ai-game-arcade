@@ -15,6 +15,8 @@ const animal = [
 ];
 
 export const MOMENTS = {
+  // The band is in the cut house; the second peel, where nothing is taught any more.
+  katsuramuki: { store: { 'katsuramuki:tries': 3 }, moves: [['start'], ...Array.from({ length: 9 }, () => ['hold', 195, 560, 330])] },
   // The evening of the 29th: the weather after the news, a pair no wish of this evening asks for.
   terebi: { store: { 'terebi:yoru': { night: 3, tries: [], airs: ['ryouri', 'tenki', 'news', 'taisou', 'jidai'], ends: [] } }, moves: [['start'], ['wait', 400], ['css', '[data-ch="news"]'], ['wait', 3500], ['css', '[data-ch="tenki"]'], ['wait', 6500]] },
   // The first day: the customer has got a chair out of an ice cream; the egg is chosen, its letters stand in the sights.
