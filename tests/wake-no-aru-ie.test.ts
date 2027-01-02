@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dateOf, FIRST, house } from '../public/draft/wake-no-aru-ie/house.js';
+import { dateOf, FIRST, house } from '../public/play/wake-no-aru-ie/house.js';
 import { at, bookUntil, OPENS } from '../src/data/wake-no-aru-ie';
 
 const book = bookUntil(at(12, 31) + 400);

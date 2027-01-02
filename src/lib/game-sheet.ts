@@ -19,6 +19,7 @@ export const OWN_SCREEN: Record<string, Sheet> = {
   'ichiman-nen': { sheet: '#86cfbc', ink: '#0f1014' },
   'jidou-door': { sheet: '#cdecf2', ink: '#0f1014' },
   'mae-neko-yoko-sakana': { sheet: '#b7b2a8', ink: '#0f1014' },
+  'wake-no-aru-ie': { sheet: '#26201c', ink: '#f3e6c8' },
   'rakugaki-aruku': { sheet: '#fcfbf6', ink: '#0f1014' },
 };
 

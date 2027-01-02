@@ -35,7 +35,7 @@ svg{display:block;width:100%;height:100%;font-family:'Hiragino Sans','Yu Gothic'
   <text id="heard" aria-live="polite" fill="none" x="0" y="0" font-size="1"></text>
   <text id="count" x="196" y="893" font-size="26" fill="#f0c9a0"></text>
   <g id="strip" pointer-events="none"></g><rect id="days" y="964" width="800" height="102" fill="transparent"/>
-  <g id="ask" data-thing="aka" style="cursor:pointer"><path d="M236 246h128q24 0 24 24v24q0 24-24 24H270l-34 22 4-22q-28 0-28-24v-24q0-24 24-24Z" fill="#fff"/><text id="why" x="300" y="293" font-size="32" font-weight="700" text-anchor="middle" fill="#26201c">なんで？</text>
+  <g id="ask" data-thing="aka" style="cursor:pointer"><path id="bub" d="M236 246h128q24 0 24 24v24q0 24-24 24H270l-34 22 4-22q-28 0-28-24v-24q0-24 24-24Z" fill="#fff"/><text id="why" x="300" y="293" font-size="32" font-weight="700" text-anchor="middle" fill="#26201c">なんで？</text>
   <text id="how" x="764" y="893" font-size="26" text-anchor="end" fill="#fff"></text></g>
   <g id="back" role="button" tabindex="0" data-back style="cursor:pointer"><rect x="500" y="842" width="290" height="80" fill="transparent"/><rect id="pill" x="560" y="850" width="220" height="62" rx="31" fill="#fff"/><text id="word" x="670" y="891" font-size="28" font-weight="700" text-anchor="middle" fill="#26201c"></text></g>
 </svg>
@@ -57,17 +57,23 @@ const ball=(x,y,s)=>`<circle cx="${x}" cy="${y}" r="${s}" fill="${RED}"/>`+l(`M$
 /** The cat is black and white with a short tail and has never been sorry. */
 const asleep=(x,y)=>`<g transform="translate(${x} ${y})"><g class="breath">${p('M0 60q0-52 62-52t66 52Z',INK)}${p('M92 60q2-22 22-22t14 22Z','#fff')}</g>${p('M-14 60q-14-36 4-46l10 10h14l10-10q14 14 4 46Z',INK)}${p('M-4 60q-4-20 10-24 14 6 10 24Z','#fff')}${l('M-8 36q5 5 9 0M12 36q5 5 9 0','#fff',3)}</g>`;
 const sitting=(x,y,look)=>`<g transform="translate(${x} ${y})">${p('M4 130q-6-66 28-76h12q34 14 30 76Z',INK)}${p('M28 130q-6-50 11-58 18 10 12 58Z','#fff')}${p('M6 58Q-2 24 8 4l16 14h26L66 4q10 24 2 54-30 22-62 0Z',INK)}${p('M28 62q-2-18 9-24 12 6 10 24-10 6-19 0Z','#fff')}<circle cx="24" cy="38" r="8" fill="#e8c65a"/><circle cx="52" cy="38" r="8" fill="#e8c65a"/><circle cx="${24+look}" cy="38" r="4" fill="${INK}"/><circle cx="${52+look}" cy="38" r="4" fill="${INK}"/>${l('M74 124q34 4 30-26',INK,13)}</g>`;
-const basket=(x,y)=>ball(x+38,y+4,24)+ball(x+78,y+2,26)+p(`M${x} ${y+8}h118l-14 62H${x+14}Z`,'#b98546')+l(`M${x+6} ${y+28}h106M${x+10} ${y+48}h98`,'#8a5c2a',5);
+const basket=(x,y,lent)=>(lent?'':ball(x+38,y+4,24))+ball(x+78,y+2,26)+p(`M${x} ${y+8}h118l-14 62H${x+14}Z`,'#b98546')+l(`M${x+6} ${y+28}h106M${x+10} ${y+48}h98`,'#8a5c2a',5);
 const chair=(x,y)=>r(x+4,y,12,206,'#33577a')+r(x+88,y,12,206,'#33577a')+r(x,y+10,104,18,'#33577a',6)+r(x,y+46,104,14,'#33577a',5)+r(x-6,y+104,116,20,'#3f6a92',6);
 
 const bowl=(h)=>p('M122 366h84l-10 56h-64Z','#e9e2d2')+p('M166 366l10 14 12-14Z','#3a2a20')+r(140,418,48,10,'#cfc5b0',4)+l('M128 388h72','#4b7d93',5)+h;
 const STORM=[[96,130],[150,160],[120,210],[220,140],[262,190],[200,220],[100,270],[152,300],[246,270],[280,310],[214,320],[128,330]].map(([x,y],i)=>`<circle class="flake" style="animation-delay:-${i*.37}s" cx="${x}" cy="${y}" r="6" fill="#fff"/>`).join('');
 const windowOf=(as)=>{const white=as!=='bare';return r(60,90,250,336,'#f3e6c8')+r(78,108,214,300,as==='storm'?'#8ba3b8':'#4a6f95')+p('M78 340q60-30 110-8t104-6v82H78Z',white?'#eef3f5':'#5b6b52')+l('M232 336v-90M232 290l-26-26M232 276l24-24','#33424f',8)+(white?p('M196 262q10-12 22 0ZM238 250q12-12 26 0Z','#eef3f5'):'')+(as==='storm'?STORM:'')+r(178,108,14,300,'#f3e6c8')+r(78,236,214,14,'#f3e6c8')+r(40,424,290,20,'#f3e6c8',4)+hit(60,90,250,240)};
+/** Out in the garden, small through the window; its nose came off the mochi. */
+const snowman=(thin)=>`<g transform="translate(262 344) scale(${thin?'.72 .8':1})"><ellipse cx="0" cy="-26" rx="30" ry="28" fill="#fff"/><circle cx="0" cy="-68" r="21" fill="#fff"/><circle cx="-8" cy="-73" r="3" fill="${INK}"/><circle cx="8" cy="-73" r="3" fill="${INK}"/><circle cx="0" cy="-64" r="7" fill="#e8862f"/>${p('M2-70q6-7 12-3-5 5-12 3Z','#5d7f58')}</g>`;
+const cakes=r(650,268,68,16,'#c98b4b')+p('M640 262h88v10h-88Z','#e0b98a')+r(640,234,88,29,'#f1eadb',14)+r(654,211,60,25,'#fffdf6',12);
 const DRAW={
+  yuki:{big:()=>snowman(false)+hit(222,246,80,104),thin:()=>snowman(true)+hit(222,256,80,94)},
+  nabe:{stove:()=>r(44,572,98,48,'#4b7d93',10)+r(36,578,12,14,'#33424f',4)+r(138,578,12,14,'#33424f',4)+r(40,562,106,14,'#33424f',7)+`<circle cx="93" cy="558" r="7" fill="#33424f"/>`+hit(30,546,122,76)},
+  tama:{alone:()=>ball(684,260,24)+hit(640,222,90,62),fallen:()=>l('M612 284q-26 70-8 150t-12 180 20 130-60 44',RED,5)+ball(540,792,20)+hit(498,690,92,128)},
   mado:{bare:()=>windowOf('bare'),storm:()=>windowOf('storm'),white:()=>windowOf('white')},
   yuzu:{table:()=>`<circle cx="232" cy="626" r="23" fill="#e9b52f"/>`+p('M224 606q10-16 22-8-8 10-22 8Z','#5d7f58')+hit(196,586,76,66)},
   chawan:{sown:()=>bowl(hit(108,340,112,96)),capped:()=>bowl(hit(100,384,126,60))},
-  mochi:{top:()=>r(650,268,68,16,'#c98b4b')+p('M640 262h88v10h-88Z','#e0b98a')+`<rect x="640" y="234" width="88" height="29" rx="14" fill="#f1eadb"/><rect x="654" y="211" width="60" height="25" rx="12" fill="#fffdf6"/><circle cx="684" cy="200" r="12" fill="#e8862f"/>`+p('M684 190q8-10 18-5-6 8-18 5Z','#5d7f58')+hit(630,186,108,98)},
+  mochi:{bald:()=>cakes+hit(630,186,108,98),ball:()=>cakes+ball(684,196,17)+hit(630,172,108,112),table:()=>p('M196 622h76l-10 24h-56Z','#a8452f')+p('M206 622q10-16 24-8 12-12 26 8Z','#fffdf6')+p('M284 646l8-24 20-4 4 28Z','#f1eadb')+hit(184,584,140,68),top:()=>cakes+`<circle cx="684" cy="200" r="12" fill="#e8862f"/>`+p('M684 190q8-10 18-5-6 8-18 5Z','#5d7f58')+hit(630,186,108,98)},
   kuzu:{floor:()=>l('M470 778q14-12 22 2t20-4M540 800q10-14 20-2M452 812q10 8 22-2M520 764q8 10 18 2',RED,5)+hit(440,748,130,78),gone:()=>''},
   migi:{hung:()=>l('M268 470v12',INK,7)+mitten(238,470,BLUE,'#1f4f82')+hit(222,452,94,120)},
   ao:{hung:()=>l('M378 476v12',INK,7)+mitten(348,478,BLUE,'#1f4f82')+hit(330,458,94,122),
@@ -81,7 +87,8 @@ const DRAW={
     shelf:()=>asleep(632,222)+hit(604,216,170,76),floor:()=>sitting(236,682,8)+hit(224,676,126,144)},
   kago:{top:()=>basket(634,212)+hit(624,180,140,106),
     fallen:()=>`<g transform="translate(424 818) rotate(-90)">${p('M0 8h118l-14 62H14Z','#b98546')}${l('M6 28h106M10 48h98','#8a5c2a',5)}</g>`+l('M440 790q-40 40-70-6t-60 34q-20 20-120-6',RED,5)+ball(420,790,26)+ball(352,806,20)+hit(326,694,166,134),
-    table:()=>`<g transform="translate(300 424) scale(.8)">${basket(0,200)}</g>`+hit(292,566,112,82)},
+    table:()=>`<g transform="translate(300 424) scale(.8)">${basket(0,200)}</g>`+hit(292,566,112,82),
+    lent:()=>`<g transform="translate(300 424) scale(.8)">${basket(0,200,1)}</g>`+hit(324,566,80,82)},
   aka:{knit:()=>mitten(176,590,RED,'#8f2a1f','scale(.9)')+l('M166 604l92-26M172 584l84 32','#f3e6c8',6)+hit(152,566,124,92),
     hung:()=>l('M378 476v12',INK,7)+mitten(348,478,RED,'#8f2a1f')+hit(330,458,94,122),
     cup:()=>`<g transform="translate(216 396) rotate(180) scale(1.75 1.1)">${p('M8 18h42v38q0 26-21 26T8 56Z',RED)}${p('M46 30q20-2 18 14-2 12-20 12Z',RED)}${r(4,2,50,20,'#8f2a1f',6)}</g>`+hit(90,284,150,112)},
@@ -94,16 +101,16 @@ function picture(day,fresh){
   const wall=r(0,0,800,640,'#8fae9f')+r(0,640,800,200,'#9a6242')+l('M0 690h800M0 750h800M150 640v50M520 690v60M260 750v90M700 750v90','#7d4b30',4);
   const shelf=r(596,284,176,470,'#6b3f2a',4)+r(612,304,144,120,'#4a2a1c')+r(612,440,144,120,'#4a2a1c')+r(612,576,144,160,'#835036')+`<circle cx="636" cy="656" r="8" fill="#e0b65c"/>`+r(604,754,18,44,'#4a2a1c')+r(746,754,18,44,'#4a2a1c')+r(622,754,124,40,'#2c1a12')+
     [0,1,2,3].map((i)=>`<circle cx="${640+i*30}" cy="${404}" r="18" fill="${['#e9e2d2','#4b7d93','#e9e2d2','#c98b4b'][i]}"/>`).join('')+[0,1,2,3,4].map((i)=>r(622+i*25,470+(i%2)*12,20,90-(i%2)*12,['#a8452f','#e0b65c','#33577a','#e9e2d2','#5d7f58'][i])).join('');
-  const stove=r(40,620,104,150,'#3a3a3c',10)+r(56,646,72,70,'#e9783a',6)+l('M66 668h52M66 690h52','#ffd28a',6)+r(50,770,16,26,INK)+r(118,770,16,26,INK)+p('M66 620l6-34h40l6 34Z','#b9bdb9')+l('M112 596q20-4 18 16','#b9bdb9',7);
+  const stove=r(40,620,104,150,'#3a3a3c',10)+r(56,646,72,70,'#e9783a',6)+l('M66 668h52M66 690h52','#ffd28a',6)+r(50,770,16,26,INK)+r(118,770,16,26,INK)+(has('nabe','stove')?'':p('M66 620l6-34h40l6 34Z','#b9bdb9')+l('M112 596q20-4 18 16','#b9bdb9',7));
   const rope=l('M196 462Q400 490 596 440','#f3e6c8',5);
   const table=p('M156 646h290v20H156Z','#c98b4b')+r(174,666,16,140,'#a86d35')+r(412,666,16,140,'#a86d35');
   const still=(id,...a)=>`<g data-always="${id}">${hit(...a)}</g>`;
-  const before=['mado','chawan','denkyu'],atBack=has('kago','top')?['kago']:[];
+  const before=['mado','yuki','chawan','denkyu'],atBack=has('kago','top')?['kago']:[];
   const catUp=has('neko','shelf'),chairIn=has('isu','table');
-  let out=wall+before.map(draw).join('')+rope+draw('migi')+(has('ao','hung')||has('ao','back')?draw('ao'):'')+(has('aka','hung')||has('aka','cup')?draw('aka'):'')+shelf+still('tana',596,284,176,470)+atBack.map(draw).join('')+draw('mochi')+(catUp?draw('neko'):'')+stove+still('stove',40,586,110,210);
+  let out=wall+before.map(draw).join('')+rope+draw('migi')+(has('ao','hung')||has('ao','back')?draw('ao'):'')+(has('aka','hung')||has('aka','cup')?draw('aka'):'')+shelf+still('tana',596,284,176,470)+atBack.map(draw).join('')+(has('mochi','table')?'':draw('mochi'))+(has('tama','alone')?draw('tama'):'')+(catUp?draw('neko'):'')+stove+still('stove',40,586,110,210)+draw('nabe');
   if(chairIn)out+=draw('isu');
-  out+=table+draw('yuzu')+(has('kago','table')?draw('kago'):'')+(has('aka','knit')?draw('aka'):'')+(chairIn?'':draw('isu'))+(has('ao','under')?draw('ao'):'');
-  out+=draw('kuzu')+draw('houki')+(has('kago','fallen')?draw('kago'):'')+(catUp?'':draw('neko'))+(has('ao','found')?draw('ao'):'');
+  out+=table+draw('yuzu')+(has('mochi','table')?draw('mochi'):'')+(has('kago','table')||has('kago','lent')?draw('kago'):'')+(has('aka','knit')?draw('aka'):'')+(chairIn?'':draw('isu'))+(has('ao','under')?draw('ao'):'');
+  out+=draw('kuzu')+draw('houki')+(has('kago','fallen')?draw('kago'):'')+(catUp?'':draw('neko'))+(has('ao','found')?draw('ao'):'')+(has('tama','fallen')?draw('tama'):'');
   if(has('denkyu','off'))out+='<path d="M0 0h800v840H0ZM78 108v300h214V108Z" fill="#141a33" opacity=".62" fill-rule="evenodd" pointer-events="none"/>';
   return out;
 }
@@ -121,17 +128,30 @@ try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&THINGS[g.id]&&g.day<=las
 const changed=(id)=>THINGS[id].states.some((x)=>x.day>guess.day&&x.day<=last);
 let news=guess&&guess.day<last?(changed(guess.id)?`当たり。${THINGS[guess.id].name}が変わった。`:`${THINGS[guess.id].name}は、そのまま。`):'';
 /** The lines already followed, by [day, reason]. They are there faintly from the start, so one sees how many are left. */
-const found=new Set(),key=(a,b)=>`${a}-${b}`;
+const key=(a,b)=>`${a}-${b}`,found=new Set();
+/** What was followed on earlier days stays followed: who comes back has only the new reasons left to find. */
+const KEPT='wake-no-aru-ie:found';
+try{const had=JSON.parse(localStorage.getItem(KEPT)),all=new Set(LINKS.map(([a,b])=>key(a,b)));if(Array.isArray(had))for(const k of had)if(all.has(k)){found.add(k);k.split('-').forEach((d)=>seen.add(Number(d)))}}catch{}
+const before=found.size;
 const TINT={aka:'#f0705c',ao:'#7db4f0',yuzu:'#f0c64a',snow:'#fff'};
 const gap=728/(last-FIRST),xOf=(d)=>36+(d-FIRST)*gap;
 /** Once the lamp was reached, the days that still hold a reason are yellow and can be pressed. */
-const left=()=>new Set(told?LINKS.filter(([a,b])=>!found.has(key(a,b))).map(([a])=>a):[]);
+const left=()=>new Set(told||before?LINKS.filter(([a,b])=>!found.has(key(a,b))).map(([a])=>a):[]);
+/** What the first bubble asks about: what changed today and has a reason in the picture, else the cup. */
+const LEAD=Object.keys(THINGS).find((id)=>stateOn(id,last)?.day===last&&question(id,last))??'aka';
+function bubble(){
+  const ask=document.getElementById('ask'),{x,y,width}=room.querySelector(`[data-thing="${LEAD}"] .hit`).getBBox(),cup=LEAD==='aka',left=cup?!!stateOn('yuki',last):x+width/2>560,tip=x+width/2+(cup?(left?40:64):0),top=Math.max(6,cup?(left?196:246):y-96);
+  ask.dataset.thing=LEAD;
+  document.getElementById('bub').setAttribute('transform',left?`translate(${tip+236} ${top-246}) scale(-1 1)`:`translate(${tip-236} ${top-246})`);
+  document.getElementById('why').setAttribute('x',left?tip-64:tip+64);document.getElementById('why').setAttribute('y',top+47);
+}
 function strip(){
   const more=left();
   const arc=([a,b,thread])=>{const x=xOf(b),z=xOf(a),h=Math.min(46,20+(a-b)*4),on=found.has(key(a,b));return`<path d="M${x} 1020Q${(x+z)/2} ${1020-h*1.6} ${z} 1020" fill="none" stroke="${on?TINT[thread]:'#8a786b'}" stroke-width="${on?6:3}" stroke-linecap="round"/>`};
   const some=[...LINKS].sort((p,q)=>found.has(key(p[0],p[1]))-found.has(key(q[0],q[1])));
   let out=some.map(arc).join('');
-  for(let d=FIRST;d<=last;d++){const now=d===day,x=xOf(d);if(now)out+=r(x-25,1024,50,36,'#fff',18);if(gap>=44||now)out+=`<text x="${x}" y="1052" font-size="26" font-weight="700" text-anchor="middle" fill="${now?INK:more.has(d)?'#ffe500':seen.has(d)?'#fff':'#9c8c80'}">${dateOf(d).date}</text>`}
+  const every=Math.ceil(40/gap);
+  for(let d=FIRST;d<=last;d++){const now=d===day,x=xOf(d);if(now)out+=r(x-25,1024,50,36,'#fff',18);if(now||((last-d)%every===0&&Math.abs(d-day)*gap>=44))out+=`<text x="${x}" y="1052" font-size="26" font-weight="700" text-anchor="middle" fill="${now?INK:more.has(d)?'#ffe500':seen.has(d)?'#fff':'#9c8c80'}">${dateOf(d).date}</text>`}
   document.getElementById('strip').innerHTML=out;
   document.getElementById('count').textContent=found.size?`わけ ${found.size}/${LINKS.length}`:'';
 }
@@ -150,8 +170,8 @@ function film(days){
   if(!to){stop();told=true;return show(false)}
   go(to);run=setTimeout(()=>film(rest),1900);button();
 }
-function show(fresh){seen.add(day);button();const why=document.getElementById('why');why.textContent=told?'というわけ':'なんで？';why.setAttribute('font-size',told?27:32);document.getElementById('how').textContent=found.size===LINKS.length?'わけは、これで全部':found.size||wrong||asked?'':'押して、犯人をさがす';room.innerHTML=picture(day,fresh);date.textContent=label(day);strip();line.textContent=!found.size&&day===last?'茶わんが手袋をしている。':lineOn(day);back.style.display=day===last&&!told&&!asked?'none':'';document.getElementById('how').style.display=told?'none':'';document.getElementById('ask').style.display=day===last&&!choosing&&!asked&&guess?.day!==last?'':'none';
-  if(day===last&&news){line.textContent=news;news=''}mark()}
+function show(fresh){seen.add(day);button();const why=document.getElementById('why');why.textContent=told?'というわけ':'なんで？';why.setAttribute('font-size',told?27:32);document.getElementById('how').textContent=found.size===LINKS.length?'わけは、これで全部':found.size||wrong||asked?'':'押して、犯人をさがす';room.innerHTML=picture(day,fresh);date.textContent=label(day);strip();line.textContent=!found.size&&day===last&&LEAD==='aka'?'茶わんが手袋をしている。':lineOn(day);back.style.display=day===last&&!told&&!asked?'none':'';document.getElementById('how').style.display=told?'none':'';document.getElementById('ask').style.display=day===last&&!choosing&&!asked&&guess?.day!==last?'':'none';
+  if(day===last)bubble();if(day===last&&news){line.textContent=news;news=''}mark()}
 /** The excuse of whoever was blamed for nothing, over its head; the question stays below. */
 function say(g,words){
   document.getElementById('say')?.remove();
@@ -208,7 +228,7 @@ function press(g){
   if(id==='denkyu'&&now.as==='off'){end=true;button()}
   shake();
 }
-function follow(to){const before=found.size;found.add(key(day,to));found.size===LINKS.length&&before<found.size?whole(to):go(to)}
+function follow(to){const before=found.size;found.add(key(day,to));try{localStorage.setItem(KEPT,JSON.stringify([...found]))}catch{}found.size===LINKS.length&&before<found.size?whole(to):go(to)}
 document.addEventListener('click',(e)=>{const g=e.target.closest('[data-thing],[data-back],[data-always]');if(g)press(g)});
 document.addEventListener('keydown',(e)=>{const g=e.target.closest?.('[data-thing],[data-back]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();press(g)}});
 show(false);

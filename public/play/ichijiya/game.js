@@ -76,6 +76,15 @@ let past = []; // { state, move, word }
 let hints = 0;
 let over = false;
 let day = ymd();
+/** Seconds spent on today's guest, without the time the page lay hidden. */
+let spent = 0;
+let since = 0;
+const tick = () => {
+  const now = performance.now();
+  if (since) spent += now - since;
+  since = document.hidden ? 0 : now;
+};
+document.addEventListener('visibilitychange', tick);
 
 const LABEL = () => (mode.kind === 'daily' ? '今日のお客' : mode.kind === 'first' ? `はじめの ${mode.n + 1}／3人` : `${LEVELS[mode.level].name}・${mode.n + 1}人目`);
 
@@ -87,6 +96,8 @@ function open(next) {
   } else if (mode.kind === 'daily') {
     day = ymd();
     game = daily(day);
+    spent = 0;
+    since = performance.now();
   } else game = make(seedOf(`${mode.level}-${mode.n}`), mode.level);
   begin();
 }
@@ -105,7 +116,7 @@ function begin() {
     mode.kind !== 'first'
       ? legs() < LEGS
         ? `起きている足は${legs()}本。${legs()}手で売る`
-        : `足は${LEGS}本。うまくやれば${game.best}手で売れる`
+        : `入れかえは${LEGS}回まで。最短は${game.best}回`
       : mode.n === 0
         ? '明るい字が押せる。「ぬ」と赤い「す」を入れかえて'
         : mode.n === 1
@@ -233,7 +244,7 @@ function press(i, p) {
   if (!next) {
     badSound();
     cheer(tileAt(i, p), 'shake');
-    $('msg').textContent = word === old ? '同じ字です' : state.items.includes(word) ? `「${word}」は、もうたなにあります` : `「${word}」は、この店にない品。うき上がった字なら入れかわります`;
+    $('msg').textContent = word === old ? '同じ字です' : state.items.includes(word) ? `「${word}」は、もうたなにあります` : `「${word}」はたなに出せません。明るい字だけが入れかわります`;
     return;
   }
   const tile = tileAt(i, p).getBoundingClientRect();
@@ -299,6 +310,7 @@ function hint() {
 }
 function finish() {
   over = true;
+  tick();
   const n = past.length;
   const best = n === game.best;
   const clean = best && !hints;
@@ -324,7 +336,7 @@ function finish() {
     cheer('face', 'glad');
     $('handrow').hidden = $('msg').hidden = $('legs').hidden = true;
     $('done').hidden = false;
-    $('score').textContent = clean ? `${n}手。いちばん短い売り方` : best ? `${n}手。ヒントなしなら「最短」のはんこ` : `${n}手で売れた（いちばん短くて${game.best}手）`;
+    $('score').textContent = clean ? `${n}手。いちばん短い売り方` : best ? `${n}手で最短（ヒントあり）` : `${n}手で売れた（いちばん短くて${game.best}手）`;
     $('stamp').hidden = !clean;
     $('toGoods').hidden = mode.kind === 'first';
     $('toGoods').innerHTML = `品書き ${sold()}／${WANTED.length}${isNew ? '<b>新しい品</b>' : ''}`;
@@ -426,6 +438,7 @@ async function card(n) {
 async function report(n, best) {
   const head = mode.kind === 'daily' ? `一字屋 ${Number(day.slice(5, 7))}/${Number(day.slice(8))}` : `一字屋（${LABEL()}）`;
   const msg = { type: 'arcade:result', slug: 'ichijiya', text: `${head}\nお客「${DICT.get(game.wants[0]).clue}」\n${n}手で売れた${best ? '。いちばん短い売り方' : ''}${hints ? `（ヒント${hints}回）` : ''}` };
+  if (mode.kind === 'daily') msg.day = { date: day, value: Math.max(1, Math.round(spent / 1000)), unit: '秒', hints };
   try {
     const c = await card(n);
     msg.image = c.toDataURL('image/jpeg', 0.85);
@@ -460,7 +473,9 @@ function title() {
 }
 
 $('goFirst').addEventListener('click', () => open({ kind: 'first', n: 0 }));
-$('goDaily').addEventListener('click', () => open({ kind: 'daily' }));
+/** Who comes for today's guest and has never played sells to the three easy ones first. */
+const stranger = () => !save.first && !Object.keys(save.daily).length && !save.sold.some(Boolean);
+$('goDaily').addEventListener('click', () => open(stranger() ? { kind: 'first', n: 0 } : { kind: 'daily' }));
 $('home').addEventListener('click', title);
 $('undo').addEventListener('click', undo);
 $('hint').addEventListener('click', hint);

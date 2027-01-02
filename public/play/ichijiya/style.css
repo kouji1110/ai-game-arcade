@@ -183,6 +183,8 @@ button.tile:enabled:active { box-shadow: none; }
   #say { font-size: 16px; }
   #trail .pic { width: 42px; height: 42px; }
 }
+/* 売れたあと、背の低い画面では、たなの絵が米つぶほどに縮む。同じ絵が下の道にあるので、字だけにする */
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) { #shop:has(#done:not([hidden])) .item .pic { display: none; } }
 /* 横長の画面: 左にお客と手の字、右にたな */
 @media (min-aspect-ratio: 1/1) {
   #shop { grid-template: 'guest shelf' minmax(0, 1fr) 'counter shelf' auto / minmax(260px, 38%) minmax(0, 1fr); }

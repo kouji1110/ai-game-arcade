@@ -41,6 +41,7 @@ export const CUPS: Readonly<Record<string, Cup>> = {
   'kousui-kakuritsu': { unit: '点', ask: (n) => `天気予報を7日やって、${n}。傘のことは、ごめん。` },
   'jubako-zume': { unit: '点', ask: (n) => `今日のおせち、つめたら${n}。同じカードがそっちにも配られるよ。` },
   'hinata-neko': { unit: '秒', low: true, ask: (n) => `ねこを3問ぶん寝かせるのに、${n}。となりどうしだと寝てくれない。` },
+  ichijiya: { unit: '秒', low: true, ask: (n) => `ほしい品物に、1字ずつ変えて${n}。たこの足は8本しかない。` },
   kairanban: { unit: '秒', low: true, ask: (n) => `回覧板を持って町を3つ、${n}。同じ家は2回通れないからね。` },
   'nagashi-somen': { unit: '秒', low: true, ask: (n) => `そうめん3問、流しきるまで${n}。食べる時間は入ってない。` },
   'yuki-no-ashiato': { unit: '秒', low: true, ask: (n) => `足あとだけ見て、だれが先に通ったか当てた。${n}。探偵にはなれないかも。` },

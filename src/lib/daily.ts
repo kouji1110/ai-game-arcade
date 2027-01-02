@@ -34,7 +34,7 @@ export const DAILY_GAMES: readonly DailyGame[] = [
   { slug: 'hinata-neko', note: '窓の光が動くパズル。朝も夕方も1色にねこ1匹', size: '3問' },
   { slug: 'kousui-kakuritsu', note: '空のしるしを読んで、あしたの雨を%で言う', size: '7日ぶん' },
   { slug: 'mae-neko-yoko-sakana', note: '2つの影をのこして、木を軽くけずるパズル' },
-  { slug: 'ichijiya', note: '1字かえて、ねこをたこにするパズル' },
+  { slug: 'ichijiya', note: '1字かえて、ねこをたこにするパズル', size: '1問' },
   { slug: 'tanuki-ga-tooru', note: '動物を順番に通して、ことばを変えるパズル' },
   { slug: 'rakugaki-aruku', note: 'らくがきに歩きかたを教えて、かけっこ' },
   { slug: 'kitta-hito', note: 'ケーキを切って、さいごに大きいのを残すパズル' },
@@ -144,12 +144,13 @@ export function dailyStatus(days: readonly string[], today: string): string {
 }
 
 /**
- * 今日の1問 goes round only these three, one for the eye, one for a guess, one for words, each done in a few minutes. With all
+ * 今日の1問 goes round only these three, each done in a few minutes. 一字屋 took the place of 降水確率 on 2027-01-02: testers
+ * gave that one 6 and felt that luck decided, and it stood on the largest button of the site. With all
  * of DAILY_GAMES in turn a puzzle somebody liked came back after 26 days (weekly review of 2026-12-25); the others keep their
  * own daily puzzles on /games/. Changing the list or FACES_FROM changes the days to come.
  */
 export const FACES_FROM = '2026-12-26';
-export const DAILY_FACES = ['hinata-neko', 'kousui-kakuritsu', 'mannaka-no-ji'] as const;
+export const DAILY_FACES = ['hinata-neko', 'ichijiya', 'mannaka-no-ji'] as const;
 /** What stood on the page on the day before the three. */
 const LAST_OF_ALL = 'mae-neko-yoko-sakana';
 

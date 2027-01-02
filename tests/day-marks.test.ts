@@ -45,7 +45,7 @@ describe('きのうの自分とくらべる', () => {
 
 describe('結果といっしょに、きょうの点や時間を送るゲーム', () => {
   it('sends `day` with the result of its daily puzzle', () => {
-    for (const slug of ['hinata-neko', 'kousui-kakuritsu', 'mannaka-no-ji', 'kairanban', 'nagashi-somen', 'yuki-no-ashiato', 'jubako-zume', 'oshiire']) {
+    for (const slug of ['hinata-neko', 'ichijiya', 'kousui-kakuritsu', 'mannaka-no-ji', 'kairanban', 'nagashi-somen', 'yuki-no-ashiato', 'jubako-zume', 'oshiire']) {
       const dir = join('public/play', slug);
       const source = readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
       expect(source, slug).toMatch(/unit: '(点|秒)'/);
