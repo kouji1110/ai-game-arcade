@@ -52,6 +52,10 @@ const book: [number, number, string][] = [
   [1, 9, 'よく晴れた。なべを片づけた。'],
   [1, 11, '鏡開き。割って、おしるこに。'],
   [1, 12, '上から、赤い毛糸がのびている。'],
+  [1, 13, '椅子が、毛糸でぐるぐる巻き。'],
+  [1, 15, '小正月。あずきのおかゆ。'],
+  [1, 16, '毛糸をほどいた。やっと椅子が動いた。'],
+  [1, 17, '雪だるまに、マフラーができた。'],
 ];
 const s = (month: number, date: number, as: string, more: Omit<Partial<State>, 'why'> & { why?: [number, number] } = {}): State => ({ ...more, day: at(month, date), as, why: more.why ? at(...more.why) : null });
 const wet = { why: [12, 23] as [number, number], ask: '手袋がぬれたのは、何のせい？', by: 'mado', no: { neko: 'ねこは雪がきらい。', stove: 'かわかしていただけ。', chawan: '水は、種にやっただけ。' } };
@@ -74,12 +78,15 @@ const things: Record<string, Thing> = {
   denkyu: { name: '電球', thread: 'aka', only: '上で光っていただけ。', states: [s(12, 22, 'on'), s(12, 26, 'off', { quiet: '犯人はいない。寿命。' }), s(12, 28, 'on', { quiet: '新しい電球。明るい。' })] },
   isu: { name: '椅子', thread: 'aka', only: '人をすわらせていただけ。', states: [s(12, 22, 'table'), s(12, 28, 'shelf', { why: [12, 26], ask: '椅子がここに来たのは、何のせい？', by: 'denkyu', no: { neko: 'まだ、何もしていない。', tana: '呼んでいない。', kago: '上にいただけ。取られていない。' } }), s(12, 31, 'table', { quiet: 'もとの所に片づいた。' }),
     // The same chair at the same shelf as in December, and the lamp, to blame then, is innocent this time.
-    s(1, 11, 'shelf', { why: [12, 30], ask: '椅子がまたここに来たのは、何のせい？', by: 'mochi', no: { denkyu: '切れていない。前とはちがう。', neko: 'まだ、何もしていない。', kago: 'とっくに、机にいる。', tana: '呼んでいない。' } })] },
+    s(1, 11, 'shelf', { why: [12, 30], ask: '椅子がまたここに来たのは、何のせい？', by: 'mochi', no: { denkyu: '切れていない。前とはちがう。', neko: 'まだ、何もしていない。', kago: 'とっくに、机にいる。', tana: '呼んでいない。' } }),
+    s(1, 16, 'table', { why: [1, 13], ask: '片づけがおくれたのは、だれのせい？', by: 'neko', no: { kago: '毛糸の帰りを待っていた。', denkyu: '切れていない。ことしは無事。', yuki: '外にいた。毛糸は知らない。' } })] },
   neko: { name: 'ねこ', thread: 'aka', only: 'あくびをしていただけ。', states: [s(12, 22, 'stove', { quiet: 'ねこは、あたたかい所にいる。' }), s(12, 25, 'sly', { quiet: '知らん顔。' }), s(12, 29, 'shelf', { why: [12, 28], ask: 'ねこがのぼれたのは、何のせい？', by: 'isu', no: { tana: '高くて、ひとりではのぼれない。', kago: 'となりで寝られただけ。', denkyu: '光っていただけ。切れていない。', stove: 'あたたかいのは、下のほう。' } }), s(12, 30, 'floor', { quiet: '知らん顔。' }), s(12, 31, 'stove', { quiet: 'ねこは、あたたかい所にいる。' }),
-    s(1, 12, 'shelf', { why: [1, 11], ask: 'こんどは、何を使ってのぼった？', by: 'isu', no: { tana: '高くて、ひとりではのぼれない。', tama: '上で待っていただけ。', denkyu: '光っていただけ。切れていない。' } })] },
+    s(1, 12, 'shelf', { why: [1, 11], ask: 'こんどは、何を使ってのぼった？', by: 'isu', no: { tana: '高くて、ひとりではのぼれない。', tama: '上で待っていただけ。', denkyu: '光っていただけ。切れていない。' } }),
+    s(1, 13, 'floor', { quiet: '知らん顔。' }), s(1, 16, 'stove', { quiet: 'ねこは、あたたかい所にいる。' })] },
   kago: {
     name: '毛糸のかご', thread: 'aka', only: '毛糸を入れていただけ。',
-    states: [s(12, 22, 'top'), s(12, 30, 'fallen', { why: [12, 29], ask: 'かごを落としたのは、だれ？', by: 'neko', no: { mochi: 'あとから来ただけ。', isu: 'ねこを1回のせただけ。', tana: 'ゆれていない。', mado: '風は入れていない。' } }), s(12, 31, 'table', { quiet: '落ちたので、机に置いた。' }), s(1, 6, 'lent', { quiet: '玉を1つ、だれかに貸した。' })],
+    states: [s(12, 22, 'top'), s(12, 30, 'fallen', { why: [12, 29], ask: 'かごを落としたのは、だれ？', by: 'neko', no: { mochi: 'あとから来ただけ。', isu: 'ねこを1回のせただけ。', tana: 'ゆれていない。', mado: '風は入れていない。' } }), s(12, 31, 'table', { quiet: '落ちたので、机に置いた。' }), s(1, 6, 'lent', { quiet: '玉を1つ、だれかに貸した。' }),
+      s(1, 16, 'table', { quiet: '玉が、やっと帰ってきた。' }), s(1, 17, 'lent', { quiet: 'また1つ、貸した。' })],
   },
   mochi: { name: '鏡もち', thread: 'aka', only: '正月をしていただけ。', states: [
     s(12, 30, 'top', { quiet: 'かごのあった所に、すわった。' }),
@@ -92,12 +99,16 @@ const things: Record<string, Thing> = {
   yuki: { name: '雪だるま', thread: 'snow', only: '寒い所に立っていただけ。', states: [
     s(1, 5, 'big', { why: [1, 4], ask: '雪をさわれたのは、何のおかげ？', by: 'ao', or: 'migi', no: { aka: 'いまは、茶わんの係。', neko: '雪は、きらい。', stove: 'あたためるのは、家の中。', mochi: '…それより、頭の上が。' } }),
     s(1, 9, 'thin', { quiet: '日に当たって、やせた。' }),
+    // It took the だいだい, and is given a scarf of the very wool that stood in for it.
+    s(1, 17, 'scarf', { why: [1, 16], ask: 'この赤い毛糸は、どこから来た？', by: 'kago', no: { aka: 'いまは、茶わんの係。', neko: '毛は、黒と白しかない。', isu: 'もう、ほどいてもらった。', mado: '見ていただけ。よくにあう。' } }),
   ] },
-  nabe: { name: 'なべ', thread: 'yuzu', only: 'おかゆを煮ていただけ。', states: [s(1, 7, 'stove', { quiet: '七草がゆ。あしたは、ぞうすい。' }), s(1, 9, 'gone')] },
+  nabe: { name: 'なべ', thread: 'yuzu', only: 'おかゆを煮ていただけ。', states: [s(1, 7, 'stove', { quiet: '七草がゆ。あしたは、ぞうすい。' }), s(1, 9, 'gone'), s(1, 15, 'stove', { quiet: 'おしるこの残りの、あずき。' }), s(1, 16, 'gone')] },
   // On the mochi from the 6th; a thing of its own once it is left up there alone.
   tama: { name: '毛糸玉', thread: 'aka', only: 'ころがっていただけ。', states: [
     s(1, 11, 'alone', { quiet: '上に、わすれられている。' }),
     s(1, 12, 'fallen', { why: [1, 6], ask: '玉が上にあったのは、だれのせい？', by: 'yuki', no: { neko: '落としたのは、みとめる。', isu: 'のぼるのを手伝っただけ。', kago: 'ここから借りられていった。', tana: '上を貸していただけ。' } }),
+    s(1, 13, 'tangle', { why: [1, 12], ask: '椅子をしばったのは、だれ？', by: 'neko', no: { isu: 'しばられたほう。', kago: '玉の帰りを待っているだけ。', yuki: 'だいだいだけ。毛糸は知らない。', tana: 'ここからは、とどかない。' } }),
+    s(1, 16, 'gone'),
   ] },
   aka: {
     name: '赤い手袋', thread: 'aka', only: '編まれていただけ。',

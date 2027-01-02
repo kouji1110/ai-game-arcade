@@ -64,12 +64,12 @@ const bowl=(h)=>p('M122 366h84l-10 56h-64Z','#e9e2d2')+p('M166 366l10 14 12-14Z'
 const STORM=[[96,130],[150,160],[120,210],[220,140],[262,190],[200,220],[100,270],[152,300],[246,270],[280,310],[214,320],[128,330]].map(([x,y],i)=>`<circle class="flake" style="animation-delay:-${i*.37}s" cx="${x}" cy="${y}" r="6" fill="#fff"/>`).join('');
 const windowOf=(as)=>{const white=as!=='bare';return r(60,90,250,336,'#f3e6c8')+r(78,108,214,300,as==='storm'?'#8ba3b8':'#4a6f95')+p('M78 340q60-30 110-8t104-6v82H78Z',white?'#eef3f5':'#5b6b52')+l('M232 336v-90M232 290l-26-26M232 276l24-24','#33424f',8)+(white?p('M196 262q10-12 22 0ZM238 250q12-12 26 0Z','#eef3f5'):'')+(as==='storm'?STORM:'')+r(178,108,14,300,'#f3e6c8')+r(78,236,214,14,'#f3e6c8')+r(40,424,290,20,'#f3e6c8',4)+hit(60,90,250,240)};
 /** Out in the garden, small through the window; its nose came off the mochi. */
-const snowman=(thin)=>`<g transform="translate(262 344) scale(${thin?'.72 .8':1})"><ellipse cx="0" cy="-26" rx="30" ry="28" fill="#fff"/><circle cx="0" cy="-68" r="21" fill="#fff"/><circle cx="-8" cy="-73" r="3" fill="${INK}"/><circle cx="8" cy="-73" r="3" fill="${INK}"/><circle cx="0" cy="-64" r="7" fill="#e8862f"/>${p('M2-70q6-7 12-3-5 5-12 3Z','#5d7f58')}</g>`;
+const snowman=(thin,scarf='')=>`<g transform="translate(262 344) scale(${thin?'.72 .8':1})"><ellipse cx="0" cy="-26" rx="30" ry="28" fill="#fff"/><circle cx="0" cy="-68" r="21" fill="#fff"/><circle cx="-8" cy="-73" r="3" fill="${INK}"/><circle cx="8" cy="-73" r="3" fill="${INK}"/><circle cx="0" cy="-64" r="7" fill="#e8862f"/>${p('M2-70q6-7 12-3-5 5-12 3Z','#5d7f58')}${scarf}</g>`;
 const cakes=r(650,268,68,16,'#c98b4b')+p('M640 262h88v10h-88Z','#e0b98a')+r(640,234,88,29,'#f1eadb',14)+r(654,211,60,25,'#fffdf6',12);
 const DRAW={
-  yuki:{big:()=>snowman(false)+hit(222,246,80,104),thin:()=>snowman(true)+hit(222,256,80,94)},
+  yuki:{big:()=>snowman(false)+hit(222,246,80,104),thin:()=>snowman(true)+hit(222,256,80,94),scarf:()=>snowman(true,l('M-20-50q20 12 40 0M12-46l5 27',RED,11))+hit(222,256,80,94)},
   nabe:{stove:()=>r(44,572,98,48,'#4b7d93',10)+r(36,578,12,14,'#33424f',4)+r(138,578,12,14,'#33424f',4)+r(40,562,106,14,'#33424f',7)+`<circle cx="93" cy="558" r="7" fill="#33424f"/>`+hit(30,546,122,76)},
-  tama:{alone:()=>ball(684,260,24)+hit(640,222,90,62),fallen:()=>l('M612 284q-26 70-8 150t-12 180 20 130-60 44',RED,5)+ball(540,792,20)+hit(498,690,92,128)},
+  tama:{alone:()=>ball(684,260,24)+hit(640,222,90,62),fallen:()=>l('M612 284q-26 70-8 150t-12 180 20 130-60 44',RED,5)+ball(540,792,20)+hit(498,690,92,128),tangle:()=>l('M500 712q54 26 104-6M498 734q50-30 108 4M500 762q60 24 106-8M498 786q56-26 106 2M506 790q-30 26-60 14',RED,6)+ball(452,800,20)+hit(426,706,196,116)},
   mado:{bare:()=>windowOf('bare'),storm:()=>windowOf('storm'),white:()=>windowOf('white')},
   yuzu:{table:()=>`<circle cx="232" cy="626" r="23" fill="#e9b52f"/>`+p('M224 606q10-16 22-8-8 10-22 8Z','#5d7f58')+hit(196,586,76,66)},
   chawan:{sown:()=>bowl(hit(108,340,112,96)),capped:()=>bowl(hit(100,384,126,60))},
@@ -110,7 +110,7 @@ function picture(day,fresh){
   let out=wall+before.map(draw).join('')+rope+draw('migi')+(has('ao','hung')||has('ao','back')?draw('ao'):'')+(has('aka','hung')||has('aka','cup')?draw('aka'):'')+shelf+still('tana',596,284,176,470)+atBack.map(draw).join('')+(has('mochi','table')?'':draw('mochi'))+(has('tama','alone')?draw('tama'):'')+(catUp?draw('neko'):'')+stove+still('stove',40,586,110,210)+draw('nabe');
   if(chairIn)out+=draw('isu');
   out+=table+draw('yuzu')+(has('mochi','table')?draw('mochi'):'')+(has('kago','table')||has('kago','lent')?draw('kago'):'')+(has('aka','knit')?draw('aka'):'')+(chairIn?'':draw('isu'))+(has('ao','under')?draw('ao'):'');
-  out+=draw('kuzu')+draw('houki')+(has('kago','fallen')?draw('kago'):'')+(catUp?'':draw('neko'))+(has('ao','found')?draw('ao'):'')+(has('tama','fallen')?draw('tama'):'');
+  out+=draw('kuzu')+draw('houki')+(has('kago','fallen')?draw('kago'):'')+(catUp?'':draw('neko'))+(has('ao','found')?draw('ao'):'')+(has('tama','fallen')||has('tama','tangle')?draw('tama'):'');
   if(has('denkyu','off'))out+='<path d="M0 0h800v840H0ZM78 108v300h214V108Z" fill="#141a33" opacity=".62" fill-rule="evenodd" pointer-events="none"/>';
   return out;
 }

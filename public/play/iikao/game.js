@@ -1,8 +1,9 @@
 /* みんなにいい顔: 画面と進み方。決まりは logic.js、公約は topics.js */
-import { STAGES, board, doubles, fresh, need, spread, tell, vote, votes } from './logic.js';
+import { STAGES, after, board, comes, doubles, fresh, need, rival, spread, vote, votes } from './logic.js';
 import { SCHOOLS } from './schools.js';
-import { FIRST, HIMURO, NAMES, SAY, TOPICS } from './topics.js';
+import { FIRST, HER, HIMURO, NAMES, SAY, TOPICS } from './topics.js';
 import { face } from './face.js';
+import { himuro } from './himuro.js';
 import { picture } from './pictures.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -18,6 +19,8 @@ let wins = Number(read('wins', 0)) || 0, straight = Number(read('straight', 0)) 
 /** run: 立候補してから当選まで。made: 区切りごとの約束 */
 let run = null, at = 0, stage, b, st, topics, sel = null, aim = -1, news = '', busy = false, token = 0, nextKept = () => {}, hurry = false;
 const wait = (ms) => new Promise((ok) => setTimeout(ok, calm ? Math.min(ms, 120) : ms));
+/** 新聞部とおしゃべりは、名前ではなく係で呼ぶ */
+const who = (i) => (b.role[i] === 'press' ? '新聞部' : b.role[i] === 'chat' ? 'おしゃべり' : NAMES[i]);
 const words = (k, side) => `${topics[k].what}${side > 0 ? topics[k].a : topics[k].b}`;
 
 /** とちゅうでやめた立候補。はじめの画面から、同じ選挙のはじめにもどれる */
@@ -54,22 +57,40 @@ function open() {
   $('cards').innerHTML = topics.map((t, k) => `<div role="group" aria-label="${t.what}"><p>${t.what}</p><button data-k="${k}" data-side="1" aria-pressed="false">${t.a}</button><button data-k="${k}" data-side="-1" aria-pressed="false">${t.b}</button></div>`).join('');
   $('kids').innerHTML = b.mind.map((_, i) => `<button class="kid" data-i="${i}"></button>`).join('');
   $('kids').dataset.n = b.n;
-  $('bubble').hidden = true;
+  $('bubble').hidden = $('rival').hidden = true;
   paint();
+  // はじめて会うとき、氷室さんが自分のすることを言う
+  if (stage.rival && !run.met) { run.met = true; busy = true; paint(); void her('calm', HER.hello, `あなたが${stage.rival}人に話したあとから、1回だけ。いちばん困る人に話します。`).then(() => { busy = false; paint(); }); }
+}
+/** 氷室さんが下から出てくる。押すと引っこむ */
+function her(mood, say, did) {
+  $('herFace').innerHTML = himuro(mood);
+  $('herSay').textContent = `「${say}」`;
+  $('herDid').textContent = did;
+  $('herNext').hidden = !did;
+  $('rival').hidden = false;
+  if (!did) return;
+  const mine = token;
+  $('herNext').focus({ preventScroll: true });
+  return new Promise((ok) => { $('herNext').onclick = () => { if (mine !== token) return; $('rival').hidden = true; sfx.pick(); ok(); }; });
 }
 const likes = (i) => (sel ? b.mind[i][sel.k] * sel.side : 0);
 const MOOD = { 1: 'like', 0: 'none', '-1': 'hate' };
-/** 話したら、票がどう動くか */
-function change(from) {
-  const s = { heard: st.heard.map((h) => [...h]), liar: [...st.liar], told: [] };
-  tell(b, s, from, sel.k, sel.side);
+/** 話したら、票がどう動くか。氷室さんの番の前なら、そのあとのことも */
+function change(next) {
   let up = 0, down = 0;
-  for (let i = 0; i < b.size; i++) { const p = vote(b, st, i) > 0, q = vote(b, s, i) > 0; if (q && !p) up++; if (p && !q) down++; }
-  return up || down ? [up && `${up}票ふえる`, down && `${down}票へる`].filter(Boolean).join('、') : '票は動かない';
+  for (let i = 0; i < b.size; i++) { const p = vote(b, st, i) > 0, q = vote(b, next.said, i) > 0; if (q && !p) up++; if (p && !q) down++; }
+  const own = up || down ? [up && `${up}票ふえる`, down && `${down}票へる`].filter(Boolean).join('、') : '票は動かない';
+  return !comes({ ...st, told: [...st.told, 0] }, stage) ? own : `${next.mine}票。氷室さんのあと${next.rival ? '' : 'も'}${next.votes}票`;
+}
+function score() {
+  const now = votes(b, st);
+  $('score').innerHTML = `<b>${now}</b>票<small>当選まで${Math.max(0, need(b) - now)}票</small>`;
 }
 function paint() {
   // えらんだ人に話したら、どこまで届くか
   const steps = sel && aim >= 0 ? spread(b, aim, sel.k).flat() : [], reach = new Map(steps);
+  const next = reach.size ? after(b, st, stage, { from: aim, k: sel.k, side: sel.side }) : null;
   const now = votes(b, st), goal = need(b), left = stage.talks - st.told.length;
   $('ties').innerHTML = b.edges.map(([p, q]) => {
     const on = reach.get(p) === q || reach.get(q) === p;
@@ -87,7 +108,7 @@ function paint() {
     // もう同じ向きを聞いている人には、2度めは効かない
     const old = sel && st.heard[i][sel.k] & (sel.side > 0 ? 1 : 2);
     const mark = old ? '' : risk ? '<i class="ask"><svg viewBox="0 0 20 20"><path d="M10 5v6M10 14.5v.1"/></svg></i>' : sel && like ? `<i class="${like > 0 ? 'yes' : 'no'}">${like > 0 ? '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.5"/></svg>' : '<svg viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>'}</i>` : '';
-    el.innerHTML = face(i, st.liar[i] ? 'liar' : MOOD[v], role) + mark + `<em class="${role && 'role'}">${role === 'press' ? '新聞部' : role === 'chat' ? 'おしゃべり' : NAMES[i]}</em>`;
+    el.innerHTML = face(i, st.liar[i] ? 'liar' : MOOD[v], role) + mark + (next?.rival?.from === i ? `<u>${himuro()}</u>` : '') + `<em class="${role && 'role'}">${role === 'press' ? '新聞部' : role === 'chat' ? 'おしゃべり' : NAMES[i]}</em>`;
     el.setAttribute('aria-label', `${NAMES[i]}、${Math.floor(i / b.n) + 1}列め${(i % b.n) + 1}人め${role === 'press' ? '、新聞部' : role === 'chat' ? '、おしゃべり' : ''}。${st.liar[i] ? 'うそつきだと思っている' : v > 0 ? 'あなたに入れる' : v < 0 ? 'いやだと思っている' : 'まだ決めていない'}${sel ? `。この公約は${like > 0 ? 'いい' : like < 0 ? 'いや' : '気にしない'}` : ''}`);
   }
   for (const c of $('cards').querySelectorAll('button')) {
@@ -95,16 +116,16 @@ function paint() {
     c.setAttribute('aria-pressed', String(sel?.k === k && sel.side === side));
     c.classList.toggle('told', st.told.some((t) => t.k === k && t.side === side));
   }
-  $('score').innerHTML = `<b>${now}</b>票<small>当選まで${now >= goal ? '0' : goal - now}票</small>`;
+  score();
   $('mine').style.width = `${(now / b.size) * 100}%`;
   $('line').style.left = `${(goal / b.size) * 100}%`;
   $('left').innerHTML = `話せるのは<b>あと${left}人</b>`;
   $('tellIt').hidden = busy || !reach.size;
-  if (reach.size) $('tellIt').innerHTML = `${NAMES[aim]}に話す<small>${change(aim)}</small>`;
+  if (reach.size) $('tellIt').innerHTML = `${who(aim)}に話す<small>${change(next)}</small>`;
   // えらんだ人が、わけを言う
   const angry = sel ? [...reach.keys()].filter((i) => !st.liar[i] && st.heard[i][sel.k] & (sel.side > 0 ? 2 : 1)).length : 0;
   const own = aim >= 0 && sel ? b.mind[aim][sel.k] : 0;
-  $('name').innerHTML = aim < 0 || !sel ? stage.name : angry ? `${angry}人に「さっきと逆」とばれる` : `<b>${NAMES[aim]}</b>${st.liar[aim] ? 'もう、あなたの話は聞かない' : own ? topics[sel.k].why[own > 0 ? 0 : 1][aim % 2] : 'それは、どっちでもいい'}`;
+  $('name').innerHTML = aim < 0 || !sel ? stage.name : angry ? `${angry}人に「さっきと逆」とばれる` : `<b>${who(aim)}</b>${st.liar[aim] ? 'もう、あなたの話は聞かない' : own ? topics[sel.k].why[own > 0 ? 0 : 1][aim % 2] : 'それは、どっちでもいい'}`;
   $('name').classList.toggle('voice', aim >= 0 && !!sel);
   const ready = !busy && !sel && now >= goal && left > 0;
   $('voteNow').hidden = !ready;
@@ -121,16 +142,10 @@ function bubble(i, text, hot) {
   el.style.left = `${Math.min(74, Math.max(26, x * 100))}%`;
   el.style.top = `${y * 100}%`;
 }
-async function talk(i) {
-  if (busy || !sel || st.told.length >= stage.talks) return;
-  busy = true;
-  aim = -1;
-  paint();
-  const start = b.mind.map((_, j) => vote(b, st, j));
-  const mine = token, { k, side } = sel, before = { ...st, heard: st.heard.map((h) => [...h]), liar: [...st.liar], told: [...st.told] };
-  const steps = tell(b, before, i, k, side);
-  $('guide').textContent = `「${words(k, side)}」`;
-  for (const [n, step] of steps.entries()) {
+/** 1人から、友だちへ伝わっていくところを見せる。start: 伝わる前の票。もうちがう画面なら false */
+async function pass(i, k, side, start) {
+  const mine = token;
+  for (const [n, step] of spread(b, i, k).entries()) {
     let loud = null;
     for (const [j, from] of step) {
       const was = st.liar[j];
@@ -149,35 +164,63 @@ async function talk(i) {
         el.animate([{ transform: `translate(${dx * 16}%, ${dy * 16}%)` }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
       }
     }
-    $('score').querySelector('b').textContent = votes(b, st);
-    if (loud[0]) bubble(loud[1], `${NAMES[loud[1]]}「${pick(SAY[loud[2]]).replace(/。$/, '')}」`, loud[2] === 'liar');
+    score();
+    if (loud[0]) bubble(loud[1], `${who(loud[1])}「${pick(SAY[loud[2]]).replace(/。$/, '')}」`, loud[2] === 'liar');
     if (loud[2] === 'liar') sfx.liar(); else if (loud[2] === 'press') sfx.press(); else sfx.hop(n, loud[2]);
     await wait(loud[0] >= 3 ? 620 : loud[0] ? 380 : 160);
-    if (mine !== token) return;
+    if (mine !== token) return false;
   }
-  st.told.push({ from: i, k, side });
   await wait(350);
-  if (mine !== token) return;
+  if (mine !== token) return false;
   $('bubble').hidden = true;
-  busy = false;
-  const up = b.mind.filter((_, j) => vote(b, st, j) > 0 && start[j] <= 0).length, down = b.mind.filter((_, j) => vote(b, st, j) <= 0 && start[j] > 0).length;
+  return true;
+}
+const ballots = () => b.mind.map((_, j) => vote(b, st, j));
+async function talk(i) {
+  if (busy || !sel || st.told.length >= stage.talks) return;
+  busy = true;
+  aim = -1;
+  paint();
+  const mine = token, { k, side } = sel, start = ballots();
+  $('guide').textContent = `「${words(k, side)}」`;
+  if (!(await pass(i, k, side, start))) return;
+  st.told.push({ from: i, k, side });
+  const now = ballots(), up = now.filter((v, j) => v > 0 && start[j] <= 0).length, down = now.filter((v, j) => v <= 0 && start[j] > 0).length;
   news = `${up && down ? `${up}票ふえ、${down}票へった` : up ? `${up}票ふえた` : down ? `${down}票へった` : '票はふえなかった'}。つぎは？`;
   sel = null;
+  if (comes(st, stage)) {
+    paint();
+    await turn(now);
+    if (mine !== token) return;
+  }
+  busy = false;
   const done = st.told.length >= stage.talks;
   paint();
   $('live').textContent = `いま${votes(b, st)}票。`;
   if (done) { busy = true; $('guide').textContent = `${news.split('。')[0]}。投票日です`; await wait(1100); if (mine === token) count(); }
+}
+/** 氷室さんの番。あなたの約束を、そのまま伝える */
+async function turn(start) {
+  const r = rival(b, st), mine = token;
+  if (!r) return her('none', HER.none, st.told.length < stage.talks - 1 ? '困る人がいません。つぎの1人のあとに、また来ます。' : '困る人がいません。もう来ません。');
+  st.spoken = true;
+  her('tell', `${who(r.from)}さん。あの人、${words(r.k, r.side)}そうですよ。`);
+  $('kids').children[r.from].insertAdjacentHTML('beforeend', `<u>${himuro()}</u>`);
+  await new Promise((ok) => setTimeout(ok, 1500)); // 読むあいだ。動きをへらす設定でも待つ
+  if (mine !== token || !(await pass(r.from, r.k, r.side, start))) return;
+  news = `あと${stage.talks - st.told.length}人。つぎは？`;
+  await her('calm', `${who(r.from)}さん。あの人、${words(r.k, r.side)}そうですよ。`, `${votes(b, st) - start.filter((v) => v > 0).length}票`.replace('-', '') + 'へりました。');
 }
 
 /* 開票。「正」の字を1画ずつ */
 const SEI = ['M6 8H54', 'M30 8V54', 'M30 30H50', 'M15 28V54', 'M3 54H57'];
 const marks = (n) => Array.from({ length: n }, (_, i) => `<path d="${SEI[i % 5]}" transform="translate(${Math.floor(i / 5) % 2 * 76 + 8} ${Math.floor(i / 10) * 62}) scale(.9)"/>`).join('');
 function reason(i) {
-  const who = `<b>${NAMES[i]}</b>`;
-  if (st.liar[i]) return `${who}両方言ってたので、氷室さん`;
+  const name = `<b>${who(i)}</b>`;
+  if (st.liar[i]) return `${name}両方言ってたので、氷室さん`;
   const v = vote(b, st, i), k = b.mind[i].findIndex((m, j) => st.heard[i][j] && m * (st.heard[i][j] === 1 ? 1 : -1) === v);
-  if (!v) return who + pick(['なんとなく、氷室さん', '何も聞いてないので、氷室さん', '迷ったので、氷室さん']);
-  return `${who}「${words(k, st.heard[i][k] === 1 ? 1 : -1)}」${v > 0 ? 'で1票' : 'がいやで、氷室さん'}`;
+  if (!v) return name + pick(['なんとなく、氷室さん', '何も聞いてないので、氷室さん', '迷ったので、氷室さん']);
+  return `${name}「${words(k, st.heard[i][k] === 1 ? 1 : -1)}」${v > 0 ? 'で1票' : 'がいやで、氷室さん'}`;
 }
 async function count() {
   const mine = ++token, all = [...Array(b.size).keys()].sort(() => 0);
@@ -216,7 +259,7 @@ function result(win, m, h) {
   } else {
     sfx.win();
     run.made[at] = st.told.map((t) => ({ ...t, topic: run.order[STAGES.slice(0, at).reduce((n, s) => n + s.kinds, 0) + t.k] }));
-    if (at < STAGES.length - 1) box.innerHTML = `<h2>${m}票で当選</h2><p>氷室さん「${HIMURO[wins % HIMURO.length][at]}」</p><button class="btn main" data-do="next">つぎは、${STAGES[at + 1].name}</button>`;
+    if (at < STAGES.length - 1) box.innerHTML = `<h2>${m}票で当選</h2><div class="her">${himuro()}</div><p>氷室さん「${HIMURO[wins % HIMURO.length][at]}」</p><button class="btn main" data-do="next">つぎは、${STAGES[at + 1].name}</button>`;
     else return office(m);
   }
   box.querySelector('button').focus({ preventScroll: true });
@@ -244,7 +287,7 @@ function office(m) {
     const x = turn[n];
     box.innerHTML = n < turn.length
       ? `<p>${n ? '' : `${m}票で、生徒会長に当選。約束は全部守りました<br>`}約束 ${n + 1}/${turn.length}</p><div class="kept ${x.two ? 'two' : ''}">${x.two ? picture(x.i) : ''}<small>${x.name}</small>${x.did}</div><button class="btn main" data-do="kept">${n < turn.length - 1 ? 'つぎの約束' : 'おわりに'}</button>`
-      : `<h2>生徒会長に当選</h2><p>${tongue ? `両方にいい顔をした約束は${tongue}つ。` : 'どちらか片方にしか、いい顔をしていません。'}</p><p>${clean ? '氷室さん「……つぎは、あなたに入れます。」' : '氷室さん「全部、聞こえてましたよ。」<br>全校選挙は、両方にいい顔をしなくても勝てます。'}</p><button class="btn main" data-do="new">ほかの学校で立候補</button>`;
+      : `<h2>生徒会長に当選</h2><div class="her">${himuro(clean || !st.spoken ? 'none' : 'calm')}</div><p>${tongue ? `両方にいい顔をした約束は${tongue}つ。` : 'どちらか片方にしか、いい顔をしていません。'}</p><p>${clean ? '氷室さん「……つぎは、あなたに入れます。」' : `氷室さん「${!st.spoken ? 'あなたのことは、何も言えませんでした。' : '全部、聞こえてましたよ。'}」<br>全校選挙は、両方にいい顔をしなくても勝てます。`}</p><button class="btn main" data-do="new">ほかの学校で立候補</button>`;
     box.querySelector('button').focus({ preventScroll: true });
   };
   nextKept = () => { n++; sfx.pick(); card(); };
@@ -303,7 +346,7 @@ $('kids').addEventListener('click', (e) => {
   const el = e.target.closest('.kid');
   if (!el || busy) return;
   if (!sel) {
-    $('name').innerHTML = `<b>${NAMES[el.dataset.i]}</b>で、何をしてくれるの？`;
+    $('name').innerHTML = `<b>${who(Number(el.dataset.i))}</b>で、何をしてくれるの？`;
     $('name').classList.add('voice');
     $('guide').classList.remove('look'); void $('guide').offsetWidth; $('guide').classList.add('look'); return; }
   const i = Number(el.dataset.i);
@@ -344,7 +387,7 @@ function tellSound() {
 function help(show) {
   $('sheet').hidden = !show;
   if (!show) return $('goHelp').focus();
-  $('card').innerHTML = '<h2 id="cardTitle">遊び方</h2><p>公約をえらび、話す相手を1人えらぶ。届く人が、ふちどりで見える。</p><p>○と×の人は友だちに伝える。うすい人は気にしていないので、そこで止まる。</p><p>よろこんだ人は1票。同じ公約の両がわを聞いた人は、もう入れない。</p><p>新聞部が聞くと全員に、おしゃべりが聞くと必ず友だちに伝わる。</p><button class="btn main" id="shut">とじる</button>';
+  $('card').innerHTML = '<h2 id="cardTitle">遊び方</h2><p>公約をえらび、話す相手を1人えらぶ。届く人が、ふちどりで見える。</p><p>○と×の人は友だちに伝える。うすい人は気にしていないので、そこで止まる。</p><p>いいと思う約束が、いやな約束より多い人が1票。同じ公約の両がわを聞いた人は、もう入れない。</p><p>新聞部が聞くと全員に、おしゃべりが聞くと必ず友だちに伝わる。</p><p>全校の選挙では、氷室さんがあなたの約束を1回、いちばん困る人に話す。</p><button class="btn main" id="shut">とじる</button>';
   $('shut').onclick = () => help(false);
   $('shut').focus();
 }

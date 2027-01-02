@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STAGES, board, doubles, fair, fresh, need, solve, spread, tell, vote } from '../public/play/iikao/logic.js';
+import { STAGES, after, answer, board, comes, doubles, fair, fresh, need, rival, spread, tell, vote, votes } from '../public/play/iikao/logic.js';
 import { PICTURES } from '../public/play/iikao/pictures.js';
 import { SCHOOLS } from '../public/play/iikao/schools.js';
 import { FIRST, NAMES, TOPICS } from '../public/play/iikao/topics.js';
@@ -28,11 +28,30 @@ describe('みんなにいい顔', () => {
     expect(doubles(st.told)).toBe(1);
   });
 
+  it('lets 氷室 repeat a promise only, to whoever it costs most, and say nothing when it costs nothing', () => {
+    const b = row(), st: any = fresh(b);
+    tell(b, st, 0, 0, 1);
+    expect(rival(b, st)).toBe(null); // nobody has heard the opposite
+    tell(b, st, 3, 0, -1);
+    expect(votes(b, st)).toBe(3);
+    const her: any = rival(b, st);
+    expect(st.told.some((t: any) => t.k === her.k && t.side === her.side)).toBe(true);
+    // Against, told to the first: both who were for have heard both.
+    expect([her.from, her.side, her.votes]).toEqual([0, -1, 1]);
+    expect(votes(b, st)).toBe(3); // only asked, nothing said yet
+    // She comes after the second talk; with nothing to say she comes back after the next, and speaks once.
+    const stage: any = { talks: 4, rival: 2 }, one = { from: 0, k: 0, side: 1 };
+    const quiet = after(b, after(b, fresh(b), stage, one).st, stage, one);
+    expect([quiet.rival, comes(quiet.st, stage)]).toEqual([null, true]);
+    const spoke = after(b, quiet.st, stage, { from: 3, k: 0, side: -1 });
+    expect([spoke.mine, spoke.votes, comes(spoke.st, stage)]).toEqual([3, 1, false]);
+  });
+
   it('uses only schools one can win, and not by chance', () => {
     SCHOOLS.forEach((list, s) => {
       expect(new Set(list).size).toBe(list.length);
       for (const seed of list.slice(0, s === 2 ? 8 : 20)) {
-        const b = board(STAGES[s], seed), r: any = solve(b, STAGES[s]!.talks);
+        const b = board(STAGES[s], seed), r: any = answer(b, STAGES[s]!);
         expect(fair(STAGES[s], b, r), `${s}: ${seed}`).toBe(true);
         expect(r.goal).toBe(need(b));
       }
