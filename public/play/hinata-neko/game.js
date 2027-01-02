@@ -322,7 +322,7 @@ function renderBar() {
   } else if (g.mode === 'daily') {
     const md = parseInt(g.date.slice(5, 7), 10) + '月' + parseInt(g.date.slice(8, 10), 10) + '日';
     $('modeLabel').textContent = '今日の問題 ' + (g.idx + 1) + ' / 3';
-    $('subLabel').textContent = md + '・' + (cur.p.views ? '日がまわる' : n + '×' + n);
+    $('subLabel').textContent = md + '・' + (cur.p.views ? (cur.p.views.length > 2 ? '昼もある' : '日がまわる') : n + '×' + n);
   } else if (g.mode === 'first') {
     $('modeLabel').textContent = 'まずは、4匹';
     $('subLabel').textContent = 'ひなたで、ねかせます';

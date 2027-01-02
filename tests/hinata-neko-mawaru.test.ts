@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { conflicts, dailyBase, hash32 } from '../public/play/hinata-neko/logic.js';
 import { besideHtml, besideSize } from '../public/play/hinata-neko/narabe.js';
 import { onlyHere, wakeOf } from '../public/play/hinata-neko/wake.js';
-import { SUN_ALL_FROM, SUN_FIRST, SUN_LEVELS, countAnswers, dailySun, isNoon, stepOf, sunLevelOf, sunPuzzle, thinkThrough, viewsOf, whenNames, type SunPuzzle } from '../public/play/hinata-neko/mawaru.js';
+import { NOON_FROM, SUN_ALL_FROM, SUN_FIRST, SUN_LEVELS, countAnswers, dailySun, isNoon, stepOf, sunLevelOf, sunPuzzle, thinkThrough, viewsOf, whenNames, type SunPuzzle } from '../public/play/hinata-neko/mawaru.js';
 
 const good = (p: SunPuzzle) => {
   expect(p.strip).toHaveLength(p.n * (p.n + p.shift * (p.views.length - 1)));
@@ -50,6 +50,13 @@ describe('日がまわる', () => {
       const three = [0, 1, 2].map((i) => dailySun(day, i));
       three.forEach(good);
       expect(three.map((p) => p.n)).toEqual([5, 6, 7]);
+    }
+  });
+  it('has three lights in the third of a day from 3 January 2027, on a board no larger', () => {
+    expect([0, 1, 2].map((i) => sunLevelOf('2027-01-02', i))).toEqual([2, 3, 5]);
+    for (const day of [NOON_FROM, '2027-01-20', '2027-03-03']) {
+      expect([0, 1, 2].map((i) => dailySun(day, i).views.length)).toEqual([2, 2, 3]);
+      good(dailySun(day));
     }
   });
   it('begins with four cats: two ways in the morning, one by the evening', () => {

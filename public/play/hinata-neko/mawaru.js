@@ -306,8 +306,11 @@ export const SUN_FROM = '2026-12-29';
 /** この日からは、3問とも「日がまわる」。小さい盤から、5×5・6×6・7×7。 */
 export const SUN_ALL_FROM = '2027-01-02';
 const SUN_DAYS = [2, 3, 5];
+/** この日からは、3問めに昼もある（7×7のまま、光が3つ）。盤を大きくするより、見くらべる光をふやした。 */
+export const NOON_FROM = '2027-01-03';
+const NOON_DAYS = [2, 3, 11];
 /** その日の i 問目（0〜2）の、日がまわる盤のレベル。0 なら、ふつうの盤。 */
-export const sunLevelOf = (ymd, i) => (ymd >= SUN_ALL_FROM ? SUN_DAYS[i] : ymd >= SUN_FROM && i === 2 ? 6 : 0);
+export const sunLevelOf = (ymd, i) => (ymd >= NOON_FROM ? NOON_DAYS[i] : ymd >= SUN_ALL_FROM ? SUN_DAYS[i] : ymd >= SUN_FROM && i === 2 ? 6 : 0);
 export const dailySun = (ymd, i = 2) => sunPuzzle(hash32(dailyBase(ymd) + 0x5a17 + 7919 * (2 - i)) % 1000003, sunLevelOf(ymd, i));
 /** はじめの1つ。4匹の盤には寝かせかたが2とおりしかなく、朝の光ではどちらもよくて、夕方にどちらかが決まる。 */
 const FIRST_STRIP = [0, 1, 1, 1, 2, 0, 0, 2, 2, 2, 3, 0, 0, 2, 2, 3, 3, 3, 3, 2];
