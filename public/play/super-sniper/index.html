@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>スーパーにスナイパー</title>
     <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="uchi.css" />
     <link rel="stylesheet" href="title.css" />
     <script src="phrase.js" defer></script>
   </head>
@@ -14,13 +13,13 @@
       <section class="screen poster hung on-right own-letters wide" id="title" aria-label="はじめの画面" style="--sheet: #f2b233; --sheet-ink: #0f1014">
         <div class="poster-head">
           <h1>スーパーにスナイパー</h1>
-          <p>アイスの「ア」をうつと、イスになる。</p>
+          <p>「ス○○○ー」は、絵の中に2ついる。</p>
         </div>
         <div class="poster-art" aria-hidden="true"><img src="poster.jpg" alt="" width="900" height="1200" /></div>
         <div class="poster-menu">
-          <button class="poster-btn main" id="go"><b>字をうつ</b><span id="goNote"></span></button>
+          <button class="poster-btn main" id="go"><b>絵からさがす</b><span id="goNote"></span></button>
           <div class="poster-row">
-            <button class="poster-link" id="goSagasu">絵からさがす</button>
+            <button class="poster-link" id="goSagasu">絵をえらぶ</button>
             <button class="poster-link" id="goHelp">遊び方</button>
             <button class="poster-link" id="titleSound" aria-pressed="true">音 入</button>
           </div>
@@ -43,23 +42,6 @@
           </div>
           <div id="end" hidden></div>
         </div>
-      </main>
-      <main id="uchi" aria-label="字をうつ">
-        <header id="uBar">
-          <button class="icon" id="uHome" aria-label="はじめの画面へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
-          <strong id="uDay"></strong>
-          <span id="uTama" role="status"></span>
-          <button class="btn" id="uRe">やりなおす</button>
-        </header>
-        <button id="uKanban"></button>
-        <div id="uKyaku"></div>
-        <div id="uDesk">
-          <p id="uSay" role="status" aria-live="polite"></p>
-          <div id="uTana"></div>
-          <div id="uMato"></div>
-          <div id="uYuka"></div>
-        </div>
-        <div id="uEnd" hidden></div>
       </main>
       <div id="over" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
     </div>

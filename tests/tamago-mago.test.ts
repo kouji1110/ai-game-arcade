@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAYS, KOTAE, MONO, hand, isSpa, over, right, shoot, start, useFloor } from '../public/play/super-sniper/uchi.js';
+import { DAYS, KOTAE, MONO, hand, isSpa, over, right, shoot, start, useFloor } from '../public/play/tamago-mago/uchi.js';
 
 /** 1つの言葉から、うってできるもの全部。同じ字がのこっても、落ちる字がちがえば別 */
 function cuts(word: string): { word: string; fell: string[] }[] {
@@ -48,7 +48,7 @@ function solve(n: number) {
   return [...found];
 }
 
-describe('スーパーにスナイパー「字をうつ」', () => {
+describe('タマゴをうったらマゴ', () => {
   it('さいごの日のほかは、全員が喜ぶわたしかたがある。3日めからは、多くて3つ', () => {
     DAYS.forEach((day, n) => {
       const all = solve(n);

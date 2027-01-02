@@ -69,6 +69,7 @@ export const HANGS = {
   'sanpun-hakarenai': { at: 'right', letters: true, sheet: ['#1d1830', '#ffffff'] },
   tomarenai: { at: 'left', letters: true, sheet: ['#1f3264', '#ffffff'] },
   terebi: { at: 'right', letters: true, wide: true, sheet: ['#f4dcae', '#0f1014'] },
+  'tamago-mago': { at: 'left', letters: true },
   'super-sniper': { at: 'right', letters: true, wide: true, sheet: ['#f2b233', '#0f1014'] },
   'sekken-suberi': { wide: true, top: 22, up: 11 },
   'self-timer': { at: 'right', letters: true, wide: true },

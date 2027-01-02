@@ -3,7 +3,6 @@ import { judge, mask, shape, tray } from './logic.js';
 import { DEFS } from './pen.js';
 import { SCENES } from './scenes.js';
 import { hush, sfx, sound } from './sound.js';
-import { openUchi, uchiNote } from './uchi-play.js';
 
 const SLUG = 'super-sniper';
 const $ = (id) => document.getElementById(id);
@@ -387,14 +386,15 @@ function list() {
   $('shut').onclick = shut;
 }
 function help() {
-  sheet('<h2 id="cardTitle">遊び方</h2><p>棚の品を押して、名前の字を1つうつと、のこった字の物に変わります。</p><p>品を押してから人を押すと、わたせます。わたした物も、うった字も、もどりません。</p><details class="more"><summary>絵からさがす</summary><p>カードのあいた所を、絵の中にいる物の名前でうめます。絵の中の物を押すと、ひとこと教えてくれます。</p></details><button class="btn" id="shut">とじる</button>');
+  sheet('<h2 id="cardTitle">遊び方</h2><p>カードのあいた所を、絵の中にいる物の名前でうめます。</p><p>絵の中の物を押すと、ひとこと教えてくれます。</p><button class="btn" id="shut">とじる</button>');
   $('shut').onclick = shut;
 }
 function title() {
   timers.forEach(clearTimeout);
   timers = [];
   app.dataset.screen = 'title';
-  $('goNote').textContent = uchiNote();
+  const n = nextScene();
+  $('goNote').textContent = SCENES.every(isDone) && !save.now ? `${SCENES.length}枚ぜんぶ見つけました` : `${SCENES.indexOf(n) + 1}枚め「${n.name}」`;
   marks();
 }
 function marks() {
@@ -413,9 +413,8 @@ svg.addEventListener('click', (e) => {
   const el = e.target.closest?.('.o');
   if (el) look(el.dataset.id);
 });
-$('go').onclick = () => (sfx.wake(), openUchi());
+$('go').onclick = () => (sfx.wake(), SCENES.every(isDone) && !save.now ? list() : begin(nextScene(), true));
 $('goSagasu').onclick = () => (sfx.wake(), list());
-$('uHome').onclick = title;
 $('goHelp').onclick = help;
 $('titleSound').onclick = toggle;
 $('sound').onclick = toggle;
@@ -425,7 +424,6 @@ $('hint').onclick = hint;
 $('over').onclick = (e) => e.target === $('over') && shut();
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') return $('over').hidden ? app.dataset.screen !== 'title' && title() : shut();
-  if ((e.key === 'm' || e.key === 'M') && app.dataset.screen === 'uchi' && !e.ctrlKey && !e.metaKey) return toggle();
   if (!$('over').hidden || app.dataset.screen !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
   if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('.o')) {
     e.preventDefault();
@@ -441,4 +439,13 @@ addEventListener('keydown', (e) => {
   } else if (e.key === 'm' || e.key === 'M') toggle();
 });
 document.fonts?.load('900 20px Kana', 'ス');
+/* 「字をうつ」は「アイスのアをうつ」になった。その数がのこった「あなたの記録」を、絵の数に書きなおす */
+try {
+  if (localStorage.getItem(`arcade:record:${SLUG}`)?.includes('全員が喜んだ')) {
+    localStorage.removeItem(`arcade:record:${SLUG}`);
+    keep();
+  }
+} catch {
+  /* 読めない所では、そのまま */
+}
 title();

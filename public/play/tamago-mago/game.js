@@ -1,16 +1,18 @@
-/* 字をうつ: 画面と進みかた。しくみは uchi.js、絵は uchi-e.js */
+/* タマゴをうったらマゴ: 画面と進みかた。しくみは uchi.js、絵は uchi-e.js */
 import { INK, PAPER, RED, TEAL } from './pen.js';
-import { sfx } from './sound.js';
+import { hush, sfx, sound } from './sound.js';
 import { icon, kao } from './uchi-e.js';
 import { DAYS, KANBAN, KANBAN_SAY, KOTAE, MONO, hand, isSpa, over, right, shoot, start, useFloor } from './uchi.js';
 
-const SLUG = 'super-sniper';
-const KEY = `${SLUG}:uchi`;
+const SLUG = 'tamago-mago';
+const KEY = `${SLUG}:kiroku`;
+/** 2027年1月2日までは「スーパーにスナイパー」の中にあった。そのときの記録を引きつぐ */
+const OLD = 'super-sniper:uchi';
 const $ = (id) => document.getElementById(id);
 const save = (() => {
   let d = {};
   try {
-    d = JSON.parse(localStorage.getItem(KEY)) ?? {};
+    d = JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(OLD)) ?? {};
   } catch {
     /* 読めない所では、はじめから */
   }
@@ -50,9 +52,9 @@ const selWord = () => (sel === null ? '' : sel === 'yuka' ? pile.map((i) => d.yu
 const say = (t) => {
   $('uSay').textContent = t;
 };
-export const uchiNote = () => (DAYS.every((_, i) => full(i)) ? '全員が喜びました' : `${save.day + 1}日め`);
+const note = () => (DAYS.every((_, i) => full(i)) ? '全員が喜びました' : `${save.day + 1}日め`);
 
-export function openUchi(n = save.day) {
+function openUchi(n = save.day) {
   clearTimeout(timer);
   save.day = n;
   keep();
@@ -268,7 +270,7 @@ function close() {
   $('uSkip') && ($('uSkip').onclick = () => openUchi(d.n + 1));
   end.querySelector('button').focus({ preventScroll: true });
   const bad = sorry[0] ? `\n「${day().kyaku[d.got.indexOf(sorry[0])].say}」と言う人に、${sorry[0].word}をわたした` : '';
-  send(`スーパーにスナイパー「字をうつ」${d.n + 1}日め\n${all}人のうち${n}人が喜んだ${bad}`, photo);
+  send(`タマゴをうったらマゴ　${d.n + 1}日め\n${all}人のうち${n}人が喜んだ${bad}`, photo);
 }
 /** 喜ばなかった人のうち、はじめの1人のこと。1回めは何から、2回めからは何を */
 function hint(f) {
@@ -304,16 +306,16 @@ function spa() {
   sfx.last();
   $('uDays').onclick = days;
   $('uMono').onclick = zukan;
-  $('uTop').onclick = () => $('uHome').click();
+  $('uTop').onclick = title;
   $('uDays').focus({ preventScroll: true });
-  send(`スーパーにスナイパー「字をうつ」\n9日間、字をうちつづけた。できた物 ${save.made.length}種類${all ? '\n全員が喜んだ' : ''}`, photo);
+  send(`タマゴをうったらマゴ\n9日間、品物の字をうちつづけた。できた物 ${save.made.length}種類${all ? '\n全員が喜んだ' : ''}`, photo);
 }
 function sheet(html) {
   $('card').innerHTML = `${html}<button class="btn" id="shut">とじる</button>`;
   $('over').hidden = false;
   $('shut').onclick = () => {
     $('over').hidden = true;
-    $('uEnd').querySelector('button')?.focus({ preventScroll: true });
+    ($('app').dataset.screen === 'title' ? $('go') : $('uEnd').querySelector('button'))?.focus({ preventScroll: true });
   };
   $('card').querySelector('button').focus({ preventScroll: true });
 }
@@ -381,3 +383,48 @@ function send(text, draw) {
 $('uKanban').onclick = kanban;
 $('uKanban').dataset.k = 'kanban';
 $('uRe').onclick = () => (sfx.back(), openUchi(d.n));
+
+/* ---- はじめの画面 ---- */
+function title() {
+  clearTimeout(timer);
+  busy = false;
+  $('over').hidden = true;
+  $('app').dataset.screen = 'title';
+  $('goNote').textContent = note();
+  // はじめての人には、えらぶ日がまだない
+  $('goDays').hidden = !save.best.some(Boolean);
+  marks();
+}
+function marks() {
+  $('titleSound').textContent = sound.on ? '音 入' : '音 切';
+  $('titleSound').setAttribute('aria-pressed', String(sound.on));
+}
+function toggle() {
+  hush(sound.on);
+  try {
+    localStorage.setItem(`${SLUG}:muted`, JSON.stringify(!sound.on));
+  } catch {
+    /* 覚えられない所では、覚えない */
+  }
+  marks();
+  sfx.look();
+}
+try {
+  sound.on = localStorage.getItem(`${SLUG}:muted`) !== 'true';
+} catch {
+  /* 読めない所では、音を出す */
+}
+$('go').onclick = () => (sfx.wake(), openUchi());
+$('goDays').onclick = () => (sfx.wake(), days());
+$('goHelp').onclick = () => sheet('<h2 id="cardTitle">遊び方</h2><p>棚の品を押して、名前の字を1つうつと、のこった字の物に変わります。</p><p>品を押してから人を押すと、わたせます。わたした物も、うった字も、もどりません。</p>');
+$('titleSound').onclick = toggle;
+$('uHome').onclick = title;
+$('over').onclick = (e) => e.target === $('over') && $('shut').click();
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') return $('over').hidden ? $('app').dataset.screen !== 'title' && title() : $('shut').click();
+  if (e.key === 'm' || e.key === 'M') toggle();
+});
+document.fonts?.load('900 20px Kana', 'ス');
+if (save.best.some(Boolean)) keep();
+title();
