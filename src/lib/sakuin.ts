@@ -167,7 +167,7 @@ const TEXT = `
 じてんしゃ|自転車|川から帰ってくる>mysteries/uso/jitensha
 がちゃ|ガチャ|10種類そろうまで回す>lab/gacha
 だいこん|大根|干したら何キロになるか>lab/daikon; むいた帯を向かいの家までのばす>games/katsuramuki
-せんきょ|選挙|同じ票のまま、数え方で勝つ人が変わる>lab/senkyo
+せんきょ|選挙|同じ票のまま、数え方で勝つ人が変わる>lab/senkyo; あっちとこっちで、ちがう約束をする>games/iikao
 ともだち|友だち|自分より多いかどうか>lab/tomodachi; 何て答えたか当ててもらう>tools/atete
 たこやき|たこ焼き|何個あるか数える>damashie/takoyaki
 かざぐるま|かざぐるま|回っているのか、たしかめる>damashie/kazaguruma

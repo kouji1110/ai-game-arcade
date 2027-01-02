@@ -15,6 +15,8 @@ const animal = [
 ];
 
 export const MOMENTS = {
+  // The class: the first promise chosen, and whom it would reach.
+  iikao: { moves: [['start'], ['wait', 400], ['css', '#cards [data-k="0"][data-side="-1"]'], ['css', '.kid', 6], ['wait', 300]] },
   // The first dream of the first night, a moment after the eyes have shut.
   'nete-nai': { moves: [['start'], ['until', '割れる'], ['wait', 500]] },
   // The band is in the cut house; the second peel, where nothing is taught any more.

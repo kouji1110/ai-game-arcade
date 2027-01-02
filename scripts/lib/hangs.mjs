@@ -36,6 +36,7 @@ export const HANGS = {
   'ippo-juunen': { at: 'right', walls: 88, up: 14, letters: true },
   'jubako-zume': { at: 'middle' },
   'jutai-wo-kesu': { wide: true },
+  iikao: { at: 'right', walls: true, up: 44 },
   kagefumi: { walls: true, letters: true, row: '#ffffff' },
   kairanban: { at: 'right' },
   kaiyaku: { at: 'middle', walls: true, soft: true, up: 40, sheet: ['#fff3e3', '#0f1014'], btn: '#f6dfc3' },
