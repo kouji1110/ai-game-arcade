@@ -206,3 +206,61 @@
 .sr-soon {
   grid-column: 1 / -1;
 }
+/* Beside it on a wide window the board of the story, still empty: the right half of the band was bare wall. */
+.sr-board {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .sr-soon {
+    grid-template: 1fr / clamp(170px, 15vw, 240px) minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+
+  .sr-board {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: 18px;
+    padding: clamp(20px, 2.4vw, 36px) clamp(20px, 2.6vw, 40px) 0;
+    border: 10px solid #c3ccca;
+    border-radius: 8px;
+    background: #fbfdfc;
+    color: #171b1e;
+  }
+
+  .sr-board p {
+    margin: 0;
+    font-size: clamp(1.4rem, 2.2vw, 2.1rem);
+    font-weight: 600;
+  }
+
+  .sr-board p:first-child {
+    color: #56625f;
+    font-size: var(--fs-base);
+  }
+
+  .sr-board p i {
+    display: inline-block;
+    width: 2.6em;
+    margin-left: 0.5em;
+    border-bottom: 3px solid currentColor;
+  }
+
+  .sr-board span {
+    display: flex;
+    gap: 14px;
+    align-self: center;
+    width: 78%;
+    margin-top: auto;
+    padding: 5px 18px;
+    border-radius: 6px 6px 0 0;
+    background: #9aa6a3;
+  }
+
+  .sr-board span i {
+    flex: 0 1 56px;
+    height: 9px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--c) 0 32%, #f4f6f5 32%);
+  }
+}

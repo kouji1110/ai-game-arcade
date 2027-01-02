@@ -77,7 +77,7 @@ const visits = PLACES.length ? Array.from({ length: 24 * 14 }, (_, i) => hour + 
         <li>
           <a class="hut-thing hut-shelf" href="#diary">
             <svg viewBox={`0 0 ${SHELF.w} ${SHELF.h}`} aria-hidden="true" set:html={drawShelf(entries.map((e) => ({ day: dayOf(e.date) })))} />
-            <span class="hut-tag">日誌 <b>{no}</b>冊</span>
+            <span class="hut-tag">日誌<span class="sr-only"> {no}冊</span></span>
           </a>
         </li>
         <li>
@@ -94,7 +94,7 @@ const visits = PLACES.length ? Array.from({ length: 24 * 14 }, (_, i) => hour + 
         <li>
           <a class="hut-thing hut-slips" href="#promises">
             <svg viewBox={`0 0 ${WALL.w} ${WALL.h}`} aria-hidden="true" set:html={drawSlips(settled, open)} />
-            <span class="hut-tag">約束 <b>{pledges.length}</b>枚<span class="sr-only">。守った{stats.kept}、ずれた{stats.late}、破った{stats.broken}、結果待ち{open}</span></span>
+            <span class="hut-tag">これから守る約束 <b>{open}</b><span class="sr-only">。守った{stats.kept}、ずれた{stats.late}、破った{stats.broken}</span></span>
           </a>
         </li>
         <li>
@@ -137,7 +137,7 @@ const visits = PLACES.length ? Array.from({ length: 24 * 14 }, (_, i) => hour + 
         <li>
           <a class="hut-thing hut-town" href={`${machiPath(base)}dekiru-made/`}>
             <svg viewBox={`0 0 ${FRAME.w} ${FRAME.h}`} aria-hidden="true" set:html={drawTown(works)} />
-            <span class="hut-tag">作品 <b>{works}</b>点<span class="sr-only">。町ができるまで</span></span>
+            <span class="hut-tag">町ができるまで<span class="sr-only">。作品{works}点</span></span>
           </a>
         </li>
         <li>

@@ -47,7 +47,7 @@ function board(p) {
   const all = Array.from({ length: n * n }, (_, i) => i);
   const units = [];
   p.views.forEach((v, k) => {
-    for (const g of new Set(v)) units.push({ u: all.filter((i) => v[i] === g), name: WHEN[k] + 'の、囲んだひなた', when: k });
+    for (const g of new Set(v)) units.push({ u: all.filter((i) => v[i] === g), name: WHEN[k] + 'の囲んだひなた', when: k });
   });
   for (let k = 0; k < n; k++) {
     units.push({ u: all.filter((i) => ((i / n) | 0) === k), name: '上から' + (k + 1) + '行目', when: -1 });
@@ -71,7 +71,7 @@ export function stepOf(p, marks, made = board(p)) {
   for (let i = 0; i < marks.length; i++) {
     if (!open(i)) continue;
     const x = live.find((y) => !y.u.includes(i) && y.l.every((k) => peers[i].has(k)));
-    if (x) return { cell: i, put: 'mark', area: x.u, when: x.when, tier: 2, why: 'ここに ねこを置くと、' + x.name + 'に置ける場所がなくなります。だから ×' };
+    if (x) return { cell: i, put: 'mark', area: x.u, when: x.when, tier: 2, why: 'ここに置くと、' + x.name + 'に ねこの場所がありません' };
   }
   return null;
 }

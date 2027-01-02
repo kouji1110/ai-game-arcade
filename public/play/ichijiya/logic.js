@@ -53,7 +53,7 @@ export function swap(state, i, p) {
 }
 export const met = (state, wants) => wants.every((w) => state.items.includes(w));
 /** 4〜5手の道がなかなか見つからない言葉（数えて確かめた）。たなには出るが、注文には出さない。 */
-const FAR = 'へび えび ぶた にじ ほん まど すず ぞう とら ひげ いぬ わに さる はち もも ほし やま ゆき なべ さら つぼ かご ふぐ ふえ かぶ つの ねじ ふろ'.split(' ');
+const FAR = 'へび えび ぶた にじ ほん すず ぞう とら ひげ いぬ さる やま ゆき なべ さら つぼ かご ふぐ かぶ つの ねじ ふろ ゆみ かぜ せみ うで'.split(' ');
 export const WANTED = [...DICT.keys()].filter((w) => !FAR.includes(w));
 const key = (s) => s.items.join('') + s.hand;
 
@@ -120,7 +120,8 @@ export function make(seed, level, first, rule = LEVELS[level]) {
   const words = [...DICT.keys()];
   for (let tries = 0; ; tries++) {
     // 道が見つからない言葉にこだわって止まらないように、だめなら別の注文にする。
-    const items = first && tries < 4000 ? [first] : [];
+    // 4000回では、110語のうち38語が別の注文に化けて、月に9回も同じ品が出た（1日ぶんは、この計算機で長くて0.06秒）。
+    const items = first && tries < 16000 ? [first] : [];
     while (items.length < want) {
       const w = pick(WANTED);
       if (!items.includes(w)) items.push(w);

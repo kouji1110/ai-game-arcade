@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DICT, FIRST, GUESTS, LEVELS, daily, luck, make, met, solve, swap } from '../public/play/ichijiya/logic.js';
+import { DICT, FIRST, GUESTS, LEVELS, WANTED, daily, luck, make, met, solve, swap } from '../public/play/ichijiya/logic.js';
 import { WORDS } from '../public/play/ichijiya/words.js';
 
 type State = { items: string[]; hand: string };
@@ -95,6 +95,13 @@ describe('一字屋の見せ方', () => {
       }
     expect(shut / (open + shut)).toBeGreaterThan(0.4);
     expect(file('game.js')).toMatch(/const fits = Boolean\(swap\(state, i, p\)\);/);
+  });
+
+  it('has a place for every ware on the one screen of the 品書き', () => {
+    // Fourteen wares more (2027-01-02) fell into rows that the grid did not have, and one row was squeezed flat
+    const grids = [...file('style.css').matchAll(/#goodsList \{[^}]*grid: repeat\((\d+),[^/]*\/ repeat\((\d+),/g)];
+    expect(grids).toHaveLength(2);
+    for (const [, rows, columns] of grids) expect(Number(rows) * Number(columns)).toBeGreaterThanOrEqual(WANTED.length);
   });
 
   it('shows the hint where the face of the guest was, so that the shelf stays where it is', () => {

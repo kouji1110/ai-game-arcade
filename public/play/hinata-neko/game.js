@@ -313,8 +313,9 @@ function renderBar() {
   const g = game;
   const n = cur.p.n;
   if (g.teach) {
-    $('modeLabel').textContent = '日がまわる';
-    $('subLabel').textContent = 'まずは、4匹';
+    // 「今日の問題」を押して来た人には、今日の問題の前の練習だと分かるように
+    $('modeLabel').textContent = g.mode === 'daily' ? '今日の問題' : '日がまわる';
+    $('subLabel').textContent = 'まずは、4匹から';
   } else if (g.mode === 'sun') {
     $('modeLabel').textContent = '日がまわる Lv.' + g.level;
     $('subLabel').textContent = n + '×' + n + (cur.p.views.length > 2 ? '・昼もある' : '・光は' + cur.p.shift + 'マスずれる');
@@ -538,7 +539,7 @@ board.addEventListener('pointerdown', (e) => {
   wake();
   const i = cellAt(e);
   if (i < 0) return;
-  // ヒントが付けた × は、読んで押しても ねこにしない（「だから ×」を読んで押す人がいた）
+  // ヒントが付けた × は、読んで押しても ねこにしない（文を読んで押す人がいた）
   if (cur.hint === i && cur.hintArea && cur.marks[i] === MARK) {
     cur.hint = -1;
     cur.hintArea = null;
@@ -650,8 +651,11 @@ function hint() {
   const sol = new Set(p.solution);
   cur.hints++;
   cur.hintArea = null;
-  const extra = game.mode === 'daily' ? '（+10秒）' : '';
-  if (game.mode === 'daily') cur.elapsed += HINT_PENALTY * 1000;
+  // 練習の小さい盤は、時間をはからない
+  const timed = game.mode === 'daily' && !game.teach;
+  // 言うのは1問に1回。2回めからは、わけの文だけ（せまい欄で1行ぶん短くなる）
+  const extra = timed && cur.hints === 1 ? '（+10秒）' : '';
+  if (timed) cur.elapsed += HINT_PENALTY * 1000;
   const wrongCat = cur.marks.findIndex((m, i) => m === CAT && !sol.has(i));
   if (wrongCat >= 0) {
     cur.hint = wrongCat;
@@ -1118,7 +1122,9 @@ function layout() {
     const room = wide ? [$('info').clientWidth, wrap.clientHeight - $('hi').offsetHeight - $('info').offsetHeight - document.querySelector('.actions').offsetHeight - 54] : [wrap.clientWidth - 130, wrap.clientHeight - 8 - Math.min(wrap.clientWidth, 760) + $('info').offsetHeight - (views.length > 2 ? 28 : 6)];
     const few = views.length - 1;
     // 横長の画面では、2枚を縦に積むほうが大きくなることがある
-    const s = Math.max(besideSize(few, room[0], room[1], wide ? 300 : 210), wide ? besideSize(1, room[0], room[1] / few - (few > 1 ? 22 : 0), 300) : 0);
+    // 小さい盤が1枚のときは、となりのヒントの文に150pxほど残す（7行に細長く折れていた）
+    const most = wide ? 300 : few > 1 ? 210 : Math.max(96, Math.min(210, wrap.clientWidth - 204));
+    const s = Math.max(besideSize(few, room[0], room[1], most), wide ? besideSize(1, room[0], room[1] / few - (few > 1 ? 22 : 0), 300) : 0);
     cur.beside = s > 0;
     box.style.setProperty('--s', s + 'px');
     box.hidden = !s;

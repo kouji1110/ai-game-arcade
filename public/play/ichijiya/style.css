@@ -125,15 +125,15 @@ button.tile:enabled:active { box-shadow: none; }
 .goods-head { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 4px; }
 .goods-head h2 { margin: 0; font-size: 28px; font-weight: 400; }
 .goods-head p { grid-column: 1 / -1; padding: 0 8px 8px; font: 700 14px/1.5 -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
-#goodsList { flex: 1; min-height: 0; list-style: none; margin: 0; padding: 0; display: grid; grid: repeat(10, minmax(0, 1fr)) / repeat(7, minmax(0, 1fr)); gap: 4px; }
+#goodsList { flex: 1; min-height: 0; list-style: none; margin: 0; padding: 0; display: grid; grid: repeat(11, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); gap: 4px; }
 #goodsList li { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 3px; background: var(--deep); }
 #goodsList li svg { flex: 1 1 0; min-height: 0; padding: 3px; filter: brightness(0); opacity: 0.4; }
 #goodsList li b { font-weight: 400; font-size: 15px; line-height: 1.15; }
 #goodsList li:is(.sold, .best) { background: var(--cream); color: var(--ink); }
-#goodsList li:is(.sold, .best) svg { filter: none; opacity: 1; }
+#goodsList li:is(.sold, .best) svg { filter: drop-shadow(0 0 0.8px #6b5f47) drop-shadow(0 0 0.8px #6b5f47); opacity: 1; }
 #goodsList li.best b { width: 100%; text-align: center; background: var(--red); color: #fff; border-radius: 0 0 3px 3px; }
 @media (min-aspect-ratio: 1/1) {
-  #goodsList { grid: repeat(5, minmax(0, 1fr)) / repeat(14, minmax(0, 1fr)); }
+  #goodsList { grid: repeat(6, minmax(0, 1fr)) / repeat(14, minmax(0, 1fr)); }
   .goods-head { grid-template-columns: auto auto 1fr; }
   .goods-head p { grid-column: auto; padding: 0 12px; }
 }

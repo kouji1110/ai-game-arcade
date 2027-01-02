@@ -319,7 +319,7 @@ export function nextStep(p, marks) {
     if (!cand[i] || cat[i]) continue;
     for (const x of named) {
       if (done(x.u) || x.u.includes(i)) continue;
-      if (live(x.u).every((k) => peers[i].has(k))) return { cell: i, put: 'mark', area: x.u, why: 'ここに ねこを置くと、' + x.name + 'に置ける場所がなくなります。だから ×' };
+      if (live(x.u).every((k) => peers[i].has(k))) return { cell: i, put: 'mark', area: x.u, why: 'ここに置くと、' + x.name + 'に ねこの場所がありません' };
     }
   }
   // 段3
