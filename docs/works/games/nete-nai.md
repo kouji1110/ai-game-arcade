@@ -1,0 +1,9 @@
+## 「寝てないって言ってる」（オーナーの案、注文41、第686回）
+
+- 「寝てないって言ってる」 (`public/play/nete-nai/`): from the passenger seat one listens to ハギ, who falls asleep while talking; the sentence goes on into a dream, and then one shouts. `talk.js` is all that is said: `[begins, truth, dream, excuse]`. **A dream is made only of things told earlier the same night** (the boss, the crab called 会長, the dog called ポスト …), and some lines are strange and true: these have no dream. Whoever listened can tell them apart; that is the game. A new line keeps to this, at most 36 letters, and a dream needs its excuse, which always denies having slept.
+- The clues are taken away one by one: the eyes are honest in the first two legs, from the third he shuts them over true stories too (`shut`), from the fourth he dreams with open eyes. The line on top says so at the beginning of each leg: without it a tester felt cheated.
+- **Nobody is ever hurt.** Three swerves and they sleep 30 minutes at the next parking place. Sleeping is the good answer; the help ends on 「本当に眠い夜は、起こすより休んでください」. Never add a crash or a joke about one.
+- Time is the one purse: start 3:05, 18 minutes a leg, sunrise 5:10, a rest 15, a forced one 30. `tests/nete-nai.test.ts` holds that a good ear gets there, also after one rest, and nobody who never listens.
+- The last line, 「会長のこと、たのむ。」, is the same whether he sleeps or not. Saying nothing is an answer. Told nowhere outside the game.
+- The car nears the guard rail only after a dream has been said to its end (`drift`): before, it would give the answer away.
+- Testers, two at a time: fun 7・7 → 6・7, writing 8・8 → 8・9. **Not 8.** All four went to the end and would play once more. Left: reading and pressing is all one does; the rest and one's own eyelids hardly matter; no third time with the same stories. After them: the drift, the trucks, the true ending shown after a false alarm, a faster pace, the button of the last line. Nobody has seen these.

@@ -5,6 +5,7 @@
  * The screen has to be one a visitor can really get: true numbers, a round that could have been played.
  */
 export const WAYS = {
+  'nete-nai': { file: "game.js", code: "start(); await wait(300); st.leg = 5; st.clock = 290; st.dreams = 13; st.caught = 9; st.wrong = 2; st.said = ['いま寝てたんじゃなくて、まくらの味見をしてただけだよ。']; finish(); await wait(2500);" },
   aiaigasa: { file: "game.js", code: "start(4); await wait(500); st.you = 0.12; st.me = 0.46; st.seen = 3; finish();" },
   'cake-wa-buji': { file: "game.js", code: "begin({i:NIGHTS.length-1}); let n=0; while(!g.over && n++<4000) walk(g,{x:0,y:120},0.05); arrive(); lift(); finish();" },
   daiya: { file: "asa.js", before: "window.__asa", code: "K.saveMornings(19); play(19); await wait(300); want = answer(); draw(); start(); await wait(7000);" },

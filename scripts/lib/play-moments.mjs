@@ -15,6 +15,8 @@ const animal = [
 ];
 
 export const MOMENTS = {
+  // The first dream of the first night, a moment after the eyes have shut.
+  'nete-nai': { moves: [['start'], ['until', '割れる'], ['wait', 500]] },
   // The band is in the cut house; the second peel, where nothing is taught any more.
   katsuramuki: { store: { 'katsuramuki:tries': 3 }, moves: [['start'], ...Array.from({ length: 9 }, () => ['hold', 195, 560, 330])] },
   // The evening of the 29th: the weather after the news, a pair no wish of this evening asks for.

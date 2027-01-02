@@ -52,6 +52,7 @@ export const HANGS = {
   'monkiri-gata': { at: 'middle', letters: true },
   'muzai-no-houga': { at: 'right' },
   norimaki: { at: 'right', letters: true },
+  'nete-nai': { at: 'middle', sheet: ['#11142e', '#ffffff'] },
   'oriru-eki': { letters: true },
   hatsuyume: { at: 'right', wide: true, letters: true },
   'otta-dake': { walls: false, letters: true },
