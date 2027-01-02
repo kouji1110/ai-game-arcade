@@ -1,6 +1,6 @@
 import { STAGES } from './stages.js';
-import { FAST, OFF_ML, blame, isOpen, keepOf, mend, model, open, pours, stateOf, tick, undo } from './logic.js';
-import { WHO } from './people.js';
+import { FAST, OFF_ML, PITTA, blame, farthest, isOpen, keepOf, mend, model, open, pours, stateOf, tick, undo } from './logic.js';
+import { WHO, YOKU } from './people.js';
 import { INK, WALL, cupOf, place, pressAt, scene, trace } from './draw.js';
 import { hush, sfx, sound } from './sound.js';
 
@@ -30,7 +30,7 @@ const write = (k, v) => {
 const save = (() => {
   const d = read(`${SLUG}:seki`);
   const won = Array.isArray(d?.won) ? d.won : [];
-  return { won: STAGES.map((_, i) => (Number.isFinite(won[i]) && won[i] > 0 ? Math.floor(won[i]) : 0)), knows: d?.knows === true };
+  return { won: STAGES.map((_, i) => (Number.isFinite(won[i]) && won[i] > 0 ? Math.floor(won[i]) : 0)), knows: d?.knows === true, pitta: STAGES.map((_, i) => d?.pitta?.[i] === 1 ? 1 : 0) };
 })();
 sound.on = read(`${SLUG}:muted`) !== true;
 const isFree = (i) => i === 0 || save.won[i] > 0 || save.won[i - 1] > 0;
@@ -262,9 +262,14 @@ function finish() {
     lost = 0;
     save.knows = true;
     save.won[no] = save.won[no] ? Math.min(save.won[no], n) : n;
+    const far = farthest(g);
+    const pitta = far.by <= PITTA;
+    if (pitta) save.pitta[no] = 1;
     keep();
-    $('endTitle').textContent = mine || no === STAGES.length - 1 ? 'ごちそうさま' : 'ちょうどいい';
-    const talk = own >= 0 && !mine ? g.stage.bare : g.stage.after;
+    $('endTitle').textContent = mine || no === STAGES.length - 1 ? 'ごちそうさま' : pitta ? '全員、ぴったり' : 'ちょうどいい';
+    const who = g.stage.who[far.i].id;
+    // ぴったりでなければ、話の前に、いちばん離れていた人がひとこと
+    const talk = own >= 0 && !mine ? g.stage.bare : pitta || g.stage.after.length > 3 ? g.stage.after : [[who, YOKU[who][far.why]], ...g.stage.after];
     talk.forEach(([id, s], k) => {
       const p = document.createElement('p');
       const b = document.createElement('b');
@@ -277,7 +282,7 @@ function finish() {
       lines.append(p);
     });
     const m = model(g.stage);
-    $('endNote').textContent = own >= 0 && !mine ? '急須に、まだ1杯分残っていました。' : `${n}回に分けてついだ${n > m ? `。${m}回でもできる` : ''}`;
+    $('endNote').textContent = own >= 0 && !mine ? '急須に、まだ1杯分残っていました。' : `${pitta && $('endTitle').textContent === 'ごちそうさま' ? '全員、ぴったり。\n' : ''}${n}回に分けてついだ${n > m ? `。${m}回でもできる` : ''}`;
     $('on').textContent = no + 1 < STAGES.length ? '次の1杯' : own >= 0 && !mine ? 'もう一度いれる' : 'はじめから飲む';
     $('again').textContent = own >= 0 && !mine ? '席をえらぶ' : 'もう一度';
     sfx.win();
@@ -467,7 +472,7 @@ function card(html) {
   $('card').querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
 }
 function seats() {
-  card(`<h2 id="cardTitle">席をえらぶ</h2><div class="seats">${STAGES.map((s, i) => `<button class="seat${save.won[i] ? ' done' : ''}" data-i="${i}"${isFree(i) ? '' : ' disabled'}><b>${i + 1}</b><span>${s.when.replace(' ', '<br>')}</span></button>`).join('')}</div><button class="btn" data-close>とじる</button>`);
+  card(`<h2 id="cardTitle">席をえらぶ</h2><div class="seats">${STAGES.map((s, i) => `<button class="seat${save.won[i] ? ' done' : ''}" data-i="${i}"${isFree(i) ? '' : ' disabled'}><b>${i + 1}</b>${save.pitta[i] ? '<i>ぴったり</i>' : ''}<span>${s.when.replace(' ', '<br>')}</span></button>`).join('')}</div><button class="btn" data-close>とじる</button>`);
   $('card').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => begin(Number(b.dataset.i))));
 }
 $('goList').onclick = seats;

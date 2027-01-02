@@ -155,6 +155,23 @@ export function done(g) {
   if (st && g.stem !== st.to) return false;
   return g.stage.who.every((w, i) => w.mine || stateOf(g, i) === 'ok');
 }
+/** ここまでなら、全員ぴったり。1 が、ぎりぎり通る所 */
+export const PITTA = 0.6;
+/** うまくいった席で、ほしいお茶からいちばん離れていた人: { i, why: 'thin' 'dark' 'unlike' 'less' 'more', by: 0〜1 } */
+export function farthest(g) {
+  let most = { i: -1, why: 'thin', by: 0 };
+  g.stage.who.forEach((w, i) => {
+    if (w.mine) return;
+    const [c, n] = [g.cups[i], g.want[i]];
+    const s = strengthOf(c) - (w.like === undefined ? n.s : strengthOf(g.cups[w.like]));
+    const ml = c.ml - n.ml;
+    const by = Math.max(Math.abs(s) / OFF_S, Math.abs(ml) / OFF_ML);
+    if (by <= most.by) return;
+    const why = Math.abs(s) / OFF_S < by ? (ml < 0 ? 'less' : 'more') : w.like !== undefined ? 'unlike' : s < 0 ? 'thin' : 'dark';
+    most = { i, why, by };
+  });
+  return most;
+}
 /** だめだったわけを、1つ */
 export function blame(g) {
   const st = g.stage.stem;

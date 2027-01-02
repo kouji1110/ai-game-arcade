@@ -243,9 +243,9 @@ button {
 }
 #endNote {
   margin: 0 0 14px;
-  font-size: 13px;
-  line-height: 1.5;
-  opacity: 0.82;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-line;
 }
 .row {
   width: min(460px, 100%);
@@ -328,6 +328,20 @@ button:focus-visible {
 #card .seat span {
   font-size: 13px;
   line-height: 1.3;
+  font-weight: 700;
+}
+#card .seat {
+  position: relative;
+}
+#card .seat i {
+  position: absolute;
+  top: -5px;
+  right: -3px;
+  padding: 1px 8px 2px;
+  border-radius: 9px;
+  background: #fff;
+  font-style: normal;
+  font-size: 12px;
   font-weight: 700;
 }
 #card .seat.done {

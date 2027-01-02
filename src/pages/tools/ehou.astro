@@ -17,7 +17,7 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
 ---
 
 <BaseLayout title={tool.title} description={tool.summary} roomsOn="dark" noindex={tool.draft}>
-  <div class="eh" data-ehou data-deg={way.deg} data-year={year}>
+  <div class="eh" data-ehou data-deg={way.deg} data-way={way.name} data-year={year}>
     <section class="eh-front" aria-label="恵方巻きの先に見える地球">
       <canvas data-scene role="img" aria-label="手に持った恵方巻きの先に、地球が見えている。食べると前へ進む"></canvas>
       <div class="eh-top" data-top>
@@ -35,9 +35,19 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
           <label class="eh-home" data-home-pick><span>食べる所</span>
             <select data-pick>{HOMES.map((h) => <option value={h.name} selected={h.name === '東京'}>{h.name}</option>)}</select>
           </label>
+          <button type="button" class="btn eh-more" data-more hidden>もう1本</button>
           <button type="button" class="btn btn-hi eh-bite" data-bite>ひと口め</button>
         </div>
       </div>
+    </section>
+
+    <section class="eh-map" aria-labelledby="eh-map-h" data-map hidden>
+      <div class="eh-map-head">
+        <h2 id="eh-map-h" tabindex="-1"><span class="nw">恵方がまっすぐに</span><span class="nw">なる世界地図</span></h2>
+        <button type="button" class="btn" data-map-keep>画像で保存</button>
+      </div>
+      <p role="status" data-map-told></p>
+      <div class="eh-map-sheet" data-map-sheet></div>
     </section>
 
     <section class="eh-real" aria-labelledby="eh-real-h">
@@ -97,6 +107,7 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
   import { createScene } from '../../scripts/ehou-scene';
   import { faceIt } from '../../scripts/ehou-compass';
   import { initEhouPaper } from '../../scripts/ehou-paper';
+  import { createEhouMap } from '../../scripts/ehou-map';
 
   onPage('tool-ehou', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-ehou]');
@@ -111,6 +122,9 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // ?at=2027-02-03T19:00 shows another moment (Japan time).
     const asked = Date.parse(`${new URLSearchParams(location.search).get('at')}:00+09:00`);
+    const more = $<HTMLButtonElement>('[data-more]');
+    /** The map of the whole way; it comes with the last bite, never before (it would tell the end). */
+    let map: ReturnType<typeof createEhouMap> | undefined;
     const skew = Number.isNaN(asked) ? 0 : asked - Date.now();
     const now = () => Date.now() + skew;
 
@@ -150,7 +164,9 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
         $('[data-where]').textContent = last ? '4万km' : spot ? `ここから${stop.side}のほうへ${stop.away!.toLocaleString('ja-JP')}km` : '海の上';
         $('[data-line]').textContent = last ? '自分の後ろ頭に着きました。ねぐせがあります。' : `${eaten === BITES / 2 ? '家のちょうど裏側まで来ました。' : ''}${spot ? `${spot.name}。${spot.say}${clock}` : '見わたすかぎり、だれもいない。'}`;
       }
-      bite.textContent = eaten === 0 ? 'ひと口め' : eaten === BITES ? 'もう1本' : `${['', 'もぐ', 'もぐもぐ'][1 + (eaten % 2)]}（あと${BITES - eaten}口）`;
+      bite.textContent = eaten === 0 ? 'ひと口め' : eaten === BITES ? '通った道を見る' : `${['', 'もぐ', 'もぐもぐ'][1 + (eaten % 2)]}（あと${BITES - eaten}口）`;
+      more.hidden = eaten !== BITES;
+      if (eaten === BITES) map?.show(home, course);
     };
 
     const run = () => {
@@ -183,8 +199,9 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
         km = fly.to;
         fly = undefined;
       }
-      if (eaten === BITES) return start();
+      if (eaten === BITES) return map?.go(calm);
       eaten++;
+      more.hidden = true;
       fly = { from: km, to: (ROUND * eaten) / BITES, begun: performance.now(), long: calm ? 1 : 2400 };
       say.hidden = eaten === BITES;
       $('[data-count]').textContent = '';
@@ -196,10 +213,12 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
     };
 
     bite.addEventListener('click', take, { signal });
+    more.addEventListener('click', start, { signal });
     canvas.addEventListener('click', take, { signal });
     pick.addEventListener('change', () => {
       home = HOMES.find((h) => h.name === pick.value) ?? home;
       course = courseOf(home, deg);
+      map?.hide();
       start();
     }, { signal });
     faceIt(root, deg, () => home, signal);
@@ -212,7 +231,17 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
     });
     void import('../../data/ehou-land.json').then((m) => {
       if (signal.aborted) return;
-      scene = createScene(canvas, m.default as number[][]);
+      const land = m.default as number[][];
+      scene = createScene(canvas, land);
+      map = createEhouMap($('[data-map]'), { land, deg, year: Number(root.dataset.year), way: root.dataset.way! }, (n) => {
+        // Back to one of the bites, to look at it again.
+        fly = undefined;
+        eaten = n;
+        km = (ROUND * n) / BITES;
+        tell();
+        run();
+        canvas.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+      }, signal);
       start();
     });
   });

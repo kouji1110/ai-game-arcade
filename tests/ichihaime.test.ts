@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as L from '../public/play/ichihaime/logic.js';
 import { STAGES } from '../public/play/ichihaime/stages.js';
-import { WHO } from '../public/play/ichihaime/people.js';
+import { WHO, YOKU } from '../public/play/ichihaime/people.js';
 
 type Stage = { who: { id: string; mine?: boolean }[]; pot: { ml: number }[]; way: [number, number][]; after: [string, string][]; bare?: [string, string][]; stem?: { at: number; to: number } };
 const all = STAGES as unknown as Stage[];
@@ -54,6 +54,20 @@ describe('1杯めはうすい', () => {
     for (const s of all) for (const [id, line] of [...s.after, ...(s.bare ?? [])]) {
       expect((WHO as Record<string, { name: string }>)[id]?.name).toBeTruthy();
       expect(line.length).toBeLessThanOrEqual(40);
+    }
+  });
+  it('a steady hand is called exact, an unsteady one hears from whoever got it least right', () => {
+    const words = YOKU as Record<string, Record<string, string>>;
+    for (const s of all) {
+      expect(L.farthest(L.follow(s)).by).toBeLessThan(L.PITTA);
+      for (const d of [9, -9]) {
+        const g = L.follow(s, s.way.map(([i, ml], k) => [i, ml + (k % 2 ? -d : d)]));
+        if (!g.ok) continue;
+        const far = L.farthest(g);
+        expect(far.by).toBeLessThanOrEqual(1);
+        expect(words[s.who[far.i]!.id]![far.why]).toBeTruthy();
+      }
+      for (const w of s.who) if (!w.mine) expect(words[w.id]![w.id.startsWith('futa') ? 'unlike' : 'thin']).toBeTruthy();
     }
   });
   it('after a failure it shows two parts to change places: in the first four sittings that always leads to the end', () => {
