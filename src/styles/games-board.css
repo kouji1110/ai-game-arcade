@@ -737,8 +737,9 @@ body:has(.board-kinds) .town {
     margin-bottom: 8px;
   }
 
+  /* The five of the first row stand on one line of a phone. */
   .gf .gf-rows button {
-    padding: 0 11px;
+    padding: 0 clamp(6px, 1.9vw, 11px);
   }
 
   .gf .gf-open {

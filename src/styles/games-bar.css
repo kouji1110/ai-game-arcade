@@ -1,4 +1,4 @@
-/* ---------- The bar at the foot of the window: whom one plays with, what one feels like ---------- */
+/* ---------- The bar at the foot of the window: whom one plays with, what one feels like, how long ---------- */
 .gf {
   position: sticky;
   z-index: 20;
@@ -40,6 +40,8 @@
 
 .gf-rows {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 4px 18px;
   padding: 6px;

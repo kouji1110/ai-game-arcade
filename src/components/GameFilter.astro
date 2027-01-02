@@ -2,7 +2,7 @@
 import { WHO, gameFeel } from '../lib/nanpun';
 import { IDEAS } from '../lib/nanpun-ideas';
 /**
- * Two presses and the wall shows only what fits: with whom, and what one feels like doing. Whom a game suits and what
+ * A few presses and the wall shows only what fits: with whom, what one feels like doing, and how long a round may take. Whom a game suits and what
  * kind it is come from the plans of 「いま、何分ありますか」 (nanpun-ideas.ts), but ふたり and みんな are only the games
  * really made for that many (`players`): whoever presses ふたり wants somebody to play against. Somebody with records
  * can also hide what they have played. It is a bar at the foot of the window, so that the page begins with the posters; on a
@@ -15,11 +15,12 @@ const base = import.meta.env.BASE_URL;
 const people = new Map(Astro.props.games.map((g) => [g.id, g.players]));
 const forTwo = (slug: string) => (people.get(slug)?.[0] ?? 9) <= 2;
 const forMore = (slug: string) => (people.get(slug)?.[1] ?? 0) >= 3;
-const ideas = IDEAS.flatMap((i) => (i.ref.startsWith('game:') ? [{ slug: i.ref.slice(5), who: WHO.filter((w) => (w === 'futari' ? forTwo(i.ref.slice(5)) : w === 'minna' ? forMore(i.ref.slice(5)) : i.say[w])), feel: gameFeel(i.feel), laugh: [...(i.laugh ? ['warau'] : []), ...(i.calm ? ['nonbiri'] : []), ...(i.min <= 3 ? ['sugu'] : [])] }] : []));
+const ideas = IDEAS.flatMap((i) => (i.ref.startsWith('game:') ? [{ slug: i.ref.slice(5), who: WHO.filter((w) => (w === 'futari' ? forTwo(i.ref.slice(5)) : w === 'minna' ? forMore(i.ref.slice(5)) : i.say[w])), feel: gameFeel(i.feel), laugh: [...(i.laugh ? ['warau'] : []), ...(i.calm ? ['nonbiri'] : []), ...[3, 5].filter((m) => i.min <= m).map((m) => `min${m}`)] }] : []));
 const kinds = Object.fromEntries(ideas.filter((i) => people.has(i.slug)).map((i) => [i.slug, [...i.who, i.feel, ...i.laugh]]));
 const rows = [
   { id: 'who', label: 'だれと', all: 'だれとでも', of: [['hitori', 'ひとり'], ['kodomo', 'こども'], ['futari', 'ふたり'], ['minna', 'みんな']] },
-  { id: 'feel', label: 'どんなゲーム', all: 'なんでも', of: [['action', '動かす'], ['think', '考える'], ['word', 'ことば'], ['warau', '笑える'], ['nonbiri', 'のんびり'], ['sugu', '3分で']] },
+  { id: 'feel', label: 'どんなゲーム', all: 'なんでも', of: [['action', '動かす'], ['think', '考える'], ['word', 'ことば'], ['warau', '笑える'], ['nonbiri', 'のんびり']] },
+  { id: 'min', label: '何分で', all: '何分でも', of: [['min3', '3分まで'], ['min5', '5分まで']] },
 ];
 ---
 
@@ -39,7 +40,7 @@ const rows = [
     }
     <p data-gf-new hidden><button type="button" aria-pressed="false" data-gf-fresh>まだ遊んでいないもの</button></p>
   </div>
-  <button type="button" class="gf-open" aria-expanded="false" aria-controls="gf-rows" data-gf-open>人数や気分でえらぶ</button>
+  <button type="button" class="gf-open" aria-expanded="false" aria-controls="gf-rows" data-gf-open>人数や時間でえらぶ</button>
 </div>
 
 <script>
@@ -54,7 +55,7 @@ const rows = [
     const cards = [...document.querySelectorAll<HTMLElement>('[data-game-grid] [data-game]')];
     const slugsOf = (card: HTMLElement) => (card.dataset.game ?? '').split(' ');
     const kinds = JSON.parse(box.dataset.kinds ?? '{}') as Record<string, string[]>;
-    const picked: Record<string, string> = { who: '', feel: '' };
+    const picked: Record<string, string> = { who: '', feel: '', min: '' };
     const $ = (name: string) => box.querySelector<HTMLElement>(`[data-gf-${name}]`)!;
     let fresh = false;
     // What was chosen stays in the address, so that the way back from a game finds the same wall; for whoever
@@ -126,7 +127,7 @@ const rows = [
       $('word').hidden = !pair && left > 0;
       // On a small screen the bar is one button, which says what is chosen.
       const chosen = [...box.querySelectorAll('[data-gf-rows] button[aria-pressed="true"]')].filter((b) => (b as HTMLButtonElement).value || b === $('fresh')).map((b) => b.textContent);
-      $('open').textContent = chosen.length ? `${chosen.join('・')}　${left}本` : '人数や気分でえらぶ';
+      $('open').textContent = chosen.length ? `${chosen.join('・')}　${left}本` : '人数や時間でえらぶ';
       $('open').classList.toggle('is-on', chosen.length > 0);
       const only = document.querySelector<HTMLElement>('[data-gi-only]');
       if (only) {
