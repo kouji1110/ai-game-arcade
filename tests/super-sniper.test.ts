@@ -36,6 +36,12 @@ describe('スーパーにスナイパー', () => {
       expect(judge(s, found, s.last.word)).toEqual({ kind: 'ok', id: s.last.id });
     }
   });
+  it('a word written twice is told so: the letters stay until everything is found', () => {
+    for (const s of SCENES) {
+      const w = (s.words as Word[]).find((a) => (s.words as Word[]).filter((b) => b.word === a.word).length === 1)!;
+      expect(judge(s, [w.id], w.word).kind).toBe('again');
+    }
+  });
   it('the last word said too early is only answered; a word with an answer of its own can really be written', () => {
     for (const s of SCENES) {
       expect(judge(s, [], s.last.word)).toEqual({ kind: 'early', say: s.last.early });

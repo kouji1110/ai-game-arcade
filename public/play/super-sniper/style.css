@@ -512,6 +512,26 @@ button {
 .kana.is-out {
   visibility: hidden;
 }
+.kana.is-falling {
+  animation: kana-fall 0.4s forwards cubic-bezier(0.5, 0, 0.9, 0.5);
+}
+@keyframes kana-fall {
+  to {
+    transform: translateY(70px) rotate(24deg);
+    opacity: 0;
+  }
+}
+/* ぜんぶ見つけたあと。高さは変えない（絵の大きさが動く） */
+#tray.is-rest {
+  display: flex;
+  align-items: center;
+}
+#tray.is-rest .kana {
+  width: 48px;
+}
+#tray.is-rest .kana.is-out {
+  display: none;
+}
 .row {
   display: flex;
   justify-content: center;

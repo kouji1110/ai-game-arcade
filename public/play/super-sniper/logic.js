@@ -19,11 +19,12 @@ export function tray(scene) {
 
 /**
  * 書いた言葉を見る。同じ形のカードなら、どれに書いてもよい。
- * ok = 絵の中にいた（id）／ early = さいごの1語を先に言った／ said = いないけれど、ひとこと返す／ no
+ * ok = 絵の中にいた（id）／ again = もう見つけた（字は消えないので、また書ける）／ early = さいごの1語を先に言った／ said = いないけれど、ひとこと返す／ no
  */
 export function judge(scene, found, text) {
   const hit = scene.words.find((w) => w.word === text && !found.includes(w.id));
   if (hit) return { kind: 'ok', id: hit.id };
+  if (scene.words.some((w) => w.word === text)) return { kind: 'again', say: `「${text}」は、もう見つけました。` };
   if (text === scene.last.word) return found.length === scene.words.length ? { kind: 'ok', id: scene.last.id } : { kind: 'early', say: scene.last.early };
   if (Object.hasOwn(scene.said, text)) return { kind: 'said', say: scene.said[text] };
   return { kind: 'no', say: `「${text}」は、この絵にいません。` };

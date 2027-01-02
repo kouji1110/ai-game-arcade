@@ -62,8 +62,6 @@ function begin(s, resume = false) {
   cancelAnimationFrame(zooming);
   const was = resume && save.now?.id === s.id ? save.now : null;
   Object.assign(g, { s, found: was ? [...was.found] : [], hints: was?.hints ?? 0, wrong: was?.wrong ?? 0, busy: false, over: false, order: s.words.map((w) => w.id), letters: tray(s), out: [] });
-  // 見つけた言葉の字は、もう使ってある
-  for (const id of g.found) for (const c of holes(word(id))) spend(c);
   save.now = { id: s.id, found: [...g.found], hints: g.hints, wrong: g.wrong };
   keep();
   app.dataset.screen = 'play';
@@ -92,6 +90,9 @@ function begin(s, resume = false) {
       return b;
     }),
   );
+  $('tray').classList.remove('is-rest');
+  $('tray').style.minHeight = '';
+  if (g.found.length === s.words.length) rest();
   pick(cardsNow().find((w) => !g.found.includes(w.id)).id);
   say(was?.found.length ? 'つづきからです。' : (s.intro ?? `「${s.open.join('」と「')}」の入った言葉が${s.words.length}つ。絵の中の物も押せます。`));
 }
@@ -100,6 +101,40 @@ function spend(c) {
   const i = g.letters.findIndex((l, at) => l === c && !g.out.includes(at));
   if (i >= 0) g.out.push(i);
   return i;
+}
+/** 見つけた言葉の字。ぜんぶ見つかるまでは手もとに残しておく（へっていくと、のこりから答えが絞れてしまう） */
+const spent = () => {
+  for (const id of g.found) for (const c of holes(word(id))) spend(c);
+};
+/** のこった字だけを、まん中に集める */
+function rest() {
+  if (!g.out.length) spent();
+  const t = $('tray');
+  t.style.minHeight = `${t.offsetHeight}px`;
+  t.classList.add('is-rest');
+}
+/** さいごのカードの前に、使った字がつぎつぎに落ちて、のこりが見える */
+function fall() {
+  g.busy = true;
+  g.sel = '';
+  g.fill = [];
+  paint();
+  later(() => {
+    spent();
+    const gone = [...$('tray').children].filter((b, i) => used(i));
+    const gap = calm ? 0 : Math.min(60, 1300 / gone.length);
+    gone.forEach((b, i) => later(() => {
+      b.classList.add('is-falling');
+      if (i % 3 === 0) sfx.drop(i / gone.length);
+    }, i * gap));
+    later(() => {
+      gone.forEach((b) => b.classList.remove('is-falling'));
+      g.busy = false;
+      rest();
+      pick(g.s.last.id);
+      say('字が少しのこりました。まだ何かいます。');
+    }, gone.length * gap + (calm ? 0 : 420));
+  }, calm ? 200 : 1000);
 }
 /** いま書いている字は、手もとからなくなる */
 const used = (i) => g.out.includes(i) || g.fill.includes(i);
@@ -182,7 +217,6 @@ function check() {
 }
 function found(id) {
   g.busy = false;
-  g.out.push(...g.fill);
   g.found.push(id);
   const w = word(id);
   if (id === g.s.last.id) return finish(w);
@@ -192,12 +226,13 @@ function found(id) {
   const left = g.s.words.filter((v) => !g.found.includes(v.id));
   save.now = { id: g.s.id, found: [...g.found], hints: g.hints, wrong: g.wrong };
   keep();
-  say(left.length ? `「${w.word}」、いました。${left.some((v) => v.word === w.word) ? 'もう1つ、同じ名前がいます。' : ''}` : '字が少しのこりました。まだ何かいます。');
+  say(`「${w.word}」、いました。${left.some((v) => v.word === w.word) ? 'もう1つ、同じ名前がいます。' : left.length ? '' : '使った字が落ちます。'}`);
   // 押したカードがうまるように、同じ形どうしで席をかわる
   const [a, b] = [g.order.indexOf(g.sel), g.order.indexOf(id)];
   [g.order[a], g.order[b]] = [g.order[b], g.order[a]];
   // 次のカードは自分でえらぶ。勝手に移ると、思いついた言葉が別の形に入った
-  pick(left.length > 1 ? '' : (left[0] ?? g.s.last).id);
+  if (!left.length) return fall();
+  pick(left.length > 1 ? '' : left[0].id);
 }
 function hop(id, name) {
   const el = svg.querySelector(`.o[data-id="${id}"]`);
@@ -352,7 +387,7 @@ function list() {
   $('shut').onclick = shut;
 }
 function help() {
-  sheet('<h2 id="cardTitle">遊び方</h2><p>棚の品を押して、名前の字を1つうつと、のこった字の物に変わります。</p><p>品を押してから人を押すと、わたせます。わたした物も、うった字も、もどりません。</p><details class="more"><summary>絵からさがす</summary><p>カードのあいた所を、絵の中にいる物の名前でうめます。字は1回ずつ。絵の中の物を押すと、ひとこと教えてくれます。</p></details><button class="btn" id="shut">とじる</button>');
+  sheet('<h2 id="cardTitle">遊び方</h2><p>棚の品を押して、名前の字を1つうつと、のこった字の物に変わります。</p><p>品を押してから人を押すと、わたせます。わたした物も、うった字も、もどりません。</p><details class="more"><summary>絵からさがす</summary><p>カードのあいた所を、絵の中にいる物の名前でうめます。絵の中の物を押すと、ひとこと教えてくれます。</p></details><button class="btn" id="shut">とじる</button>');
   $('shut').onclick = shut;
 }
 function title() {
