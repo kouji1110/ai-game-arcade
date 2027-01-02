@@ -46,6 +46,7 @@ const rows = [
 <script>
   import { stepAside } from '../lib/step-aside';
   import { onPage } from '../lib/page-life';
+  import { keepPicked, readPicked } from '../lib/games-picked';
   import { GAMES_PICKED_KEY } from '../lib/storage-keys';
   import { splitPlayed } from '../lib/records';
 
@@ -59,10 +60,10 @@ const rows = [
     const $ = (name: string) => box.querySelector<HTMLElement>(`[data-gf-${name}]`)!;
     let fresh = false;
     // What was chosen stays in the address, so that the way back from a game finds the same wall; for whoever
-    // comes back by the menu it is kept until the tab is closed.
+    // comes back by the menu, or tomorrow, it is kept for a week.
     let kept = '';
     try {
-      kept = sessionStorage.getItem(GAMES_PICKED_KEY) ?? '';
+      kept = readPicked(localStorage.getItem(GAMES_PICKED_KEY), Date.now());
     } catch {
       /* storage unavailable */
     }
@@ -81,7 +82,9 @@ const rows = [
     const keep = () => {
       const q = new URLSearchParams(Object.entries(picked).filter(([, v]) => v)).toString();
       try {
-        sessionStorage.setItem(GAMES_PICKED_KEY, q);
+        const note = keepPicked(q, Date.now());
+        if (note) localStorage.setItem(GAMES_PICKED_KEY, note);
+        else localStorage.removeItem(GAMES_PICKED_KEY);
       } catch {
         /* storage unavailable */
       }

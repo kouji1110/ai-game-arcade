@@ -47,13 +47,20 @@ describe('the doors of the site', () => {
     const labels = (day: string) => todayRooms(day).map((r) => r.label);
     expect(labels('2027-01-01')).toContain('となり町日報');
     expect(labels('2027-01-01')).not.toContain('くまの夢');
-    for (const day of ['2027-01-02', '2027-01-11']) {
+    for (const day of ['2027-01-02', '2027-01-03']) {
       expect(labels(day)).toContain('くまの夢');
       expect(labels(day)).not.toContain('となり町日報');
       expect(todayRooms(day).reduce((n, r) => n + [...r.label].length * 14 + 26, -6)).toBeLessThanOrEqual(358);
     }
-    expect(labels('2027-01-12')).toContain('となり町日報');
-    for (const path of ['/kuma/', '/shinbun/']) expect(doorOf('/', path)?.id).toBe('kyou');
+    expect(labels('2027-01-12')).toEqual(['番組表', 'ラジオ', 'となり町日報']);
+    for (const path of ['/kuma/', '/shinbun/', '/kane/']) expect(doorOf('/', path)?.id).toBe('kyou');
+  });
+
+  it('take the bell of New Year\'s Eve off the row on 4 January, and put the newspapers there', () => {
+    expect(todayRooms('2027-01-03').map((r) => r.path)).toContain('kane/');
+    const rooms = todayRooms('2027-01-04');
+    expect(rooms.map((r) => r.path)).toEqual(['bangumi/', 'radio/', 'kuma/', 'shinbun/']);
+    expect(rooms.reduce((n, r) => n + [...r.label].length * 14 + 26, -6)).toBeLessThanOrEqual(358);
   });
 
   it('light up on every page behind them, and show their rooms only on the first page of each', () => {

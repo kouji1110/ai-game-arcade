@@ -1,8 +1,9 @@
 /* みんなにいい顔: 画面と進み方。決まりは logic.js、公約は topics.js */
 import { STAGES, board, doubles, fresh, need, spread, tell, vote, votes } from './logic.js';
 import { SCHOOLS } from './schools.js';
-import { FIRST, HIMURO, SAY, TOPICS } from './topics.js';
+import { FIRST, HIMURO, NAMES, SAY, TOPICS } from './topics.js';
 import { face } from './face.js';
+import { picture } from './pictures.js';
 import { hush, sfx, sound } from './sound.js';
 
 const SLUG = 'iikao';
@@ -19,7 +20,14 @@ let run = null, at = 0, stage, b, st, topics, sel = null, aim = -1, news = '', b
 const wait = (ms) => new Promise((ok) => setTimeout(ok, calm ? Math.min(ms, 120) : ms));
 const words = (k, side) => `${topics[k].what}${side > 0 ? topics[k].a : topics[k].b}`;
 
+/** とちゅうでやめた立候補。はじめの画面から、同じ選挙のはじめにもどれる */
+function kept() {
+  const r = read('run', null), fits = (i, list) => Number.isInteger(i) && i >= 0 && i < list.length;
+  return r && fits(r.at, STAGES) && r.at > 0 && r.order?.length >= FIRST.length && r.order.every((i) => fits(i, TOPICS)) && r.seeds?.length === STAGES.length && r.seeds.every(Number.isInteger) && Array.isArray(r.made) ? r : null;
+}
 function begin() {
+  const was = kept();
+  if (was) { ({ at, ...run } = was); return open(); }
   const first = !wins;
   const order = first ? FIRST : TOPICS.map((_, i) => [(met[i] ?? 0) + Math.random(), i]).sort((p, q) => p[0] - q[0]).map((x) => x[1]); // まだ見ていない公約から
   run = { order, seeds: SCHOOLS.map((list) => (first ? list[0] : pick(list))), made: [], tries: 0 };
@@ -45,6 +53,7 @@ function open() {
   $('ties').setAttribute('viewBox', `0 0 ${b.n * 100} ${b.n * 100}`);
   $('cards').innerHTML = topics.map((t, k) => `<div role="group" aria-label="${t.what}"><p>${t.what}</p><button data-k="${k}" data-side="1" aria-pressed="false">${t.a}</button><button data-k="${k}" data-side="-1" aria-pressed="false">${t.b}</button></div>`).join('');
   $('kids').innerHTML = b.mind.map((_, i) => `<button class="kid" data-i="${i}"></button>`).join('');
+  $('kids').dataset.n = b.n;
   $('bubble').hidden = true;
   paint();
 }
@@ -78,8 +87,8 @@ function paint() {
     // もう同じ向きを聞いている人には、2度めは効かない
     const old = sel && st.heard[i][sel.k] & (sel.side > 0 ? 1 : 2);
     const mark = old ? '' : risk ? '<i class="ask"><svg viewBox="0 0 20 20"><path d="M10 5v6M10 14.5v.1"/></svg></i>' : sel && like ? `<i class="${like > 0 ? 'yes' : 'no'}">${like > 0 ? '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.5"/></svg>' : '<svg viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>'}</i>` : '';
-    el.innerHTML = face(i, st.liar[i] ? 'liar' : MOOD[v], role) + mark + (role ? `<em>${role === 'press' ? '新聞部' : 'おしゃべり'}</em>` : '');
-    el.setAttribute('aria-label', `${Math.floor(i / b.n) + 1}列め${(i % b.n) + 1}人め${role === 'press' ? '、新聞部' : role === 'chat' ? '、おしゃべり' : ''}。${st.liar[i] ? 'うそつきだと思っている' : v > 0 ? 'あなたに入れる' : v < 0 ? 'いやだと思っている' : 'まだ決めていない'}${sel ? `。この公約は${like > 0 ? 'いい' : like < 0 ? 'いや' : '気にしない'}` : ''}`);
+    el.innerHTML = face(i, st.liar[i] ? 'liar' : MOOD[v], role) + mark + `<em class="${role && 'role'}">${role === 'press' ? '新聞部' : role === 'chat' ? 'おしゃべり' : NAMES[i]}</em>`;
+    el.setAttribute('aria-label', `${NAMES[i]}、${Math.floor(i / b.n) + 1}列め${(i % b.n) + 1}人め${role === 'press' ? '、新聞部' : role === 'chat' ? '、おしゃべり' : ''}。${st.liar[i] ? 'うそつきだと思っている' : v > 0 ? 'あなたに入れる' : v < 0 ? 'いやだと思っている' : 'まだ決めていない'}${sel ? `。この公約は${like > 0 ? 'いい' : like < 0 ? 'いや' : '気にしない'}` : ''}`);
   }
   for (const c of $('cards').querySelectorAll('button')) {
     const [k, side] = [Number(c.dataset.k), Number(c.dataset.side)];
@@ -91,12 +100,17 @@ function paint() {
   $('line').style.left = `${(goal / b.size) * 100}%`;
   $('left').innerHTML = `話せるのは<b>あと${left}人</b>`;
   $('tellIt').hidden = busy || !reach.size;
-  if (reach.size) $('tellIt').innerHTML = `話す<small>${change(aim)}</small>`;
+  if (reach.size) $('tellIt').innerHTML = `${NAMES[aim]}に話す<small>${change(aim)}</small>`;
+  // えらんだ人が、わけを言う
+  const angry = sel ? [...reach.keys()].filter((i) => !st.liar[i] && st.heard[i][sel.k] & (sel.side > 0 ? 2 : 1)).length : 0;
+  const own = aim >= 0 && sel ? b.mind[aim][sel.k] : 0;
+  $('name').innerHTML = aim < 0 || !sel ? stage.name : angry ? `${angry}人に「さっきと逆」とばれる` : `<b>${NAMES[aim]}</b>${st.liar[aim] ? 'もう、あなたの話は聞かない' : own ? topics[sel.k].why[own > 0 ? 0 : 1][aim % 2] : 'それは、どっちでもいい'}`;
+  $('name').classList.toggle('voice', aim >= 0 && !!sel);
   const ready = !busy && !sel && now >= goal && left > 0;
   $('voteNow').hidden = !ready;
   $('voteNow').textContent = `${now}票で投票へ`;
   $('guide').hidden = (!busy && !!reach.size) || ready;
-  $('guide').innerHTML = busy ? '' : !sel ? news || '公約を1つえらぶ' : `だれに話す？<span><i class="dot yes"></i>いい</span><span><i class="dot no"></i>いや</span>${$('kids').querySelector('.ask') ? '<span><i class="dot ask"></i>伝わると怒る</span>' : ''}`;
+  $('guide').innerHTML = busy ? '' : !sel ? `${news || '公約を1つえらぶ'}${st.told.length ? '<button data-redo>やりなおす</button>' : ''}` : `だれに話す？<span><i class="dot yes"></i>いい</span><span><i class="dot no"></i>いや</span>${$('kids').querySelector('.ask') ? '<span><i class="dot ask"></i>伝わると怒る</span>' : ''}`;
 }
 function bubble(i, text, hot) {
   const el = $('bubble');
@@ -136,7 +150,7 @@ async function talk(i) {
       }
     }
     $('score').querySelector('b').textContent = votes(b, st);
-    if (loud[0]) bubble(loud[1], pick(SAY[loud[2]]), loud[2] === 'liar');
+    if (loud[0]) bubble(loud[1], `${NAMES[loud[1]]}「${pick(SAY[loud[2]]).replace(/。$/, '')}」`, loud[2] === 'liar');
     if (loud[2] === 'liar') sfx.liar(); else if (loud[2] === 'press') sfx.press(); else sfx.hop(n, loud[2]);
     await wait(loud[0] >= 3 ? 620 : loud[0] ? 380 : 160);
     if (mine !== token) return;
@@ -147,7 +161,7 @@ async function talk(i) {
   $('bubble').hidden = true;
   busy = false;
   const up = b.mind.filter((_, j) => vote(b, st, j) > 0 && start[j] <= 0).length, down = b.mind.filter((_, j) => vote(b, st, j) <= 0 && start[j] > 0).length;
-  news = `${up && down ? `${up}票ふえ、${down}票へった` : up ? `${up}票ふえた` : down ? `${down}票へった` : '票はふえなかった'}。つぎの公約は？`;
+  news = `${up && down ? `${up}票ふえ、${down}票へった` : up ? `${up}票ふえた` : down ? `${down}票へった` : '票はふえなかった'}。つぎは？`;
   sel = null;
   const done = st.told.length >= stage.talks;
   paint();
@@ -159,10 +173,11 @@ async function talk(i) {
 const SEI = ['M6 8H54', 'M30 8V54', 'M30 30H50', 'M15 28V54', 'M3 54H57'];
 const marks = (n) => Array.from({ length: n }, (_, i) => `<path d="${SEI[i % 5]}" transform="translate(${Math.floor(i / 5) % 2 * 76 + 8} ${Math.floor(i / 10) * 62}) scale(.9)"/>`).join('');
 function reason(i) {
-  if (st.liar[i]) return '「両方言ってたので、氷室さん」';
+  const who = `<b>${NAMES[i]}</b>`;
+  if (st.liar[i]) return `${who}両方言ってたので、氷室さん`;
   const v = vote(b, st, i), k = b.mind[i].findIndex((m, j) => st.heard[i][j] && m * (st.heard[i][j] === 1 ? 1 : -1) === v);
-  if (!v) return pick(['「なんとなく、氷室さん」', '「何も聞いてないので、氷室さん」', '「迷ったので、氷室さん」']);
-  return v > 0 ? `「${words(k, st.heard[i][k] === 1 ? 1 : -1)}」で1票` : `「${words(k, st.heard[i][k] === 1 ? 1 : -1)}」がいやで、氷室さん`;
+  if (!v) return who + pick(['なんとなく、氷室さん', '何も聞いてないので、氷室さん', '迷ったので、氷室さん']);
+  return `${who}「${words(k, st.heard[i][k] === 1 ? 1 : -1)}」${v > 0 ? 'で1票' : 'がいやで、氷室さん'}`;
 }
 async function count() {
   const mine = ++token, all = [...Array(b.size).keys()].sort(() => 0);
@@ -182,7 +197,7 @@ async function count() {
     if (mine !== token) return;
     yes ? m++ : h++;
     $(yes ? 'markMe' : 'markHi').innerHTML = marks(yes ? m : h);
-    $('why').textContent = reason(i);
+    $('why').innerHTML = reason(i);
     sfx.chalk(yes);
   }
   await wait(hurry ? 300 : 700);
@@ -211,11 +226,12 @@ function office(m) {
   const made = run.made.flat(), seen = [...new Set(made.map((t) => t.topic))];
   const list = seen.map((i) => {
     const sides = new Set(made.filter((t) => t.topic === i).map((t) => t.side)), two = sides.size === 2, t = TOPICS[i];
-    return { two, name: two ? `${t.what}${t.a} ＋ ${t.b}` : `${t.what}${sides.has(1) ? t.a : t.b}`, did: two ? t.both : t.did[sides.has(1) ? 0 : 1] };
+    return { i, two, name: two ? `${t.what}${t.a} ＋ ${t.b}` : `${t.what}${sides.has(1) ? t.a : t.b}`, did: two ? t.both : t.did[sides.has(1) ? 0 : 1] };
   }).sort((p, q) => q.two - p.two);
   const tongue = list.filter((x) => x.two).length, clean = !doubles(st.told);
   wins++;
   keep('wins', wins);
+  keep('run', null);
   if (clean) { straight++; keep('straight', straight); }
   try { localStorage.setItem(`arcade:record:${SLUG}`, JSON.stringify({ label: `生徒会長に${wins}回当選${straight ? `、正直に${straight}回` : ''}`, updatedAt: Date.now() })); } catch { /* なし */ }
   for (const i of seen) met[i] = (met[i] ?? 0) + 1;
@@ -227,7 +243,7 @@ function office(m) {
   const card = () => {
     const x = turn[n];
     box.innerHTML = n < turn.length
-      ? `<p>${n ? '約束' : `${m}票で、生徒会長に当選。約束は全部守りました`}${n ? ` ${n + 1}/${turn.length}` : ''}</p><div class="kept ${x.two ? 'two' : ''}"><small>${x.name}</small>${x.did}</div><button class="btn main" data-do="kept">${n < turn.length - 1 ? 'つぎの約束' : 'おわりに'}</button>`
+      ? `<p>${n ? '' : `${m}票で、生徒会長に当選。約束は全部守りました<br>`}約束 ${n + 1}/${turn.length}</p><div class="kept ${x.two ? 'two' : ''}">${x.two ? picture(x.i) : ''}<small>${x.name}</small>${x.did}</div><button class="btn main" data-do="kept">${n < turn.length - 1 ? 'つぎの約束' : 'おわりに'}</button>`
       : `<h2>生徒会長に当選</h2><p>${tongue ? `両方にいい顔をした約束は${tongue}つ。` : 'どちらか片方にしか、いい顔をしていません。'}</p><p>${clean ? '氷室さん「……つぎは、あなたに入れます。」' : '氷室さん「全部、聞こえてましたよ。」<br>全校選挙は、両方にいい顔をしなくても勝てます。'}</p><button class="btn main" data-do="new">ほかの学校で立候補</button>`;
     box.querySelector('button').focus({ preventScroll: true });
   };
@@ -235,18 +251,21 @@ function office(m) {
   $('tally').classList.add('office');
   card();
   const text = `生徒会長に当選（${m}票）。約束は全部守りました。\n「${best.name}」\n→ ${best.did}`;
-  try { if (parent !== window) parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image: photo(best) }, location.origin); } catch { /* なし */ }
+  void photo(best).then((image) => { if (parent !== window) parent.postMessage({ type: 'arcade:result', slug: SLUG, text, image }, location.origin); }).catch(() => { /* なし */ });
   note();
 }
-function photo(best) {
+async function photo(best) {
   try {
+    const art = best.two && new Image();
+    if (art) { art.src = `data:image/svg+xml,${encodeURIComponent(picture(best.i))}`; await art.decode().catch(() => { /* 字だけで送る */ }); }
     const c = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 }), g = c.getContext('2d');
     g.fillStyle = '#24594a';
     g.fillRect(0, 0, 1280, 800);
     g.fillStyle = '#fff';
     g.textAlign = 'center';
     g.font = '800 60px sans-serif';
-    g.fillText('約束は全部守りました', 640, 150);
+    if (art?.naturalWidth) g.drawImage(art, 352, 24, 576, 360);
+    else g.fillText('約束は全部守りました', 640, 150);
     const row = (text, y, size, colour) => {
       g.fillStyle = colour;
       g.font = `800 ${size}px sans-serif`;
@@ -256,7 +275,8 @@ function photo(best) {
       cut.forEach((l, i) => g.fillText(l, 640, y + i * size * 1.35));
       return y + cut.length * size * 1.35;
     };
-    row(best.did, row(best.name, 290, 46, '#ffd23f') + 70, 62, '#fff');
+    if (art?.naturalWidth) row(best.did, row(best.name, 454, 38, '#ffd23f') + 34, 56, '#fff');
+    else row(best.did, row(best.name, 290, 46, '#ffd23f') + 70, 62, '#fff');
     return c.toDataURL('image/jpeg', 0.86);
   } catch { return undefined; }
 }
@@ -268,7 +288,7 @@ function home() {
   note();
   $('go').focus({ preventScroll: true });
 }
-const note = () => { $('goNote').textContent = wins ? `当選${wins}回` : '約5分'; };
+const note = () => { $('goNote').textContent = kept() ? `${STAGES[kept().at].name}から` : wins ? `当選${wins}回` : '約5分'; };
 
 $('cards').addEventListener('click', (e) => {
   const c = e.target.closest('button');
@@ -282,13 +302,17 @@ $('cards').addEventListener('click', (e) => {
 $('kids').addEventListener('click', (e) => {
   const el = e.target.closest('.kid');
   if (!el || busy) return;
-  if (!sel) { $('guide').classList.remove('look'); void $('guide').offsetWidth; $('guide').classList.add('look'); return; }
+  if (!sel) {
+    $('name').innerHTML = `<b>${NAMES[el.dataset.i]}</b>で、何をしてくれるの？`;
+    $('name').classList.add('voice');
+    $('guide').classList.remove('look'); void $('guide').offsetWidth; $('guide').classList.add('look'); return; }
   const i = Number(el.dataset.i);
   if (aim === i) return void talk(i);
   aim = i;
   sfx.pick();
   paint();
 });
+$('guide').addEventListener('click', (e) => { if (!busy && e.target.closest('[data-redo]')) { sfx.pick(); open(); } });
 $('voteNow').onclick = () => { if (!busy) { busy = true; void count(); } };
 $('tellIt').onclick = () => aim >= 0 && void talk(aim);
 $('tally').addEventListener('pointerdown', () => { hurry = true; }); // 押すと、開票がはやくなる
@@ -297,7 +321,7 @@ $('after').addEventListener('click', (e) => {
   if (!what) return;
   if (what === 'kept') return nextKept();
   $('tally').classList.remove('office');
-  if (what === 'next') at++;
+  if (what === 'next') { at++; keep('run', { ...run, at }); }
   if (what === 'new') return begin();
   open();
 });

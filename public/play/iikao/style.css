@@ -203,6 +203,7 @@ button:focus-visible {
   width: min(560px, 100% - 20px, 100dvh - 344px);
   min-width: 220px;
   aspect-ratio: 1;
+  container-type: inline-size;
   margin: auto;
 }
 #ties {
@@ -289,18 +290,45 @@ button:focus-visible {
   stroke-width: 3.5;
   stroke-linecap: round;
 }
+#name.voice {
+  font-size: 15px;
+  line-height: 1.35;
+}
+#name b,
+#why b {
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #2a2230;
+  color: #fff;
+  font-size: 14px;
+}
 .kid em {
   position: absolute;
   bottom: 0;
   padding: 0 5px;
   border-radius: 999px;
-  background: #2a2230;
-  color: #fff;
+  background: #fffaf0;
+  color: #2a2230;
   font-size: 11px;
   line-height: 17px;
   font-style: normal;
   font-weight: 700;
   white-space: nowrap;
+}
+.kid em.role {
+  background: #2a2230;
+  color: #fff;
+}
+.kid.cold em:not(.role) {
+  background: #f2e4c4;
+  color: #7d6f5c;
+}
+/* 小さい画面の全校では、名前が顔をかくす。えらぶと上に出る */
+@container (max-width: 270px) {
+  #kids[data-n='5'] em:not(.role) {
+    display: none;
+  }
 }
 .kid:focus-visible {
   outline: none;
@@ -385,6 +413,15 @@ button:focus-visible {
   height: 12px;
   margin-right: 4px;
   vertical-align: -1px;
+}
+#guide button {
+  min-height: 44px;
+  margin-left: 6px;
+  padding: 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 #guide.look {
   animation: look 0.4s;
@@ -520,6 +557,14 @@ button:focus-visible {
 }
 .kept.two {
   background: #ffd95a;
+}
+.kept svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 42vh;
+  margin-bottom: 14px;
+  border-radius: 10px;
 }
 .kept small {
   display: block;

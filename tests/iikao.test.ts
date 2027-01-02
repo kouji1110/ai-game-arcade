@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { STAGES, board, doubles, fair, fresh, need, solve, spread, tell, vote } from '../public/play/iikao/logic.js';
+import { PICTURES } from '../public/play/iikao/pictures.js';
 import { SCHOOLS } from '../public/play/iikao/schools.js';
-import { FIRST, TOPICS } from '../public/play/iikao/topics.js';
+import { FIRST, NAMES, TOPICS } from '../public/play/iikao/topics.js';
 
 /** Five in a row, one promise: for, for, does not care, against, for. */
 const row = (role = ['', '', '', '', '']): any => ({
@@ -43,5 +44,12 @@ describe('みんなにいい顔', () => {
     expect(FIRST).toHaveLength(kinds);
     expect(TOPICS.length).toBeGreaterThanOrEqual(kinds);
     for (const t of TOPICS) expect([t.what, t.a, t.b, t.did[0], t.did[1], t.both].every(Boolean), t.what).toBe(true);
+  });
+
+  it('has a name for every pupil, and for every promise a picture and the reasons of both sides', () => {
+    expect(new Set(NAMES).size).toBe(Math.max(...STAGES.map((x: { n: number }) => x.n * x.n)));
+    expect(PICTURES).toBe(TOPICS.length);
+    // Longer ones do not fit into the two lines above the class on a small phone.
+    for (const t of TOPICS) for (const side of [0, 1]) for (const n of [0, 1]) expect([...t.why[side][n]].length, t.why[side][n]).toBeLessThanOrEqual(17);
   });
 });

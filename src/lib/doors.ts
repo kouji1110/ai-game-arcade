@@ -27,11 +27,17 @@ export interface Door {
 const PAPER: Room = { path: 'shinbun/', label: 'となり町日報', hint: '新聞と号外' };
 /** Its last issue came out on 1 January 2027. */
 const PAPERS: Room = { ...PAPER, hint: '全10号' };
+const BELL: Room = { path: 'kane/', label: '除夜の鐘', hint: 'みんなで' };
 const BEAR: Room = { path: 'kuma/', label: 'くまの夢', hint: '11日まで' };
-/** The rooms of 「きょう」 on a Japan date: while the bear sleeps, and the morning it wakes, it has the newspaper's seat. */
+/**
+ * The rooms of 「きょう」 on a Japan date. While the bear sleeps, and the morning it wakes, it has the newspaper's seat.
+ * From 4 January the bell is no longer of the day: the ten issues of the newspaper take its seat.
+ */
 export function todayRooms(day: string): readonly Room[] {
-  const seat = day >= FIRST && day <= LAST ? BEAR : day > '2027-01-01' ? PAPERS : PAPER;
-  return [{ path: 'bangumi/', label: '番組表', hint: '予定' }, { path: 'radio/', label: 'ラジオ', hint: '曲と話' }, seat, { path: 'kane/', label: '除夜の鐘', hint: 'みんなで' }];
+  const bear = day >= FIRST && day <= LAST;
+  const papers = day > '2027-01-01' ? PAPERS : PAPER;
+  const seats = day < '2027-01-04' ? [bear ? BEAR : papers, BELL] : bear ? [BEAR, papers] : [papers];
+  return [{ path: 'bangumi/', label: '番組表', hint: '予定' }, { path: 'radio/', label: 'ラジオ', hint: '曲と話' }, ...seats];
 }
 /** Worked out when the site is built (several times a day). */
 const KYOU = todayRooms(dayOf(Date.now()));
@@ -49,8 +55,8 @@ export const DOORS: readonly Door[] = [
     ],
   },
   { id: 'tsukau', label: '使う', hint: 'ツール', rooms: [{ path: 'tools/', label: 'ツール' }] },
-  // The one of the two that has no seat today still belongs to this door.
-  { id: 'kyou', label: 'きょう', hint: 'ラジオ・新聞', rooms: KYOU, also: [PAPER, BEAR].filter((r) => !KYOU.includes(r)).map((r) => r.path) },
+  // Whichever has no seat today still belongs to this door.
+  { id: 'kyou', label: 'きょう', hint: 'ラジオ・新聞', rooms: KYOU, also: [PAPER, BEAR, BELL].filter((r) => !KYOU.some((k) => k.path === r.path)).map((r) => r.path) },
 ];
 /** Behind the magnifier: three ways to choose without knowing the name, and the way back to what one had. */
 export const FIND: Door = {
