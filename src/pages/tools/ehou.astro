@@ -4,17 +4,20 @@ import NextPicks from '../../components/NextPicks.astro';
 import { TOOLS } from '../../lib/tools';
 import { toolsPath } from '../../lib/paths';
 import { HOMES, ehouOf, setsubunOf } from '../../lib/ehou';
+import { TURNS } from '../../lib/ehou-paper';
 
 const tool = TOOLS.find((t) => t.slug === 'ehou')!;
 const base = import.meta.env.BASE_URL;
 const year = 2027;
 const way = ehouOf(year);
 const years = [year, year + 1, year + 2, year + 3, year + 4];
+/** Where each way stands round the visitor: row / column. */
+const GRID = ['1/2', '1/3', '2/3', '3/3', '3/2', '3/1', '2/1', '1/1'];
 const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
 ---
 
 <BaseLayout title={tool.title} description={tool.summary} roomsOn="dark" noindex={tool.draft}>
-  <div class="eh" data-ehou data-deg={way.deg}>
+  <div class="eh" data-ehou data-deg={way.deg} data-year={year}>
     <section class="eh-front" aria-label="恵方巻きの先に見える地球">
       <canvas data-scene role="img" aria-label="手に持った恵方巻きの先に、地球が見えている。食べると前へ進む"></canvas>
       <div class="eh-top" data-top>
@@ -62,6 +65,19 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
           <li><b>コンパスで</b>345度。iPhoneは設定の「コンパス」で「真北を使用」に。</li>
         </ul>
       </div>
+      <div class="eh-paper" id="eh-kami" data-paper>
+        <div>
+          <h2>玄関やお店に貼る紙</h2>
+          <p>貼る壁に向かって立つと、恵方はどっち？</p>
+          <div class="eh-turns" role="group" aria-label="恵方はどっち">
+            {[7, 0, 1, 6, 2, 5, 4, 3].map((turn) => <button type="button" data-paper-turn={turn} aria-label={TURNS[turn]} aria-pressed="false" style={`grid-area: ${GRID[turn]}`}><svg viewBox="0 0 40 40" aria-hidden="true" style={`rotate: ${turn * 45}deg`}><path d="M20 4 34 20H25V36H15V20H6Z" /></svg></button>)}
+            <span>あなた</span>
+          </div>
+          <div class="eh-out"><button type="button" class="btn btn-hi" data-paper-print>印刷する</button><button type="button" class="btn" data-paper-pdf>PDFで保存</button></div>
+          <p role="status" data-paper-told></p>
+        </div>
+        <img data-paper-sheet alt="" width="840" height="1170" />
+      </div>
       <h3>これからの恵方</h3>
       <ul class="eh-years">{years.map((y) => <li><span class="num">{y}</span><b>{ehouOf(y).name}</b><small>節分は{dayOf(y)}</small></li>)}</ul>
       <details class="more"><summary>くわしく</summary>
@@ -80,11 +96,13 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
   import { BITES, HOMES, ROUND, courseOf } from '../../lib/ehou';
   import { createScene } from '../../scripts/ehou-scene';
   import { faceIt } from '../../scripts/ehou-compass';
+  import { initEhouPaper } from '../../scripts/ehou-paper';
 
   onPage('tool-ehou', (signal) => {
     const root = document.querySelector<HTMLElement>('[data-ehou]');
     if (!root) return;
     const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    initEhouPaper($('[data-paper]'), Number(root.dataset.year), signal);
     const canvas = $<HTMLCanvasElement>('[data-scene]');
     const bite = $<HTMLButtonElement>('[data-bite]');
     const pick = $<HTMLSelectElement>('[data-pick]');
@@ -203,4 +221,5 @@ const dayOf = (y: number) => `2月${Number(setsubunOf(y).slice(-2))}日`;
 <style is:global>
   @import '../../styles/tools.css';
   @import '../../styles/tools-ehou.css';
+  @import '../../styles/sheet-print.css';
 </style>

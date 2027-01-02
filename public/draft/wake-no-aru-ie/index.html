@@ -18,23 +18,31 @@ svg{display:block;width:100%;height:100%;font-family:'Hiragino Sans','Yu Gothic'
 @keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #room{transition:opacity .22s}
 #room.away{opacity:0}
+.flake{animation:fall 3s infinite linear}
+@keyframes fall{0%{transform:translate(0,-14px);opacity:0}20%,80%{opacity:1}100%{transform:translate(-8px,30px);opacity:0}}
 .breath{animation:breath 4s infinite ease-in-out;transform-box:fill-box;transform-origin:bottom}
 @keyframes breath{50%{transform:scaleY(1.035)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<svg viewBox="0 0 800 1000" role="group" aria-label="わけのある家">
+<svg viewBox="0 0 800 1066" role="group" aria-label="わけのある家">
   <g id="room"></g>
-  <rect y="840" width="800" height="160" fill="#26201c"/>
-  <g aria-live="polite"><text id="date" x="36" y="894" font-size="30" font-weight="700" fill="#f0c9a0"></text>
-  <text id="line" x="36" y="952" font-size="36" font-weight="700" fill="#fff"></text></g>
-  <g id="ask" pointer-events="none"><path d="M236 246h128q24 0 24 24v24q0 24-24 24H270l-34 22 4-22q-28 0-28-24v-24q0-24 24-24Z" fill="#fff"/><text id="why" x="300" y="293" font-size="32" font-weight="700" text-anchor="middle" fill="#26201c">なんで？</text>
-  <text id="how" x="764" y="893" font-size="26" text-anchor="end" fill="#fff">押すと、そうなった日へ戻ります</text></g>
-  <g id="back" role="button" tabindex="0" data-back style="cursor:pointer"><rect x="540" y="846" width="240" height="88" fill="transparent"/><rect id="pill" x="560" y="850" width="220" height="64" rx="32" fill="#fff"/><text id="word" x="670" y="893" font-size="28" font-weight="700" text-anchor="middle" fill="#26201c">22日へもどる</text></g>
+  <rect y="840" width="800" height="226" fill="#26201c"/>
+  <g aria-live="polite"><text id="date" x="36" y="893" font-size="30" font-weight="700" fill="#f0c9a0"></text>
+  <text id="line" x="36" y="950" font-size="36" font-weight="700" fill="#fff"></text></g>
+  <text id="count" x="196" y="893" font-size="26" fill="#f0c9a0"></text>
+  <g id="strip" pointer-events="none"></g><rect id="days" y="964" width="800" height="102" fill="transparent"/>
+  <g id="ask" data-thing="aka" style="cursor:pointer"><path d="M236 246h128q24 0 24 24v24q0 24-24 24H270l-34 22 4-22q-28 0-28-24v-24q0-24 24-24Z" fill="#fff"/><text id="why" x="300" y="293" font-size="32" font-weight="700" text-anchor="middle" fill="#26201c">なんで？</text>
+  <text id="how" x="764" y="893" font-size="26" text-anchor="end" fill="#fff"></text></g>
+  <g id="back" role="button" tabindex="0" data-back style="cursor:pointer"><rect x="500" y="842" width="290" height="80" fill="transparent"/><rect id="pill" x="560" y="850" width="220" height="62" rx="31" fill="#fff"/><text id="word" x="670" y="891" font-size="28" font-weight="700" text-anchor="middle" fill="#26201c"></text></g>
 </svg>
 <script type="module">
-import { THINGS, FIRST, LAST, stateOn, behind, lineOn, QUIET, ALWAYS, onward } from './days.js';
+import { THINGS, FIRST, LAST, ARCS, stateOn, behind, lineOn, quiet, dateOf, ALWAYS, onward } from './days.js';
+const query=new URLSearchParams(location.search);
+// ?last=13 shows the house as it stood on an earlier day.
+const last=Math.min(LAST,Number(query.get('last'))||LAST);
+const LINKS=ARCS.filter(([a])=>a<=last);
 const INK='#26201c', BLUE='#2f6fb0', RED='#c8402f';
 const p=(d,f,more='')=>`<path d="${d}" fill="${f}" ${more}/>`;
 const l=(d,c=INK,w=6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -49,8 +57,15 @@ const sitting=(x,y,look)=>`<g transform="translate(${x} ${y})">${p('M4 130q-6-66
 const basket=(x,y)=>ball(x+38,y+4,24)+ball(x+78,y+2,26)+p(`M${x} ${y+8}h118l-14 62H${x+14}Z`,'#b98546')+l(`M${x+6} ${y+28}h106M${x+10} ${y+48}h98`,'#8a5c2a',5);
 const chair=(x,y)=>r(x+4,y,12,206,'#33577a')+r(x+88,y,12,206,'#33577a')+r(x,y+10,104,18,'#33577a',6)+r(x,y+46,104,14,'#33577a',5)+r(x-6,y+104,116,20,'#3f6a92',6);
 
+const bowl=(h)=>p('M122 366h84l-10 56h-64Z','#e9e2d2')+p('M166 366l10 14 12-14Z','#3a2a20')+r(140,418,48,10,'#cfc5b0',4)+l('M128 388h72','#4b7d93',5)+h;
+const STORM=[[96,130],[150,160],[120,210],[220,140],[262,190],[200,220],[100,270],[152,300],[246,270],[280,310],[214,320],[128,330]].map(([x,y],i)=>`<circle class="flake" style="animation-delay:-${i*.37}s" cx="${x}" cy="${y}" r="6" fill="#fff"/>`).join('');
+const windowOf=(as)=>{const white=as!=='bare';return r(60,90,250,336,'#f3e6c8')+r(78,108,214,300,as==='storm'?'#8ba3b8':'#4a6f95')+p('M78 340q60-30 110-8t104-6v82H78Z',white?'#eef3f5':'#5b6b52')+l('M232 336v-90M232 290l-26-26M232 276l24-24','#33424f',8)+(white?p('M196 262q10-12 22 0ZM238 250q12-12 26 0Z','#eef3f5'):'')+(as==='storm'?STORM:'')+r(178,108,14,300,'#f3e6c8')+r(78,236,214,14,'#f3e6c8')+r(40,424,290,20,'#f3e6c8',4)+hit(60,90,250,240)};
 const DRAW={
-  chawan:{sill:()=>p('M122 366h84l-10 56h-64Z','#e9e2d2')+p('M166 366l10 14 12-14Z','#3a2a20')+r(140,418,48,10,'#cfc5b0',4)+l('M128 388h72','#4b7d93',5)+hit(108,340,112,96)},
+  mado:{bare:()=>windowOf('bare'),storm:()=>windowOf('storm'),white:()=>windowOf('white')},
+  yuzu:{table:()=>`<circle cx="232" cy="626" r="23" fill="#e9b52f"/>`+p('M224 606q10-16 22-8-8 10-22 8Z','#5d7f58')+hit(196,586,76,66)},
+  chawan:{sown:()=>bowl(hit(108,340,112,96)),capped:()=>bowl(hit(100,384,126,60))},
+  mochi:{top:()=>r(650,268,68,16,'#c98b4b')+p('M640 262h88v10h-88Z','#e0b98a')+`<rect x="640" y="234" width="88" height="29" rx="14" fill="#f1eadb"/><rect x="654" y="211" width="60" height="25" rx="12" fill="#fffdf6"/><circle cx="684" cy="200" r="12" fill="#e8862f"/>`+p('M684 190q8-10 18-5-6 8-18 5Z','#5d7f58')+hit(630,186,108,98)},
+  kuzu:{floor:()=>l('M470 778q14-12 22 2t20-4M540 800q10-14 20-2M452 812q10 8 22-2M520 764q8 10 18 2',RED,5)+hit(440,748,130,78),gone:()=>''},
   migi:{hung:()=>l('M268 470v12',INK,7)+mitten(238,470,BLUE,'#1f4f82')+hit(222,452,94,120)},
   ao:{hung:()=>l('M378 476v12',INK,7)+mitten(348,478,BLUE,'#1f4f82')+hit(330,458,94,122),
     under:()=>mitten(590,806,BLUE,'#1f4f82','rotate(-84) scale(.72)')+hit(560,738,110,76),
@@ -58,48 +73,66 @@ const DRAW={
   denkyu:{on:()=>l('M400 0v96',INK,5)+`<circle cx="400" cy="158" r="120" fill="#fff3c4" opacity=".34"/>`+p('M330 158q6-62 70-62t70 62Z','#a8452f')+`<circle cx="400" cy="166" r="21" fill="#fff8dc"/>`+hit(326,70,148,130),
     off:()=>l('M400 0v96',INK,5)+p('M330 158q6-62 70-62t70 62Z','#a8452f')+`<circle cx="400" cy="166" r="21" fill="#5c5a58"/>`+hit(326,70,148,130)},
   isu:{table:()=>chair(330,566)+hit(318,560,120,110),shelf:()=>chair(498,584)+hit(484,576,130,220)},
-  neko:{stove:()=>asleep(222,764)+hit(194,760,172,74),sly:()=>sitting(438,682,8)+hit(426,676,126,140),
+  neko:{stove:()=>asleep(222,748)+hit(194,744,172,80),sly:()=>sitting(438,682,8)+hit(426,676,126,140),
     shelf:()=>asleep(632,222)+hit(604,216,170,76),floor:()=>sitting(236,682,8)+hit(224,676,126,144)},
   kago:{top:()=>basket(634,212)+hit(624,180,140,106),
     fallen:()=>`<g transform="translate(424 818) rotate(-90)">${p('M0 8h118l-14 62H14Z','#b98546')}${l('M6 28h106M10 48h98','#8a5c2a',5)}</g>`+l('M440 790q-40 40-70-6t-60 34q-20 20-120-6',RED,5)+ball(420,790,26)+ball(352,806,20)+hit(326,694,166,134),
     table:()=>`<g transform="translate(300 424) scale(.8)">${basket(0,200)}</g>`+hit(292,566,112,82)},
   aka:{knit:()=>mitten(176,590,RED,'#8f2a1f','scale(.9)')+l('M166 604l92-26M172 584l84 32','#f3e6c8',6)+hit(152,566,124,92),
     hung:()=>l('M378 476v12',INK,7)+mitten(348,478,RED,'#8f2a1f')+hit(330,458,94,122),
-    cup:()=>`<g transform="translate(216 396) rotate(180) scale(1.75 1.1)">${p('M8 18h42v38q0 26-21 26T8 56Z',RED)}${p('M46 30q20-2 18 14-2 12-20 12Z',RED)}${r(4,2,50,20,'#8f2a1f',6)}</g>`+hit(90,300,150,138)},
+    cup:()=>`<g transform="translate(216 396) rotate(180) scale(1.75 1.1)">${p('M8 18h42v38q0 26-21 26T8 56Z',RED)}${p('M46 30q20-2 18 14-2 12-20 12Z',RED)}${r(4,2,50,20,'#8f2a1f',6)}</g>`+hit(90,284,150,112)},
   houki:{out:()=>l('M640 560L596 754','#c98b4b',12)+p('M572 744l52 12 2 72-88-20Z','#e0b65c')+l('M562 800l18-44M584 808l10-48M606 814l2-50','#a87d2c',4)+hit(560,548,100,186),gone:()=>''},
 };
-const ORDER=['chawan','denkyu','kago','ao','migi','isu','neko','aka','houki'];
 const room=document.getElementById('room');
 function picture(day,fresh){
   const has=(id,as)=>stateOn(id,day)?.as===as;
   const draw=(id)=>{const st=stateOn(id,day);if(!st||st.as==='gone')return'';return`<g data-thing="${id}" role="button" tabindex="0" aria-label="${THINGS[id].name}"><g class="${fresh&&st.day===day?'new':''}">${DRAW[id][st.as]()}</g></g>`};
   const wall=r(0,0,800,640,'#8fae9f')+r(0,640,800,200,'#9a6242')+l('M0 690h800M0 750h800M150 640v50M520 690v60M260 750v90M700 750v90','#7d4b30',4);
-  const win=r(60,90,250,336,'#f3e6c8')+r(78,108,214,300,'#4a6f95')+p('M78 340q60-30 110-8t104-6v82H78Z','#eef3f5')+l('M232 336v-90M232 290l-26-26M232 276l24-24','#33424f',8)+p('M196 262q10-12 22 0ZM238 250q12-12 26 0Z','#eef3f5')+r(178,108,14,300,'#f3e6c8')+r(78,236,214,14,'#f3e6c8')+r(40,424,290,20,'#f3e6c8',4);
   const shelf=r(596,284,176,470,'#6b3f2a',4)+r(612,304,144,120,'#4a2a1c')+r(612,440,144,120,'#4a2a1c')+r(612,576,144,160,'#835036')+`<circle cx="636" cy="656" r="8" fill="#e0b65c"/>`+r(604,754,18,44,'#4a2a1c')+r(746,754,18,44,'#4a2a1c')+r(622,754,124,40,'#2c1a12')+
     [0,1,2,3].map((i)=>`<circle cx="${640+i*30}" cy="${404}" r="18" fill="${['#e9e2d2','#4b7d93','#e9e2d2','#c98b4b'][i]}"/>`).join('')+[0,1,2,3,4].map((i)=>r(622+i*25,470+(i%2)*12,20,90-(i%2)*12,['#a8452f','#e0b65c','#33577a','#e9e2d2','#5d7f58'][i])).join('');
   const stove=r(40,620,104,150,'#3a3a3c',10)+r(56,646,72,70,'#e9783a',6)+l('M66 668h52M66 690h52','#ffd28a',6)+r(50,770,16,26,INK)+r(118,770,16,26,INK)+p('M66 620l6-34h40l6 34Z','#b9bdb9')+l('M112 596q20-4 18 16','#b9bdb9',7);
   const rope=l('M196 462Q400 490 596 440','#f3e6c8',5);
   const table=p('M156 646h290v20H156Z','#c98b4b')+r(174,666,16,140,'#a86d35')+r(412,666,16,140,'#a86d35');
   const still=(id,...a)=>`<g data-always="${id}">${hit(...a)}</g>`;
-  const before=['chawan','denkyu'],atBack=has('kago','top')?['kago']:[];
+  const before=['mado','chawan','denkyu'],atBack=has('kago','top')?['kago']:[];
   const catUp=has('neko','shelf'),chairIn=has('isu','table');
-  let out=wall+win+still('mado',60,90,250,336)+before.map(draw).join('')+rope+draw('migi')+(has('ao','hung')?draw('ao'):'')+(has('aka','hung')||has('aka','cup')?draw('aka'):'')+shelf+still('tana',596,284,176,470)+atBack.map(draw).join('')+(catUp?draw('neko'):'')+stove+still('stove',40,586,110,210);
+  let out=wall+before.map(draw).join('')+rope+draw('migi')+(has('ao','hung')?draw('ao'):'')+(has('aka','hung')||has('aka','cup')?draw('aka'):'')+shelf+still('tana',596,284,176,470)+atBack.map(draw).join('')+draw('mochi')+(catUp?draw('neko'):'')+stove+still('stove',40,586,110,210);
   if(chairIn)out+=draw('isu');
-  out+=table+(has('kago','table')?draw('kago'):'')+(has('aka','knit')?draw('aka'):'')+(chairIn?'':draw('isu'))+(has('ao','under')?draw('ao'):'');
-  out+=draw('houki')+(has('kago','fallen')?draw('kago'):'')+(catUp?'':draw('neko'))+(has('ao','found')?draw('ao'):'');
+  out+=table+draw('yuzu')+(has('kago','table')?draw('kago'):'')+(has('aka','knit')?draw('aka'):'')+(chairIn?'':draw('isu'))+(has('ao','under')?draw('ao'):'');
+  out+=draw('kuzu')+draw('houki')+(has('kago','fallen')?draw('kago'):'')+(catUp?'':draw('neko'))+(has('ao','found')?draw('ao'):'');
   if(has('denkyu','off'))out+='<path d="M0 0h800v840H0ZM78 108v300h214V108Z" fill="#141a33" opacity=".62" fill-rule="evenodd" pointer-events="none"/>';
   return out;
 }
-let day=Number(new URLSearchParams(location.search).get('day'))||LAST;
-day=Math.min(LAST,Math.max(FIRST,day));
+let day=Number(query.get('day'))||last;
+day=Math.min(last,Math.max(FIRST,day));
 const date=document.getElementById('date'),line=document.getElementById('line'),back=document.getElementById('back');
-let end=false,run=0,told=false;
+let end=false,run=0,told=false,choosing=false;
+const seen=new Set();
+/** What the visitor thinks will change tomorrow: kept in this browser alone, answered on the next day. */
+const KEY='wake-no-aru-ie:guess';
+let guess=null;
+try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&THINGS[g.id]&&g.day<=last)guess=g}catch{}
+const changed=(id)=>THINGS[id].states.some((x)=>x.day>guess.day&&x.day<=last);
+let news=guess&&guess.day<last?(changed(guess.id)?`当たり。${THINGS[guess.id].name}が変わった。`:`${THINGS[guess.id].name}は、そのまま。`):'';
+/** The lines already followed, by [day, reason]. They are there faintly from the start, so one sees how many are left. */
+const found=new Set(),key=(a,b)=>`${a}-${b}`;
+const TINT={aka:'#f0705c',ao:'#7db4f0',yuzu:'#f0c64a',snow:'#fff'};
+const gap=728/(last-FIRST),xOf=(d)=>36+(d-FIRST)*gap;
+function strip(){
+  const arc=([a,b,thread])=>{const x=xOf(b),z=xOf(a),h=Math.min(46,20+(a-b)*4),on=found.has(key(a,b));return`<path d="M${x} 1020Q${(x+z)/2} ${1020-h*1.6} ${z} 1020" fill="none" stroke="${on?TINT[thread]:'#8a786b'}" stroke-width="${on?6:3}" stroke-linecap="round"/>`};
+  const some=[...LINKS].sort((p,q)=>found.has(key(p[0],p[1]))-found.has(key(q[0],q[1])));
+  let out=some.map(arc).join('');
+  for(let d=FIRST;d<=last;d++){const now=d===day,x=xOf(d);if(now)out+=r(x-25,1024,50,36,'#fff',18);if(gap>=44||now)out+=`<text x="${x}" y="1052" font-size="26" font-weight="700" text-anchor="middle" fill="${now?INK:seen.has(d)?'#fff':'#9c8c80'}">${dateOf(d).date}</text>`}
+  document.getElementById('strip').innerHTML=out;
+  document.getElementById('count').textContent=found.size?`わけ ${found.size}/${LINKS.length}`:'';
+}
+const label=(d)=>`${dateOf(d).month}月${dateOf(d).date}日`;
 /** At the end of the thread the button offers the way back as a film of the days: what led to what, in the right order. */
 function button(){
-  const film=end&&!run;
-  document.getElementById('word').textContent=run?'とめる':film?'早回しで22日へ':'22日へもどる';
-  const w=film?270:220,pill=document.getElementById('pill');
-  pill.setAttribute('width',w);pill.setAttribute('x',780-w);pill.setAttribute('fill',film?'#ffe500':'#fff');
+  const film=end&&!run,tomorrow=day===last&&!run;
+  document.getElementById('word').textContent=run?'とめる':film?(found.size===LINKS.length?'はじめから早回し':`早回しで${dateOf(last).date}日へ`):tomorrow?(choosing?'やめる':guess?.day===last?'えらびなおす':'あしたを当てる'):`${dateOf(last).date}日へもどる`;
+  const w=film||tomorrow?270:220,pill=document.getElementById('pill');
+  pill.setAttribute('width',w);pill.setAttribute('x',780-w);pill.setAttribute('fill',film||(tomorrow&&!choosing&&guess?.day!==last)?'#ffe500':'#fff');
   document.getElementById('word').setAttribute('x',780-w/2);
 }
 function stop(){clearTimeout(run);run=0}
@@ -108,17 +141,39 @@ function film(days){
   if(!to){stop();told=true;return show(false)}
   go(to);run=setTimeout(()=>film(rest),1900);button();
 }
-function show(fresh){button();const why=document.getElementById('why');why.textContent=told?'というわけ':'なんで？';why.setAttribute('font-size',told?27:32);document.getElementById('how').style.display=told?'none':'';room.innerHTML=picture(day,fresh);date.textContent=`1月${day}日`;line.textContent=lineOn(day);back.style.display=day===LAST?'none':'';document.getElementById('ask').style.display=day===LAST?'':'none'}
+function show(fresh){seen.add(day);button();const why=document.getElementById('why');why.textContent=told?'というわけ':'なんで？';why.setAttribute('font-size',told?27:32);document.getElementById('how').textContent=found.size===LINKS.length?'わけは、これで全部':found.size?'ほかの物にもわけがある':'押すと、そうなった日へ戻ります';room.innerHTML=picture(day,fresh);date.textContent=label(day);strip();line.textContent=lineOn(day);back.style.display=day===last&&!told?'none':'';document.getElementById('how').style.display=told?'none':'';document.getElementById('ask').style.display=day===last&&!choosing&&guess?.day!==last?'':'none';
+  if(day===last&&news){line.textContent=news;news=''}mark()}
+/** The thing chosen for tomorrow wears a mark. */
+function mark(){
+  document.getElementById('mark')?.remove();
+  if(day!==last||guess?.day!==last)return;
+  const box=room.querySelector(`[data-thing="${guess.id}"] .hit`)?.getBBox();if(!box)return;
+  room.insertAdjacentHTML('beforeend',`<g id="mark" pointer-events="none"><circle cx="${box.x+box.width-8}" cy="${box.y+14}" r="26" fill="#ffe500"/><text x="${box.x+box.width-8}" y="${box.y+26}" font-size="34" font-weight="700" text-anchor="middle" fill="${INK}">？</text></g>`);
+}
+function choose(on){choosing=on;show(false);if(on)line.textContent='あした変わると思う物を1つ押す。'}
 function go(to){day=to;end=false;room.classList.add('away');setTimeout(()=>{show(true);room.classList.remove('away')},220)}
+/** The last line is found: all the days from the first can be seen to run. */
+function whole(to){go(to);setTimeout(()=>{end=true;button();line.textContent='わけは、これで全部。'},230)}
+document.getElementById('days').addEventListener('click',(e)=>{
+  const box=e.currentTarget.getBoundingClientRect(),x=(e.clientX-box.left)/box.width*800;
+  const near=[...seen].sort((a,b)=>Math.abs(xOf(a)-x)-Math.abs(xOf(b)-x))[0];
+  if(Math.abs(xOf(near)-x)>gap)return void(line.textContent='行ったことのある日へ戻れます。');
+  stop();choosing=false;if(near!==day)go(near);
+});
 function press(g){
+  if(choosing&&(g.dataset.thing||g.dataset.always)){
+    const id=g.id==='ask'?'':g.dataset.thing;
+    if(!id)return void(line.textContent='それは、いつも変わらない。');
+    guess={day:last,id};try{localStorage.setItem(KEY,JSON.stringify(guess))}catch{}
+    choose(false);return void(line.textContent=`${THINGS[id].name}にした。答えは、あした。`);
+  }
   if(g.dataset.always)return void(line.textContent=ALWAYS[g.dataset.always]);
   const running=run;stop();
-  if(g.dataset.back!==undefined){if(running)return button();return end?film(onward(day)):go(LAST)}
+  if(g.dataset.back!==undefined){if(running)return button();if(end)return film(found.size===LINKS.length?onward(0):onward(day));return day===last?choose(!choosing):go(last)}
   if(running)button();
-  const id=g.dataset.thing,to=behind(id,day);
-  if(to!==null&&to!==day)return go(to);
-  const now=stateOn(id,day);
-  line.textContent=QUIET[`${id} ${now.as}`]??`${THINGS[id].name}は、前からここにある。`;
+  const id=g.dataset.thing,to=behind(id,day),now=stateOn(id,day);
+  if(to!==null){if(now.day===day){const before=found.size;found.add(key(day,to));if(found.size===LINKS.length&&before<found.size)return whole(to)}return go(to)}
+  line.textContent=quiet(id,day);
   if(id==='denkyu'&&now.as==='off'){end=true;button()}
   const a=g.firstElementChild;a.classList.remove('no','new');void a.getBoundingClientRect();a.classList.add('no');
 }

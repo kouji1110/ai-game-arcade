@@ -4,6 +4,7 @@
 // `node scripts/hang-poster.mjs <slug>` and look at 1440×759. A game that is not named here hangs on the left, on a flat wall.
 //   at      'left' | 'right' | 'middle': where the poster hangs. An arm that comes in from the left wants the wall on its left.
 //   walls   true: the colours at the poster's two long edges go on over the wall. A number: only below that % of its height.
+//   soft    true (with walls): the edge goes on exactly as it is, for a big soft thing that runs out of the picture, not in flat bands
 //   letters true: the line beside it is set in the poster's own letters (only when that font has all of them)
 //   top     where the line begins, up where the lowest button ends (% of the height), out of the way of what goes on over the wall
 //   ink     the colour of the line, row that of the small buttons, when the wall there is not the colour of the sheet
@@ -37,7 +38,7 @@ export const HANGS = {
   'jutai-wo-kesu': { wide: true },
   kagefumi: { walls: true, letters: true, row: '#ffffff' },
   kairanban: { at: 'right' },
-  kaiyaku: { at: 'middle', walls: true, up: 40, sheet: ['#fff3e3', '#0f1014'], btn: '#f6dfc3' },
+  kaiyaku: { at: 'middle', walls: true, soft: true, up: 40, sheet: ['#fff3e3', '#0f1014'], btn: '#f6dfc3' },
   'kami-no-kaze': { at: 'middle', walls: true, top: 31, up: 14 },
   'ki-no-tonari': { at: 'right', walls: true, ink: '#0f1014' },
   'kinou-no-jibun': { at: 'middle', walls: true, up: 22, ink: '#ffffff' },

@@ -21,10 +21,3 @@
   .bk-door { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 460px); justify-content: center; gap: 72px; padding-block: 56px 64px; align-items: start; }
   .bk-hang { width: 100%; margin: 0; }
 }
-.bk-print { display: none; }
-@media print {
-  html.bk-printing body { background: #fff; }
-  html.bk-printing body > :not(.bk-print) { display: none !important; }
-  html.bk-printing .bk-print { display: block; }
-  html.bk-printing .bk-print img { display: block; width: 100vw; height: auto; max-height: 100vh; }
-}

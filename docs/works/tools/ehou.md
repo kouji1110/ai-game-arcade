@@ -10,3 +10,4 @@
 - Say nothing of the other side of the earth being sea: from Okinawa it is Brazil.
 - It is the tool of the day from 1 to 3 February and in the daily turn on no other day (`ONCE_A_YEAR`).
 - Six who knew nothing, two at a time: fun 7・7 → 7・7 → 8・7, use 6・6 → 7・6 → 6・6.
+- **The sheet for a door or a shop** (`src/lib/ehou-paper.ts`, `#eh-kami`, 第683回): which of eight ways the visitor faces is asked, because a printed arrow is only right on one wall. Printing and the PDF are `src/scripts/sheet-out.ts` and `sheet-print.css`, shared with the sheet of the breaker.

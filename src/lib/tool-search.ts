@@ -4,7 +4,7 @@
  * tool really does; at most 26 letters; not the words of its name again.
  */
 export const TOOL_SEARCH: Readonly<Record<string, string>> = {
-  ehou: '2027年の恵方の方角と調べ方、節分の日',
+  ehou: '2027年の恵方の方角と調べ方、貼る紙の印刷',
   wadai: '会話のお題をランダムに（飲み会・初対面）',
   'kao-hanbun': '離れて暮らす家族と毎日ひとこと',
   tatsu: 'スマホの画面が飛び出して見える目の錯覚',

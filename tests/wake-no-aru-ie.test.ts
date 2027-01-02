@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { behind, FIRST, LAST, LINES, onward, stateOn, THINGS } from '../public/draft/wake-no-aru-ie/days.js';
+import { ARCS, at, behind, dateOf, FIRST, LAST, LINES, lineOn, onward, stateOn, THINGS } from '../public/draft/wake-no-aru-ie/days.js';
 
 interface State { day: number; as: string; why: number | null }
 const things = Object.entries(THINGS) as [string, { name: string; states: State[] }][];
@@ -24,13 +24,33 @@ describe('わけのある家', () => {
       if (!stateOn(id, day)) expect(to).toBeNull();
     }
     let day = LAST;
-    for (const id of ['aka', 'aka', 'aka', 'kago', 'neko', 'isu']) day = behind(id, day);
-    expect(day).toBe(13);
+    for (const id of ['aka', 'aka', 'aka', 'kago', 'neko', 'isu']) day = behind(id, day)!;
+    expect(dateOf(day)).toEqual({ month: 12, date: 26 });
     expect(behind('denkyu', day)).toBeNull();
     // And from there the days run forward again, to the picture one began with.
-    expect(onward(day)).toEqual([15, 16, 17, 18, 20, 21, 22]);
-    // The one under the cupboard is for the eye only.
-    expect(behind('ao', 20)).toBeNull();
-    expect(behind('ao', LAST)).toBe(21);
+    expect(onward(day)).toEqual([7, 8, 9, 10, 11, 12, 13, 14]);
+    // While nobody in the house has looked under the cupboard, the glove there is for the eye only.
+    expect(behind('ao', at(1, 2))).toBeNull();
+  });
+
+  it('can have every line between two days followed from the last picture', () => {
+    const seen = new Set<number>();
+    const followed = new Set<string>();
+    const walk = (day: number) => {
+      if (seen.has(day)) return;
+      seen.add(day);
+      for (const [id] of things) {
+        const to = behind(id, day);
+        if (to === null) continue;
+        if (stateOn(id, day)!.day === day) followed.add(`${day}-${to}`);
+        walk(to);
+      }
+    };
+    walk(LAST);
+    expect([...followed].sort()).toEqual(ARCS.map(([a, b]) => `${a}-${b}`).sort());
+  });
+
+  it('has lines that fit on one line of the picture', () => {
+    for (let day = FIRST; day <= LAST; day++) expect(String(lineOn(day)).length).toBeLessThanOrEqual(20);
   });
 });

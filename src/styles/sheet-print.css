@@ -1,0 +1,8 @@
+/* One sheet of A4 by itself on the paper (src/scripts/sheet-out.ts). */
+.sheet-print { display: none; }
+@media print {
+  html.sheet-printing body { background: #fff; }
+  html.sheet-printing body > :not(.sheet-print) { display: none !important; }
+  html.sheet-printing .sheet-print { display: block; }
+  html.sheet-printing .sheet-print img { display: block; width: 100vw; height: auto; max-height: 100vh; }
+}

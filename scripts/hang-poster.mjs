@@ -56,8 +56,21 @@ for (const slug of process.argv.slice(2)) {
       let y = 0;
       return bands.map(({ n, c }) => ({ hex: `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`, from: (y / H) * 100, to: ((y += n) / H) * 100 }));
     });
+    // The same edge as it is, without steps, for a thing with soft edges that runs out of the picture (hang.soft).
+    const soft = [0, 899].map((x) => {
+      const d = e.getImageData(x, 0, 1, H).data;
+      const at = (y) => [0, 1, 2].map((k) => d[y * 4 + k]);
+      const kept = [0];
+      for (let y = 1; y < H - 1; y++) {
+        const from = kept.at(-1);
+        // A stop is needed where a straight run from the last one to the next pixel would miss something between them.
+        const miss = Array.from({ length: y - from }, (_, i) => i + from + 1).some((m) => Math.hypot(...at(m).map((v, k) => v - (at(from)[k] + ((at(y + 1)[k] - at(from)[k]) * (m - from)) / (y + 1 - from)))) > 9);
+        if (miss) kept.push(y);
+      }
+      return [...kept, H - 1].map((y) => `#${at(y).map((v) => v.toString(16).padStart(2, '0')).join('')} ${(((y + 0.5) / H) * 100).toFixed(1)}%`);
+    });
     // Whichever of the two inks stands out more.
-    return { edges, sheet: `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`, ink: 1.05 / (light + 0.05) > (light + 0.05) / 0.055 ? '#ffffff' : '#0f1014' };
+    return { edges, soft, sheet: `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`, ink: 1.05 / (light + 0.05) > (light + 0.05) / 0.055 ? '#ffffff' : '#0f1014' };
   }, jpg);
   const file = join(dir, 'index.html');
   let html = readFileSync(file, 'utf8');
@@ -78,7 +91,7 @@ for (const slug of process.argv.slice(2)) {
     `--sheet: ${sheet}`,
     ...(hang.btn ? [`--sheet-btn: ${hang.btn}`] : []),
     `--sheet-ink: ${ink}`,
-    ...(hang.walls ? [`--wall-l: ${wall(edges[0])}`, `--wall-r: ${wall(edges[1])}`] : []),
+    ...(hang.walls ? [...['l', 'r'].map((side, i) => `--wall-${side}: ${hang.soft ? `linear-gradient(${found.soft[i].join(', ')})` : wall(edges[i])}`)] : []),
     ...(hang.top ? [`--words-top: ${hang.top}vh`] : []),
     ...(hang.up ? [`--menu-up: ${hang.up}vh`] : []),
     ...(hang.ink ? [`--words-ink: ${hang.ink}`] : []),
